@@ -24,6 +24,7 @@ import {
   isOnPlace,
   PARENT_BEATS,
   placeHref,
+  SOLO_OPEN_BEAT,
   SCREEN_TOURS,
   screenForPath,
   TOTAL_STEPS,
@@ -114,9 +115,10 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   const [dismissTick, setDismissTick] = useState(0)
   const [replayScreen, setReplayScreen] = useState<ScreenTourId | null>(null)
   const [closedScreen, setClosedScreen] = useState<string | null>(null)
-  const [forceKind, setForceKind] = useState<'restart' | 'finish' | 'focus' | null>(null)
+  const [forceKind, setForceKind] = useState<'restart' | 'finish' | 'focus' | 'release' | null>(null)
   const soloRef = useRef<number | null>(null)
   const pendingFocus = useRef<number | null>(null)
+  const priorStatusRef = useRef<TutorialState['status'] | null>(null)
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [introDismissed, setIntroDismissed] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -166,7 +168,8 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   }, [pathname, state.status])
 
   useEffect(() => {
-    setBeatIndex(0)
+    const solo = soloRef.current
+    setBeatIndex(solo === state.step ? (SOLO_OPEN_BEAT[state.step] ?? 0) : 0)
   }, [state.step])
 
   const wasParent = useRef(false)
@@ -267,7 +270,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   }, [beatIndex, follow, leaveOpen, pathname, router, state])
 
   const fail = useCallback(
-    (error: unknown, retry: 'restart' | 'finish' | 'focus' | null = null) => {
+    (error: unknown, retry: 'restart' | 'finish' | 'focus' | 'release' | null = null) => {
       const parsed = tutorialApi.readError(error)
       if (parsed.code === 'TUTORIAL_HAS_OTHER_STUDENTS' && retry) {
         setForceKind(retry)
@@ -294,7 +297,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       return
     }
     const solo = soloRef.current
-    if (solo != null && next.step === solo) setBeatIndex(0)
+    if (solo != null && next.step === solo) setBeatIndex(SOLO_OPEN_BEAT[solo] ?? 0)
     if (solo != null && next.step > solo) {
       soloRef.current = null
       setFollow(false)
@@ -318,20 +321,51 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
     [apply, busy, fail],
   )
 
+  const endSolo = useCallback(
+    (force = false) => {
+      if (busy) return
+      const keepCompleted = priorStatusRef.current === 'completed'
+      setBusy(true)
+      void tutorialApi
+        .release(force, keepCompleted)
+        .then((next) => {
+          soloRef.current = null
+          pendingFocus.current = null
+          priorStatusRef.current = null
+          setState(next)
+          setFollow(false)
+          setHidden(true)
+          setDoneOpen(false)
+          addToast({ variant: 'success', message: '이 단계 안내를 마쳤어요.' })
+        })
+        .catch((error) => fail(error, 'release'))
+        .finally(() => setBusy(false))
+    },
+    [addToast, busy, fail],
+  )
+
   const goNext = useCallback(() => {
     const current = beats[beatIndex]
     if (!current) return
     if (current.finish) {
+      if (soloRef.current != null) {
+        endSolo()
+        return
+      }
       void run(() => tutorialApi.complete())
       return
     }
     if (current.gate && !isTutorialGateOpen(current.gate)) return
     if (current.advance) {
+      if (soloRef.current != null) {
+        endSolo()
+        return
+      }
       void run(() => tutorialApi.advance(current.advance as TutorialAction))
       return
     }
     if (beatIndex + 1 < beats.length) setBeatIndex((index) => index + 1)
-  }, [beatIndex, beats, run])
+  }, [beatIndex, beats, endSolo, run])
 
   const skipBeat = useCallback(() => {
     const current = beats[beatIndex]
@@ -340,12 +374,16 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       return
     }
     if (state.step === 4 || state.step === 6) setDismissTick((tick) => tick + 1)
+    if (soloRef.current != null) {
+      endSolo()
+      return
+    }
     if (onParent || state.step === TOTAL_STEPS) {
       void run(() => tutorialApi.complete())
       return
     }
     void run(() => tutorialApi.skip())
-  }, [beatIndex, beats, onParent, run, state.step])
+  }, [beatIndex, beats, endSolo, onParent, run, state.step])
 
   useEffect(() => {
     setTutorialActionHandler((action, extra) => {
@@ -360,11 +398,15 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
         setBeatIndex(index + 1)
         return true
       }
+      if (soloRef.current != null) {
+        endSolo()
+        return true
+      }
       void run(() => tutorialApi.advance(action, extra))
       return true
     })
     return () => setTutorialActionHandler(null)
-  }, [beatIndex, beats, hidden, onParent, run, state.status, state.student_id])
+  }, [beatIndex, beats, endSolo, hidden, onParent, run, state.status, state.student_id])
 
   const askLeave = () => {
     pendingLeaveHref.current = null
@@ -414,6 +456,11 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
     setFollow(false)
     followedHref.current = null
     returning.current = false
+    if (soloRef.current != null) {
+      endSolo()
+      if (next) router.push(next)
+      return
+    }
     void run(async () => {
       const done = await tutorialApi.complete()
       if (next) router.push(next)
@@ -470,10 +517,12 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       restart: () => void run(() => tutorialApi.restart(), 'restart'),
       startGuide: () => {
         soloRef.current = null
+        priorStatusRef.current = null
         if (state.status === 'none') void run(() => tutorialApi.start())
         else void run(() => tutorialApi.restart(), 'restart')
       },
       focusStep: (step: number) => {
+        if (soloRef.current == null) priorStatusRef.current = state.status
         soloRef.current = step
         pendingFocus.current = step
         setBeatIndex(0)
@@ -606,6 +655,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
           const kind = forceKind
           setForceKind(null)
           if (kind === 'finish') void run(() => tutorialApi.complete(true))
+          else if (kind === 'release') endSolo(true)
           else if (kind === 'focus' && pendingFocus.current) {
             soloRef.current = pendingFocus.current
             void run(() => tutorialApi.focus(pendingFocus.current as number, true), 'focus')
@@ -617,10 +667,18 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
             ? '같이 지우고 튜토리얼을 끝낼까요?'
             : forceKind === 'focus'
               ? '지우고 고른 단계부터 할까요?'
-              : '지우고 처음부터 다시 할까요?',
+              : forceKind === 'release'
+                ? '같이 지우고 이 단계 안내를 끝낼까요?'
+                : '지우고 처음부터 다시 할까요?',
         ]}
         confirmLabel={
-          forceKind === 'finish' ? '지우고 끝내기' : forceKind === 'focus' ? '지우고 시작' : '지우고 다시'
+          forceKind === 'finish'
+            ? '지우고 끝내기'
+            : forceKind === 'focus'
+              ? '지우고 시작'
+              : forceKind === 'release'
+                ? '지우고 끝내기'
+                : '지우고 다시'
         }
         cancelLabel="취소"
         confirmVariant="danger"

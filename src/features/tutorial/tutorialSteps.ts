@@ -3,6 +3,11 @@ import type { TutorialAction } from './tutorialEvents'
 
 export const TOTAL_STEPS = 7
 
+/** 혼자 열면 앞 단계 창이 없다. 그 단계의 첫 안내를 건너뛴다. */
+export const SOLO_OPEN_BEAT: Partial<Record<number, number>> = {
+  5: 1,
+}
+
 export type TourPlace =
   | 'student'
   | 'template'

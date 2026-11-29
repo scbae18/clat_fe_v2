@@ -68,6 +68,8 @@ export const tutorialApi = {
   resume: () => post('/tutorial/resume'),
   restart: (force = false) => post('/tutorial/restart', { force }),
   focus: (step: number, force = false) => post('/tutorial/focus', { step, force }),
+  release: (force = false, keepCompleted = false) =>
+    post('/tutorial/release', { force, keep_completed: keepCompleted }),
   complete: (force = false) => post('/tutorial/complete', { force }),
   skip: () => post('/tutorial/skip'),
   advance: (action: TutorialAction, extra?: TutorialActionExtra) =>
