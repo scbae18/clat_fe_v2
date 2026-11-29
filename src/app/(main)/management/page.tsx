@@ -20,6 +20,7 @@ import {
   tabActiveStyle,
   tabContainerStyle,
   tabGroupStyle,
+  tabMetaStyle,
   tabActionsStyle,
   gridStyle,
 } from './management.css'
@@ -187,7 +188,11 @@ function ManagementContent() {
           </button>
         </div>
         {tab === 'students' && studentLimit != null && studentCount != null ? (
-          <Text variant="bodyMd" color={studentLimit - studentCount <= 3 ? 'warning500' : 'gray700'}>
+          <Text
+            className={tabMetaStyle}
+            variant="bodyMd"
+            color={studentLimit - studentCount <= 3 ? 'warning500' : 'gray700'}
+          >
             학생 {studentCount} / {studentLimit}명
             {studentLimit - studentCount <= 3 && studentLimit - studentCount > 0 ? ' · 곧 한도예요' : ''}
           </Text>

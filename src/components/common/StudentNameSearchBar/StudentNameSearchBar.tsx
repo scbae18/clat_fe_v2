@@ -70,7 +70,6 @@ export default function StudentNameSearchBar({
       <div className={leadingClusterStyle}>
         {showSort && sortOptions && sortValue ? (
           <Dropdown
-            appearance="toggle"
             ariaLabel="정렬"
             options={sortOptions}
             value={sortValue}

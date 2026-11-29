@@ -99,6 +99,10 @@ export const triggerToggleStyle = style({
   },
 })
 
+export const triggerToggleSelectedStyle = style({
+  color: colors.primary500,
+})
+
 export const menuStyle = style({
   position: 'absolute',
   top: 'calc(100% + 8px)',

@@ -31,14 +31,15 @@ export const replaySlot = style({
   flexShrink: 0,
   display: 'flex',
   alignItems: 'center',
+  alignSelf: 'center',
+  paddingBottom: '12px',
 })
 
 export const tabRow = style({
   display: 'flex',
-  alignItems: 'center',
+  alignItems: 'flex-end',
   gap: '24px',
   borderBottom: `1px solid ${colors.gray100}`,
-  paddingBottom: '12px',
   marginBottom: '32px',
   '@media': {
     [media.phone]: {
@@ -62,8 +63,8 @@ export const tabLink = style({
   letterSpacing: '-0.03em',
   textDecoration: 'none',
   borderBottom: '2px solid transparent',
-  paddingBottom: '10px',
-  marginBottom: '-13px',
+  paddingBottom: '12px',
+  marginBottom: '-1px',
   '@media': {
     [media.phone]: {
       fontSize: '16px',

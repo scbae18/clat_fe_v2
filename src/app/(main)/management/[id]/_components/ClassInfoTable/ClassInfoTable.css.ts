@@ -8,6 +8,7 @@ import { media } from '@/styles/tokens/breakpoints'
 export const infoGridStyle = style({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
+  alignItems: 'start',
   gap: '20px',
   '@media': {
     [media.phone]: {
@@ -96,8 +97,10 @@ export const tdValueStyle = style({
 })
 
 export const tdEditStyle = style({
-  height: 'auto',
-  padding: '8px 12px',
+  height: '40px',
+  padding: '0 12px',
+  overflow: 'hidden',
+  verticalAlign: 'middle',
   backgroundColor: colors.white,
   borderRight: `1px solid ${colors.gray100}`,
   borderBottom: `1px solid ${colors.gray100}`,
@@ -141,7 +144,7 @@ export const pencilButtonStyle = style({
 
 export const cellInputStyle = style({
   width: '100%',
-  height: '32px',
+  height: '28px',
   padding: '0 8px',
   border: `1px solid ${colors.primary500}`,
   borderRadius: '6px',
@@ -162,14 +165,16 @@ export const cellInputStyle = style({
 
 export const dayGroupStyle = style({
   display: 'flex',
-  flexWrap: 'wrap',
-  gap: '6px',
+  flexWrap: 'nowrap',
+  alignItems: 'center',
+  gap: '4px',
 })
 
 export const dayButtonRecipe = recipe({
   base: {
-    width: '32px',
-    height: '32px',
+    boxSizing: 'border-box',
+    width: '28px',
+    height: '24px',
     borderRadius: '8px',
     cursor: 'pointer',
     fontSize: fontStyles.bodyMd.fontSize,

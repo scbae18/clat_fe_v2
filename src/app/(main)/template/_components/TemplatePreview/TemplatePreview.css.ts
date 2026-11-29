@@ -80,17 +80,6 @@ export const scrollFrameStyle = style({
   minWidth: 0,
 })
 
-export const fadeStyle = style({
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  bottom: 0,
-  width: '80px',
-  borderRadius: '0 8px 8px 0',
-  background: `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${colors.white} 100%)`,
-  pointerEvents: 'none',
-})
-
 export const hintStyle = style({
   display: 'flex',
   justifyContent: 'flex-end',

@@ -259,6 +259,10 @@ export const studentRowDisabled = style({
   },
 })
 
+export const studentRowMuted = style({
+  opacity: 0.45,
+})
+
 export const studentName = style({
   flex: 1,
   minWidth: 0,

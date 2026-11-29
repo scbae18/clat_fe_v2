@@ -12,6 +12,7 @@ import {
   tdStyle,
   inputStyle,
   inputCellWrapStyle,
+  labelRowStyle,
   addRowButtonStyle,
   removeItemButtonStyle,
   nameInputInlineStyle,
@@ -46,8 +47,9 @@ function GrowingTextarea({
     if (!area || !parent) return
 
     const fit = () => {
-      area.style.height = 'auto'
-      area.style.height = `${Math.max(area.scrollHeight, 48)}px`
+      area.style.height = '48px'
+      const needed = area.scrollHeight
+      area.style.height = `${needed > 48 ? needed : 48}px`
     }
 
     fit()
@@ -181,7 +183,7 @@ export default function CommonContent({
             return (
               <tr key={refKey}>
                 <th className={thStyle}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <div className={labelRowStyle}>
                     <span>{item.label}</span>
                     {onRemoveItem ? (
                       <button

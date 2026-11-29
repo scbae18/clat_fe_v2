@@ -124,6 +124,17 @@ function isSelectable(
   return true
 }
 
+function lacksRequiredPhone(
+  student: Student,
+  sendToParent: boolean,
+  sendToStudent: boolean,
+) {
+  if (!sendToParent && !sendToStudent) return false
+  const needStudent = sendToStudent && !hasPhone(student.phone)
+  const needParent = sendToParent && !listParentPhones(student).some((phone) => hasPhone(phone))
+  return needStudent || needParent
+}
+
 function disableReason(
   student: Student,
   sendToParent: boolean,
@@ -258,7 +269,7 @@ export default function AlimtalkBroadcastPage() {
 
   const filteredStudents = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return students.filter((s) => {
+    const matched = students.filter((s) => {
       if (filterClassId != null) {
         const inClass =
           (classStudentIds[filterClassId] ?? []).includes(s.id) ||
@@ -271,7 +282,14 @@ export default function AlimtalkBroadcastPage() {
         s.classes?.some((c) => hangulIncludes(c.name, q))
       )
     })
-  }, [students, search, filterClassId, classStudentIds])
+    const reachable: Student[] = []
+    const missingPhone: Student[] = []
+    for (const student of matched) {
+      if (lacksRequiredPhone(student, sendToParent, sendToStudent)) missingPhone.push(student)
+      else reachable.push(student)
+    }
+    return [...reachable, ...missingPhone]
+  }, [students, search, filterClassId, classStudentIds, sendToParent, sendToStudent])
 
   const selectableFiltered = useMemo(
     () =>
@@ -581,6 +599,7 @@ export default function AlimtalkBroadcastPage() {
             ) : (
               filteredStudents.map((s) => {
                 const ok = isSelectable(s, sendToParent, sendToStudent)
+                const missingPhone = lacksRequiredPhone(s, sendToParent, sendToStudent)
                 const checked = selectedIds.has(s.id)
                 const over = ok && charCountFor(s) > BROADCAST_CHAR_LIMIT
                 const classLabel = s.classes?.map((c) => c.name).join(' · ') ?? ''
@@ -588,7 +607,7 @@ export default function AlimtalkBroadcastPage() {
                   <button
                     key={s.id}
                     type="button"
-                    className={`${styles.studentRow}${checked ? ` ${styles.studentRowSelected}` : ''}${ok ? '' : ` ${styles.studentRowDisabled}`}`}
+                    className={`${styles.studentRow}${checked ? ` ${styles.studentRowSelected}` : ''}${ok ? '' : ` ${styles.studentRowDisabled}`}${missingPhone ? ` ${styles.studentRowMuted}` : ''}`}
                     aria-pressed={checked}
                     disabled={!ok}
                     onClick={() => toggleStudent(s)}

@@ -27,7 +27,7 @@ const tabBase = {
 
 export const tabContainerStyle = style({
   display: 'flex',
-  alignItems: 'center',
+  alignItems: 'flex-start',
   flexWrap: 'wrap',
   gap: '12px 32px',
   marginTop: '60px',
@@ -48,8 +48,13 @@ export const tabGroupStyle = style({
   flexShrink: 0,
 })
 
+export const tabMetaStyle = style({
+  alignSelf: 'center',
+})
+
 export const tabActionsStyle = style({
   marginLeft: 'auto',
+  alignSelf: 'center',
   display: 'flex',
   flexWrap: 'wrap',
   gap: '8px',

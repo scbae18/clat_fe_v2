@@ -65,7 +65,6 @@ import {
   captionStyle,
   emptyHintStyle,
   kakaoFrameText,
-  fadeStyle,
   hintStyle,
   lessonStackStyle,
   panelStyle,
@@ -497,7 +496,6 @@ function LessonPreview({
                 </tbody>
               </table>
             </div>
-            {overflow ? <div className={fadeStyle} /> : null}
           </div>
         )}
         {overflow ? <div className={hintStyle}>옆으로 넘겨서 나머지 항목 보기 →</div> : null}

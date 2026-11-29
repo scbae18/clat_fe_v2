@@ -7,6 +7,7 @@ import {
   triggerStyle,
   triggerActiveStyle,
   triggerToggleStyle,
+  triggerToggleSelectedStyle,
   menuStyle,
   menuLabelStyle,
   optionStyle,
@@ -76,6 +77,7 @@ export default function Dropdown({
         type="button"
         className={[
           appearance === 'toggle' ? triggerToggleStyle : triggerStyle,
+          appearance === 'toggle' && isSelected ? triggerToggleSelectedStyle : '',
           appearance === 'field' && noBorder ? triggerNoBorderStyle : '',
           appearance === 'field' && fullWidth ? triggerFullWidthStyle : '',
           appearance === 'field' && isSelected ? triggerActiveStyle : '',
