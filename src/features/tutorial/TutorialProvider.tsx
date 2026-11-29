@@ -59,6 +59,8 @@ interface TutorialContextValue {
   start: () => void
   resume: () => void
   restart: () => void
+  startGuide: () => void
+  focusStep: (step: number) => void
 }
 
 const TutorialContext = createContext<TutorialContextValue | null>(null)
@@ -84,6 +86,8 @@ const idleTour: TutorialContextValue = {
   start: () => {},
   resume: () => {},
   restart: () => {},
+  startGuide: () => {},
+  focusStep: () => {},
 }
 
 export function useTutorial(): TutorialContextValue {
@@ -110,7 +114,9 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   const [dismissTick, setDismissTick] = useState(0)
   const [replayScreen, setReplayScreen] = useState<ScreenTourId | null>(null)
   const [closedScreen, setClosedScreen] = useState<string | null>(null)
-  const [forceKind, setForceKind] = useState<'restart' | 'finish' | null>(null)
+  const [forceKind, setForceKind] = useState<'restart' | 'finish' | 'focus' | null>(null)
+  const soloRef = useRef<number | null>(null)
+  const pendingFocus = useRef<number | null>(null)
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [introDismissed, setIntroDismissed] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -261,12 +267,13 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   }, [beatIndex, follow, leaveOpen, pathname, router, state])
 
   const fail = useCallback(
-    (error: unknown, retry: 'restart' | 'finish' | null = null) => {
+    (error: unknown, retry: 'restart' | 'finish' | 'focus' | null = null) => {
       const parsed = tutorialApi.readError(error)
       if (parsed.code === 'TUTORIAL_HAS_OTHER_STUDENTS' && retry) {
         setForceKind(retry)
         return
       }
+      soloRef.current = null
       if (parsed.code === 'TUTORIAL_DONE') {
         void tutorialApi.get().then(setState).catch(() => {})
         return
@@ -283,11 +290,21 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
     if (next.status === 'completed') {
       setFollow(false)
       setDoneOpen(true)
+      soloRef.current = null
+      return
     }
-  }, [])
+    const solo = soloRef.current
+    if (solo != null && next.step === solo) setBeatIndex(0)
+    if (solo != null && next.step > solo) {
+      soloRef.current = null
+      setFollow(false)
+      setHidden(true)
+      addToast({ variant: 'success', message: '이 단계 안내를 마쳤어요.' })
+    }
+  }, [addToast])
 
   const run = useCallback(
-    async (work: () => Promise<TutorialState>, retry: 'restart' | 'finish' | null = null) => {
+    async (work: () => Promise<TutorialState>, retry: 'restart' | 'finish' | 'focus' | null = null) => {
       if (busy) return
       setBusy(true)
       try {
@@ -451,6 +468,17 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       start: () => void run(() => tutorialApi.start()),
       resume: () => void run(() => tutorialApi.resume()),
       restart: () => void run(() => tutorialApi.restart(), 'restart'),
+      startGuide: () => {
+        soloRef.current = null
+        if (state.status === 'none') void run(() => tutorialApi.start())
+        else void run(() => tutorialApi.restart(), 'restart')
+      },
+      focusStep: (step: number) => {
+        soloRef.current = step
+        pendingFocus.current = step
+        setBeatIndex(0)
+        void run(() => tutorialApi.focus(step), 'focus')
+      },
     }),
     [
       beat?.anchor,
@@ -578,13 +606,22 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
           const kind = forceKind
           setForceKind(null)
           if (kind === 'finish') void run(() => tutorialApi.complete(true))
-          else void run(() => tutorialApi.restart(true))
+          else if (kind === 'focus' && pendingFocus.current) {
+            soloRef.current = pendingFocus.current
+            void run(() => tutorialApi.focus(pendingFocus.current as number, true), 'focus')
+          } else void run(() => tutorialApi.restart(true))
         }}
         title="튜토리얼 수업에 다른 학생이 있어요"
         descriptions={[
-          forceKind === 'finish' ? '같이 지우고 튜토리얼을 끝낼까요?' : '지우고 처음부터 다시 할까요?',
+          forceKind === 'finish'
+            ? '같이 지우고 튜토리얼을 끝낼까요?'
+            : forceKind === 'focus'
+              ? '지우고 고른 단계부터 할까요?'
+              : '지우고 처음부터 다시 할까요?',
         ]}
-        confirmLabel={forceKind === 'finish' ? '지우고 끝내기' : '지우고 다시'}
+        confirmLabel={
+          forceKind === 'finish' ? '지우고 끝내기' : forceKind === 'focus' ? '지우고 시작' : '지우고 다시'
+        }
         cancelLabel="취소"
         confirmVariant="danger"
       />

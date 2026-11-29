@@ -58,6 +58,7 @@ import UsersIcon from '@/assets/icons/icon-users.svg'
 import ClipboardIcon from '@/assets/icons/icon-clipboard.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
 import StarIcon from '@/assets/icons/icon-star.svg'
+import HelpIcon from '@/assets/icons/icon-help.svg'
 import LogoIcon from '@/assets/logo/logo-symbol.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
@@ -70,6 +71,7 @@ const NAV_ITEMS = [
   { href: '/template', label: '\uC218\uC5C5 \uD15C\uD50C\uB9BF', icon: ClipboardIcon },
   { href: '/alimtalk', label: '\uC54C\uB9BC\uD1A1', icon: AlimtalkIcon },
   { href: '/ai', label: 'AI \uC870\uAD50', icon: StarIcon },
+  { href: '/help', label: '\uB3C4\uC6C0\uB9D0 \u00B7 \uC18C\uC2DD', icon: HelpIcon },
 ]
 
 function seoulClock(iso: string): { month: string; day: string; hour: string; minute: string } {

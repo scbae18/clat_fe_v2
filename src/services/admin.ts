@@ -19,6 +19,7 @@ import type {
   AdminNoticeSendResult,
 } from '@/types/admin'
 import type { UpdateNotice, UpdateNoticeItem } from '@/lib/whatsNew'
+import type { HelpFeedback, HelpNotice } from '@/services/helpCenter'
 
 type Envelope<T> = { success: boolean; data: T }
 
@@ -196,6 +197,34 @@ export const admin = {
     const { data } = await axiosInstance.post<Envelope<{ deactivated: boolean }>>(
       '/admin/update-notices/deactivate',
     )
+    return unwrap(data)
+  },
+
+  async listHelpNotices() {
+    const { data } = await axiosInstance.get<Envelope<HelpNotice[]>>('/admin/help-notices')
+    return unwrap(data)
+  },
+
+  async createHelpNotice(payload: { title: string; body?: string; pinned?: boolean; is_active?: boolean }) {
+    const { data } = await axiosInstance.post<Envelope<HelpNotice>>('/admin/help-notices', payload)
+    return unwrap(data)
+  },
+
+  async updateHelpNotice(
+    id: number,
+    payload: { title?: string; body?: string; pinned?: boolean; is_active?: boolean },
+  ) {
+    const { data } = await axiosInstance.patch<Envelope<HelpNotice>>(`/admin/help-notices/${id}`, payload)
+    return unwrap(data)
+  },
+
+  async deleteHelpNotice(id: number) {
+    const { data } = await axiosInstance.delete<Envelope<{ deleted: true }>>(`/admin/help-notices/${id}`)
+    return unwrap(data)
+  },
+
+  async listHelpFeedback() {
+    const { data } = await axiosInstance.get<Envelope<HelpFeedback[]>>('/admin/help-feedback')
     return unwrap(data)
   },
 

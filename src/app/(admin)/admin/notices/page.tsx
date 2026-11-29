@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import Button from '@/components/common/Button/Button'
@@ -18,7 +19,22 @@ import {
   renderAdminNoticeMessage,
   todayKstYmd,
 } from './_lib/adminNotice'
+import HelpNoticePanel from '../help-notices/HelpNoticePanel'
+import HelpFeedbackPanel from '../help-feedback/HelpFeedbackPanel'
 import * as styles from '../admin.css'
+
+const HUB_TABS = [
+  { id: 'alimtalk', label: '안내 알림톡' },
+  { id: 'help', label: '도움말 공지' },
+  { id: 'feedback', label: '의견' },
+] as const
+
+type HubTab = (typeof HUB_TABS)[number]['id']
+
+function readHubTab(value: string | null): HubTab {
+  if (value === 'help' || value === 'feedback') return value
+  return 'alimtalk'
+}
 
 const POLL_MS = 2000
 const POLL_LIMIT_MS = 10 * 60 * 1000
@@ -50,7 +66,7 @@ async function pollNotice(id: number, onProgress: (sent: number, total: number) 
   }
 }
 
-export default function AdminNoticesPage() {
+function AlimtalkNoticePanel() {
   const queryClient = useQueryClient()
   const { success, error } = useToast()
   const [date, setDate] = useState(todayKstYmd)
@@ -170,11 +186,6 @@ export default function AdminNoticesPage() {
 
   return (
     <div className={styles.stack}>
-      <AdminHeader
-        title="안내 알림톡"
-        subtitle="클랫 업데이트·안내를 선생님 가입 번호로 보냅니다. 선생님 발송 내역과 통수에는 들어가지 않습니다."
-      />
-
       {deliveryMode === 'live' ? (
         <section className={styles.warnBox}>
           지금은 실제 카카오 알림톡으로 나갑니다. 보내기 전에 미리보기를 확인하고, 처음이면 내 번호로 시험 발송하세요.
@@ -389,6 +400,37 @@ export default function AdminNoticesPage() {
         }
         confirmLabel="시험 발송"
       />
+    </div>
+  )
+}
+
+export default function AdminNoticesPage() {
+  const router = useRouter()
+  const tab = readHubTab(useSearchParams().get('tab'))
+
+  return (
+    <div className={styles.stack}>
+      <AdminHeader
+        title="안내"
+        subtitle="선생님에게 보내는 안내 알림톡, 도움말 공지, 도착한 의견입니다."
+      />
+      <div className={styles.filterRow}>
+        {HUB_TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={styles.filterChip[tab === item.id ? 'active' : 'idle']}
+            onClick={() =>
+              router.replace(item.id === 'alimtalk' ? '/admin/notices' : `/admin/notices?tab=${item.id}`)
+            }
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {tab === 'help' ? <HelpNoticePanel /> : null}
+      {tab === 'feedback' ? <HelpFeedbackPanel /> : null}
+      {tab === 'alimtalk' ? <AlimtalkNoticePanel /> : null}
     </div>
   )
 }

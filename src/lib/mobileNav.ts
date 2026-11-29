@@ -10,6 +10,7 @@ export const MORE_LINKS = [
   { href: '/template', label: '수업 템플릿' },
   { href: '/alimtalk', label: '알림톡' },
   { href: '/ai', label: 'AI 조교' },
+  { href: '/help', label: '도움말 · 소식' },
   { href: '/me', label: '내 정보' },
 ] as const
 
@@ -42,6 +43,7 @@ export function getMobileTitle(pathname: string): string {
   if (pathname.startsWith('/template')) return '수업 템플릿'
   if (pathname.startsWith('/alimtalk')) return '알림톡'
   if (pathname.startsWith('/ai')) return 'AI 조교'
+  if (pathname.startsWith('/help')) return '도움말 · 소식'
   if (pathname.startsWith('/me')) return '내 정보'
   return '홈'
 }

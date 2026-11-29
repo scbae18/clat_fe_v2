@@ -24,7 +24,7 @@ const NAV = [
   { href: '/admin/updates', label: '업데이트 모달', icon: Megaphone },
   { href: '/admin/actions', label: '기록', icon: ScrollText },
   { href: '/admin/anomalies', label: '이상 감지', icon: ScanSearch },
-  { href: '/admin/notices', label: '안내 알림톡', icon: Bell },
+  { href: '/admin/notices', label: '안내', icon: Bell },
   { href: '/admin/billing', label: '요금제', icon: CreditCard },
 ] as const
 

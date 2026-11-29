@@ -12,6 +12,7 @@ import { MORE_LINKS } from '@/lib/mobileNav'
 import ClipboardIcon from '@/assets/icons/icon-clipboard.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
 import StarIcon from '@/assets/icons/icon-star.svg'
+import HelpIcon from '@/assets/icons/icon-help.svg'
 import UsersIcon from '@/assets/icons/icon-users.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
 import { useRegisterModal } from '@/components/common/Modal/useRegisterModal'
@@ -21,6 +22,7 @@ const LINK_ICONS = {
   '/template': ClipboardIcon,
   '/alimtalk': AlimtalkIcon,
   '/ai': StarIcon,
+  '/help': HelpIcon,
   '/me': UsersIcon,
 } as const
 

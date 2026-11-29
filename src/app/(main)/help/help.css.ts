@@ -1,0 +1,605 @@
+import { style } from '@vanilla-extract/css'
+import { colors } from '@/styles/tokens/colors'
+import { media } from '@/styles/tokens/breakpoints'
+
+const line = '#EAEBEF'
+const tint = '#ECEFFD'
+const pageBg = '#F8F9FB'
+const kakao = '#FEE501'
+const track = '-0.03em'
+
+export const page = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '38px',
+  margin: '-48px',
+  padding: '80px 48px 48px',
+  minHeight: '100dvh',
+  backgroundColor: pageBg,
+  '@media': {
+    [media.phone]: {
+      margin: '-16px -16px 0',
+      padding: '8px 0 0',
+      minHeight: 'auto',
+    },
+  },
+})
+
+export const header = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+})
+
+export const title = style({
+  margin: 0,
+  fontSize: '28px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.84px',
+  color: colors.gray900,
+})
+
+export const subtitle = style({
+  margin: 0,
+  fontSize: '16px',
+  fontWeight: 400,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray700,
+})
+
+export const below = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '28px',
+})
+
+export const tabs = style({
+  display: 'flex',
+  alignItems: 'flex-end',
+  gap: '28px',
+  borderBottom: `1px solid ${line}`,
+  overflowX: 'auto',
+})
+
+export const tab = style({
+  flexShrink: 0,
+  margin: 0,
+  marginBottom: '-1px',
+  padding: '0 0 12px',
+  border: 'none',
+  borderBottom: '2px solid transparent',
+  background: 'transparent',
+  color: colors.gray500,
+  fontSize: '20px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  cursor: 'pointer',
+  selectors: {
+    '&[data-active="true"]': {
+      color: colors.gray900,
+      fontWeight: 700,
+      borderBottomColor: colors.gray900,
+    },
+  },
+})
+
+export const layout = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) 340px',
+  gap: '24px',
+  alignItems: 'start',
+  '@media': {
+    [media.tablet]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+})
+
+export const mainColumn = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+  minWidth: 0,
+})
+
+export const card = style({
+  backgroundColor: colors.white,
+  border: `1px solid ${line}`,
+  borderRadius: '16px',
+  padding: '24px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+})
+
+export const noticeCard = style({
+  padding: '20px',
+})
+
+export const sectionHead = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+  paddingBottom: '8px',
+})
+
+export const sectionTitle = style({
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const seeAll = style({
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  color: colors.gray500,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  cursor: 'pointer',
+  textDecoration: 'none',
+})
+
+export const noticeItem = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '4px',
+  width: '100%',
+  padding: '12px 0',
+  border: 'none',
+  borderTop: `1px solid ${line}`,
+  background: 'transparent',
+  textAlign: 'left',
+  cursor: 'pointer',
+})
+
+export const noticeStatic = style({
+  cursor: 'default',
+})
+
+export const pin = style({
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.primary500,
+})
+
+export const noticeDate = style({
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray500,
+})
+
+export const noticeTitle = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const noticeBody = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 400,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray700,
+  whiteSpace: 'pre-wrap',
+})
+
+export const updateBlock = style({
+  borderTop: `1px solid ${line}`,
+  padding: '14px 0',
+})
+
+export const updateDate = style({
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray500,
+})
+
+export const updateHit = style({
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr) 18px',
+  columnGap: '16px',
+  alignItems: 'start',
+  width: '100%',
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  textAlign: 'left',
+  cursor: 'pointer',
+  color: 'inherit',
+})
+
+export const updateCopy = style({
+  display: 'flex',
+  flex: 1,
+  flexDirection: 'column',
+  gap: '2px',
+  minWidth: 0,
+})
+
+export const updateTitle = style({
+  margin: 0,
+  fontSize: '16px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const updateSub = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 400,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray500,
+})
+
+export const chevron = style({
+  width: '18px',
+  height: '18px',
+  color: colors.gray500,
+  display: 'flex',
+  transition: 'transform 0.15s ease',
+})
+
+export const chevronOpen = style({
+  transform: 'rotate(180deg)',
+})
+
+export const updateDetails = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  marginTop: '16px',
+  width: '100%',
+})
+
+export const updateItem = style({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '12px',
+  padding: '16px',
+  borderRadius: '12px',
+  backgroundColor: colors.gray50,
+})
+
+export const updateIndex = style({
+  flexShrink: 0,
+  width: '28px',
+  height: '28px',
+  borderRadius: '8px',
+  backgroundColor: colors.primary100,
+  color: colors.primary500,
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: '28px',
+  textAlign: 'center',
+})
+
+export const updateItemBody = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  minWidth: 0,
+  flex: 1,
+})
+
+export const updateItemTitle = style({
+  fontSize: '16px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const updateItemDesc = style({
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.65,
+  letterSpacing: track,
+  color: colors.gray500,
+  whiteSpace: 'pre-wrap',
+})
+
+export const shot = style({
+  width: '100%',
+  height: 'auto',
+  marginTop: '8px',
+  borderRadius: '8px',
+  display: 'block',
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.gray75}`,
+})
+
+export const startCopy = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  minWidth: 0,
+  flex: 1,
+})
+
+export const startCard = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '16px',
+  width: '100%',
+  padding: '20px',
+  borderRadius: '12px',
+  backgroundColor: tint,
+  '@media': {
+    [media.phone]: {
+      flexDirection: 'column',
+      alignItems: 'flex-start',
+    },
+  },
+})
+
+export const startKicker = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.primary500,
+})
+
+export const startTitle = style({
+  margin: 0,
+  fontSize: '16px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const guideButton = style({
+  flexShrink: 0,
+  border: 'none',
+  borderRadius: '10px',
+  backgroundColor: colors.primary500,
+  color: colors.white,
+  padding: '10px 16px',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  cursor: 'pointer',
+  selectors: {
+    '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:disabled': {
+      backgroundColor: colors.gray300,
+      color: colors.gray100,
+      cursor: 'not-allowed',
+    },
+  },
+})
+
+export const manualRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '16px',
+  width: '100%',
+  padding: '14px 0',
+  border: 'none',
+  borderTop: `1px solid ${line}`,
+  background: 'transparent',
+  textAlign: 'left',
+  cursor: 'pointer',
+  selectors: {
+    '&:first-of-type': {
+      borderTop: 'none',
+    },
+    '&:disabled': {
+      cursor: 'not-allowed',
+    },
+  },
+})
+
+export const stepLabel = style({
+  flexShrink: 0,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.primary500,
+})
+
+export const minute = style({
+  flexShrink: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray500,
+})
+
+export const faqBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+  padding: '16px 0',
+  borderTop: `1px solid ${line}`,
+})
+
+export const faqHit = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  width: '100%',
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  textAlign: 'left',
+  cursor: 'pointer',
+})
+
+export const qMark = style({
+  flexShrink: 0,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.primary500,
+})
+
+export const faqQuestion = style({
+  flex: 1,
+  minWidth: 0,
+  margin: 0,
+  fontSize: '16px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const answer = style({
+  margin: 0,
+  padding: '16px',
+  borderRadius: '10px',
+  backgroundColor: colors.gray50,
+  fontSize: '14px',
+  fontWeight: 400,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray700,
+})
+
+export const rail = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+})
+
+export const inquiryCard = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  padding: '20px',
+  backgroundColor: colors.white,
+  border: `1px solid ${line}`,
+  borderRadius: '16px',
+})
+
+export const inquiryTitle = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray900,
+})
+
+export const inquiryBody = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 400,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray700,
+})
+
+export const kakaoLink = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '100%',
+  padding: '12px 16px',
+  borderRadius: '10px',
+  backgroundColor: kakao,
+  color: colors.gray900,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  textDecoration: 'none',
+})
+
+export const requestCard = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  padding: '20px',
+  backgroundColor: tint,
+  borderRadius: '16px',
+})
+
+export const requestTitle = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.primary500,
+})
+
+export const feedbackButton = style({
+  width: '100%',
+  padding: '10px 16px',
+  borderRadius: '10px',
+  border: `1px solid ${line}`,
+  backgroundColor: colors.white,
+  color: colors.gray900,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  cursor: 'pointer',
+})
+
+export const empty = style({
+  margin: 0,
+  padding: '12px 0',
+  fontSize: '14px',
+  fontWeight: 400,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray500,
+})
+
+export const backLink = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '4px',
+  color: colors.gray600,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  textDecoration: 'none',
+})
+
+export const modalForm = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+})
+
+export const modalActions = style({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: '8px',
+})
