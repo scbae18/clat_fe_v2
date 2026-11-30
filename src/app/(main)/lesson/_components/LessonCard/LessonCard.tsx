@@ -1,7 +1,7 @@
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Chip from '@/components/common/Chip'
-import TrashIcon from '@/assets/icons/icon-trash.svg'
+import TrashIcon from '@/assets/icons/icon-lesson-trash.svg'
 import {
   cardStyle,
   chipGroupStyle,

@@ -25,7 +25,7 @@ export const deleteButtonStyle = style({
   border: 'none',
   borderRadius: '8px',
   backgroundColor: 'transparent',
-  color: colors.gray500,
+  color: colors.gray300,
   cursor: 'pointer',
   zIndex: 1,
   selectors: {

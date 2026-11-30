@@ -118,7 +118,7 @@ export default function LessonDatePicker({ selectedDate, onSelect }: LessonDateP
         aria-label={`${label} 날짜 선택`}
         onClick={toggle}
       >
-        <Text variant="headingMd" as="span" className={styles.triggerLabel}>
+        <Text variant="display" as="span" className={styles.triggerLabel}>
           {label}
         </Text>
         <ChevronDownIcon

@@ -38,6 +38,7 @@ export const triggerLabel = style({
 })
 
 globalStyle(`${trigger} ${triggerLabel}`, {
+  letterSpacing: '-0.01em',
   '@media': {
     [media.phone]: {
       fontSize: '16px',
