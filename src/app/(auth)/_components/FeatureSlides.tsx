@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import {
-  panelChromeStyle,
   panelDotsStyle,
   panelOrbBottomStyle,
   panelOrbTopStyle,
@@ -34,6 +33,7 @@ import {
   parentSideStyle,
   parentTodayStyle,
   parentToastStyle,
+  panelChromeStyle,
   slideStageStyle,
   slideStyle,
   slideTrackInstantStyle,
