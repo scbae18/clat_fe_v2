@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import UsersIcon from '@/assets/icons/icon-users.svg'
-import TrashIcon from '@/assets/icons/icon-trash.svg'
 import StudentNameSearchBar, {
   emptyStateIconStyle,
   emptyStateStyle,
@@ -27,10 +27,12 @@ import {
   tableWrapStyle,
   tdStyle,
   thCompactStyle,
+  studentHeaderStyle,
+  studentHeaderLabelStyle,
   tdCompactStyle,
   nameCellStyle,
   nameCellRowStyle,
-  removeStudentButtonStyle,
+  rowMoreButtonStyle,
   studentRowStyle,
   lockedStudentRowStyle,
   nameStickyCellStyle,
@@ -47,6 +49,7 @@ import {
 } from './LessonTableCells'
 import { DynamicColumnHeader } from './DynamicColumnHeader'
 import { AttendanceColumnHeader } from './AttendanceColumnHeader'
+import { MoreMenu } from './MoreMenu'
 import { reportTutorialAction } from '@/features/tutorial/tutorialEvents'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import {
@@ -92,6 +95,7 @@ export default function LessonTable({
   const [focusedStudentId, setFocusedStudentId] = useState<number | null>(null)
   const [isAddFormOpen, setIsAddFormOpen] = useState(false)
   const addStudentsModal = useDisclosure()
+  const router = useRouter()
   const [removeTarget, setRemoveTarget] = useState<LessonStudent | null>(null)
 
   const dynamicItems = useMemo(
@@ -198,6 +202,40 @@ export default function LessonTable({
     reportIfTutorialRowsReady(next)
   }
 
+  const isColumnComplete = (item: LessonItemDetail) =>
+    filteredStudents.length > 0 &&
+    filteredStudents.every(
+      (student) =>
+        student.items.find((row) => matchesLessonItem(row, item))?.is_completed === true,
+    )
+
+  const handleToggleAllComplete = (item: LessonItemDetail) => {
+    const visibleIds = new Set(filteredStudents.map((student) => student.id))
+    const clear = isColumnComplete(item)
+    const next = students.map((student) => {
+      if (!visibleIds.has(student.id)) return student
+      const hasItem = student.items.some((row) => matchesLessonItem(row, item))
+      const items = hasItem
+        ? student.items.map((row) =>
+            matchesLessonItem(row, item)
+              ? { ...row, is_completed: clear ? null : true }
+              : row,
+          )
+        : [
+            ...student.items,
+            {
+              item_id: item.id,
+              source: item.source ?? 'template',
+              value: '',
+              is_completed: clear ? null : true,
+            },
+          ]
+      return { ...student, items }
+    })
+    onChange(next)
+    reportIfTutorialRowsReady(next)
+  }
+
   return (
     <div>
       <StudentNameSearchBar
@@ -232,7 +270,9 @@ export default function LessonTable({
             </colgroup>
             <thead>
               <tr>
-                <th className={`${thCompactStyle} ${nameStickyCellStyle}`}>학생</th>
+                <th className={`${thCompactStyle} ${studentHeaderStyle} ${nameStickyCellStyle}`}>
+                  <span className={studentHeaderLabelStyle}>학생</span>
+                </th>
                 <AttendanceColumnHeader
                   extraOptions={extraAttendanceOptions}
                   allAttend={allAttend}
@@ -249,6 +289,10 @@ export default function LessonTable({
                       canRemove={onRemoveColumn != null}
                       onRemoveColumn={onRemoveColumn}
                       onTogglePartial={onTogglePartial}
+                      allComplete={item.item_type === 'COMPLETE' && isColumnComplete(item)}
+                      onToggleAllComplete={
+                        item.item_type === 'COMPLETE' ? handleToggleAllComplete : undefined
+                      }
                     />
                 ))}
                 {onAddItem ? (
@@ -280,14 +324,23 @@ export default function LessonTable({
                         {student.name}
                       </Link>
                       {onRemoveStudent ? (
-                        <button
-                          type="button"
-                          className={removeStudentButtonStyle}
-                          aria-label={`${student.name} 학생을 이 수업에서 빼기`}
-                          onClick={() => setRemoveTarget(student)}
-                        >
-                          <TrashIcon width={20} height={20} />
-                        </button>
+                        <MoreMenu
+                          label={`${student.name} 메뉴`}
+                          buttonClassName={rowMoreButtonStyle}
+                          items={[
+                            {
+                              id: 'dashboard',
+                              label: '학생 대시보드 보기',
+                              onSelect: () => router.push(`/students/${student.id}`),
+                            },
+                            {
+                              id: 'remove',
+                              label: '이 수업에서 빼기',
+                              tone: 'danger',
+                              onSelect: () => setRemoveTarget(student),
+                            },
+                          ]}
+                        />
                       ) : null}
                     </div>
                   </td>
@@ -395,8 +448,9 @@ export default function LessonTable({
       )}
 
       {onAddItem ? (
-        <Modal isOpen={isAddFormOpen} onClose={() => setIsAddFormOpen(false)} size="md">
+        <Modal isOpen={isAddFormOpen} onClose={() => setIsAddFormOpen(false)} size="form">
           <AddItemForm
+            appearance="modal"
             onAdd={(label, type, choices) => {
               void Promise.resolve(onAddItem(mapFormToAdhocBody(label, type, choices)))
                 .then(() => {
@@ -424,6 +478,7 @@ export default function LessonTable({
         descriptions={['반 소속과 학생 정보는 그대로예요.']}
         confirmLabel="빼기"
         confirmVariant="danger"
+        buttonSize="form"
       />
 
       {onAddStudents ? (

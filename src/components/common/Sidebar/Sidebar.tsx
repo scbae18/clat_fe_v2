@@ -55,9 +55,9 @@ import SidebarUsage from '@/components/billing/SidebarUsage'
 import HomeIcon from '@/assets/icons/icon-home.svg'
 import EditIcon from '@/assets/icons/icon-edit.svg'
 import UsersIcon from '@/assets/icons/icon-users.svg'
-import ClipboardIcon from '@/assets/icons/icon-clipboard.svg'
+import ClipboardToolsIcon from '@/assets/icons/icon-clipboard-tools.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
-import StarIcon from '@/assets/icons/icon-star.svg'
+import AiAssistantIcon from '@/assets/icons/icon-ai-assistant.svg'
 import HelpIcon from '@/assets/icons/icon-help.svg'
 import LogoIcon from '@/assets/logo/logo-symbol.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
@@ -68,9 +68,9 @@ const NAV_ITEMS = [
   { href: '/home', label: '\uD648', icon: HomeIcon },
   { href: '/lesson', label: '\uC218\uC5C5 \uC785\uB825', icon: EditIcon },
   { href: '/management', label: '\uD559\uC0DD\u00B7\uBC18 \uAD00\uB9AC', icon: UsersIcon },
-  { href: '/template', label: '\uC218\uC5C5 \uD15C\uD50C\uB9BF', icon: ClipboardIcon },
+  { href: '/template', label: '\uC218\uC5C5 \uD15C\uD50C\uB9BF', icon: ClipboardToolsIcon },
   { href: '/alimtalk', label: '\uC54C\uB9BC\uD1A1', icon: AlimtalkIcon },
-  { href: '/ai', label: 'AI \uC870\uAD50', icon: StarIcon },
+  { href: '/ai', label: 'AI \uC870\uAD50', icon: AiAssistantIcon },
   { href: '/help', label: '\uB3C4\uC6C0\uB9D0 \u00B7 \uC18C\uC2DD', icon: HelpIcon },
 ]
 

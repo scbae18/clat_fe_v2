@@ -1,7 +1,6 @@
 import { style } from '@vanilla-extract/css'
 
 import { colors } from '@/styles/tokens/colors'
-import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 
 export const layout = style({
@@ -35,6 +34,203 @@ export const previewSticky = style({
   },
 })
 
+const pretendard = 'Pretendard, sans-serif'
+const tracking = '-0.01em'
+
+export const sectionTitle = style({
+  margin: 0,
+  fontFamily: pretendard,
+  fontSize: '20px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.gray900,
+})
+
+export const fieldLabel = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+    },
+  },
+})
+
+export const bodyType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+    },
+  },
+})
+
+export const captionType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '12px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+    },
+  },
+})
+
+export const searchInput = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      color: colors.gray900,
+    },
+    '&&::placeholder': {
+      color: colors.gray300,
+      fontWeight: 500,
+    },
+  },
+})
+
+export const reserveButton = style({
+  selectors: {
+    '&&': {
+      height: '46px',
+      padding: '0 20px',
+      borderRadius: '8px',
+      boxSizing: 'border-box',
+      fontFamily: pretendard,
+      fontSize: '16px',
+      fontWeight: 700,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      backgroundColor: colors.white,
+      color: colors.gray700,
+      outline: `1px solid ${colors.gray100}`,
+    },
+  },
+})
+
+export const sendButton = style({
+  selectors: {
+    '&&': {
+      height: '46px',
+      padding: '0 30px',
+      borderRadius: '8px',
+      boxSizing: 'border-box',
+      fontFamily: pretendard,
+      fontSize: '16px',
+      fontWeight: 700,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      backgroundColor: colors.primary500,
+      color: colors.white,
+    },
+    '&&:hover:not(:disabled)': {
+      backgroundColor: colors.primary600,
+    },
+    '&&:disabled': {
+      backgroundColor: colors.gray300,
+      color: colors.gray100,
+    },
+  },
+})
+
+export const previewTitleType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '20px',
+      fontWeight: 600,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      color: colors.gray900,
+    },
+  },
+})
+
+export const previewSubtitleType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      color: colors.gray700,
+    },
+  },
+})
+
+export const previewSenderType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      color: colors.gray600,
+    },
+  },
+})
+
+export const previewArriveType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 400,
+      lineHeight: 1.5,
+      letterSpacing: tracking,
+      color: colors.gray900,
+    },
+  },
+})
+
+export const previewMessageType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 400,
+      lineHeight: 1.5,
+      letterSpacing: tracking,
+      color: colors.gray900,
+    },
+  },
+})
+
+export const previewFilledType = style({
+  selectors: {
+    '&&': {
+      fontWeight: 400,
+      color: colors.primary500,
+    },
+  },
+})
+
+export const previewClockType = style({
+  selectors: {
+    '&&': {
+      fontFamily: pretendard,
+      fontSize: '12px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      color: colors.gray600,
+    },
+  },
+})
+
 export const panel = style({
   backgroundColor: colors.gray50,
   borderRadius: '16px',
@@ -43,6 +239,7 @@ export const panel = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
+  fontFamily: pretendard,
   '@media': {
     [media.phone]: {
       padding: '16px',
@@ -103,10 +300,11 @@ export const typeCardActive = style({
 })
 
 export const typeCardTitle = style({
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.gray900,
 })
 
@@ -115,10 +313,11 @@ export const typeCardTitleActive = style({
 })
 
 export const typeCardHint = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.labelSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.gray500,
   wordBreak: 'keep-all',
 })
@@ -130,17 +329,18 @@ export const filterRow = style({
 })
 
 export const filterChip = style({
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   border: 'none',
   borderRadius: '999px',
   padding: '6px 12px',
   cursor: 'pointer',
   display: 'inline-flex',
   alignItems: 'center',
-  gap: '6px',
+  gap: '4px',
 })
 
 export const filterChipActive = style({
@@ -155,9 +355,16 @@ export const filterChipInactive = style({
 })
 
 export const filterChipCount = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.labelSm.fontWeight,
-  opacity: 0.85,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.gray500,
+  selectors: {
+    [`${filterChipActive} &`]: {
+      color: colors.white,
+    },
+  },
 })
 
 export const toolbar = style({
@@ -180,11 +387,11 @@ export const textAction = style({
   backgroundColor: 'transparent',
   padding: 0,
   cursor: 'pointer',
-  fontFamily: 'Pretendard, sans-serif',
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: 500,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.primary500,
   selectors: {
     '&:disabled': {
@@ -199,12 +406,12 @@ export const textActionMuted = style({
   backgroundColor: 'transparent',
   padding: 0,
   cursor: 'pointer',
-  fontFamily: 'Pretendard, sans-serif',
-  fontSize: fontStyles.titleSm.fontSize,
+  fontFamily: pretendard,
+  fontSize: '14px',
   fontWeight: 500,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-  color: colors.gray500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.gray700,
 })
 
 export const studentList = style({
@@ -231,6 +438,7 @@ export const studentRow = style({
   textAlign: 'left',
   cursor: 'pointer',
   boxSizing: 'border-box',
+  fontFamily: pretendard,
   selectors: {
     '&:last-child': {
       borderBottom: 'none',
@@ -259,21 +467,22 @@ export const studentRowDisabled = style({
   },
 })
 
-export const studentRowMuted = style({
-  opacity: 0.45,
-})
-
 export const studentName = style({
   flex: 1,
   minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
-  fontSize: '13px',
-  fontWeight: fontStyles.titleSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.gray900,
+})
+
+export const studentNameMuted = style({
+  color: colors.gray500,
 })
 
 export const checkBox = style({
@@ -310,10 +519,11 @@ export const studentMeta = style({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.labelSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.gray500,
   textAlign: 'right',
 })
@@ -324,10 +534,16 @@ export const emptyList = style({
   textAlign: 'center',
 })
 
+export const channelBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+})
+
 export const channelRow = style({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '8px',
+  gap: '10px',
 })
 
 export const channelCheck = style({
@@ -336,15 +552,18 @@ export const channelCheck = style({
   alignItems: 'center',
   justifyContent: 'center',
   minWidth: 0,
-  padding: '12px 16px',
-  borderRadius: '8px',
+  height: '46px',
+  padding: '8px 12px',
+  borderRadius: '6px',
+  boxSizing: 'border-box',
   backgroundColor: colors.white,
   border: `1px solid ${colors.gray100}`,
   cursor: 'pointer',
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.gray700,
   selectors: {
     '&:hover': {
@@ -354,7 +573,7 @@ export const channelCheck = style({
 })
 
 export const channelCheckActive = style({
-  borderColor: colors.primary200,
+  borderColor: colors.primary300,
   backgroundColor: colors.primary50,
   color: colors.primary500,
 })
@@ -387,6 +606,12 @@ export const bodyTextarea = style({
       border: 'none',
       borderRadius: 0,
       backgroundColor: 'transparent',
+      fontFamily: pretendard,
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: tracking,
+      color: colors.gray900,
     },
     '&&:focus': {
       borderColor: 'transparent',
@@ -398,11 +623,11 @@ export const bodyCount = style({
   margin: 0,
   padding: '0 16px 12px',
   textAlign: 'right',
-  fontFamily: 'Pretendard, sans-serif',
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.labelSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.gray500,
 })
 
@@ -415,13 +640,21 @@ export const bodyCountOver = style([
 
 export const studentMetaOver = style({
   flexShrink: 0,
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.labelSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   color: colors.error500,
   whiteSpace: 'nowrap',
 })
+
+export const studentMetaMissing = style([
+  studentMetaOver,
+  {
+    color: colors.error200,
+  },
+])
 
 export const lengthBody = style({
   display: 'flex',
@@ -453,7 +686,7 @@ export const suggestionWrap = style({
 export const summaryActions = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
+  gap: '12px',
   marginLeft: 'auto',
 })
 
@@ -472,7 +705,11 @@ export const scheduleInput = style({
   border: `1px solid ${colors.gray200}`,
   backgroundColor: colors.white,
   color: colors.gray900,
-  fontSize: fontStyles.bodyMd.fontSize,
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
 })
 
 export const scheduleList = style({
@@ -493,7 +730,11 @@ export const scheduleItem = style({
   borderRadius: '8px',
   backgroundColor: colors.gray50,
   color: colors.gray700,
-  fontSize: fontStyles.bodyMd.fontSize,
+  fontFamily: pretendard,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
 })
 
 export const countBadge = style({
@@ -503,9 +744,10 @@ export const countBadge = style({
   borderRadius: '999px',
   backgroundColor: colors.primary100,
   color: colors.primary500,
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
   whiteSpace: 'nowrap',
 })

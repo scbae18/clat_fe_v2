@@ -159,5 +159,110 @@ export const recipientButtonStyle = style({
       backgroundColor: colors.primary50,
       color: colors.primary300,
     },
+    '&[data-static="true"]': {
+      cursor: 'default',
+    },
+  },
+})
+
+/** 템플릿 문자 설정의 학부모·학생. 높이 24, 모서리 4, 켜지면 파란 테두리. */
+export const compactRecipientStyle = style({
+  selectors: {
+    '&&': {
+      height: '24px',
+      padding: '0 8px',
+      borderRadius: '4px',
+      border: `1px solid ${colors.gray200}`,
+      backgroundColor: colors.white,
+      color: colors.gray500,
+      fontSize: fontStyles.labelSm.fontSize,
+      fontWeight: fontStyles.labelSm.fontWeight,
+    },
+    '&&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
+    },
+    '&&[data-pressed="true"]': {
+      backgroundColor: colors.primary50,
+      borderColor: colors.primary300,
+      color: colors.primary500,
+    },
+    '&&[data-pressed="true"]:hover:not(:disabled)': {
+      backgroundColor: colors.primary50,
+    },
+    '&&:disabled': {
+      borderColor: colors.gray100,
+      backgroundColor: colors.gray50,
+      color: colors.gray200,
+    },
+    '&&[data-pressed="true"]:disabled': {
+      backgroundColor: colors.primary50,
+      borderColor: colors.primary100,
+      color: colors.primary300,
+    },
+  },
+})
+
+export const dialogListStyle = style({
+  selectors: {
+    '&&': {
+      gap: '12px',
+    },
+  },
+})
+
+export const dialogRowStyle = style({
+  selectors: {
+    '&&': {
+      backgroundColor: colors.gray50,
+      border: '1px solid transparent',
+      minHeight: '44px',
+      padding: '10px 12px',
+    },
+  },
+})
+
+export const dialogDraggingStyle = style({
+  selectors: {
+    '&&': {
+      opacity: 1,
+      boxShadow: 'none',
+      borderColor: colors.primary500,
+    },
+  },
+})
+
+export const dialogLabelStyle = style({
+  selectors: {
+    '&&': {
+      fontSize: fontStyles.bodyMd.fontSize,
+      fontWeight: fontStyles.bodyMd.fontWeight,
+      color: colors.gray900,
+    },
+  },
+})
+
+export const dialogRecipientStyle = style({
+  selectors: {
+    '&&': {
+      height: '24px',
+      padding: '0 8px',
+      borderRadius: '6px',
+      border: `1px solid ${colors.gray100}`,
+      backgroundColor: colors.white,
+      color: colors.gray700,
+      fontSize: fontStyles.labelSm.fontSize,
+      fontWeight: '700',
+    },
+    '&&[data-pressed="true"]': {
+      backgroundColor: colors.primary50,
+      borderColor: colors.primary50,
+      color: colors.primary500,
+    },
+    '&&[data-static="true"]:hover': {
+      backgroundColor: colors.white,
+    },
+    '&&[data-pressed="true"][data-static="true"]:hover': {
+      backgroundColor: colors.primary50,
+    },
   },
 })

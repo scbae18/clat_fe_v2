@@ -1,13 +1,44 @@
 import { style } from '@vanilla-extract/css'
+import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { interactiveCardStyleRule } from '@/styles/tokens/card'
 import { truncateRules } from '@/styles/tokens/textOverflow'
 
-export const cardStyle = style({
-  ...interactiveCardStyleRule,
-  display: 'flex',
-  flexDirection: 'column',
+export const cardRecipe = recipe({
+  base: {
+    ...interactiveCardStyleRule,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  variants: {
+    ended: {
+      true: {
+        backgroundColor: colors.gray50,
+        borderColor: colors.gray50,
+        selectors: {
+          '&:hover': { backgroundColor: colors.gray75 },
+        },
+      },
+      false: {},
+    },
+  },
+  defaultVariants: {
+    ended: false,
+  },
+})
+
+export const fadedStyle = style({
+  opacity: 0.24,
+})
+
+export const endedAcademyChipStyle = style({
+  backgroundColor: colors.background,
+  fontWeight: '700',
+})
+
+export const endedBadgeStyle = style({
+  fontWeight: '700',
 })
 
 export const headerStyle = style({

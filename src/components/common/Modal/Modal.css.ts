@@ -56,6 +56,20 @@ export const modalRecipe = recipe({
           },
         },
       },
+      confirm: {
+        width: '400px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '16px',
+        padding: '24px',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            borderRadius: '20px 20px 0 0',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+          },
+        },
+      },
       md: {
         width: '640px',
         maxWidth: 'calc(100vw - 32px)',
@@ -84,10 +98,60 @@ export const modalRecipe = recipe({
           },
         },
       },
+      form: {
+        width: '600px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '24px',
+        padding: '36px',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+            borderRadius: '20px 20px 0 0',
+          },
+        },
+      },
+      panel: {
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '24px',
+        padding: '36px',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+            borderRadius: '20px 20px 0 0',
+          },
+        },
+      },
+      narrow: {
+        width: '496px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '24px',
+        padding: '36px',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+            borderRadius: '20px 20px 0 0',
+          },
+        },
+      },
     },
   },
   defaultVariants: {
     size: 'md',
+  },
+})
+
+export const overflowVisibleStyle = style({
+  selectors: {
+    '&&': {
+      overflow: 'visible',
+    },
   },
 })
 

@@ -7,9 +7,11 @@ import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import SaveIcon from '@/assets/icons/icon-save.svg'
 import TemplateEditorPanels from '../_components/TemplateEditorPanels/TemplateEditorPanels'
 import {
+  editorPageStyle,
   formHeaderStyle,
   formHeaderLeftStyle,
   formBackButtonStyle,
+  saveButtonStyle,
 } from '../template-form.css'
 import useTemplateEditor from '@/hooks/useTemplateEditor'
 
@@ -18,7 +20,7 @@ export default function TemplateNewPage() {
   const editor = useTemplateEditor()
 
   return (
-    <>
+    <div className={editorPageStyle}>
       <div className={formHeaderStyle}>
         <div className={formHeaderLeftStyle}>
           <button className={formBackButtonStyle} onClick={() => router.push('/template')}>
@@ -31,14 +33,15 @@ export default function TemplateNewPage() {
         <Button
           variant="primary"
           size="sm"
-          leftIcon={<SaveIcon width={16} height={16} />}
+          leftIcon={<SaveIcon width={20} height={20} />}
           onClick={editor.handleSave}
           disabled={editor.isSaving}
+          className={saveButtonStyle}
         >
           {editor.isSaving ? '저장 중...' : '저장'}
         </Button>
       </div>
       <TemplateEditorPanels editor={editor} />
-    </>
+    </div>
   )
 }

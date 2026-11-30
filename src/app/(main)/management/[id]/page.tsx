@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useEffect, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import useDisclosure from '@/hooks/useDisclosure'
@@ -14,6 +14,7 @@ import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import PencilIcon from '@/assets/icons/icon-pencil-01.svg'
 import EnrollStudentsModal from '@/components/student/EnrollStudentsModal/EnrollStudentsModal'
 import ConfirmModal from '@/components/common/ConfirmModal'
+import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import { classService, type ClassDetail } from '@/services/class'
 import { useToastStore } from '@/stores/toastStore'
 import type { Student } from '@/types/student'
@@ -42,6 +43,12 @@ interface ClassDraft {
   lessonTime: string
 }
 
+function objectParticle(name: string) {
+  const code = name.charCodeAt(name.length - 1)
+  const hasBatchim = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0
+  return hasBatchim ? '을' : '를'
+}
+
 function draftFromClass(detail: ClassDetail): ClassDraft {
   return {
     name: detail.name,
@@ -49,6 +56,24 @@ function draftFromClass(detail: ClassDetail): ClassDraft {
     dayOfWeek: detail.schedules.map((schedule) => schedule.day_of_week),
     lessonTime: detail.lesson_time ?? '',
   }
+}
+
+function sameDraft(left: ClassDraft, right: ClassDraft) {
+  if (left.name !== right.name || left.academyName !== right.academyName || left.lessonTime !== right.lessonTime) {
+    return false
+  }
+  if (left.dayOfWeek.length !== right.dayOfWeek.length) return false
+  const days = (values: number[]) => [...values].sort((a, b) => a - b)
+  return days(left.dayOfWeek).every((day, index) => day === days(right.dayOfWeek)[index])
+}
+
+function DetailBackButton() {
+  const requestLeave = useRequestLeave()
+  return (
+    <button type="button" onClick={() => requestLeave('back')} className={backButtonStyle}>
+      <ArrowLeftIcon width={24} height={24} />
+    </button>
+  )
 }
 
 export default function ClassDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -68,6 +93,9 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   const [draft, setDraft] = useState<ClassDraft | null>(null)
   const [activeField, setActiveField] = useState<ClassInfoField | null>(null)
   const [removeStudentsOpen, setRemoveStudentsOpen] = useState(false)
+  const [pendingAdds, setPendingAdds] = useState<Student[]>([])
+  const [pendingRemoveIds, setPendingRemoveIds] = useState<number[]>([])
+  const savingRef = useRef(false)
   const {
     items: selectedStudentIds,
     toggle: toggleStudentSelect,
@@ -94,6 +122,8 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
     setActiveField(null)
     setSelectedStudentIds([])
     setRemoveStudentsOpen(false)
+    setPendingAdds([])
+    setPendingRemoveIds([])
   }
 
   const startEdit = () => {
@@ -104,58 +134,78 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
     setEditing(true)
   }
 
-  const handleSave = async () => {
-    if (!draft) return
+  const handleSave = async (): Promise<boolean> => {
+    if (!draft || !classDetail || savingRef.current) return false
     const name = draft.name.trim()
     const academyName = draft.academyName.trim()
     if (!name) {
       addToast({ variant: 'error', message: '반 이름을 입력해 주세요.' })
-      return
+      return false
     }
     if (!academyName) {
       addToast({ variant: 'error', message: '학원명을 입력해 주세요.' })
-      return
+      return false
     }
     if (draft.dayOfWeek.length === 0) {
       addToast({ variant: 'error', message: '수업 요일을 선택해 주세요.' })
-      return
+      return false
     }
+    const infoChanged = !sameDraft(draft, draftFromClass(classDetail))
+    const adds = pendingAdds
+    const removes = pendingRemoveIds
+    savingRef.current = true
     setSaving(true)
     try {
-      const updated = await classService.updateClass(classId, {
-        name,
-        academy_name: academyName,
-        day_of_week: draft.dayOfWeek,
-        lesson_time: draft.lessonTime.trim(),
-      })
-      setClassDetail((prev) => (prev ? { ...prev, ...updated } : prev))
+      if (infoChanged) {
+        await classService.updateClass(classId, {
+          name,
+          academy_name: academyName,
+          day_of_week: draft.dayOfWeek,
+          lesson_time: draft.lessonTime.trim(),
+        })
+      }
+      if (removes.length > 0) {
+        await Promise.all(removes.map((studentId) => classService.removeStudent(classId, studentId)))
+      }
+      if (adds.length > 0) {
+        await classService.addStudents(
+          classId,
+          adds.map((student) => student.id),
+        )
+      }
+      const fresh = await classService.getClass(classId)
+      setClassDetail(fresh)
+      setStudents(sortStudentsByNameKo(fresh.students))
       exitEdit()
-      addToast({ variant: 'success', message: '반 정보가 저장됐어요.' })
+      addToast({ variant: 'success', message: '변경 내용이 저장됐어요.' })
+      return true
     } catch {
-      addToast({ variant: 'error', message: '반 정보 저장에 실패했어요.' })
+      addToast({ variant: 'error', message: '저장에 실패했어요.' })
+      const fresh = await classService.getClass(classId).catch(() => null)
+      if (fresh) {
+        const savedIds = new Set(fresh.students.map((student) => student.id))
+        setClassDetail(fresh)
+        setStudents(sortStudentsByNameKo(fresh.students))
+        setPendingAdds((prev) => prev.filter((student) => !savedIds.has(student.id)))
+        setPendingRemoveIds((prev) => prev.filter((id) => savedIds.has(id)))
+      }
+      return false
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
 
-  const handleRemoveSelected = async () => {
+  const handleRemoveSelected = () => {
     if (selectedStudentIds.length === 0) return
     const removing = new Set(selectedStudentIds)
-    try {
-      await Promise.all([...removing].map((studentId) => classService.removeStudent(classId, studentId)))
-      setStudents((prev) => prev.filter((student) => !removing.has(student.id)))
-      setSelectedStudentIds([])
-      addToast({ variant: 'success', message: `${removing.size}명의 학생이 제거됐어요.` })
-    } catch {
-      addToast({ variant: 'error', message: '학생 제거에 실패했어요.' })
-      const updated = await classService.getClass(classId).catch(() => null)
-      if (updated) {
-        setClassDetail(updated)
-        setStudents(sortStudentsByNameKo(updated.students))
-      }
-    } finally {
-      setRemoveStudentsOpen(false)
-    }
+    setPendingAdds((prev) => prev.filter((student) => !removing.has(student.id)))
+    setPendingRemoveIds((prev) => {
+      const saved = students.filter((student) => removing.has(student.id)).map((student) => student.id)
+      return [...new Set([...prev, ...saved])]
+    })
+    setSelectedStudentIds([])
+    setRemoveStudentsOpen(false)
   }
 
   const handleEndClass = async () => {
@@ -183,18 +233,29 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   if (isLoading || !classDetail) return null
 
   const info = editing && draft ? draft : draftFromClass(classDetail)
-  const selectableStudents = students.filter((student) => !student.locked)
+  const removedIds = new Set(pendingRemoveIds)
+  const visibleStudents = sortStudentsByNameKo([
+    ...students.filter((student) => !removedIds.has(student.id)),
+    ...pendingAdds.filter((student) => !removedIds.has(student.id)),
+  ])
+  const infoDirty = editing && draft != null && !sameDraft(draft, draftFromClass(classDetail))
+  const dirty = infoDirty || pendingAdds.length > 0 || pendingRemoveIds.length > 0
+  const selectableStudents = visibleStudents.filter((student) => !student.locked)
   const allStudentsSelected =
     selectableStudents.length > 0 &&
     selectableStudents.every((student) => selectedStudentIds.includes(student.id))
 
   return (
+    <UnsavedChangesGuard
+      dirty={dirty}
+      onSave={handleSave}
+      title="저장하지 않은 변경이 있어요"
+      description="이 페이지를 나가려면 저장이 필요해요."
+    >
     <div className={pageStyle}>
       <div className={headerRowStyle}>
         <div className={titleGroupStyle}>
-          <button type="button" onClick={() => router.back()} className={backButtonStyle}>
-            <ArrowLeftIcon width={24} height={24} />
-          </button>
+          <DetailBackButton />
           <Text variant="display" as="h1">
             {info.name || classDetail.name}
           </Text>
@@ -205,7 +266,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
               <button type="button" className={cancelButtonStyle} onClick={exitEdit} disabled={saving}>
                 취소하기
               </button>
-              <button type="button" className={saveButtonStyle} onClick={handleSave} disabled={saving}>
+              <button type="button" className={saveButtonStyle} onClick={() => void handleSave()} disabled={saving}>
                 저장하기
               </button>
             </>
@@ -278,7 +339,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
           ) : null}
         </div>
         <StudentTable
-          students={students}
+          students={visibleStudents}
           middleColumns={[]}
           separateSchoolGrade
           selectionMode={editing}
@@ -290,18 +351,19 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         <EnrollStudentsModal
           isOpen={addStudent.isOpen}
           onClose={addStudent.close}
-          currentStudentIds={students.map((student) => student.id)}
-          onConfirm={async (ids) => {
-            try {
-              await classService.addStudents(classId, ids)
-              const updated = await classService.getClass(classId)
-              setStudents(sortStudentsByNameKo(updated.students))
-              setClassDetail(updated)
-              addStudent.close()
-              addToast({ variant: 'success', message: '학생이 추가됐어요.' })
-            } catch {
-              addToast({ variant: 'error', message: '학생 추가에 실패했어요.' })
-            }
+          className={classDetail.name}
+          currentStudentIds={visibleStudents.map((student) => student.id)}
+          onConfirm={(_ids, picked = []) => {
+            const pickedIds = new Set(picked.map((student) => student.id))
+            setPendingRemoveIds((prev) => prev.filter((id) => !pickedIds.has(id)))
+            setPendingAdds((prev) => {
+              const known = new Set([
+                ...students.map((student) => student.id),
+                ...prev.map((student) => student.id),
+              ])
+              return [...prev, ...picked.filter((student) => !known.has(student.id))]
+            })
+            addStudent.close()
           }}
         />
       </section>
@@ -329,9 +391,11 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         isOpen={removeStudentsOpen}
         onClose={() => setRemoveStudentsOpen(false)}
         onConfirm={handleRemoveSelected}
+        size="confirm"
+        buttonSize="form"
         title={`선택한 ${selectedStudentIds.length}명의 학생을 ${classDetail.name}에서 제거할까요?`}
         descriptions={['반에서 제거되지만 학생 정보는 그대로 남아요.']}
-        confirmLabel="제거"
+        confirmLabel="빼기"
         confirmVariant="danger"
       />
 
@@ -339,21 +403,26 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         isOpen={endClass.isOpen}
         onClose={endClass.close}
         onConfirm={handleEndClass}
-        title={`'${classDetail.name}'을 종료할까요?`}
-        descriptions={['종료 후에는 수업 입력이 불가능해요.']}
+        size="confirm"
+        buttonSize="form"
+        title={`${classDetail.name}${objectParticle(classDetail.name)} 종료할까요?`}
+        descriptions={['수업 입력 목록에서 빠지고,', '지금까지의 기록은 그대로 남아요.']}
         confirmLabel="종료"
-        confirmVariant="primary"
+        confirmVariant="danger"
       />
 
       <ConfirmModal
         isOpen={deleteClass.isOpen}
         onClose={deleteClass.close}
         onConfirm={handleDeleteClass}
-        title={`'${classDetail.name}'을 삭제할까요?`}
-        descriptions={['학생 배정이 해제되지만, 수업 기록은 그대로 남아요.']}
+        size="confirm"
+        buttonSize="form"
+        title={`${classDetail.name}${objectParticle(classDetail.name)} 삭제할까요?`}
+        descriptions={['학생 명단과 수업 기록이 모두 지워지고', '되돌릴 수 없어요.']}
         confirmLabel="삭제"
         confirmVariant="danger"
       />
     </div>
+    </UnsavedChangesGuard>
   )
 }

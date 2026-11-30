@@ -23,7 +23,7 @@ export const iconButtonStyle = style({
   border: 'none',
   cursor: 'pointer',
   padding: '4px',
-  color: colors.gray100,
+  color: colors.gray300,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

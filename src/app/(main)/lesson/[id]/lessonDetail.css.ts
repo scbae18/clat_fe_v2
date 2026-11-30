@@ -86,7 +86,7 @@ export const attendanceButtonStyle = style({
 export const headerButtonGroupStyle = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
+  gap: '12px',
   flexWrap: 'wrap',
   '@media': {
     [media.phone]: {
@@ -253,26 +253,32 @@ export const templateChipRecipe = recipe({
 })
 
 export const templateChipButtonStyle = style({
-  display: 'flex',
+  display: 'inline-flex',
   alignItems: 'center',
+  justifyContent: 'space-between',
   gap: '4px',
-  padding: '8px 12px',
+  height: '36px',
+  padding: '8px 16px',
   borderRadius: '8px',
-  border: 'none',
-  backgroundColor: colors.gray50,
+  border: `1px solid ${colors.gray100}`,
+  backgroundColor: colors.white,
   color: colors.gray500,
+  fontFamily: 'Pretendard, sans-serif',
   fontSize: fontStyles.titleSm.fontSize,
   fontWeight: fontStyles.titleSm.fontWeight,
   cursor: 'pointer',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
+  flexShrink: 0,
   selectors: {
     '&:hover': {
-      backgroundColor: colors.gray75,
+      backgroundColor: colors.gray50,
     },
   },
   '@media': {
     [media.phone]: {
+      gridColumn: '1 / -1',
+      width: '100%',
       maxWidth: '100%',
       minHeight: '36px',
     },

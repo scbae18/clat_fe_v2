@@ -21,7 +21,11 @@ import {
   tabContainerStyle,
   tabGroupStyle,
   tabMetaStyle,
-  tabActionsStyle,
+  filterRowStyle,
+  addClassButtonStyle,
+  studentToolbarActionsStyle,
+  excelAddButtonStyle,
+  studentAddButtonStyle,
   gridStyle,
 } from './management.css'
 import ClassFormModal from './_components/ClassFormModal/ClassFormModal'
@@ -58,6 +62,17 @@ const FILTER_OPTIONS = [
 ]
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토']
+
+function formatClassDate(iso: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul',
+    year: '2-digit',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(iso))
+  const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? ''
+  return `${pick('year')}.${pick('month')}.${pick('day')}`
+}
 
 function ManagementContent() {
   const router = useRouter()
@@ -197,38 +212,25 @@ function ManagementContent() {
             {studentLimit - studentCount <= 3 && studentLimit - studentCount > 0 ? ' · 곧 한도예요' : ''}
           </Text>
         ) : null}
-        {tab === 'students' && (
-          <div className={tabActionsStyle}>
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<UploadIcon width={20} height={20} />}
-              onClick={bulkUpload.open}
-              data-tour="students-bulk"
-            >
-              일괄 등록
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon={<PlusIcon width={20} height={20} />}
-              onClick={() => (atStudentLimit ? setLimitOpen(true) : addStudent.open())}
-              data-tour="students-register"
-            >
-              학생 등록
-            </Button>
-          </div>
-        )}
       </div>
       {tab === 'class' && (
         <>
-          <div style={{ marginBottom: '20px' }}>
+          <div className={filterRowStyle}>
             <Dropdown
               options={FILTER_OPTIONS}
               value={filter}
               onChange={setFilter}
               placeholder="전체"
             />
+            <Button
+              variant="primary"
+              size="sm"
+              className={addClassButtonStyle}
+              leftIcon={<PlusIcon width={20} height={20} />}
+              onClick={addClass.open}
+            >
+              반 추가
+            </Button>
           </div>
           <div className={gridStyle}>
             {classes.map((cls) => (
@@ -240,6 +242,8 @@ function ManagementContent() {
                 schedule={formatSchedule(cls.schedules)}
                 studentCount={cls.student_count}
                 isEnded={!!cls.ended_at}
+                startDate={cls.created_at ? formatClassDate(cls.created_at) : undefined}
+                endDate={cls.ended_at ? formatClassDate(cls.ended_at) : undefined}
               />
             ))}
             <AddCard
@@ -258,6 +262,9 @@ function ManagementContent() {
                     academy_name: data.academyName,
                     name: data.name,
                     day_of_week: data.dayOfWeek,
+                    ...(data.defaultTemplateId != null
+                      ? { default_template_id: data.defaultTemplateId }
+                      : {}),
                   })
                   const res = await classService.getClasses(
                     filter === 'all' ? undefined : { status: filter as 'active' | 'ended' }
@@ -355,6 +362,30 @@ function ManagementContent() {
             onCancelSelection={exitStudentSelectionMode}
             onSelectAll={handleToggleSelectAllStudents}
             onConfirmDelete={() => setBulkDeletePending(true)}
+            trailing={
+              <div className={studentToolbarActionsStyle}>
+                <Button
+                  variant="outlined"
+                  size="sm"
+                  className={excelAddButtonStyle}
+                  leftIcon={<UploadIcon width={16} height={16} />}
+                  onClick={bulkUpload.open}
+                  data-tour="students-bulk"
+                >
+                  엑셀로 추가
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className={studentAddButtonStyle}
+                  leftIcon={<PlusIcon width={16} height={16} />}
+                  onClick={() => (atStudentLimit ? setLimitOpen(true) : addStudent.open())}
+                  data-tour="students-register"
+                >
+                  학생 추가
+                </Button>
+              </div>
+            }
           />
           {filteredStudents.length === 0 ? (
             <div className={emptyStateStyle} role="status">

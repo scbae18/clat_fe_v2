@@ -35,6 +35,12 @@ import {
   itemTypeBadgeStyle,
   recipientGroupStyle,
   recipientButtonStyle,
+  compactRecipientStyle,
+  dialogListStyle,
+  dialogRowStyle,
+  dialogDraggingStyle,
+  dialogLabelStyle,
+  dialogRecipientStyle,
 } from './MessageSettings.css'
 
 const ITEM_TYPE_LABELS: Record<string, string> = {
@@ -57,6 +63,9 @@ interface MessageSettingsProps {
   toggleDisabled?: boolean
   /** 템플릿 설정: 유형 뱃지 없이 한 줄로 표시 */
   density?: 'default' | 'compact'
+  /** 수업 문자 순서 모달. 포함 여부는 보여주고 순만 바꾼다 */
+  surface?: 'section' | 'dialog'
+  hideHeader?: boolean
 }
 
 interface SortableRowProps {
@@ -65,6 +74,8 @@ interface SortableRowProps {
   onRecipientToggle?: (id: string, channel: RecipientChannel) => void
   toggleDisabled?: boolean
   compact?: boolean
+  dialog?: boolean
+  orderOnly?: boolean
 }
 
 function DragHandle() {
@@ -91,12 +102,18 @@ function RecipientToggleButton({
   ariaLabel,
   pressed,
   disabled,
+  staticControl,
+  dialog,
+  compact,
   onChange,
 }: {
   label: string
   ariaLabel: string
   pressed: boolean
   disabled?: boolean
+  staticControl?: boolean
+  dialog?: boolean
+  compact?: boolean
   onChange: () => void
 }) {
   return (
@@ -106,15 +123,24 @@ function RecipientToggleButton({
       aria-label={ariaLabel}
       disabled={disabled}
       data-pressed={pressed}
-      className={recipientButtonStyle}
-      onClick={disabled ? undefined : onChange}
+      data-static={staticControl ? 'true' : undefined}
+      className={`${recipientButtonStyle}${dialog ? ` ${dialogRecipientStyle}` : compact ? ` ${compactRecipientStyle}` : ''}`}
+      onClick={disabled || staticControl ? undefined : onChange}
     >
       {label}
     </button>
   )
 }
 
-function SortableRow({ item, onToggle, onRecipientToggle, toggleDisabled, compact }: SortableRowProps) {
+function SortableRow({
+  item,
+  onToggle,
+  onRecipientToggle,
+  toggleDisabled,
+  compact,
+  dialog,
+  orderOnly,
+}: SortableRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
   })
@@ -127,12 +153,13 @@ function SortableRow({ item, onToggle, onRecipientToggle, toggleDisabled, compac
   const recipientDisabled = toggleDisabled || !item.isInMessage
   const attendanceLocked = item.itemType === 'attendance'
   const showRecipients = compact || !attendanceLocked
+  const freezeControls = orderOnly === true
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`${rowStyle}${compact ? ` ${compactRowStyle}` : ''}${isDragging ? ` ${rowDraggingStyle}` : ''}`}
+      className={`${rowStyle}${compact ? ` ${compactRowStyle}` : ''}${dialog ? ` ${dialogRowStyle}` : ''}${isDragging ? ` ${rowDraggingStyle}` : ''}${isDragging && dialog ? ` ${dialogDraggingStyle}` : ''}`}
     >
       <span {...attributes} {...listeners}>
         <DragHandle />
@@ -148,7 +175,9 @@ function SortableRow({ item, onToggle, onRecipientToggle, toggleDisabled, compac
           variant={item.category === 'common' ? 'active' : 'default'}
         />
       )}
-      <span className={rowLabelStyle}>{item.label.replace(' *', '')}</span>
+      <span className={`${rowLabelStyle}${dialog ? ` ${dialogLabelStyle}` : ''}`}>
+        {item.label.replace(' *', '')}
+      </span>
       {compact ? null : (
         <span className={itemTypeBadgeStyle}>{ITEM_TYPE_LABELS[item.itemType] ?? ''}</span>
       )}
@@ -158,22 +187,35 @@ function SortableRow({ item, onToggle, onRecipientToggle, toggleDisabled, compac
             label={compact ? '학부모' : '학부모에게 전송'}
             ariaLabel="학부모에게 전송"
             pressed={item.sendToParent}
-            disabled={recipientDisabled || attendanceLocked}
-            onChange={() => onRecipientToggle?.(item.id, 'parent')}
+            disabled={freezeControls ? false : recipientDisabled || attendanceLocked}
+            staticControl={freezeControls}
+            dialog={dialog}
+            compact={compact}
+            onChange={() => {
+              if (freezeControls) return
+              onRecipientToggle?.(item.id, 'parent')
+            }}
           />
           <RecipientToggleButton
             label={compact ? '학생' : '학생에게 전송'}
             ariaLabel="학생에게 전송"
             pressed={item.sendToStudent}
-            disabled={recipientDisabled || attendanceLocked}
-            onChange={() => onRecipientToggle?.(item.id, 'student')}
+            disabled={freezeControls ? false : recipientDisabled || attendanceLocked}
+            staticControl={freezeControls}
+            dialog={dialog}
+            compact={compact}
+            onChange={() => {
+              if (freezeControls) return
+              onRecipientToggle?.(item.id, 'student')
+            }}
           />
         </div>
       ) : null}
       <Toggle
         checked={item.isInMessage}
         onChange={() => onToggle(item.id)}
-        disabled={toggleDisabled || item.itemType === 'attendance' || item.locked}
+        disabled={freezeControls ? false : toggleDisabled || item.itemType === 'attendance' || item.locked}
+        readOnly={freezeControls}
       />
     </div>
   )
@@ -187,8 +229,12 @@ export default function MessageSettings({
   onRecipientToggle,
   toggleDisabled,
   density = 'default',
+  surface = 'section',
+  hideHeader = false,
 }: MessageSettingsProps) {
   const compact = density === 'compact'
+  const dialog = surface === 'dialog'
+  const orderOnly = dialog
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   )
@@ -205,17 +251,19 @@ export default function MessageSettings({
 
   return (
     <div>
-      <div className={compact ? compactHeaderStyle : sectionHeaderStyle}>
-        <Text variant="headingMd">문자 설정</Text>
-        <Text variant="bodyMd" color="gray500">
-          {compact
-            ? '알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요'
-            : '순서를 바꾸거나 항목을 켜고 끌 수 있어요'}
-        </Text>
-      </div>
+      {hideHeader ? null : (
+        <div className={compact ? compactHeaderStyle : sectionHeaderStyle}>
+          <Text variant="headingMd">문자 설정</Text>
+          <Text variant="bodyMd" color="gray500">
+            {compact
+              ? '알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요'
+              : '순서를 바꾸거나 항목을 켜고 끌 수 있어요'}
+          </Text>
+        </div>
+      )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={activeOrder} strategy={verticalListSortingStrategy}>
-          <div className={rowListStyle}>
+          <div className={`${rowListStyle}${dialog ? ` ${dialogListStyle}` : ''}`}>
             {activeOrder.map((id) => {
               const item = allItemsMap.get(id)
               if (!item) return null
@@ -227,6 +275,8 @@ export default function MessageSettings({
                   onRecipientToggle={onRecipientToggle}
                   toggleDisabled={toggleDisabled}
                   compact={compact}
+                  dialog={dialog}
+                  orderOnly={orderOnly}
                 />
               )
             })}

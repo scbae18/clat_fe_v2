@@ -25,6 +25,9 @@ export const trackStyle = style({
       backgroundColor: colors.gray200,
       cursor: 'not-allowed',
     },
+    '&[data-readonly="true"]': {
+      cursor: 'default',
+    },
   },
 })
 

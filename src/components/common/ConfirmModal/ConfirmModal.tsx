@@ -7,29 +7,36 @@ interface ConfirmModalProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: () => void
+  /** 왼쪽 버튼. 없으면 닫기와 같다. */
+  onCancel?: () => void
   title: string
   descriptions?: string[]
   confirmLabel?: string
   cancelLabel?: string
   confirmVariant?: 'primary' | 'danger' | 'deleteClass' | 'endClass'
+  buttonSize?: 'md' | 'form'
   confirmTour?: string
   tour?: string
+  size?: 'sm' | 'confirm'
 }
 
 export default function ConfirmModal({
   isOpen,
   onClose,
   onConfirm,
+  onCancel,
   title,
   descriptions,
   confirmLabel = '확인',
   cancelLabel = '취소',
   confirmVariant = 'primary',
+  buttonSize = 'md',
   confirmTour,
   tour,
+  size = 'sm',
 }: ConfirmModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="sm" tour={tour}>
+    <Modal isOpen={isOpen} onClose={onClose} size={size} tour={tour}>
       <div className={contentStyle}>
         <Text variant="headingMd" as="h2" className={titleStyle}>
           {title}
@@ -42,10 +49,10 @@ export default function ConfirmModal({
           ))}
       </div>
       <div className={actionsStyle}>
-        <Button variant="ghost" size="md" fullWidth onClick={onClose}>
+        <Button variant="ghost" size={buttonSize} fullWidth onClick={onCancel ?? onClose}>
           {cancelLabel}
         </Button>
-        <Button variant={confirmVariant} size="md" fullWidth onClick={onConfirm} data-tour={confirmTour}>
+        <Button variant={confirmVariant} size={buttonSize} fullWidth onClick={onConfirm} data-tour={confirmTour}>
           {confirmLabel}
         </Button>
       </div>

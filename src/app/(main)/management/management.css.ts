@@ -1,37 +1,46 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
-import { fontStyles } from '@/styles/tokens/typography'
 import { cardGridResponsive } from '@/styles/tokens/grid'
 import { media } from '@/styles/tokens/breakpoints'
 
 const tabBase = {
+  display: 'inline-flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '8px',
   background: 'none',
   border: 'none',
   cursor: 'pointer',
-  fontSize: fontStyles.headingLg.fontSize,
-  fontWeight: fontStyles.headingLg.fontWeight,
-  letterSpacing: '-0.03em',
+  fontSize: '20px',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
   padding: 0,
   whiteSpace: 'nowrap',
   flexShrink: 0,
   '@media': {
     [media.phone]: {
-      fontSize: fontStyles.titleMd.fontSize,
       minHeight: '44px',
-      display: 'inline-flex',
-      alignItems: 'center',
+      justifyContent: 'flex-end',
     },
   },
 } as const
 
+const tabUnderline = {
+  content: '""',
+  display: 'block',
+  height: '2px',
+  width: '100%',
+  marginBottom: '-1px',
+} as const
+
 export const tabContainerStyle = style({
   display: 'flex',
-  alignItems: 'flex-start',
+  alignItems: 'flex-end',
   flexWrap: 'wrap',
   gap: '12px 32px',
   marginTop: '60px',
   marginBottom: '24px',
+  borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
       marginTop: '16px',
@@ -43,35 +52,78 @@ export const tabContainerStyle = style({
 
 export const tabGroupStyle = style({
   display: 'flex',
-  alignItems: 'center',
-  gap: '32px',
+  alignItems: 'flex-end',
+  gap: '28px',
   flexShrink: 0,
+})
+
+export const filterRowStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+  marginBottom: '20px',
+})
+
+export const addClassButtonStyle = style({
+  borderRadius: '6px',
+  color: colors.white,
+})
+
+export const studentToolbarActionsStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  flexShrink: 0,
+})
+
+export const excelAddButtonStyle = style({
+  selectors: {
+    '&&': {
+      width: '112px',
+      height: '36px',
+      padding: 0,
+      borderRadius: '8px',
+    },
+  },
+})
+
+export const studentAddButtonStyle = style({
+  selectors: {
+    '&&': {
+      width: '100px',
+      height: '36px',
+      padding: 0,
+      borderRadius: '8px',
+      color: colors.white,
+    },
+  },
 })
 
 export const tabMetaStyle = style({
   alignSelf: 'center',
 })
 
-export const tabActionsStyle = style({
-  marginLeft: 'auto',
-  alignSelf: 'center',
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '8px',
-  '@media': {
-    [media.phone]: {
-      marginLeft: 0,
-      width: '100%',
+export const tabStyle = style([tabBase, {
+  color: colors.gray500,
+  fontWeight: '500',
+  selectors: {
+    '&::after': {
+      ...tabUnderline,
+      backgroundColor: 'transparent',
     },
   },
-})
-
-export const tabStyle = style([tabBase, {
-  color: colors.gray300,
 }])
 
 export const tabActiveStyle = style([tabBase, {
-  color: colors.gray900,
+  color: colors.primary500,
+  fontWeight: '700',
+  selectors: {
+    '&::after': {
+      ...tabUnderline,
+      backgroundColor: colors.primary500,
+    },
+  },
 }])
 
 export const gridStyle = style({

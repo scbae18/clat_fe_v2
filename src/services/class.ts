@@ -13,6 +13,8 @@ export interface Class {
   schedules: ClassSchedule[]
   student_count: number
   ended_at: string | null
+  created_at?: string
+  default_template_id?: number | null
 }
 
 export interface ClassDetail extends Class {
@@ -30,6 +32,7 @@ export interface CreateClassDto {
   academy_name: string
   name: string
   day_of_week: number[]
+  default_template_id?: number
 }
 
 export interface UpdateClassDto {

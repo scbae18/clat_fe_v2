@@ -265,17 +265,12 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
           <Text variant="display" as="h1" className={headerTitleStyle}>
             {format(new Date(lesson.lesson_date), 'M월 d일(E)', { locale: ko })} {lesson.class_name}
           </Text>
-          <Button
-            variant="ghost"
-            size="sm"
-            rightIcon={<ChevronDownIcon width={20} height={20} />}
-            onClick={templateModal.open}
-            className={templateChipButtonStyle}
-          >
-            {lesson.template_name}
-          </Button>
         </div>
         <div className={headerButtonGroupStyle}>
+          <button type="button" onClick={templateModal.open} className={templateChipButtonStyle}>
+            {lesson.template_name}
+            <ChevronDownIcon width={16} height={16} />
+          </button>
           {hasAttendanceItem && (
             <Button
               variant={attendanceButtonVariant}
@@ -429,6 +424,7 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         descriptions={['템플릿을 변경하면 입력한 내용이 모두 사라져요.']}
         confirmLabel="변경"
         confirmVariant="danger"
+        buttonSize="form"
       />
 
       <AlimtalkSendModal

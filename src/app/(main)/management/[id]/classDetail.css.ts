@@ -26,7 +26,7 @@ export const titleGroupStyle = style({
 export const headerActionsStyle = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '14px',
+  gap: '17px',
   marginLeft: 'auto',
 })
 
@@ -51,20 +51,22 @@ const headerButtonBase = {
 
 export const editButtonStyle = style({
   ...headerButtonBase,
-  width: '90px',
+  width: '73px',
+  height: '36px',
   gap: '4px',
-  backgroundColor: colors.gray50,
+  backgroundColor: colors.primary50,
   color: colors.primary500,
   selectors: {
-    '&:hover': { backgroundColor: colors.gray75 },
+    '&:hover': { backgroundColor: colors.primary100 },
   },
 })
 
 export const cancelButtonStyle = style({
   ...headerButtonBase,
   width: '90px',
+  height: '35px',
   backgroundColor: colors.gray50,
-  color: colors.gray600,
+  color: colors.gray700,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.gray75 },
     '&:disabled': { cursor: 'not-allowed', color: colors.gray300 },
@@ -73,7 +75,8 @@ export const cancelButtonStyle = style({
 
 export const saveButtonStyle = style({
   ...headerButtonBase,
-  width: '121px',
+  width: '90px',
+  height: '35px',
   backgroundColor: colors.primary500,
   color: colors.white,
   selectors: {

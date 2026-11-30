@@ -2,9 +2,14 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
 
+export const editorPageStyle = style({
+  width: '100%',
+  maxWidth: '1200px',
+})
+
 export const pageStyle = style({
   display: 'flex',
-  gap: '20px',
+  gap: '24px',
   '@media': {
     [media.phone]: {
       flexDirection: 'column',
@@ -26,6 +31,14 @@ export const leftSectionStyle = style({
   },
 })
 
+export const previewCardStyle = style({
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.gray75}`,
+  borderRadius: '16px',
+  padding: '28px',
+  minWidth: 0,
+})
+
 export const rightSectionStyle = style({
   flex: 7,
   display: 'flex',
@@ -43,7 +56,7 @@ export const rightSectionStyle = style({
 export const sectionBoxStyle = style({
   backgroundColor: colors.gray50,
   borderRadius: '16px',
-  padding: '32px',
+  padding: '28px',
   minWidth: 0,
   '@media': {
     [media.phone]: {
@@ -84,6 +97,17 @@ export const formHeaderLeftStyle = style({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
+})
+
+export const saveButtonStyle = style({
+  selectors: {
+    '&&': {
+      height: '36px',
+      borderRadius: '6px',
+      padding: '8px 12px',
+      color: colors.white,
+    },
+  },
 })
 
 export const formBackButtonStyle = style({

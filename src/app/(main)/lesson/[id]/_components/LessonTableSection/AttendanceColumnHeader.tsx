@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import CheckIcon from '@/assets/icons/icon-check.svg'
 import CloseIcon from '@/assets/icons/icon-close.svg'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import useDisclosure from '@/hooks/useDisclosure'
@@ -17,12 +16,12 @@ import {
   attendanceExtraRowStyle,
   attendanceThInnerStyle,
   attendanceThStyle,
-  checkboxLabelActiveStyle,
-  checkboxLabelStyle,
+  attendanceHeaderTopStyle,
+  colHeaderNameStyle,
   colHeaderTitleBlockStyle,
+  miniActionRecipe,
   partialChipRecipe,
   partialTooltipStyle,
-  thInnerStyle,
 } from './LessonTable.css'
 
 const ADD_TIP = '이외의 다른 출결 내용을 추가합니다.'
@@ -103,9 +102,9 @@ export function AttendanceColumnHeader({
     <>
     <th className={attendanceThStyle}>
       <div className={attendanceThInnerStyle}>
-        <div className={thInnerStyle}>
+        <div className={attendanceHeaderTopStyle}>
           <div className={colHeaderTitleBlockStyle}>
-            출결
+            <span className={colHeaderNameStyle}>출결</span>
             {canAdd ? (
               <button
                 ref={addButtonRef}
@@ -132,13 +131,14 @@ export function AttendanceColumnHeader({
             ) : null}
           </div>
           {showAllAttend ? (
-            <div
-              className={`${checkboxLabelStyle}${allAttend ? ` ${checkboxLabelActiveStyle}` : ''}`}
+            <button
+              type="button"
+              className={miniActionRecipe({ on: allAttend })}
+              aria-pressed={allAttend}
               onClick={onToggleAllAttend}
             >
-              <CheckIcon width={14} height={14} />
               전체 출석
-            </div>
+            </button>
           ) : null}
         </div>
         {extraOptions.length > 0 || isAdding ? (

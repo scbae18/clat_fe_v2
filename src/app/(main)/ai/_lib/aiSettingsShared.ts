@@ -15,7 +15,7 @@ export const TONE_PRESETS: TonePresetMeta[] = [
     label: '따뜻하고 친근하게',
     helper: '잘한 점을 중심으로, 과제나 보완점도 부드럽게 녹여 전달해요.',
     example:
-      '오늘도 열심히 해주었어요 😊 극한 개념을 잘 잡아가고 있어서 보기 좋았어요! 이번 주 과제도 빠짐없이 풀어오면 다음 시간에 훨씬 수월할 거예요.',
+      '오늘도 열심히 해주었어요! 극한 개념을 잘 잡아가고 있어서 보기 좋았어요. 이번 주 과제도 빠짐없이 풀어오면 다음 시간에 훨씬 수월할 거예요.',
   },
   {
     value: 'ANALYTICAL',
@@ -54,7 +54,7 @@ export const FEEDBACK_LENGTHS: LengthMeta[] = [
 
 export const INCLUDE_FIELDS: Array<{ key: keyof AiSettings; label: string }> = [
   { key: 'include_improvement', label: '보완할 점' },
-  { key: 'include_homework', label: '과제·수업 메모' },
+  { key: 'include_homework', label: '과제 · 수업 메모' },
   { key: 'include_attendance', label: '출결' },
   { key: 'include_score', label: '점수' },
   { key: 'include_praise', label: '칭찬 포인트' },

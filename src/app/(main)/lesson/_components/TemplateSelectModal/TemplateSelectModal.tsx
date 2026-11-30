@@ -187,17 +187,17 @@ export default function TemplateSelectModal({
 
         <div className={actionsStyle}>
           {templates.length === 0 && !currentTemplateId ? (
-            <Button variant="primary" size="md" fullWidth onClick={() => router.push('/template/new')}>
+            <Button variant="primary" size="form" fullWidth onClick={() => router.push('/template/new')}>
               템플릿 만들러 가기
             </Button>
           ) : (
             <>
-              <Button variant="ghost" size="md" fullWidth onClick={handleClose}>
+              <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
                 취소
               </Button>
               <Button
                 variant="primary"
-                size="md"
+                size="form"
                 fullWidth
                 onClick={handleConfirm}
                 disabled={!selectedId || isLoading}

@@ -12,14 +12,14 @@ export const page = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '38px',
-  margin: '-48px',
-  padding: '80px 48px 48px',
-  minHeight: '100dvh',
+  maxWidth: '1200px',
+  minHeight: 'calc(100dvh - 96px)',
   backgroundColor: pageBg,
   '@media': {
     [media.phone]: {
       margin: '-16px -16px 0',
       padding: '8px 0 0',
+      maxWidth: 'none',
       minHeight: 'auto',
     },
   },

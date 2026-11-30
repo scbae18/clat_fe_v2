@@ -20,6 +20,7 @@ export const colors = {
   gray500: '#9492A9',
   gray600: '#757693',
   gray700: '#5B5C72',
+  gray800: '#454757',
   gray900: '#363744',
 
   success50: '#EDFCF5',

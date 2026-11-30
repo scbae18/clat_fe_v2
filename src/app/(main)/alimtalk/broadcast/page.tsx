@@ -18,6 +18,7 @@ import { isAxiosError } from '@/lib/api/http'
 import { hangulIncludes } from '@/lib/hangulSearch'
 import { queryKeys } from '@/lib/queryKeys'
 import { useUserStore } from '@/stores/userStore'
+import { billingService } from '@/services/billing'
 import { classService, type Class } from '@/services/class'
 import { studentService } from '@/services/student'
 import type { Student } from '@/types/student'
@@ -199,6 +200,12 @@ export default function AlimtalkBroadcastPage() {
   const schedulesQuery = useQuery({
     queryKey: queryKeys.alimtalk.broadcastSchedules,
     queryFn: () => alimtalkService.listBroadcastSchedules(),
+  })
+  const billingQuery = useQuery({
+    queryKey: ['billing', 'me'],
+    queryFn: () => billingService.me(),
+    refetchOnWindowFocus: false,
+    retry: false,
   })
   const schedules = schedulesQuery.data ?? []
   const cancelTarget = schedules.find((row) => row.id === cancelId) ?? null
@@ -394,6 +401,15 @@ export default function AlimtalkBroadcastPage() {
     sendToParent,
     sendToStudent,
   )
+  const remainingMessages = billingQuery.data?.enforced
+    ? billingQuery.data.messages.remaining
+    : undefined
+  const deductionLabel =
+    remainingMessages === undefined
+      ? `선택 ${selectedIds.size}명 · 예상 발송 ${expectedCount}건`
+      : `${selectedIds.size}명 · ${expectedCount}통 차감 (남은 ${
+          remainingMessages == null ? '제한 없음' : `${remainingMessages.toLocaleString('ko-KR')}통`
+        })`
 
   const previewStudent =
     students.find(
@@ -531,11 +547,36 @@ export default function AlimtalkBroadcastPage() {
           data-tour="alimtalk-broadcast-recipients"
         >
           <div className={styles.sectionHeader}>
-            <h2 className={baseStyles.settingsTitle}>수신자 선택</h2>
+            <h2 className={styles.sectionTitle}>수신자 선택</h2>
             <span className={styles.countBadge}>{selectedIds.size}명 선택</span>
           </div>
 
+          <div className={styles.channelBlock}>
+            <Text as="p" variant="bodyMd" color="gray700" className={styles.fieldLabel}>
+              누구에게 보낼까요?
+            </Text>
+            <div className={styles.channelRow} role="group" aria-label="수신 대상">
+              <button
+                type="button"
+                className={`${styles.channelCheck}${sendToParent ? ` ${styles.channelCheckActive}` : ''}`}
+                aria-pressed={sendToParent}
+                onClick={() => setSendToParent((v) => !v)}
+              >
+                학부모에게 보내기
+              </button>
+              <button
+                type="button"
+                className={`${styles.channelCheck}${sendToStudent ? ` ${styles.channelCheckActive}` : ''}`}
+                aria-pressed={sendToStudent}
+                onClick={() => setSendToStudent((v) => !v)}
+              >
+                학생에게 보내기
+              </button>
+            </div>
+          </div>
+
           <Input
+            className={styles.searchInput}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="학생 이름 · 반 이름 검색"
@@ -584,7 +625,7 @@ export default function AlimtalkBroadcastPage() {
                 선택 모두 해제
               </button>
             </div>
-            <Text as="span" variant="labelSm" color="gray500">
+            <Text as="span" variant="labelSm" color="gray500" className={styles.captionType}>
               표시 {filteredStudents.length}명 · 선택 가능 {selectableFiltered.length}명
             </Text>
           </div>
@@ -592,7 +633,7 @@ export default function AlimtalkBroadcastPage() {
           <div className={styles.studentList}>
             {filteredStudents.length === 0 ? (
               <div className={styles.emptyList}>
-                <Text as="p" variant="bodyMd" color="gray500">
+                <Text as="p" variant="bodyMd" color="gray500" className={styles.bodyType}>
                   조건에 맞는 학생이 없어요.
                 </Text>
               </div>
@@ -607,7 +648,7 @@ export default function AlimtalkBroadcastPage() {
                   <button
                     key={s.id}
                     type="button"
-                    className={`${styles.studentRow}${checked ? ` ${styles.studentRowSelected}` : ''}${ok ? '' : ` ${styles.studentRowDisabled}`}${missingPhone ? ` ${styles.studentRowMuted}` : ''}`}
+                    className={`${styles.studentRow}${checked ? ` ${styles.studentRowSelected}` : ''}${ok ? '' : ` ${styles.studentRowDisabled}`}`}
                     aria-pressed={checked}
                     disabled={!ok}
                     onClick={() => toggleStudent(s)}
@@ -619,10 +660,12 @@ export default function AlimtalkBroadcastPage() {
                     ) : (
                       <span className={styles.checkBox} aria-hidden />
                     )}
-                    <span className={styles.studentName}>{s.name}</span>
+                    <span className={`${styles.studentName}${ok ? '' : ` ${styles.studentNameMuted}`}`}>
+                      {s.name}
+                    </span>
                     <span className={styles.studentMetaGroup}>
                       {!ok ? (
-                        <span className={styles.studentMetaOver}>
+                        <span className={missingPhone ? styles.studentMetaMissing : styles.studentMetaOver}>
                           {disableReason(s, sendToParent, sendToStudent)}
                         </span>
                       ) : null}
@@ -646,10 +689,10 @@ export default function AlimtalkBroadcastPage() {
           aria-label="공지 작성"
           data-tour="alimtalk-broadcast-compose"
         >
-            <h2 className={baseStyles.settingsTitle}>공지 작성</h2>
+            <h2 className={styles.sectionTitle}>공지 작성</h2>
 
             <div className={styles.sectionBlock}>
-              <Text as="h3" variant="titleSm" color="gray700">
+              <Text as="h3" variant="titleSm" color="gray700" className={styles.fieldLabel}>
                 공지 종류
               </Text>
               <div className={styles.typeGrid} role="radiogroup" aria-label="공지 종류">
@@ -676,32 +719,8 @@ export default function AlimtalkBroadcastPage() {
               </div>
             </div>
 
-            <div className={styles.sectionBlock}>
-              <Text as="h3" variant="titleSm" color="gray700">
-                수신 대상
-              </Text>
-              <div className={styles.channelRow} role="group" aria-label="수신 대상">
-                <button
-                  type="button"
-                  className={`${styles.channelCheck}${sendToParent ? ` ${styles.channelCheckActive}` : ''}`}
-                  aria-pressed={sendToParent}
-                  onClick={() => setSendToParent((v) => !v)}
-                >
-                  학부모에게 보내기
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.channelCheck}${sendToStudent ? ` ${styles.channelCheckActive}` : ''}`}
-                  aria-pressed={sendToStudent}
-                  onClick={() => setSendToStudent((v) => !v)}
-                >
-                  학생에게 보내기
-                </button>
-              </div>
-            </div>
-
             <div className={styles.bodyField}>
-              <Text as="label" variant="titleSm" color="gray700">
+              <Text as="label" variant="titleSm" color="gray700" className={styles.fieldLabel}>
                 안내사항
               </Text>
               <div className={styles.suggestionWrap} ref={suggestionAnchorRef}>
@@ -735,21 +754,23 @@ export default function AlimtalkBroadcastPage() {
             </div>
 
             <div className={styles.summaryBar}>
-              <Text as="p" variant="bodyMd" color="gray700">
-                선택 {selectedIds.size}명 · 예상 발송 {expectedCount}건
+              <Text as="p" variant="bodyMd" color="gray700" className={styles.bodyType}>
+                {deductionLabel}
               </Text>
               <div className={styles.summaryActions}>
                 <Button
+                  className={styles.reserveButton}
                   variant="outlined"
-                  size="md"
+                  size="form"
                   onClick={() => setPickingTime((open) => !open)}
                   disabled={sending || scheduling}
                 >
                   {pickingTime ? '예약 닫기' : '예약'}
                 </Button>
                 <Button
+                  className={styles.sendButton}
                   variant="primary"
-                  size="md"
+                  size="form"
                   onClick={() => void handleSend()}
                   disabled={sending || scheduling}
                 >
@@ -757,14 +778,14 @@ export default function AlimtalkBroadcastPage() {
                     ? `보내는 중 ${sendProgress.sent}/${sendProgress.total}`
                     : sending
                       ? '발송 중…'
-                      : '발송하기'}
+                      : '보내기'}
                 </Button>
               </div>
             </div>
             <QuotaNotice needed={expectedCount} />
             {pickingTime ? (
               <div className={styles.schedulePick}>
-                <Text as="span" variant="bodyMd" color="gray500">
+                <Text as="span" variant="bodyMd" color="gray500" className={styles.bodyType}>
                   한국 시간
                 </Text>
                 <input
@@ -805,40 +826,40 @@ export default function AlimtalkBroadcastPage() {
         <aside className={styles.previewSticky} data-tour="alimtalk-broadcast-preview">
           <div className={baseStyles.settingsPreview}>
             <div className={baseStyles.previewHeading}>
-              <h2 className={baseStyles.previewHeadingTitle}>알림톡 미리보기</h2>
-              <p className={baseStyles.previewHeadingText}>
+              <h2 className={`${baseStyles.previewHeadingTitle} ${styles.previewTitleType}`}>알림톡 미리보기</h2>
+              <p className={`${baseStyles.previewHeadingText} ${styles.previewSubtitleType}`}>
                 실제로 받는 예시 모습이에요. 파란 글씨는 채워진 정보예요.
               </p>
             </div>
             <div className={baseStyles.previewChat}>
               <Image src={clatIcon} alt="" width={36} height={36} className={baseStyles.previewAvatar} />
               <div className={baseStyles.previewThread}>
-                <p className={baseStyles.previewName}>클랫 수업 알림</p>
+                <p className={`${baseStyles.previewName} ${styles.previewSenderType}`}>클랫 수업 알림</p>
                 <div className={baseStyles.previewBubbleRow}>
                   <div className={baseStyles.previewMessage}>
-                    <div className={baseStyles.previewArrive}>알림톡 공지 도착</div>
+                    <div className={`${baseStyles.previewArrive} ${styles.previewArriveType}`}>알림톡 공지 도착</div>
                     <div className={baseStyles.previewBody}>
-                      <p className={baseStyles.previewPhrase}>
+                      <p className={`${baseStyles.previewPhrase} ${styles.previewMessageType}`}>
                         {'안녕하세요. '}
-                        <span className={baseStyles.previewFilled}>
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
                           {previewAcademy || '{학원명}'}
                         </span>
                         {' '}
-                        <span className={baseStyles.previewFilled}>
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
                           {teacherName.trim() || '{강사명}'}
                         </span>
                         {'입니다.\n'}
-                        <span className={baseStyles.previewFilled}>
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
                           {previewName || '{학생이름}'}
                         </span>
                         {` 학생의 ${BROADCAST_NOTICE_MIDDLE[noticeType]}입니다.\n\n`}
-                        <span className={baseStyles.previewFilled}>
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
                           {noticeBody || '{안내사항}'}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <p className={baseStyles.previewClock}>오후 09:54</p>
+                  <p className={`${baseStyles.previewClock} ${styles.previewClockType}`}>오후 09:54</p>
                 </div>
               </div>
             </div>

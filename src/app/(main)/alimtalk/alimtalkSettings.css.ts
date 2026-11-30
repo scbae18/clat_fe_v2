@@ -38,7 +38,7 @@ export const replaySlot = style({
 export const tabRow = style({
   display: 'flex',
   alignItems: 'flex-end',
-  gap: '24px',
+  gap: '28px',
   borderBottom: `1px solid ${colors.gray100}`,
   marginBottom: '32px',
   '@media': {
@@ -58,12 +58,12 @@ export const tabRow = style({
 export const tabLink = style({
   fontFamily: 'Pretendard, sans-serif',
   fontSize: '20px',
-  fontWeight: 600,
+  fontWeight: 500,
   lineHeight: 1.4,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   textDecoration: 'none',
   borderBottom: '2px solid transparent',
-  paddingBottom: '12px',
+  paddingBottom: '8px',
   marginBottom: '-1px',
   '@media': {
     [media.phone]: {
@@ -77,12 +77,14 @@ export const tabLink = style({
 })
 
 export const tabActive = style({
-  color: colors.gray900,
+  color: colors.primary500,
+  fontWeight: 700,
   borderBottomColor: colors.primary500,
 })
 
 export const tabInactive = style({
   color: colors.gray500,
+  fontWeight: 500,
 })
 
 export const deliveryBanner = style({
@@ -162,10 +164,10 @@ export const settingsTitleRow = style({
 export const settingsTitle = style({
   margin: 0,
   fontFamily: 'Pretendard, sans-serif',
-  fontSize: '24px',
-  fontWeight: 500,
+  fontSize: '20px',
+  fontWeight: 600,
   lineHeight: 1.4,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray900,
 })
 

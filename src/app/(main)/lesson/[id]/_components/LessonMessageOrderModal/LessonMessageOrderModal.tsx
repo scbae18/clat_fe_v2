@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
-import CloseIcon from '@/assets/icons/icon-close.svg'
 import MessageSettings from '@/app/(main)/template/_components/MessageSettings/MessageSettings'
 import type { LessonItemDetail } from '@/services/lesson'
 import type { LessonStudent } from '@/types/lessonStudent'
@@ -13,13 +12,11 @@ import {
   messageOrderToApiItems,
 } from '@/lib/lessonMessageOrder'
 import { useToastStore } from '@/stores/toastStore'
-import LessonMessagePreview from './LessonMessagePreview'
 import {
-  modalHeaderStyle,
-  closeButtonStyle,
-  columnsStyle,
-  columnStyle,
+  headerStyle,
   footerStyle,
+  cancelButtonStyle,
+  saveButtonStyle,
 } from './LessonMessageOrderModal.css'
 
 interface LessonMessageOrderModalProps {
@@ -40,8 +37,6 @@ export default function LessonMessageOrderModal({
   isOpen,
   onClose,
   lesson,
-  commonValues,
-  students,
   onSave,
 }: LessonMessageOrderModalProps) {
   const addToast = useToastStore((s) => s.addToast)
@@ -76,46 +71,46 @@ export default function LessonMessageOrderModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg">
-      <div className={modalHeaderStyle}>
-        <Text variant="headingMd" as="h2">
-          문자 순서 설정
+    <Modal isOpen={isOpen} onClose={onClose} size="narrow">
+      <div className={headerStyle}>
+        <Text variant="headingSm" as="h2">
+          문자 설정
         </Text>
-        <button type="button" className={closeButtonStyle} aria-label="닫기" onClick={onClose}>
-          <CloseIcon width={24} height={24} />
-        </button>
+        <Text variant="bodyMd" color="gray500">
+          알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요
+        </Text>
       </div>
 
-      <div className={columnsStyle}>
-        <div className={columnStyle}>
-          <MessageSettings
-            messageOrder={messageOrder}
-            allItemsMap={allItemsMap}
-            onToggle={() => {}}
-            onReorder={setMessageOrder}
-            toggleDisabled
-          />
-        </div>
-        <div className={columnStyle}>
-          <LessonMessagePreview
-            messageOrder={messageOrder}
-            allItemsMap={allItemsMap}
-            className={lesson.class_name}
-            academyName={lesson.academy_name}
-            lessonDate={lesson.lesson_date}
-            commonValues={commonValues}
-            students={students}
-            lessonItems={lesson.items}
-          />
-        </div>
-      </div>
+      <MessageSettings
+        messageOrder={messageOrder}
+        allItemsMap={allItemsMap}
+        onToggle={() => {}}
+        onReorder={setMessageOrder}
+        density="compact"
+        surface="dialog"
+        hideHeader
+      />
 
       <div className={footerStyle}>
-        <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>
+        <Button
+          variant="ghost"
+          size="md"
+          fullWidth
+          className={cancelButtonStyle}
+          onClick={onClose}
+          disabled={saving}
+        >
           취소
         </Button>
-        <Button variant="primary" size="sm" onClick={() => void handleSave()} disabled={saving}>
-          {saving ? '저장 중…' : '적용'}
+        <Button
+          variant="primary"
+          size="md"
+          fullWidth
+          className={saveButtonStyle}
+          onClick={() => void handleSave()}
+          disabled={saving}
+        >
+          {saving ? '저장 중…' : '저장'}
         </Button>
       </div>
     </Modal>

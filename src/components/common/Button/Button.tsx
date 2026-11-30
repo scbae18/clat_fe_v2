@@ -3,7 +3,7 @@ import { buttonRecipe } from './Button.css'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'outlined' | 'danger' | 'endClass' | 'deleteClass'
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'form'
   shape?: 'square' | 'capsule'
   fullWidth?: boolean
   leftIcon?: ReactNode

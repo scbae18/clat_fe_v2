@@ -46,17 +46,28 @@ export const sectionDisabled = style({
   pointerEvents: 'none',
 })
 
+export const intro = style({
+  margin: '0 0 20px',
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  lineHeight: '140%',
+  letterSpacing: '-0.03em',
+  color: colors.gray600,
+})
+
 export const cardStack = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
+  gap: '20px',
 })
 
 export const card = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
   backgroundColor: colors.white,
-  border: `1px solid ${colors.gray50}`,
-  borderRadius: '20px',
-  padding: '28px',
+  borderRadius: '16px',
+  padding: '28px 32px',
   '@media': {
     [media.phone]: {
       padding: '20px',
@@ -65,9 +76,9 @@ export const card = style({
 })
 
 export const sectionTitle = style({
-  margin: '0 0 12px',
-  fontSize: '28px',
-  fontWeight: 600,
+  margin: 0,
+  fontSize: fontStyles.headingLg.fontSize,
+  fontWeight: fontStyles.headingLg.fontWeight,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   color: colors.gray900,
@@ -78,28 +89,45 @@ export const sectionTitle = style({
   },
 })
 
+export const optionGroup = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+})
+
 export const modeHelp = style({
-  margin: '8px 0 0',
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
+  margin: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
-  color: colors.gray700,
+  color: colors.gray600,
 })
 
 export const fieldTitle = style({
-  margin: '0 0 12px',
-  fontSize: '16px',
-  fontWeight: 600,
+  margin: '0 0 10px',
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 700,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
-  color: colors.gray700,
+  color: colors.gray900,
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
+})
+
+export const fieldTitleInline = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 700,
+  lineHeight: '140%',
+  letterSpacing: '-0.03em',
+  color: colors.gray900,
   whiteSpace: 'nowrap',
   flexShrink: 0,
 })
 
 export const fieldRow = style({
-  marginBottom: '24px',
+  marginBottom: 0,
 })
 
 export const chipRow = style({
@@ -111,8 +139,8 @@ export const chipRow = style({
 
 export const chip = style({
   border: 'none',
-  borderRadius: '8px',
-  padding: '4px 8px',
+  borderRadius: '6px',
+  padding: '6px 12px',
   fontSize: '14px',
   fontWeight: 600,
   lineHeight: '140%',
@@ -130,21 +158,21 @@ export const chip = style({
 
 export const chipActive = style({
   backgroundColor: colors.primary100,
-  color: colors.primary400,
+  color: colors.primary500,
 })
 
 export const chipInactive = style({
   backgroundColor: colors.gray50,
-  color: colors.gray500,
+  color: colors.gray600,
 })
 
 export const presetHelper = style({
-  margin: '12px 0 0',
-  fontSize: '14px',
-  fontWeight: 500,
+  margin: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
-  color: colors.gray700,
+  color: colors.gray600,
 })
 
 export const customWrap = style({
@@ -205,13 +233,12 @@ export const analyzeRow = style({
 })
 
 export const sampleBox = style({
-  marginTop: '12px',
+  marginTop: 0,
   backgroundColor: colors.gray50,
   borderRadius: '12px',
   padding: '16px',
-  minHeight: '96px',
-  fontSize: '14px',
-  fontWeight: 500,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   color: colors.gray700,
@@ -222,61 +249,41 @@ export const includeTitleRow = style({
   display: 'flex',
   alignItems: 'center',
   flexWrap: 'wrap',
-  gap: '8px 12px',
-  marginBottom: '8px',
+  gap: '8px',
+  marginBottom: 0,
 })
 
 export const includeHint = style({
-  fontSize: '14px',
-  fontWeight: 500,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
   color: colors.gray500,
   letterSpacing: '-0.03em',
+  lineHeight: '140%',
   flex: '1 1 auto',
   minWidth: 0,
 })
 
-export const checkChip = style({
-  display: 'inline-flex',
-  alignItems: 'center',
+export const emojiBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
   gap: '4px',
 })
 
-export const checkIcon = style({
-  width: '16px',
-  height: '16px',
-  borderRadius: '99px',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  fontSize: '10px',
-  fontWeight: 700,
-})
-
-export const checkIconActive = style({
-  color: colors.primary400,
-  backgroundColor: colors.primary200,
-})
-
-export const checkIconInactive = style({
-  color: colors.gray300,
-  backgroundColor: colors.gray100,
-})
-
-export const toggleRow = style({
+export const emojiLabelRow = style({
   display: 'flex',
   alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: '12px',
+  gap: '8px',
 })
 
 export const toggle = style({
   width: '36px',
-  height: '18px',
+  height: '20px',
   borderRadius: '99px',
   border: 'none',
   position: 'relative',
   cursor: 'pointer',
   padding: 0,
+  flexShrink: 0,
 })
 
 export const toggleOn = style({
@@ -288,8 +295,8 @@ export const toggleOff = style({
 })
 
 export const toggleKnob = style({
-  width: '14px',
-  height: '14px',
+  width: '16px',
+  height: '16px',
   borderRadius: '50%',
   backgroundColor: colors.white,
   position: 'absolute',
@@ -298,7 +305,7 @@ export const toggleKnob = style({
 })
 
 export const toggleKnobOn = style({
-  left: '20px',
+  left: '18px',
 })
 
 export const toggleKnobOff = style({
@@ -306,12 +313,23 @@ export const toggleKnobOff = style({
 })
 
 export const toggleHelp = style({
-  marginTop: '8px',
-  fontSize: '14px',
-  fontWeight: 500,
+  margin: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
-  color: colors.gray500,
+  color: colors.gray600,
+})
+
+export const saveButton = style({
+  selectors: {
+    '&&': {
+      height: '36px',
+      borderRadius: '6px',
+      padding: '8px 12px',
+      color: colors.white,
+    },
+  },
 })
 
 export const saveRow = style({

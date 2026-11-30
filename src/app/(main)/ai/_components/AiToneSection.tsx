@@ -26,8 +26,8 @@ export function AiToneSection({
     <section className={styles.card} data-tour="ai-tone">
       <h2 className={styles.sectionTitle}>피드백 톤</h2>
 
-      <div className={styles.fieldRow}>
-        <h3 className={styles.fieldTitle}>톤 프리셋</h3>
+      <div className={styles.optionGroup}>
+        <h3 className={styles.fieldTitleInline}>톤</h3>
         <div className={styles.chipRow}>
           {TONE_PRESETS.map((preset) => {
             const active = settings.tone_preset === preset.value
@@ -81,8 +81,10 @@ export function AiToneSection({
         </div>
       )}
 
-      <h3 className={styles.fieldTitle}>예시 피드백</h3>
-      <div className={styles.sampleBox}>{sampleFeedback || selectedPreset.example}</div>
+      <div className={styles.optionGroup}>
+        <h3 className={styles.fieldTitleInline}>예시 피드백</h3>
+        <div className={styles.sampleBox}>{sampleFeedback || selectedPreset.example}</div>
+      </div>
     </section>
   )
 }

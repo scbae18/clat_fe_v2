@@ -37,9 +37,9 @@ export const chipActive = style({
 })
 
 export const chipInactive = style({
-  backgroundColor: colors.background,
+  backgroundColor: colors.white,
   color: colors.gray700,
-  border: `1px solid ${colors.gray50}`,
+  border: `1px solid ${colors.gray100}`,
   fontWeight: 500,
 })
 

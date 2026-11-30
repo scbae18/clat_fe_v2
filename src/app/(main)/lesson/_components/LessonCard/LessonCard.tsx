@@ -88,7 +88,7 @@ export default function LessonCard({
       </div>
       <Button
         variant={isDone ? 'secondary' : 'primary'}
-        size="md"
+        size="form"
         fullWidth
         onClick={onClick}
         data-tour={tourAnchor}

@@ -4,6 +4,7 @@ import SearchIcon from '@/assets/icons/icon-search.svg'
 import CloseIcon from '@/assets/icons/icon-close.svg'
 import Chip from '@/components/common/Chip'
 import Dropdown from '@/components/common/Dropdown'
+import { ReactNode } from 'react'
 import {
   toolbarStyle,
   leadingClusterStyle,
@@ -12,6 +13,7 @@ import {
   searchInputStyle,
   searchClearButtonStyle,
   countClusterStyle,
+  endClusterStyle,
   countActionButtonStyle,
   manageLinkStyle,
   selectionActionsStyle,
@@ -39,6 +41,7 @@ interface StudentNameSearchBarProps {
   sortValue?: string
   sortOptions?: StudentSortOption[]
   onSortChange?: (value: string) => void
+  trailing?: ReactNode
 }
 
 export default function StudentNameSearchBar({
@@ -56,6 +59,7 @@ export default function StudentNameSearchBar({
   sortValue,
   sortOptions,
   onSortChange,
+  trailing,
 }: StudentNameSearchBarProps) {
   const trimmed = value.trim()
   const countLabel =
@@ -100,6 +104,7 @@ export default function StudentNameSearchBar({
           </span>
         </label>
       </div>
+      <div className={trailing ? endClusterStyle : countClusterStyle}>
       <div className={countClusterStyle}>
         <Chip variant={trimmed.length > 0 ? 'active' : 'default'} label={countLabel} />
         {!selectionMode && onAddStudent ? (
@@ -142,6 +147,8 @@ export default function StudentNameSearchBar({
             ) : null}
           </div>
         )}
+      </div>
+        {trailing}
       </div>
     </div>
   )

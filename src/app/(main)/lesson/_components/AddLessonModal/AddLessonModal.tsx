@@ -6,7 +6,6 @@ import { ko } from 'date-fns/locale'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
-import Chip from '@/components/common/Chip'
 import { classService, type Class } from '@/services/class'
 import {
   headerStyle,
@@ -15,6 +14,7 @@ import {
   classItemSelectedStyle,
   classNameStyle,
   classMetaStyle,
+  metaChipStyle,
   radioStyle,
   radioSelectedStyle,
   actionsStyle,
@@ -53,10 +53,10 @@ export default function AddLessonModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="md">
+    <Modal isOpen={isOpen} onClose={handleClose} size="panel">
       <div className={headerStyle}>
         <Text variant="headingLg">다른 수업 추가</Text>
-        <Text variant="bodyLg" color="gray500">
+        <Text variant="bodyMd" color="gray500">
           {format(selectedDate, 'M월 d일(E)', { locale: ko })}
         </Text>
       </div>
@@ -64,29 +64,31 @@ export default function AddLessonModal({
         {classes.map((cls) => {
           const isSelected = selectedId === cls.id
           return (
-            <div
+            <button
               key={cls.id}
+              type="button"
               className={`${classItemStyle}${isSelected ? ` ${classItemSelectedStyle}` : ''}`}
+              aria-pressed={isSelected}
               onClick={() => setSelectedId(cls.id)}
             >
-              <div className={`${radioStyle}${isSelected ? ` ${radioSelectedStyle}` : ''}`} />
+              <span className={`${radioStyle}${isSelected ? ` ${radioSelectedStyle}` : ''}`} />
               <span className={classNameStyle}>{cls.name}</span>
-              <div className={classMetaStyle}>
-                <Chip label={cls.academy_name} />
-                <Chip label={formatSchedule(cls.schedules)} />
-              </div>
-            </div>
+              <span className={classMetaStyle}>
+                <span className={metaChipStyle}>{cls.academy_name}</span>
+                <span className={metaChipStyle}>{formatSchedule(cls.schedules)}</span>
+              </span>
+            </button>
           )
         })}
       </div>
 
       <div className={actionsStyle}>
-        <Button variant="ghost" size="lg" fullWidth onClick={handleClose}>
+        <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
           취소
         </Button>
         <Button
           variant="primary"
-          size="lg"
+          size="form"
           fullWidth
           disabled={selectedId === null}
           onClick={() => {
@@ -96,7 +98,7 @@ export default function AddLessonModal({
             }
           }}
         >
-          확인
+          추가
         </Button>
       </div>
     </Modal>

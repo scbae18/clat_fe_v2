@@ -4,7 +4,7 @@ import TemplateName from '../TemplateName/TemplateName'
 import ContentSection from '../ContentSection/ContentSection'
 import MessageSettings from '../MessageSettings/MessageSettings'
 import TemplatePreview from '../TemplatePreview/TemplatePreview'
-import { leftSectionStyle, leftStackStyle, rightSectionStyle, sectionBoxStyle, stackDividerStyle, pageStyle } from '../../template-form.css'
+import { leftSectionStyle, leftStackStyle, previewCardStyle, rightSectionStyle, sectionBoxStyle, stackDividerStyle, pageStyle } from '../../template-form.css'
 import type useTemplateEditor from '@/hooks/useTemplateEditor'
 import type { TemplateItem } from '../../_types/template'
 
@@ -73,7 +73,7 @@ export default function TemplateEditorPanels({
         </div>
       </div>
       <div className={rightSectionStyle}>
-        <div className={sectionBoxStyle}>
+        <div className={previewCardStyle}>
           <TemplatePreview
             commonItems={editor.commonItems}
             individualItems={individualItems}

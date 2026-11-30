@@ -114,6 +114,21 @@ export const searchClearButtonStyle = style({
   },
 })
 
+export const endClusterStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '16px',
+  marginLeft: 'auto',
+  flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '100%',
+      marginLeft: 0,
+      justifyContent: 'space-between',
+    },
+  },
+})
+
 export const countClusterStyle = style({
   display: 'flex',
   alignItems: 'center',

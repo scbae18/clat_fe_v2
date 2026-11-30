@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import Text from '@/components/common/Text'
 import Chip from '@/components/common/Chip'
 
-import TrashIcon from '@/assets/icons/icon-trash.svg'
+import TrashIcon from '@/assets/icons/icon-lesson-trash.svg'
 import {
   cardStyle,
   cardHeaderStyle,

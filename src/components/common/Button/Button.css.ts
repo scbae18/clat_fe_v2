@@ -136,6 +136,14 @@ export const buttonRecipe = recipe({
           [media.phone]: { minHeight: '44px' },
         },
       },
+      form: {
+        height: '46px',
+        padding: '0 20px',
+        fontSize: '16px',
+        fontWeight: '700',
+        letterSpacing: '-0.01em',
+        borderRadius: '8px',
+      },
     },
     shape: {
       square: {},
@@ -149,6 +157,12 @@ export const buttonRecipe = recipe({
       true: { width: '100%' },
     },
   },
+  compoundVariants: [
+    {
+      variants: { variant: 'ghost', size: 'form' },
+      style: { color: colors.gray700 },
+    },
+  ],
   defaultVariants: {
     variant: 'primary',
     size: 'md',

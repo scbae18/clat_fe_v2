@@ -944,7 +944,7 @@ export default function AlimtalkSendModal({
                 onClick={() => setPreviewTab('message')}
                 data-tour="alimtalk-message-tab"
               >
-                <Text variant="headingSm" color={previewTab === 'message' ? 'gray900' : 'gray500'}>
+                <Text variant="headingMd" color={previewTab === 'message' ? 'primary500' : 'gray500'}>
                   문자 미리보기
                 </Text>
               </button>
@@ -956,7 +956,7 @@ export default function AlimtalkSendModal({
                 onClick={() => setPreviewTab('dashboard')}
                 data-tour="alimtalk-dashboard-tab"
               >
-                <Text variant="headingSm" color={previewTab === 'dashboard' ? 'gray900' : 'gray500'}>
+                <Text variant="headingMd" color={previewTab === 'dashboard' ? 'primary500' : 'gray500'}>
                   대시보드 미리보기
                 </Text>
               </button>
@@ -1143,6 +1143,7 @@ export default function AlimtalkSendModal({
         ]}
         confirmLabel={'\uBC1C\uC1A1'}
         cancelLabel={'\uCDE8\uC18C'}
+        buttonSize="form"
         confirmTour="alimtalk-send"
       />
 

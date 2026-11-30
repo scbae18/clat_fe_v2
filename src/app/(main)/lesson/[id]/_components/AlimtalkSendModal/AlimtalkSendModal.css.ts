@@ -748,7 +748,7 @@ export const loadingDotDelay2 = style({
 export const tabRow = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '24px',
+  gap: '16px',
   borderBottom: `1px solid ${colors.gray100}`,
   paddingBottom: '12px',
 })
@@ -794,7 +794,7 @@ export const tabButton = style({
 })
 
 export const tabButtonActive = style({
-  color: colors.gray900,
+  color: colors.primary500,
   borderBottomColor: colors.primary500,
 })
 

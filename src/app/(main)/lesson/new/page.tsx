@@ -3,9 +3,10 @@
 export const dynamic = 'force-dynamic'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { lessonService } from '@/services/lesson'
 import { classService } from '@/services/class'
+import { templateService } from '@/services/template'
 import { useToastStore } from '@/stores/toastStore'
 import TemplateSelectModal from '../_components/TemplateSelectModal/TemplateSelectModal'
 import { reportTutorialAction } from '@/features/tutorial/tutorialEvents'
@@ -19,8 +20,11 @@ function LessonNewContent() {
   const isAdhoc = searchParams.get('is_adhoc') !== 'false'
   const addToast = useToastStore((s) => s.addToast)
   const tour = useTutorial()
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const started = useRef(false)
+  const confirmRef = useRef<(templateId: number, fromDefault?: boolean) => Promise<void>>(async () => {})
 
-  const handleConfirm = async (templateId: number) => {
+  const handleConfirm = async (templateId: number, fromDefault = false) => {
     if (
       tour.status === 'in_progress' &&
       tour.step === 3 &&
@@ -64,12 +68,49 @@ function LessonNewContent() {
         }
       }
       addToast({ variant: 'error', message: '수업 생성에 실패했어요.' })
+      if (fromDefault) {
+        started.current = false
+        setPickerOpen(true)
+      }
     }
   }
 
+  confirmRef.current = handleConfirm
+
+  useEffect(() => {
+    if (started.current) return
+    const inTutorial = tour.status === 'in_progress' && tour.step === 3
+    if (!Number.isFinite(classId) || classId <= 0 || inTutorial) {
+      setPickerOpen(true)
+      return
+    }
+    let cancelled = false
+    Promise.all([classService.getClass(classId), templateService.getTemplates().catch(() => null)])
+      .then(([cls, templates]) => {
+        if (cancelled || started.current) return
+        const defaultId = cls.default_template_id
+        const stillExists =
+          defaultId != null && (templates == null || templates.some((item) => item.id === defaultId))
+        if (defaultId != null && stillExists) {
+          started.current = true
+          void confirmRef.current(defaultId, true)
+          return
+        }
+        setPickerOpen(true)
+      })
+      .catch(() => {
+        if (!cancelled) setPickerOpen(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [classId, date, isAdhoc, tour.status, tour.step])
+
+  if (!pickerOpen) return null
+
   return (
     <TemplateSelectModal
-      isOpen={true}
+      isOpen={pickerOpen}
       onClose={() => router.push(date ? `/lesson?date=${date}` : '/lesson')}
       onConfirm={handleConfirm}
       title="템플릿 선택"

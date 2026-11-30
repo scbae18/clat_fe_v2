@@ -25,14 +25,15 @@ export const tabButtonStyle = style({
   background: 'none',
   cursor: 'pointer',
   fontFamily: 'Pretendard, sans-serif',
-  fontSize: fontStyles.headingSm.fontSize,
-  fontWeight: fontStyles.headingSm.fontWeight,
+  fontSize: fontStyles.headingMd.fontSize,
+  fontWeight: 500,
   letterSpacing: '-0.03em',
   lineHeight: '140%',
   color: colors.gray500,
   selectors: {
     '&[data-active="true"]': {
       color: colors.primary500,
+      fontWeight: 700,
     },
   },
 })
@@ -51,7 +52,7 @@ export const tabUnderlineStyle = style({
 export const captionStyle = style({
   margin: 0,
   fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: 400,
+  fontWeight: 500,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   color: colors.gray700,
@@ -63,7 +64,7 @@ export const captionMarkStyle = style({
 
 export const ruleStyle = style({
   height: '1px',
-  backgroundColor: colors.gray100,
+  backgroundColor: colors.gray75,
   border: 'none',
   margin: 0,
 })

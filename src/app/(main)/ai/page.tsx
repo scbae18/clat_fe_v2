@@ -25,7 +25,8 @@ export default function AiSettingsPage() {
             type="button"
             variant="primary"
             size="sm"
-            leftIcon={<SaveIcon width={16} height={16} />}
+            leftIcon={<SaveIcon width={20} height={20} />}
+            className={styles.saveButton}
             onClick={() => void form.onSave()}
             disabled={form.saving}
             data-tour="ai-save"
@@ -35,6 +36,9 @@ export default function AiSettingsPage() {
         </div>
       </div>
 
+      <p className={styles.intro}>
+        AI가 써 주는 학생별 피드백의 방식과 말투를 정해요. 모든 반에 똑같이 적용돼요.
+      </p>
       <div className={styles.cardStack}>
         <AiModeSection settings={form.settings} onUpdate={form.updateSetting} />
         <div className={form.settings.feedback_mode === 'MANUAL' ? styles.sectionDisabled : undefined}>

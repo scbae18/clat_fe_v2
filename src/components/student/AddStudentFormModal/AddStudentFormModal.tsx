@@ -19,6 +19,16 @@ import {
   actionsStyle,
   addParentButtonStyle,
   parentSendHintStyle,
+  createTitleStyle,
+  createFormStyle,
+  createFieldStyle,
+  createLabelStyle,
+  createInputStyle,
+  splitRowStyle,
+  createActionsStyle,
+  createCancelButtonStyle,
+  createConfirmRecipe,
+  createChipRecipe,
 } from './AddStudentFormModal.css'
 
 export type { StudentFormData }
@@ -48,6 +58,100 @@ export default function AddStudentFormModal({
     onConfirm,
     onBulkConfirm,
   })
+
+  if (mode === 'add') {
+    return (
+      <Modal isOpen={isOpen} onClose={form.handleClose} size="panel">
+        <div className={createFormStyle}>
+          <Text variant="headingMd" as="h2" className={createTitleStyle}>
+            학생 추가
+          </Text>
+          <div className={createFieldStyle}>
+            <span className={createLabelStyle}>
+              이름 <span className={requiredMarkStyle}>*</span>
+            </span>
+            <Input
+              variant="default"
+              className={createInputStyle}
+              value={form.name}
+              placeholder="예) 김민준"
+              onChange={(e) => form.setName(e.target.value)}
+            />
+          </div>
+          <div className={createFieldStyle}>
+            <span className={createLabelStyle}>학생 전화</span>
+            <Input
+              variant="default"
+              className={createInputStyle}
+              value={form.phone}
+              placeholder="010-0000-0000"
+              onChange={(e) => form.setPhone(e.target.value)}
+            />
+          </div>
+          <div className={createFieldStyle}>
+            <span className={createLabelStyle}>학부모 전화</span>
+            <Input
+              variant="default"
+              className={createInputStyle}
+              value={form.parentPhone}
+              placeholder="010-0000-0000"
+              onChange={(e) => form.setParentPhone(e.target.value)}
+            />
+          </div>
+          <div className={splitRowStyle}>
+            <div className={createFieldStyle}>
+              <span className={createLabelStyle}>학교</span>
+              <Input
+                variant="default"
+                className={createInputStyle}
+                value={form.schoolName}
+                placeholder="예) 클랫고"
+                onChange={(e) => form.setSchoolName(e.target.value)}
+              />
+            </div>
+            <div className={createFieldStyle}>
+              <span className={createLabelStyle}>학년</span>
+              <Input
+                variant="default"
+                className={createInputStyle}
+                value={form.grade}
+                placeholder="예) 고2"
+                onChange={(e) => form.setGrade(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className={createFieldStyle}>
+            <span className={createLabelStyle}>소속 반</span>
+            <div className={classChipGroupStyle}>
+              {form.classes.map((cls) => (
+                <button
+                  key={cls.id}
+                  type="button"
+                  className={createChipRecipe({ selected: form.selectedClassIds.includes(cls.id) })}
+                  onClick={() => form.toggleClass(cls.id)}
+                >
+                  {cls.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={createActionsStyle}>
+            <button type="button" className={createCancelButtonStyle} onClick={form.handleClose}>
+              취소
+            </button>
+            <button
+              type="button"
+              className={createConfirmRecipe({ enabled: form.canSubmit })}
+              disabled={!form.canSubmit}
+              onClick={() => void form.handleConfirm()}
+            >
+              {form.submitting ? '저장 중…' : '추가'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    )
+  }
 
   return (
     <Modal isOpen={isOpen} onClose={form.handleClose} size="md">

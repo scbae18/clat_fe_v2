@@ -35,22 +35,50 @@ export function UnsavedChangesGuard({
   dirty,
   title = DEFAULT_TITLE,
   description = DEFAULT_BODY,
+  onSave,
   children,
 }: {
   dirty: boolean
   title?: string
   description?: string
+  /** 있으면 나가기 전에 저장하거나, 저장하지 않고 나갈 수 있다. */
+  onSave?: () => Promise<boolean>
   children?: ReactNode
 }) {
   const router = useRouter()
   const dirtyRef = useRef(dirty)
   dirtyRef.current = dirty
+  const onSaveRef = useRef(onSave)
+  onSaveRef.current = onSave
   const pendingRef = useRef<LeaveTarget | null>(null)
   const [pendingHref, setPendingHref] = useState<LeaveTarget | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const closePrompt = () => {
     pendingRef.current = null
     setPendingHref(null)
+  }
+
+  const leaveNow = () => {
+    const href = pendingRef.current
+    closePrompt()
+    // 모달을 닫는 상태 변경과 같은 턴에 이동하면 라우터가 그 이동을 무시한다.
+    window.setTimeout(() => {
+      dirtyRef.current = false
+      if (!href || href === 'back') router.back()
+      else router.push(href)
+    }, 0)
+  }
+
+  const saveAndLeave = () => {
+    const save = onSaveRef.current
+    if (!save || saving) return
+    setSaving(true)
+    void save()
+      .then((ok) => {
+        if (ok) leaveNow()
+      })
+      .finally(() => setSaving(false))
   }
 
   const requestLeave = (target: LeaveTarget = 'back') => {
@@ -118,19 +146,11 @@ export function UnsavedChangesGuard({
         isOpen={pendingHref !== null}
         title={title}
         descriptions={[description]}
-        confirmLabel="나가기"
-        cancelLabel="취소"
+        confirmLabel={onSave ? '저장하기' : '나가기'}
+        cancelLabel={onSave ? '저장하지 않고 나가기' : '취소'}
         onClose={closePrompt}
-        onConfirm={() => {
-          const href = pendingRef.current
-          closePrompt()
-          // 모달을 닫는 상태 변경과 같은 턴에 이동하면 라우터가 그 이동을 무시한다.
-          window.setTimeout(() => {
-            dirtyRef.current = false
-            if (!href || href === 'back') router.back()
-            else router.push(href)
-          }, 0)
-        }}
+        onCancel={onSave ? leaveNow : undefined}
+        onConfirm={onSave ? saveAndLeave : leaveNow}
       />
     </LeaveContext.Provider>
   )

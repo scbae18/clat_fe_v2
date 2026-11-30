@@ -9,9 +9,11 @@ import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import SaveIcon from '@/assets/icons/icon-save.svg'
 import TemplateEditorPanels from '../../_components/TemplateEditorPanels/TemplateEditorPanels'
 import {
+  editorPageStyle,
   formHeaderStyle,
   formHeaderLeftStyle,
   formBackButtonStyle,
+  saveButtonStyle,
 } from '../../template-form.css'
 import useTemplateEditor from '@/hooks/useTemplateEditor'
 import { templateService, toEditorItems } from '@/services/template'
@@ -42,9 +44,10 @@ function TemplateEditHeader({
       <Button
         variant="primary"
         size="sm"
-        leftIcon={<SaveIcon width={16} height={16} />}
+        leftIcon={<SaveIcon width={20} height={20} />}
         onClick={onSave}
         disabled={isSaving}
+        className={saveButtonStyle}
         data-tour="template-save"
       >
         {isSaving ? '저장 중...' : '저장'}
@@ -62,8 +65,10 @@ function TemplateEditForm({ id, initialData }: { id: number; initialData: Editor
       title="변경 사항이 저장되지 않았습니다."
       description="저장하지 않고 페이지를 나가시겠습니까?"
     >
-      <TemplateEditHeader onSave={() => editor.handleUpdate(id)} isSaving={editor.isSaving} />
-      <TemplateEditorPanels editor={editor} tour />
+      <div className={editorPageStyle}>
+        <TemplateEditHeader onSave={() => editor.handleUpdate(id)} isSaving={editor.isSaving} />
+        <TemplateEditorPanels editor={editor} tour />
+      </div>
     </UnsavedChangesGuard>
   )
 }

@@ -34,6 +34,7 @@ import {
   tdCompactStyle,
   tdStyle,
   thCompactStyle,
+  studentHeaderLabelStyle,
 } from '@/app/(main)/lesson/[id]/_components/LessonTableSection/LessonTable.css'
 import { alimtalkService } from '@/services/alimtalk'
 import { classService, type Class } from '@/services/class'
@@ -325,7 +326,9 @@ function LessonPreview({
                 </colgroup>
                 <thead>
                   <tr>
-                    <th className={`${thCompactStyle} ${nameStickyCellStyle}`}>학생</th>
+                    <th className={`${thCompactStyle} ${nameStickyCellStyle}`}>
+                      <span className={studentHeaderLabelStyle}>학생</span>
+                    </th>
                     <AttendanceColumnHeader
                       extraOptions={extraOptions}
                       allAttend={allAttend}
@@ -581,7 +584,8 @@ function AlimtalkPreview({
             {items.length > 0 ? (
               <div>
                 {items.map((item) => {
-                  const value = messageValue(item)
+                  const filled = messageValue(item)
+                  const value = item.category === 'common' && !filled ? '(내용)' : filled
                   return (
                     <p key={item.id} className={kakaoMessage}>
                       <Text variant="bodyMd" color="primary500">
@@ -629,7 +633,7 @@ export default function TemplatePreview({
           className={tabButtonStyle}
           onClick={() => setTab('lesson')}
         >
-          수업 입력 화면
+          수업 입력 미리보기
           <span className={tabUnderlineStyle} />
         </button>
         <button
@@ -640,7 +644,7 @@ export default function TemplatePreview({
           className={tabButtonStyle}
           onClick={() => setTab('alimtalk')}
         >
-          알림톡
+          알림톡 미리보기
           <span className={tabUnderlineStyle} />
         </button>
       </div>

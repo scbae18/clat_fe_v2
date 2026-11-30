@@ -9,9 +9,9 @@ import { isEnforcedBilling } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import { useLogout } from '@/hooks/useLogout'
 import { MORE_LINKS } from '@/lib/mobileNav'
-import ClipboardIcon from '@/assets/icons/icon-clipboard.svg'
+import ClipboardToolsIcon from '@/assets/icons/icon-clipboard-tools.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
-import StarIcon from '@/assets/icons/icon-star.svg'
+import AiAssistantIcon from '@/assets/icons/icon-ai-assistant.svg'
 import HelpIcon from '@/assets/icons/icon-help.svg'
 import UsersIcon from '@/assets/icons/icon-users.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
@@ -19,9 +19,9 @@ import { useRegisterModal } from '@/components/common/Modal/useRegisterModal'
 import * as styles from './MoreSheet.css'
 
 const LINK_ICONS = {
-  '/template': ClipboardIcon,
+  '/template': ClipboardToolsIcon,
   '/alimtalk': AlimtalkIcon,
-  '/ai': StarIcon,
+  '/ai': AiAssistantIcon,
   '/help': HelpIcon,
   '/me': UsersIcon,
 } as const

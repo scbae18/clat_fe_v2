@@ -57,9 +57,11 @@ export const thStyle = style({ ...baseThStyles, paddingRight: '16px' })
 /** 개별 항목 헤더. 고정 높이·nowrap이면 만점·내용 입력이 옆 열로 넘친다. */
 export const dynamicColThStyle = style({
   ...baseThStyles,
-  paddingRight: '16px',
+  paddingTop: '10px',
+  paddingRight: '8px',
+  paddingBottom: '10px',
   height: 'auto',
-  minHeight: '40px',
+  minHeight: '59px',
   whiteSpace: 'normal',
   verticalAlign: 'middle',
   overflow: 'hidden',
@@ -76,6 +78,22 @@ export const thCompactStyle = style({
   ...baseThStyles,
   paddingRight: '36px',
   verticalAlign: 'middle',
+})
+
+export const studentHeaderStyle = style({
+  paddingTop: '10px',
+  paddingBottom: '10px',
+  height: 'auto',
+  verticalAlign: 'top',
+})
+
+/** 개별 내용 첫 칸. Pretendard Bold 14 / gray900 / 자간 -1%. */
+export const studentHeaderLabelStyle = style({
+  fontSize: '14px',
+  fontWeight: '700',
+  letterSpacing: '-0.01em',
+  lineHeight: '140%',
+  color: colors.gray900,
 })
 export const tdCompactStyle = style({ ...baseTdStyles, paddingRight: '36px' })
 
@@ -208,16 +226,12 @@ globalStyle(`${lockedStudentRowStyle} td:not(:first-child)`, {
 })
 
 export const nameCellRowStyle = style({
-  position: 'relative',
-  display: 'inline-flex',
+  display: 'flex',
   alignItems: 'center',
-  '@media': {
-    [media.phone]: {
-      display: 'flex',
-      width: '100%',
-      gap: '4px',
-    },
-  },
+  justifyContent: 'space-between',
+  gap: '8px',
+  width: '100%',
+  minWidth: 0,
 })
 
 export const removeStudentButtonStyle = style({
@@ -280,26 +294,26 @@ export const nameCellStyle = style({
 
 export const attendanceThStyle = style({
   ...baseThStyles,
-  paddingRight: '16px',
+  paddingTop: '10px',
+  paddingRight: '8px',
+  paddingBottom: '10px',
   height: 'auto',
-  minHeight: '40px',
+  minHeight: '59px',
   minWidth: '172px',
   whiteSpace: 'normal',
-  verticalAlign: 'middle',
+  verticalAlign: 'top',
   overflow: 'hidden',
 })
 
 export const attendanceThInnerStyle = style({
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'flex-start',
-  justifyContent: 'center',
+  alignItems: 'stretch',
+  justifyContent: 'flex-start',
   boxSizing: 'border-box',
-  minHeight: '40px',
+  minHeight: '39px',
   height: '100%',
   gap: '8px',
-  paddingTop: '4px',
-  paddingBottom: '4px',
 })
 
 export const attendanceExtraRowStyle = style({
@@ -777,9 +791,12 @@ export const colHeaderActionsStyle = style({
 })
 
 export const colHeaderNameStyle = style({
-  flex: '0 0 auto',
-  maxWidth: '100%',
-  overflowWrap: 'anywhere',
+  flex: '1 1 auto',
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontWeight: 700,
 })
 
 export const partialTooltipStyle = style({
@@ -890,6 +907,258 @@ export const addColumnCellStyle = style({
     },
   },
 })
+
+export const columnHeaderStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: '0px',
+  width: '100%',
+  minWidth: 0,
+})
+
+export const columnHeaderTopStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  width: '100%',
+  minWidth: 0,
+})
+
+/** 점수형. 폭이 부족하면 만점·평균이 이름과 따로, 한 덩어리로 다음 줄에 내려간다. */
+export const scoreHeaderTopStyle = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: '8px',
+  rowGap: '2px',
+  width: '100%',
+  minWidth: 0,
+})
+
+export const scoreHeaderNameStyle = style({
+  flex: '1 0 auto',
+  whiteSpace: 'nowrap',
+  fontWeight: 700,
+})
+
+export const attendanceHeaderTopStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  width: '100%',
+  minWidth: 0,
+})
+
+export const columnHeaderActionsStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  flexShrink: 0,
+  gap: '0px',
+})
+
+export const columnCommentInputStyle = style({
+  width: '100%',
+  height: '17px',
+  margin: 0,
+  padding: 0,
+  border: 'none',
+  backgroundColor: 'transparent',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  letterSpacing: '-0.01em',
+  lineHeight: '140%',
+  color: colors.gray700,
+  outline: 'none',
+  selectors: {
+    '&::placeholder': {
+      color: colors.gray300,
+    },
+  },
+})
+
+export const scoreMetricGroupStyle = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2px',
+  padding: '0 8px',
+})
+
+export const scoreMetricStyle = style({
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  letterSpacing: '-0.01em',
+  lineHeight: '140%',
+  color: colors.gray500,
+  whiteSpace: 'nowrap',
+})
+
+export const scoreMaxInputStyle = style({
+  width: '32px',
+  height: '24px',
+  padding: '0 4px',
+  margin: 0,
+  border: 'none',
+  borderRadius: '6px',
+  backgroundColor: colors.white,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  letterSpacing: '-0.01em',
+  lineHeight: '140%',
+  color: colors.gray700,
+  textAlign: 'center',
+  outline: 'none',
+  boxSizing: 'border-box',
+  selectors: {
+    '&::placeholder': {
+      color: colors.gray200,
+    },
+    '&:focus': {
+      boxShadow: `0 0 0 1px ${colors.primary200}`,
+    },
+  },
+})
+
+export const miniActionRecipe = recipe({
+  base: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '24px',
+    padding: '0 8px',
+    border: 'none',
+    borderRadius: '4px',
+    backgroundColor: colors.gray50,
+    color: colors.gray700,
+    fontSize: fontStyles.labelSm.fontSize,
+    fontWeight: fontStyles.labelSm.fontWeight,
+    letterSpacing: '-0.01em',
+    lineHeight: '140%',
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+    selectors: {
+      '&:hover': {
+        backgroundColor: colors.gray100,
+      },
+    },
+  },
+  variants: {
+    on: {
+      true: {
+        backgroundColor: colors.primary50,
+        color: colors.primary500,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.primary100,
+          },
+        },
+      },
+      false: {},
+    },
+  },
+  defaultVariants: {
+    on: false,
+  },
+})
+
+export const moreButtonStyle = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  borderRadius: '6px',
+  backgroundColor: 'transparent',
+  color: colors.gray500,
+  cursor: 'pointer',
+  flexShrink: 0,
+  selectors: {
+    '&:hover, &[aria-expanded="true"]': {
+      backgroundColor: colors.gray100,
+      color: colors.gray700,
+    },
+  },
+})
+
+export const rowMoreButtonStyle = style({
+  opacity: 0,
+  pointerEvents: 'none',
+  '@media': {
+    [media.phone]: {
+      opacity: 1,
+      pointerEvents: 'auto',
+    },
+  },
+  selectors: {
+    [`${studentRowStyle}:hover &`]: {
+      opacity: 1,
+      pointerEvents: 'auto',
+    },
+    '&:focus-visible, &[aria-expanded="true"]': {
+      opacity: 1,
+      pointerEvents: 'auto',
+    },
+  },
+})
+
+export const moreMenuStyle = style({
+  position: 'fixed',
+  top: 'var(--more-menu-top)',
+  left: 'var(--more-menu-left)',
+  zIndex: zIndex.tooltip,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+  width: '178px',
+  padding: '6px',
+  border: `1px solid ${colors.gray200}`,
+  borderRadius: '8px',
+  backgroundColor: colors.white,
+  boxShadow: '0 10px 12px rgba(20, 24, 60, 0.14)',
+  boxSizing: 'border-box',
+})
+
+export const moreMenuItemStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  width: '100%',
+  height: '36px',
+  padding: '0 10px',
+  border: 'none',
+  borderRadius: '8px',
+  backgroundColor: 'transparent',
+  color: colors.gray900,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  letterSpacing: '-0.01em',
+  lineHeight: '140%',
+  textAlign: 'left',
+  cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
+})
+
+export const moreMenuItemOnStyle = style([
+  moreMenuItemStyle,
+  {
+    color: colors.primary500,
+  },
+])
+
+export const moreMenuDangerStyle = style([
+  moreMenuItemStyle,
+  {
+    color: colors.error500,
+  },
+])
 
 export const addColumnButtonStyle = style({
   width: '24px',
