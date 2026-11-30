@@ -7,23 +7,26 @@ import { auth } from '@/services/auth'
 import { useUserStore } from '@/stores/userStore'
 import { ACCOUNT_PENDING_MESSAGE } from '@/components/auth/PendingApprovalModal'
 import {
-  containerStyle,
-  loginBoxStyle,
-  logoSectionStyle,
-  formStyle,
-  submitButtonStyle,
-  footerLinkStyle,
-  footerLinkAnchorStyle,
-  socialRowWrapStyle,
+  dividerLineStyle,
   dividerStyle,
+  fieldStyle,
+  footerActionStyle,
+  footerLineStyle,
+  footerStyle,
+  formStyle,
+  headingStyle,
+  joinedStyle,
+  labelStyle,
   noticeStyle,
-  logoMarkStyle,
-} from './login.css'
-import SocialStartButtons from '@/components/auth/SocialStartButtons'
+  spacerStyle,
+  submitButtonStyle,
+  subtitleStyle,
+  titleStyle,
+} from '../auth.css'
+import AuthFrame from '../_components/AuthFrame'
+import AuthSocialButtons from '../_components/AuthSocialButtons'
 import Input from '@/components/common/Input/Input'
 import Button from '@/components/common/Button/Button'
-import Text from '@/components/common/Text/Text'
-import Logo from '@/assets/logo/logo-full.svg'
 import { apiErrorMessage } from '@/lib/api/http'
 import type { OauthProvider } from '@/services/auth'
 
@@ -49,7 +52,6 @@ function LoginContent() {
       const user = await auth.login({ email, password })
       setUser(user)
 
-      // redirect 파라미터가 상대경로인 경우에만 사용. 랜딩(/)이면 앱 홈으로
       const redirect = searchParams.get('redirect')
       const safeRedirect =
         redirect &&
@@ -59,13 +61,14 @@ function LoginContent() {
           ? redirect
           : '/home'
       router.push(safeRedirect)
-    } catch (err: any) {
-      const code = err.response?.data?.error?.code
+    } catch (err: unknown) {
+      const response = (err as { response?: { data?: { error?: { code?: string; message?: string }; message?: string } } }).response
+      const code = response?.data?.error?.code
       const message =
         code === 'ACCOUNT_PENDING'
           ? ACCOUNT_PENDING_MESSAGE
-          : (err.response?.data?.error?.message ??
-            err.response?.data?.message ??
+          : (response?.data?.error?.message ??
+            response?.data?.message ??
             '이메일 또는 비밀번호를 확인해주세요.')
       setError(message)
       passwordRef.current?.focus()
@@ -87,86 +90,74 @@ function LoginContent() {
   }
 
   return (
-    <div className={containerStyle}>
-      <div className={loginBoxStyle}>
-        {/* 로고 섹션 */}
-        <div className={logoSectionStyle}>
-          <Logo className={logoMarkStyle} />
-          <Text variant="headingMd" color="gray500">
-            학원 강사 행정 자동화 AI 수업 운영 플랫폼
-          </Text>
-        </div>
-
-        <form className={formStyle} onSubmit={handleLogin}>
+    <AuthFrame>
+      <div className={headingStyle}>
+        <h1 className={titleStyle}>클랫에 로그인</h1>
+        <p className={subtitleStyle}>로그인하고 바로 시작해 보세요</p>
+      </div>
+      <div className={spacerStyle} />
+      <AuthSocialButtons
+        kakaoLabel="카카오로 시작하기"
+        googleLabel="Google로 시작하기"
+        disabled={socialLoading != null}
+        onKakao={() => startSocial('kakao')}
+        onGoogle={() => startSocial('google')}
+      />
+      <div className={dividerStyle}>
+        <span className={dividerLineStyle} />
+        또는
+        <span className={dividerLineStyle} />
+      </div>
+      <form className={formStyle} onSubmit={handleLogin}>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>이메일</span>
           <Input
-            placeholder="이메일"
-            shape="capsule"
+            placeholder="이메일을 입력해 주세요"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             type="email"
             autoComplete="email"
           />
+        </label>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>비밀번호</span>
           <Input
-            placeholder="비밀번호"
-            shape="capsule"
+            placeholder="비밀번호를 입력해 주세요"
             ref={passwordRef}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             type="password"
             autoComplete="current-password"
           />
-          <Button
-            variant="primary"
-            size="lg"
-            shape="capsule"
-            fullWidth
-            type="submit"
-            className={submitButtonStyle}
-            disabled={!email || !password || isLoading}
-          >
-            {isLoading ? '로그인 중...' : '로그인'}
-          </Button>
-
-          {joined && !error && (
-            <div className={noticeStyle}>
-              <Text variant="bodyMd" color="gray500">
-                {`가입 신청이 완료됐어요.\n${ACCOUNT_PENDING_MESSAGE}`}
-              </Text>
-            </div>
-          )}
-        </form>
-
-        <div className={footerLinkStyle}>
-          <Link href="/signup" className={footerLinkAnchorStyle}>
-            <Text variant="bodyLg" color="gray300">
-              회원가입
-            </Text>
-          </Link>
-          <div className={dividerStyle} />
-          <Link href="/find-password" className={footerLinkAnchorStyle}>
-            <Text variant="bodyLg" color="gray300">
-              비밀번호 찾기
-            </Text>
-          </Link>
-        </div>
-
-        <div className={socialRowWrapStyle}>
-          <SocialStartButtons
-            disabled={socialLoading != null}
-            onKakao={() => startSocial('kakao')}
-            onGoogle={() => startSocial('google')}
-          />
-        </div>
-
-        {error && (
-          <div className={noticeStyle}>
-            <Text variant="bodyMd" color="error500">
-              {error}
-            </Text>
-          </div>
+        </label>
+        <Button
+          variant="primary"
+          size="md"
+          shape="square"
+          fullWidth
+          type="submit"
+          className={submitButtonStyle}
+          disabled={!email || !password || isLoading}
+        >
+          {isLoading ? '로그인 중...' : '로그인'}
+        </Button>
+        {joined && !error && (
+          <p className={joinedStyle}>{`가입 신청이 완료됐어요.\n${ACCOUNT_PENDING_MESSAGE}`}</p>
         )}
+        {error && <p className={noticeStyle}>{error}</p>}
+      </form>
+      <div className={spacerStyle} />
+      <div className={footerStyle}>
+        <p className={footerLineStyle}>
+          아직 계정이 없나요?
+          <Link href="/signup" className={footerActionStyle}>회원가입</Link>
+        </p>
+        <p className={footerLineStyle}>
+          비밀번호를 잊으셨나요?
+          <Link href="/find-password" className={footerActionStyle}>비밀번호 찾기</Link>
+        </p>
       </div>
-    </div>
+    </AuthFrame>
   )
 }
 

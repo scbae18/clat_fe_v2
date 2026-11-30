@@ -6,24 +6,32 @@ import { useRouter } from 'next/navigation'
 import { auth } from '@/services/auth'
 import { apiErrorMessage } from '@/lib/api/http'
 import {
-  containerStyle,
-  loginBoxStyle,
-  logoSectionStyle,
-  formStyle,
-  submitButtonStyle,
-  footerLinkStyle,
-  footerLinkAnchorStyle,
+  dividerLineStyle,
   dividerStyle,
+  fieldErrorStyle,
+  fieldStyle,
+  footerActionStyle,
+  footerLineStyle,
+  formStyle,
+  headingStyle,
+  hintStyle,
+  labelStyle,
+  lineButtonStyle,
   noticeStyle,
-  logoMarkStyle,
-} from '../login/login.css'
+  okStyle,
+  spacerStyle,
+  submitButtonStyle,
+  subtitleStyle,
+  titleCompactStyle,
+} from '../auth.css'
+import AuthFrame from '../_components/AuthFrame'
+import AuthSocialButtons from '../_components/AuthSocialButtons'
 import Input from '@/components/common/Input/Input'
 import Button from '@/components/common/Button/Button'
-import Text from '@/components/common/Text/Text'
-import Logo from '@/assets/logo/logo-full.svg'
 import SignupConsent, { signupConsentReady } from '@/components/auth/SignupConsent'
 import { formatPhoneInput, normalizeKoreanMobile } from '@/lib/phone'
 import { useCodeTimer } from '@/hooks/useCodeTimer'
+import type { OauthProvider } from '@/services/auth'
 
 const MIN_PASSWORD_LEN = 8
 
@@ -43,6 +51,7 @@ function SignupContent() {
   const router = useRouter()
   const passwordConfirmRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<'send' | 'confirm' | 'submit' | null>(null)
+  const [socialLoading, setSocialLoading] = useState<OauthProvider | null>(null)
   const [error, setError] = useState<string | null>(null)
   const codeTimer = useCodeTimer()
 
@@ -93,6 +102,18 @@ function SignupContent() {
     }
   }
 
+  const startSocial = async (provider: OauthProvider) => {
+    setError(null)
+    setSocialLoading(provider)
+    try {
+      const url = await auth.oauthUrl(provider)
+      window.location.assign(url)
+    } catch (err: unknown) {
+      setError(apiErrorMessage(err, '소셜 가입을 열지 못했어요.'))
+      setSocialLoading(null)
+    }
+  }
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
@@ -127,25 +148,34 @@ function SignupContent() {
   }
 
   return (
-    <div className={containerStyle}>
-      <div className={loginBoxStyle}>
-        <div className={logoSectionStyle}>
-          <Logo className={logoMarkStyle} />
-          <Text variant="headingMd" color="gray500">
-            학원 강사 행정 자동화 AI 수업 운영 플랫폼
-          </Text>
-        </div>
-
-        <form className={formStyle} onSubmit={handleSignup}>
-          <Input placeholder="이름" shape="capsule" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-          <Input placeholder="이메일" shape="capsule" value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" />
-          <Input placeholder="비밀번호 (8자 이상)" shape="capsule" value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="new-password" />
-          <Input placeholder="비밀번호 확인" shape="capsule" ref={passwordConfirmRef} value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} type="password" autoComplete="new-password" />
-          {passwordTooShort && <Text variant="bodyMd" color="error500">비밀번호는 {MIN_PASSWORD_LEN}자 이상이어야 합니다.</Text>}
-          {passwordsMismatch && <Text variant="bodyMd" color="error500">비밀번호가 일치하지 않습니다.</Text>}
+    <AuthFrame>
+      <div className={headingStyle}>
+        <h1 className={titleCompactStyle}>클랫 계정 만들기</h1>
+        <p className={subtitleStyle}>선생님 정보만 입력하면 바로 시작할 수 있어요</p>
+      </div>
+      <div className={spacerStyle} />
+      <AuthSocialButtons
+        kakaoLabel="카카오로 가입하기"
+        googleLabel="Google로 가입하기"
+        disabled={socialLoading != null || pending != null}
+        onKakao={() => startSocial('kakao')}
+        onGoogle={() => startSocial('google')}
+      />
+      <div className={dividerStyle}>
+        <span className={dividerLineStyle} />
+        또는
+        <span className={dividerLineStyle} />
+      </div>
+      <form className={formStyle} onSubmit={handleSignup}>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>이름</span>
+          <Input placeholder="예) 홍길동" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        </label>
+        <div className={fieldStyle}>
+          <label className={labelStyle} htmlFor="signup-phone">전화번호</label>
           <Input
-            placeholder="전화번호 (010-0000-0000)"
-            shape="capsule"
+            id="signup-phone"
+            placeholder="010-0000-0000"
             value={phone}
             onChange={(e) => {
               setPhone(formatPhoneInput(e.target.value))
@@ -160,60 +190,88 @@ function SignupContent() {
             disabled={phoneProof != null}
             trailing={phoneProof == null ? codeTimer.label : null}
           />
+          <p className={hintStyle}>알림톡과 테스트 문자를 받을 번호예요.</p>
           {phoneProof == null && (
-            <Button variant="secondary" size="lg" shape="capsule" fullWidth type="button" disabled={!normalizedPhone || pending != null} onClick={sendCode}>
+            <button type="button" className={lineButtonStyle} disabled={!normalizedPhone || pending != null} onClick={sendCode}>
               {pending === 'send' ? '보내는 중...' : '인증번호 받기'}
-            </Button>
+            </button>
           )}
           {phoneProof == null && codeSent && (
             <>
               <Input
                 placeholder="인증번호 6자리"
-                shape="capsule"
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 inputMode="numeric"
                 autoComplete="one-time-code"
               />
-              <Button variant="outlined" size="lg" shape="capsule" fullWidth type="button" disabled={code.length !== 6 || pending != null} onClick={confirmCode}>
+              <button type="button" className={lineButtonStyle} disabled={code.length !== 6 || pending != null} onClick={confirmCode}>
                 {pending === 'confirm' ? '확인 중...' : '인증 확인'}
-              </Button>
+              </button>
             </>
           )}
-          {phoneProof != null && (
-            <Text variant="bodyMd" color="gray500">
-              전화번호 인증이 끝났습니다.
-            </Text>
-          )}
-          <SignupConsent
-            terms={agreeTerms}
-            privacy={agreePrivacy}
-            entrust={agreeEntrust}
-            onTerms={setAgreeTerms}
-            onPrivacy={setAgreePrivacy}
-            onEntrust={setAgreeEntrust}
-          />
-          <Button variant="primary" size="lg" shape="capsule" fullWidth type="submit" className={submitButtonStyle} disabled={!canSubmit}>
-            {pending === 'submit' ? '가입 중...' : '회원가입'}
-          </Button>
-          {error && (
-            <div className={noticeStyle}>
-              <Text variant="bodyMd" color="error500">{error}</Text>
-            </div>
-          )}
-        </form>
-
-        <div className={footerLinkStyle}>
-          <Link href="/login" className={footerLinkAnchorStyle}>
-            <Text variant="bodyLg" color="gray300">로그인</Text>
-          </Link>
-          <div className={dividerStyle} />
-          <Link href="/find-password" className={footerLinkAnchorStyle}>
-            <Text variant="bodyLg" color="gray300">비밀번호 찾기</Text>
-          </Link>
+          {phoneProof != null && <p className={okStyle}>전화번호 인증이 끝났습니다.</p>}
         </div>
-      </div>
-    </div>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>이메일</span>
+          <Input
+            placeholder="예) clat@clat.co.kr"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            autoComplete="email"
+          />
+        </label>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>비밀번호</span>
+          <Input
+            placeholder="8자 이상"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            autoComplete="new-password"
+          />
+          {passwordTooShort && <span className={fieldErrorStyle}>비밀번호는 {MIN_PASSWORD_LEN}자 이상이어야 합니다.</span>}
+        </label>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>비밀번호 확인</span>
+          <Input
+            placeholder="한 번 더 입력해 주세요"
+            ref={passwordConfirmRef}
+            value={passwordConfirm}
+            onChange={(e) => setPasswordConfirm(e.target.value)}
+            type="password"
+            autoComplete="new-password"
+          />
+          {passwordsMismatch && <span className={fieldErrorStyle}>비밀번호가 일치하지 않습니다.</span>}
+        </label>
+        <SignupConsent
+          terms={agreeTerms}
+          privacy={agreePrivacy}
+          entrust={agreeEntrust}
+          onTerms={setAgreeTerms}
+          onPrivacy={setAgreePrivacy}
+          onEntrust={setAgreeEntrust}
+        />
+        <Button
+          variant="primary"
+          size="md"
+          shape="square"
+          fullWidth
+          type="submit"
+          className={submitButtonStyle}
+          disabled={!canSubmit}
+        >
+          {pending === 'submit' ? '가입 중...' : '회원가입'}
+        </Button>
+        {error && <p className={noticeStyle}>{error}</p>}
+      </form>
+      <div className={spacerStyle} />
+      <p className={footerLineStyle}>
+        이미 계정이 있나요?
+        <Link href="/login" className={footerActionStyle}>로그인</Link>
+      </p>
+    </AuthFrame>
   )
 }
 

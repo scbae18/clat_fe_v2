@@ -6,20 +6,23 @@ import { useRouter } from 'next/navigation'
 import { auth } from '@/services/auth'
 import { apiErrorMessage } from '@/lib/api/http'
 import {
-  containerStyle,
-  loginBoxStyle,
-  logoSectionStyle,
+  fieldStyle,
+  footerActionStyle,
+  footerLineStyle,
   formStyle,
-  submitButtonStyle,
-  footerLinkStyle,
-  footerLinkAnchorStyle,
+  headingStyle,
+  hintStyle,
+  labelStyle,
+  lineButtonStyle,
   noticeStyle,
-  logoMarkStyle,
-} from '../login/login.css'
+  spacerStyle,
+  submitButtonStyle,
+  subtitleStyle,
+  titleCompactStyle,
+} from '../auth.css'
+import AuthFrame from '../_components/AuthFrame'
 import Input from '@/components/common/Input/Input'
 import Button from '@/components/common/Button/Button'
-import Text from '@/components/common/Text/Text'
-import Logo from '@/assets/logo/logo-full.svg'
 
 const MIN_PASSWORD_LEN = 8
 
@@ -69,16 +72,17 @@ export default function FindPasswordPage() {
   }
 
   return (
-    <div className={containerStyle}>
-      <div className={loginBoxStyle}>
-        <div className={logoSectionStyle}>
-          <Logo className={logoMarkStyle} />
-          <Text variant="headingMd" color="gray500">비밀번호 찾기</Text>
-        </div>
-        <form className={formStyle} onSubmit={reset}>
+    <AuthFrame>
+      <div className={headingStyle}>
+        <h1 className={titleCompactStyle}>비밀번호 찾기</h1>
+        <p className={subtitleStyle}>등록된 휴대폰으로 인증한 뒤 새 비밀번호를 설정해요</p>
+      </div>
+      <div className={spacerStyle} />
+      <form className={formStyle} onSubmit={reset}>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>이메일</span>
           <Input
-            placeholder="가입 이메일"
-            shape="capsule"
+            placeholder="가입한 이메일을 입력해 주세요"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value)
@@ -88,37 +92,64 @@ export default function FindPasswordPage() {
             type="email"
             autoComplete="email"
           />
-          <Input placeholder="새 비밀번호 (8자 이상)" shape="capsule" value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="new-password" />
-          <Input placeholder="새 비밀번호 확인" shape="capsule" value={passwordConfirm} onChange={(e) => setPasswordConfirm(e.target.value)} type="password" autoComplete="new-password" />
-          <Text variant="bodyMd" color="gray500">
-            인증번호는 이 계정에 등록된 휴대폰으로 갑니다.
-          </Text>
-          <Button variant="secondary" size="lg" shape="capsule" fullWidth type="button" disabled={!email || isLoading} onClick={sendCode}>
-            {isLoading && !sent ? '보내는 중...' : '인증번호 받기'}
-          </Button>
-          {sent && (
-            <>
-              <Text variant="bodyMd" color="gray500">
-                등록된 번호로 문자를 보냈습니다. 번호가 없는 계정은 문자가 가지 않습니다.
-              </Text>
-              <Input placeholder="인증번호 6자리" shape="capsule" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" />
-            </>
-          )}
-          <Button variant="primary" size="lg" shape="capsule" fullWidth type="submit" className={submitButtonStyle} disabled={!sent || code.length !== 6 || password.length < MIN_PASSWORD_LEN || isLoading}>
-            {isLoading && sent ? '변경 중...' : '비밀번호 변경'}
-          </Button>
-          {error && (
-            <div className={noticeStyle}>
-              <Text variant="bodyMd" color="error500">{error}</Text>
-            </div>
-          )}
-        </form>
-        <div className={footerLinkStyle}>
-          <Link href="/login" className={footerLinkAnchorStyle}>
-            <Text variant="bodyLg" color="gray300">로그인</Text>
-          </Link>
-        </div>
-      </div>
-    </div>
+        </label>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>새 비밀번호</span>
+          <Input
+            placeholder="8자 이상"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            autoComplete="new-password"
+          />
+        </label>
+        <label className={fieldStyle}>
+          <span className={labelStyle}>새 비밀번호 확인</span>
+          <Input
+            placeholder="한 번 더 입력해 주세요"
+            value={passwordConfirm}
+            onChange={(e) => setPasswordConfirm(e.target.value)}
+            type="password"
+            autoComplete="new-password"
+          />
+        </label>
+        <p className={hintStyle}>인증번호는 이 계정에 등록된 휴대폰으로 갑니다.</p>
+        <button type="button" className={lineButtonStyle} disabled={!email || isLoading} onClick={sendCode}>
+          {isLoading && !sent ? '보내는 중...' : '인증번호 받기'}
+        </button>
+        {sent && (
+          <>
+            <p className={hintStyle}>등록된 번호로 문자를 보냈습니다. 번호가 없는 계정은 문자가 가지 않습니다.</p>
+            <label className={fieldStyle}>
+              <span className={labelStyle}>인증번호</span>
+              <Input
+                placeholder="인증번호 6자리"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+              />
+            </label>
+          </>
+        )}
+        <Button
+          variant="primary"
+          size="md"
+          shape="square"
+          fullWidth
+          type="submit"
+          className={submitButtonStyle}
+          disabled={!sent || code.length !== 6 || password.length < MIN_PASSWORD_LEN || isLoading}
+        >
+          {isLoading && sent ? '변경 중...' : '비밀번호 변경'}
+        </Button>
+        {error && <p className={noticeStyle}>{error}</p>}
+      </form>
+      <div className={spacerStyle} />
+      <p className={footerLineStyle}>
+        비밀번호가 생각나셨나요?
+        <Link href="/login" className={footerActionStyle}>로그인</Link>
+      </p>
+    </AuthFrame>
   )
 }
