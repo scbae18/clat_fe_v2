@@ -157,27 +157,8 @@ export default function AddStudentFormModal({
     <Modal isOpen={isOpen} onClose={form.handleClose} size="md">
       <div className={headerStyle}>
         <Text variant="headingLg" as="h2">
-          {mode === 'add' ? '학생 등록' : '학생 정보 수정'}
+          학생 정보 수정
         </Text>
-        {mode === 'add' && (
-          <>
-            <input
-              ref={form.fileInputRef}
-              type="file"
-              accept=".xlsx,.xls"
-              style={{ display: 'none' }}
-              onChange={(e) => void form.handleExcelUpload(e)}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => form.fileInputRef.current?.click()}
-              disabled={form.isBulkLoading}
-            >
-              {form.isBulkLoading ? '업로드 중...' : '엑셀로 일괄 등록'}
-            </Button>
-          </>
-        )}
       </div>
       <div className={fieldGroupStyle}>
         <div className={fieldStyle}>
@@ -265,7 +246,7 @@ export default function AddStudentFormModal({
           disabled={!form.canSubmit}
           onClick={() => void form.handleConfirm()}
         >
-          {form.submitting ? '저장 중…' : mode === 'add' ? '등록하기' : '저장'}
+          {form.submitting ? '저장 중…' : '저장'}
         </Button>
       </div>
     </Modal>
