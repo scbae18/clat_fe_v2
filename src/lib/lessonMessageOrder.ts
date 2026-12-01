@@ -24,7 +24,7 @@ export function lessonItemToTemplateItem(item: LessonItemDetail): TemplateItem {
     id: lessonItemRef(item),
     label: item.name,
     isActive: true,
-    isInMessage: item.include_in_message || source === 'adhoc',
+    isInMessage: item.include_in_message,
     sendToParent: item.send_to_parent !== false,
     sendToStudent: item.send_to_student !== false,
     locked: item.item_type === 'ATTENDANCE' || source === 'adhoc',
@@ -44,12 +44,23 @@ export function buildLessonMessageOrderState(items: LessonItemDetail[]) {
   return { messageOrder, allItemsMap }
 }
 
-export function messageOrderToApiItems(messageOrder: string[]) {
+export function messageOrderToApiItems(
+  messageOrder: string[],
+  allItemsMap?: Map<string, TemplateItem>,
+) {
   return messageOrder.map((ref) => {
     const sep = ref.indexOf(':')
+    const item = allItemsMap?.get(ref)
     return {
       source: ref.slice(0, sep) as 'template' | 'adhoc',
       id: Number(ref.slice(sep + 1)),
+      ...(item
+        ? {
+            include_in_message: item.isInMessage,
+            send_to_parent: item.sendToParent,
+            send_to_student: item.sendToStudent,
+          }
+        : {}),
     }
   })
 }

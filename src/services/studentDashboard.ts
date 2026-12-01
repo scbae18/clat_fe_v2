@@ -20,6 +20,7 @@ export interface LessonHistoryRow {
   class_name: string
   template_name: string
   status: string
+  attendance: string | null
 }
 
 export interface StudentAlimtalkMessage {

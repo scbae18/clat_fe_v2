@@ -66,6 +66,8 @@ export const MSG = {
   thDate: '날짜',
   thClass: '반',
   thTemplate: '템플릿',
+  thAttendance: '출결',
+  attendanceEmpty: '미입력',
   noAlim: '알림톡 이력이 없어요.',
   thSentAt: '발송 일시',
   thAlimClass: '반',

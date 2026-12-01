@@ -5,6 +5,7 @@ import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
 import MessageSettings from '@/app/(main)/template/_components/MessageSettings/MessageSettings'
+import type { TemplateItem } from '@/app/(main)/template/_types/template'
 import type { LessonItemDetail } from '@/services/lesson'
 import type { LessonStudent } from '@/types/lessonStudent'
 import {
@@ -30,7 +31,15 @@ interface LessonMessageOrderModalProps {
   }
   commonValues: Record<string, string>
   students: LessonStudent[]
-  onSave: (items: Array<{ source: 'template' | 'adhoc'; id: number }>) => Promise<void>
+  onSave: (
+    items: Array<{
+      source: 'template' | 'adhoc'
+      id: number
+      include_in_message?: boolean
+      send_to_parent?: boolean
+      send_to_student?: boolean
+    }>,
+  ) => Promise<void>
 }
 
 export default function LessonMessageOrderModal({
@@ -45,9 +54,8 @@ export default function LessonMessageOrderModal({
     [lesson.items],
   )
   const [messageOrder, setMessageOrder] = useState<string[]>(initial.messageOrder)
-  const allItemsMap = useMemo(
-    () => buildLessonMessageOrderState(lesson.items).allItemsMap,
-    [lesson.items],
+  const [allItemsMap, setAllItemsMap] = useState<Map<string, TemplateItem>>(
+    () => new Map(initial.allItemsMap),
   )
   const [saving, setSaving] = useState(false)
 
@@ -55,12 +63,23 @@ export default function LessonMessageOrderModal({
     if (!isOpen) return
     const next = buildLessonMessageOrderState(lesson.items)
     setMessageOrder(next.messageOrder)
+    setAllItemsMap(new Map(next.allItemsMap))
   }, [isOpen, lesson.items])
+
+  const updateItem = (id: string, patch: Partial<TemplateItem>) => {
+    setAllItemsMap((prev) => {
+      const current = prev.get(id)
+      if (!current) return prev
+      const next = new Map(prev)
+      next.set(id, { ...current, ...patch })
+      return next
+    })
+  }
 
   const handleSave = async () => {
     setSaving(true)
     try {
-      await onSave(messageOrderToApiItems(messageOrder))
+      await onSave(messageOrderToApiItems(messageOrder, allItemsMap))
       addToast({ variant: 'success', message: '문자 순서를 저장했어요.' })
       onClose()
     } catch {
@@ -77,17 +96,32 @@ export default function LessonMessageOrderModal({
           문자 설정
         </Text>
         <Text variant="bodyMd" color="gray500">
-          알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요
+          알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요. 이 수업 발송에만 적용돼요.
         </Text>
       </div>
 
       <MessageSettings
         messageOrder={messageOrder}
         allItemsMap={allItemsMap}
-        onToggle={() => {}}
+        onToggle={(id) => {
+          const item = allItemsMap.get(id)
+          if (!item) return
+          updateItem(id, { isInMessage: !item.isInMessage })
+        }}
+        onRecipientToggle={(id, channel) => {
+          const item = allItemsMap.get(id)
+          if (!item) return
+          updateItem(
+            id,
+            channel === 'parent'
+              ? { sendToParent: !item.sendToParent }
+              : { sendToStudent: !item.sendToStudent },
+          )
+        }}
         onReorder={setMessageOrder}
         density="compact"
         surface="dialog"
+        audienceEditable
         hideHeader
       />
 

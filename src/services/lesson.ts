@@ -294,6 +294,13 @@ export const lessonService = {
     await axiosInstance.post(`/lessons/${id}/save`)
   },
 
+  async lastSendChannel(): Promise<LessonSendChannel> {
+    const { data } = await axiosInstance.get('/lessons/last-send-channel')
+    const channel = (data.data as { channel?: LessonSendChannel } | undefined)?.channel
+    if (channel === 'STUDENT' || channel === 'PARENT' || channel === 'BOTH') return channel
+    return 'BOTH'
+  },
+
   async previewLesson(id: number): Promise<LessonPreviewResult> {
     const { data } = await axiosInstance.get(`/lessons/${id}/preview`)
     return data.data as LessonPreviewResult
@@ -446,7 +453,15 @@ export const lessonService = {
 
   async updateItemOrder(
     lessonId: number,
-    body: { items: Array<{ source: 'template' | 'adhoc'; id: number }> },
+    body: {
+      items: Array<{
+        source: 'template' | 'adhoc'
+        id: number
+        include_in_message?: boolean
+        send_to_parent?: boolean
+        send_to_student?: boolean
+      }>
+    },
   ): Promise<LessonItemDetail[]> {
     const { data } = await axiosInstance.put(`/lessons/${lessonId}/item-order`, body)
     const payload = data.data as { items?: LessonItemDetail[] } | LessonItemDetail[]

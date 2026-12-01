@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
@@ -244,7 +244,13 @@ interface AlimtalkSendModalProps {
     send_schedule_cancel_notice?: boolean
   }) => void
   onSaveMessageOrder: (
-    items: Array<{ source: 'template' | 'adhoc'; id: number }>,
+    items: Array<{
+      source: 'template' | 'adhoc'
+      id: number
+      include_in_message?: boolean
+      send_to_parent?: boolean
+      send_to_student?: boolean
+    }>,
   ) => Promise<void>
 }
 
@@ -286,6 +292,7 @@ export default function AlimtalkSendModal({
   const [mounted, setMounted] = useState(false)
   const [sendToParent, setSendToParent] = useState(true)
   const [sendToStudent, setSendToStudent] = useState(true)
+  const audienceTouched = useRef(false)
   const [previewTab, setPreviewTab] = useState<'message' | 'dashboard'>('message')
   const [aiStatusById, setAiStatusById] = useState<Record<number, ParentPreviewStatusItem>>({})
   const [trackedAiIds, setTrackedAiIds] = useState<Set<number>>(new Set())
@@ -296,6 +303,22 @@ export default function AlimtalkSendModal({
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  useEffect(() => {
+    if (!isOpen) {
+      audienceTouched.current = false
+      return
+    }
+    let cancelled = false
+    void lessonService.lastSendChannel().then((channel) => {
+      if (cancelled || audienceTouched.current) return
+      setSendToParent(channel !== 'STUDENT')
+      setSendToStudent(channel !== 'PARENT')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen])
 
   const loadPreview = useCallback(async () => {
     setLoading(true)
@@ -804,7 +827,10 @@ export default function AlimtalkSendModal({
                   type="button"
                   className={`${styles.channelCheck}${sendToParent ? ` ${styles.channelCheckActive}` : ''}`}
                   aria-pressed={sendToParent}
-                  onClick={() => setSendToParent((value) => !value)}
+                  onClick={() => {
+                    audienceTouched.current = true
+                    setSendToParent((value) => !value)
+                  }}
                   disabled={sending}
                 >
                   <Text variant="bodyMd" color={sendToParent ? 'primary500' : 'gray300'}>
@@ -815,7 +841,10 @@ export default function AlimtalkSendModal({
                   type="button"
                   className={`${styles.channelCheck}${sendToStudent ? ` ${styles.channelCheckActive}` : ''}`}
                   aria-pressed={sendToStudent}
-                  onClick={() => setSendToStudent((value) => !value)}
+                  onClick={() => {
+                    audienceTouched.current = true
+                    setSendToStudent((value) => !value)
+                  }}
                   disabled={sending}
                 >
                   <Text variant="bodyMd" color={sendToStudent ? 'primary500' : 'gray300'}>

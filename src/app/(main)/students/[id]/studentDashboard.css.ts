@@ -849,6 +849,25 @@ export const td = style({
   borderBottom: `1px solid ${colors.gray50}`,
 })
 
+export const lessonHistoryTable = style({
+  width: '100%',
+  borderCollapse: 'collapse',
+  fontSize: '14px',
+  tableLayout: 'fixed',
+})
+
+export const lessonColDate = style({
+  width: '128px',
+})
+
+export const lessonColClass = style({
+  width: '22%',
+})
+
+export const lessonColAttendance = style({
+  width: '112px',
+})
+
 export const emptyState = style({
   padding: '48px 16px',
   textAlign: 'center',

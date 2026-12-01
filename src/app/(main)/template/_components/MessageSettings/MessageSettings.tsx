@@ -65,6 +65,8 @@ interface MessageSettingsProps {
   density?: 'default' | 'compact'
   /** 수업 문자 순서 모달. 포함 여부는 보여주고 순만 바꾼다 */
   surface?: 'section' | 'dialog'
+  /** 수업 발송 모달. 포함·학생·학부모를 이 수업 발송용으로 바꿀 수 있다 */
+  audienceEditable?: boolean
   hideHeader?: boolean
 }
 
@@ -76,6 +78,7 @@ interface SortableRowProps {
   compact?: boolean
   dialog?: boolean
   orderOnly?: boolean
+  audienceEditable?: boolean
 }
 
 function DragHandle() {
@@ -140,6 +143,7 @@ function SortableRow({
   compact,
   dialog,
   orderOnly,
+  audienceEditable,
 }: SortableRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
@@ -154,6 +158,7 @@ function SortableRow({
   const attendanceLocked = item.itemType === 'attendance'
   const showRecipients = compact || !attendanceLocked
   const freezeControls = orderOnly === true
+  const canEditAudience = audienceEditable === true
 
   return (
     <div
@@ -187,12 +192,12 @@ function SortableRow({
             label={compact ? '학부모' : '학부모에게 전송'}
             ariaLabel="학부모에게 전송"
             pressed={item.sendToParent}
-            disabled={freezeControls ? false : recipientDisabled || attendanceLocked}
-            staticControl={freezeControls}
+            disabled={canEditAudience ? !item.isInMessage : freezeControls ? false : recipientDisabled || attendanceLocked}
+            staticControl={canEditAudience ? false : freezeControls}
             dialog={dialog}
             compact={compact}
             onChange={() => {
-              if (freezeControls) return
+              if (!canEditAudience && freezeControls) return
               onRecipientToggle?.(item.id, 'parent')
             }}
           />
@@ -200,12 +205,12 @@ function SortableRow({
             label={compact ? '학생' : '학생에게 전송'}
             ariaLabel="학생에게 전송"
             pressed={item.sendToStudent}
-            disabled={freezeControls ? false : recipientDisabled || attendanceLocked}
-            staticControl={freezeControls}
+            disabled={canEditAudience ? !item.isInMessage : freezeControls ? false : recipientDisabled || attendanceLocked}
+            staticControl={canEditAudience ? false : freezeControls}
             dialog={dialog}
             compact={compact}
             onChange={() => {
-              if (freezeControls) return
+              if (!canEditAudience && freezeControls) return
               onRecipientToggle?.(item.id, 'student')
             }}
           />
@@ -214,8 +219,8 @@ function SortableRow({
       <Toggle
         checked={item.isInMessage}
         onChange={() => onToggle(item.id)}
-        disabled={freezeControls ? false : toggleDisabled || item.itemType === 'attendance' || item.locked}
-        readOnly={freezeControls}
+        disabled={canEditAudience ? false : freezeControls ? false : toggleDisabled || item.itemType === 'attendance' || item.locked}
+        readOnly={canEditAudience ? false : freezeControls}
       />
     </div>
   )
@@ -230,11 +235,12 @@ export default function MessageSettings({
   toggleDisabled,
   density = 'default',
   surface = 'section',
+  audienceEditable = false,
   hideHeader = false,
 }: MessageSettingsProps) {
   const compact = density === 'compact'
   const dialog = surface === 'dialog'
-  const orderOnly = dialog
+  const orderOnly = dialog && !audienceEditable
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   )
@@ -277,6 +283,7 @@ export default function MessageSettings({
                   compact={compact}
                   dialog={dialog}
                   orderOnly={orderOnly}
+                  audienceEditable={audienceEditable}
                 />
               )
             })}

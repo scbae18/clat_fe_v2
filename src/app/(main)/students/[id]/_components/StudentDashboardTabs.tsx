@@ -136,12 +136,19 @@ export function StudentDashboardTabs({
             {lessons.length === 0 ? (
               <div className={styles.emptyState}>{MSG.noLessons}</div>
             ) : (
-              <table className={styles.listTable}>
+              <table className={styles.lessonHistoryTable}>
+                <colgroup>
+                  <col className={styles.lessonColDate} />
+                  <col className={styles.lessonColClass} />
+                  <col />
+                  <col className={styles.lessonColAttendance} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th className={styles.th}>{MSG.thDate}</th>
                     <th className={styles.th}>{MSG.thClass}</th>
                     <th className={styles.th}>{MSG.thTemplate}</th>
+                    <th className={styles.th}>{MSG.thAttendance}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -150,6 +157,7 @@ export function StudentDashboardTabs({
                       <td className={styles.td}>{row.lesson_date}</td>
                       <td className={styles.td}>{row.class_name}</td>
                       <td className={styles.td}>{row.template_name}</td>
+                      <td className={styles.td}>{row.attendance?.trim() || MSG.attendanceEmpty}</td>
                     </tr>
                   ))}
                 </tbody>

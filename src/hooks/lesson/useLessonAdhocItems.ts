@@ -130,7 +130,15 @@ export function useLessonAdhocItems({
   )
 
   const updateLessonItemOrder = useCallback(
-    async (items: Array<{ source: 'template' | 'adhoc'; id: number }>) => {
+    async (
+      items: Array<{
+        source: 'template' | 'adhoc'
+        id: number
+        include_in_message?: boolean
+        send_to_parent?: boolean
+        send_to_student?: boolean
+      }>,
+    ) => {
       const updated = await lessonService.updateItemOrder(lessonId, { items })
       setLesson((prev) => (prev ? { ...prev, items: updated } : prev))
     },
