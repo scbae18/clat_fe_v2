@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
@@ -51,7 +50,7 @@ function UpdateImage({ src, alt }: { src: string; alt: string }) {
 }
 
 function UpdateRows({ notices }: { notices: UpdateNotice[] }) {
-  const [openId, setOpenId] = useState<number | null>(notices[0]?.id ?? null)
+  const [openId, setOpenId] = useState<number | null>(null)
   if (notices.length === 0) {
     return <p className={styles.empty}>아직 등록된 업데이트가 없어요.</p>
   }
@@ -240,16 +239,24 @@ export default function HelpCenter() {
               <section className={styles.card}>
                 <div className={styles.sectionHead}>
                   <h2 className={styles.sectionTitle}>업데이트 소식</h2>
-                  <Link href="/help/updates" className={styles.seeAll}>
-                    전체 보기
-                  </Link>
+                  {tab === 'all' ? (
+                    <button type="button" className={styles.seeAll} onClick={() => goTab('updates')}>
+                      전체 보기
+                    </button>
+                  ) : null}
                 </div>
                 {updatesQuery.isLoading ? (
                   <p className={styles.empty}>업데이트 소식을 불러오는 중…</p>
                 ) : updatesQuery.isError ? (
                   <p className={styles.empty}>업데이트 소식을 불러오지 못했어요.</p>
                 ) : (
-                  <UpdateRows notices={(updatesQuery.data ?? []).slice(0, UPDATE_PREVIEW)} />
+                  <UpdateRows
+                    notices={
+                      tab === 'all'
+                        ? (updatesQuery.data ?? []).slice(0, UPDATE_PREVIEW)
+                        : (updatesQuery.data ?? [])
+                    }
+                  />
                 )}
               </section>
             ) : null}

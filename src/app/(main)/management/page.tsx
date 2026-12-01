@@ -217,6 +217,7 @@ function ManagementContent() {
         <>
           <div className={filterRowStyle}>
             <Dropdown
+              appearance="toggle"
               options={FILTER_OPTIONS}
               value={filter}
               onChange={setFilter}
@@ -378,7 +379,7 @@ function ManagementContent() {
                   variant="primary"
                   size="sm"
                   className={studentAddButtonStyle}
-                  leftIcon={<PlusIcon width={16} height={16} />}
+                  leftIcon={<PlusIcon width={20} height={20} />}
                   onClick={() => (atStudentLimit ? setLimitOpen(true) : addStudent.open())}
                   data-tour="students-register"
                 >

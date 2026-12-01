@@ -14,7 +14,7 @@ import {
   searchClearButtonStyle,
   countClusterStyle,
   endClusterStyle,
-  countActionButtonStyle,
+  countActionButtonRecipe,
   manageLinkStyle,
   selectionActionsStyle,
   selectionQuietStyle,
@@ -38,6 +38,7 @@ interface StudentNameSearchBarProps {
   onSelectAll?: () => void
   onConfirmDelete?: () => void
   onAddStudent?: () => void
+  addButtonSize?: 'default' | 'itemAdd'
   sortValue?: string
   sortOptions?: StudentSortOption[]
   onSortChange?: (value: string) => void
@@ -56,6 +57,7 @@ export default function StudentNameSearchBar({
   onSelectAll,
   onConfirmDelete,
   onAddStudent,
+  addButtonSize = 'default',
   sortValue,
   sortOptions,
   onSortChange,
@@ -75,6 +77,7 @@ export default function StudentNameSearchBar({
         {showSort && sortOptions && sortValue ? (
           <Dropdown
             ariaLabel="정렬"
+            appearance="toggle"
             options={sortOptions}
             value={sortValue}
             onChange={(next) => onSortChange?.(next)}
@@ -108,8 +111,12 @@ export default function StudentNameSearchBar({
       <div className={countClusterStyle}>
         <Chip variant={trimmed.length > 0 ? 'active' : 'default'} label={countLabel} />
         {!selectionMode && onAddStudent ? (
-          <button type="button" className={countActionButtonStyle} onClick={onAddStudent}>
-            학생 추가
+          <button
+            type="button"
+            className={countActionButtonRecipe({ size: addButtonSize })}
+            onClick={onAddStudent}
+          >
+            + 학생 추가
           </button>
         ) : null}
         {!selectionMode ? (

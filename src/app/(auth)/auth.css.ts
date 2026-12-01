@@ -230,10 +230,21 @@ export const kakaoIconStyle = style({
   objectPosition: 'center',
 })
 
+export const googleMarkStyle = style({
+  width: '33px',
+  height: '33px',
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: '50%',
+  backgroundColor: colors.white,
+})
+
 export const googleIconStyle = style({
   width: '19px',
   height: '19px',
-  flexShrink: 0,
+  display: 'block',
 })
 
 export const dividerStyle = style({

@@ -42,6 +42,7 @@ export const backdrop = style({
 export const drawerShell = style({
   height: '100%',
   maxWidth: '100vw',
+  minWidth: 0,
   display: 'flex',
   alignItems: 'flex-start',
   animation: `${slideIn} 0.3s ease-out`,
@@ -55,8 +56,9 @@ export const drawerShell = style({
 })
 
 export const drawer = style({
-  width: 'min(960px, 100%)',
-  maxWidth: '960px',
+  width: '960px',
+  maxWidth: '100%',
+  flexShrink: 1,
   height: '100%',
   position: 'relative',
   zIndex: 1,

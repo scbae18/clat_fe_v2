@@ -10,7 +10,6 @@ type UseEnrollStudentsModalParams = {
   currentStudentIds?: number[]
   onClose: () => void
   onConfirm: (studentIds: number[], students?: Student[]) => void
-  searchBy?: 'phone' | 'school'
 }
 
 export function useEnrollStudentsModal({
@@ -18,7 +17,6 @@ export function useEnrollStudentsModal({
   currentStudentIds = [],
   onClose,
   onConfirm,
-  searchBy = 'phone',
 }: UseEnrollStudentsModalParams) {
   const [search, setSearch] = useState('')
   const [candidates, setCandidates] = useState<Student[]>([])
@@ -31,11 +29,7 @@ export function useEnrollStudentsModal({
 
   const filtered = candidates
     .filter((s) => !currentStudentIds.includes(s.id))
-    .filter((s) =>
-      searchBy === 'school'
-        ? hangulIncludes(s.name, search) || hangulIncludes(s.school_name ?? '', search)
-        : hangulIncludes(s.name, search) || s.phone.includes(search),
-    )
+    .filter((s) => hangulIncludes(s.name, search) || hangulIncludes(s.school_name ?? '', search))
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
 
   const handleClose = () => {

@@ -74,22 +74,41 @@ export const sectionTitleStyle = style({
 })
 
 export const weekNavStyle = style({
-  display: 'flex',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
   alignItems: 'center',
-  gap: '16px',
+  columnGap: '16px',
   marginTop: '60px',
   marginBottom: '24px',
   '@media': {
     [media.phone]: {
       marginTop: '16px',
       marginBottom: '12px',
+      columnGap: '8px',
+    },
+  },
+})
+
+export const weekNavSideStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '16px',
+  minWidth: 0,
+  '@media': {
+    [media.phone]: {
       gap: '8px',
     },
   },
 })
 
+export const weekNavSideEndStyle = style([
+  weekNavSideStyle,
+  {
+    justifyContent: 'flex-end',
+  },
+])
+
 export const weekLabelStyle = style({
-  flex: 1,
   display: 'flex',
   justifyContent: 'center',
   minWidth: 0,

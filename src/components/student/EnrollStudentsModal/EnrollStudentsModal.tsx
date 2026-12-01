@@ -2,21 +2,12 @@
 
 import Text from '@/components/common/Text'
 import Input from '@/components/common/Input'
-import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
 import CheckIcon from '@/assets/icons/icon-check.svg'
-import { colors } from '@/styles/tokens/colors'
 import { useEnrollStudentsModal } from '@/hooks/student/useEnrollStudentsModal'
 import type { Student } from '@/types/student'
 import {
-  titleStyle,
   searchWrapperStyle,
-  studentListStyle,
-  studentRowStyle,
-  studentRowSelectedStyle,
-  studentNameStyle,
-  studentPhoneStyle,
-  actionsStyle,
   classTitleGroupStyle,
   classSubtitleStyle,
   classListStyle,
@@ -28,6 +19,8 @@ import {
   classSchoolStyle,
   classSpacerStyle,
   classAffiliationStyle,
+  classAffiliationNameStyle,
+  classAffiliationExtraStyle,
   classActionsStyle,
   classCancelButtonStyle,
   classConfirmButtonStyle,
@@ -50,12 +43,19 @@ function schoolGradeLabel(student: Student) {
   return school || grade
 }
 
-function affiliationLabel(student: Student) {
+function AffiliationLabel({ student }: { student: Student }) {
   const names = (student.classes ?? []).map((item) => item.name).filter(Boolean)
-  return names.length > 0 ? names.join(', ') : '소속 반 없음'
+  const extra = names.length >= 2 ? names.length - 1 : 0
+
+  return (
+    <span className={classAffiliationStyle}>
+      <span className={classAffiliationNameStyle}>{names[0] ?? '소속 반 없음'}</span>
+      {extra > 0 ? <span className={classAffiliationExtraStyle}>{`외 ${extra}개`}</span> : null}
+    </span>
+  )
 }
 
-/** 기존 학생을 반에 추가 (등록 폼과 별개) */
+/** 기존 학생을 반·수업에 추가 (등록 폼과 별개) */
 export default function EnrollStudentsModal({
   isOpen,
   onClose,
@@ -63,124 +63,67 @@ export default function EnrollStudentsModal({
   currentStudentIds = [],
   className,
 }: EnrollStudentsModalProps) {
-  const forClass = className != null
   const enroll = useEnrollStudentsModal({
     isOpen,
     currentStudentIds,
     onClose,
     onConfirm,
-    searchBy: forClass ? 'school' : 'phone',
   })
 
-  if (forClass) {
-    return (
-      <Modal isOpen={isOpen} onClose={enroll.handleClose} size="panel">
-        <div className={classTitleGroupStyle}>
-          <Text variant="headingLg">{className}에 학생 추가</Text>
-          <Text variant="bodyMd" color="gray500" className={classSubtitleStyle}>
-            새 학생은 학생 탭에서 먼저 추가해요.
-          </Text>
-        </div>
-        <div className={searchWrapperStyle}>
-          <Input
-            value={enroll.search}
-            onChange={(e) => enroll.setSearch(e.target.value)}
-            placeholder="학생 이름 또는 학교명 입력"
-          />
-        </div>
-        <div className={classListStyle}>
-          {enroll.filtered.length === 0 ? (
-            <div className={emptyStyle}>검색 결과가 없어요</div>
-          ) : (
-            enroll.filtered.map((student) => {
-              const isSelected = enroll.selectedIds.includes(student.id)
-              const schoolGrade = schoolGradeLabel(student)
-              return (
-                <div
-                  key={student.id}
-                  className={`${classRowStyle}${isSelected ? ` ${classRowSelectedStyle}` : ''}`}
-                  onClick={() => enroll.toggleSelect(student.id)}
-                >
-                  {isSelected ? (
-                    <CheckIcon width={16} height={16} className={classCheckOnStyle} />
-                  ) : (
-                    <span className={classCheckStyle} />
-                  )}
-                  <span className={classNameStyle}>{student.name}</span>
-                  {schoolGrade ? <span className={classSchoolStyle}>{schoolGrade}</span> : null}
-                  <span className={classSpacerStyle} />
-                  <span className={classAffiliationStyle}>{affiliationLabel(student)}</span>
-                </div>
-              )
-            })
-          )}
-        </div>
-        <div className={classActionsStyle}>
-          <button type="button" className={classCancelButtonStyle} onClick={enroll.handleClose}>
-            취소
-          </button>
-          <button
-            type="button"
-            className={classConfirmButtonStyle}
-            disabled={!enroll.canSubmit}
-            onClick={enroll.handleConfirm}
-          >
-            {enroll.selectedIds.length}명 추가
-          </button>
-        </div>
-      </Modal>
-    )
-  }
-
   return (
-    <Modal isOpen={isOpen} onClose={enroll.handleClose} size="md">
-      <div className={titleStyle}>
-        <Text variant="headingLg">학생 추가</Text>
+    <Modal isOpen={isOpen} onClose={enroll.handleClose} size="panel">
+      <div className={classTitleGroupStyle}>
+        <Text variant="headingLg">{className ? `${className}에 학생 추가` : '학생 추가'}</Text>
+        <Text variant="bodyMd" color="gray500" className={classSubtitleStyle}>
+          새 학생은 학생 탭에서 먼저 추가해요.
+        </Text>
       </div>
       <div className={searchWrapperStyle}>
         <Input
           value={enroll.search}
           onChange={(e) => enroll.setSearch(e.target.value)}
-          placeholder="학생 이름 또는 전화번호 검색"
+          placeholder="학생 이름 또는 학교명 입력"
         />
       </div>
-      <div className={studentListStyle}>
+      <div className={classListStyle}>
         {enroll.filtered.length === 0 ? (
           <div className={emptyStyle}>검색 결과가 없어요</div>
         ) : (
           enroll.filtered.map((student) => {
             const isSelected = enroll.selectedIds.includes(student.id)
+            const schoolGrade = schoolGradeLabel(student)
             return (
               <div
                 key={student.id}
-                className={`${studentRowStyle}${isSelected ? ` ${studentRowSelectedStyle}` : ''}`}
+                className={`${classRowStyle}${isSelected ? ` ${classRowSelectedStyle}` : ''}`}
                 onClick={() => enroll.toggleSelect(student.id)}
               >
-                <CheckIcon
-                  width={16}
-                  height={16}
-                  style={{ color: isSelected ? colors.primary500 : colors.gray200 }}
-                />
-                <span className={studentNameStyle}>{student.name}</span>
-                <span className={studentPhoneStyle}>{student.phone}</span>
+                {isSelected ? (
+                  <CheckIcon width={16} height={16} className={classCheckOnStyle} />
+                ) : (
+                  <span className={classCheckStyle} />
+                )}
+                <span className={classNameStyle}>{student.name}</span>
+                {schoolGrade ? <span className={classSchoolStyle}>{schoolGrade}</span> : null}
+                <span className={classSpacerStyle} />
+                <AffiliationLabel student={student} />
               </div>
             )
           })
         )}
       </div>
-      <div className={actionsStyle}>
-        <Button variant="ghost" size="form" fullWidth onClick={enroll.handleClose}>
+      <div className={classActionsStyle}>
+        <button type="button" className={classCancelButtonStyle} onClick={enroll.handleClose}>
           취소
-        </Button>
-        <Button
-          variant="primary"
-          size="form"
-          fullWidth
+        </button>
+        <button
+          type="button"
+          className={classConfirmButtonStyle}
           disabled={!enroll.canSubmit}
           onClick={enroll.handleConfirm}
         >
-          추가 {enroll.selectedIds.length > 0 && `(${enroll.selectedIds.length})`}
-        </Button>
+          {enroll.selectedIds.length}명 추가
+        </button>
       </div>
     </Modal>
   )

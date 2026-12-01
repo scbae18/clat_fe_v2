@@ -1,6 +1,7 @@
 import {
   googleButtonStyle,
   googleIconStyle,
+  googleMarkStyle,
   kakaoButtonStyle,
   kakaoIconStyle,
   socialButtonStyle,
@@ -22,7 +23,9 @@ export default function AuthSocialButtons({ kakaoLabel, googleLabel, disabled = 
         {kakaoLabel}
       </button>
       <button type="button" className={`${socialButtonStyle} ${googleButtonStyle}`} disabled={disabled} onClick={onGoogle}>
-        <img src="/images/auth/google.png" alt="" width={19} height={19} className={googleIconStyle} />
+        <span className={googleMarkStyle}>
+          <img src="/images/auth/google.png" alt="" width={19} height={19} className={googleIconStyle} />
+        </span>
         {googleLabel}
       </button>
     </>

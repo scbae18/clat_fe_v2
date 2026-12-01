@@ -21,6 +21,8 @@ import {
   sectionTitleStyle,
   navButtonStyle,
   weekNavStyle,
+  weekNavSideStyle,
+  weekNavSideEndStyle,
   weekLabelStyle,
   todayButtonStyle,
 } from './lesson.css'
@@ -122,33 +124,37 @@ function LessonPageContent() {
       </Text>
 
       <div className={weekNavStyle}>
-        <button
-          type="button"
-          className={navButtonStyle}
-          onClick={() => shiftWeek(-1)}
-          aria-label="이전 주"
-        >
-          <ArrowLeftIcon width={24} height={24} />
-        </button>
+        <div className={weekNavSideStyle}>
+          <button
+            type="button"
+            className={navButtonStyle}
+            onClick={() => shiftWeek(-1)}
+            aria-label="이전 주"
+          >
+            <ArrowLeftIcon width={24} height={24} />
+          </button>
+        </div>
         <div className={weekLabelStyle}>
           <LessonDatePicker selectedDate={selectedDate} onSelect={selectDate} />
         </div>
-        <button
-          type="button"
-          className={todayButtonStyle}
-          onClick={goToday}
-          disabled={isTodaySelected}
-        >
-          오늘
-        </button>
-        <button
-          type="button"
-          className={navButtonStyle}
-          onClick={() => shiftWeek(1)}
-          aria-label="다음 주"
-        >
-          <ArrowRightIcon width={24} height={24} />
-        </button>
+        <div className={weekNavSideEndStyle}>
+          <button
+            type="button"
+            className={todayButtonStyle}
+            onClick={goToday}
+            disabled={isTodaySelected}
+          >
+            오늘
+          </button>
+          <button
+            type="button"
+            className={navButtonStyle}
+            onClick={() => shiftWeek(1)}
+            aria-label="다음 주"
+          >
+            <ArrowRightIcon width={24} height={24} />
+          </button>
+        </div>
       </div>
 
       <div className={dateGridStyle}>

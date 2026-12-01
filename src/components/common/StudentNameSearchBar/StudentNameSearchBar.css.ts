@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
@@ -39,7 +40,7 @@ export const searchBarStyle = style({
   gap: '8px',
   flex: '1 1 auto',
   maxWidth: '360px',
-  height: '40px',
+  height: '36px',
   padding: '0 16px',
   '@media': {
     [media.phone]: {
@@ -144,21 +145,48 @@ export const countClusterStyle = style({
   },
 })
 
-export const countActionButtonStyle = style({
-  border: 'none',
-  background: 'none',
-  padding: 0,
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-  color: colors.gray500,
-  cursor: 'pointer',
-  whiteSpace: 'nowrap',
-  selectors: {
-    '&:hover': {
-      color: colors.gray700,
+export const countActionButtonRecipe = recipe({
+  base: {
+    border: 'none',
+    background: 'none',
+    padding: 0,
+    fontWeight: fontStyles.titleSm.fontWeight,
+    letterSpacing: '-0.03em',
+    color: colors.gray500,
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
+    selectors: {
+      '&:hover': {
+        color: colors.gray700,
+      },
     },
+  },
+  variants: {
+    size: {
+      default: {
+        fontSize: fontStyles.labelSm.fontSize,
+        lineHeight: '140%',
+      },
+      /** 수업 입력 공통 내용 「+ 항목 추가」와 같은 크기·색 */
+      itemAdd: {
+        padding: '6px 8px',
+        fontSize: fontStyles.bodyMd.fontSize,
+        fontWeight: 400,
+        letterSpacing: 'normal',
+        lineHeight: 'normal',
+        selectors: {
+          '&&': {
+            color: colors.gray300,
+          },
+          '&&:hover': {
+            color: colors.primary500,
+          },
+        },
+      },
+    },
+  },
+  defaultVariants: {
+    size: 'default',
   },
 })
 

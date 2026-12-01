@@ -244,6 +244,7 @@ export default function LessonTable({
         totalCount={students.length}
         filteredCount={filteredStudents.length}
         onAddStudent={onAddStudents ? addStudentsModal.open : undefined}
+        addButtonSize="itemAdd"
       />
 
       {filteredStudents.length === 0 ? (

@@ -152,7 +152,7 @@ function AiSlide({ hidden }: { hidden: boolean }) {
 function ParentSlide({ hidden }: { hidden: boolean }) {
   return (
     <section className={slideStyle} aria-hidden={hidden}>
-      <div className={`${frameStyle} ${parentPastStyle}`}>
+      <div className={`${frameStyle} ${parentSideStyle} ${parentPastStyle}`}>
         <img src="/images/auth/slides/parent-past.png" alt="" />
       </div>
       <div className={`${frameStyle} ${parentSideStyle} ${parentNoticeStyle}`}>

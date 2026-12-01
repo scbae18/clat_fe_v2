@@ -169,6 +169,10 @@ export const cellButtonRecipe = recipe({
         backgroundColor: colors.primary500,
         color: colors.white,
       },
+      selected: {
+        backgroundColor: colors.primary500,
+        color: colors.white,
+      },
     },
   },
   defaultVariants: {
@@ -761,15 +765,6 @@ export const colHeaderWrapStyle = style({
   minWidth: 0,
 })
 
-export const colHeaderTitleBlockStyle = style({
-  display: 'flex',
-  flexDirection: 'row',
-  flexWrap: 'nowrap',
-  alignItems: 'center',
-  gap: '6px',
-  minWidth: 0,
-})
-
 export const colHeaderControlsStyle = style({
   display: 'flex',
   flexDirection: 'row',
@@ -797,64 +792,6 @@ export const colHeaderNameStyle = style({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   fontWeight: 700,
-})
-
-export const partialTooltipStyle = style({
-  position: 'fixed',
-  left: 'var(--partial-tooltip-x)',
-  top: 'var(--partial-tooltip-y)',
-  transform: 'translate(-50%, calc(-100% - 6px))',
-  zIndex: zIndex.tooltip,
-  width: 'max-content',
-  padding: '6px 10px',
-  borderRadius: '8px',
-  backgroundColor: colors.gray900,
-  color: colors.white,
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 500,
-  lineHeight: 1.45,
-  letterSpacing: '-0.03em',
-  whiteSpace: 'nowrap',
-  pointerEvents: 'none',
-})
-
-export const partialChipRecipe = recipe({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '2px 6px',
-    border: 'none',
-    borderRadius: '4px',
-    fontSize: fontStyles.labelSm.fontSize,
-    fontWeight: fontStyles.labelSm.fontWeight,
-    lineHeight: '140%',
-    letterSpacing: '-0.03em',
-    cursor: 'pointer',
-    whiteSpace: 'nowrap',
-    transition: 'background-color 0.15s, color 0.15s',
-  },
-  variants: {
-    on: {
-      true: {
-        backgroundColor: colors.primary50,
-        color: colors.primary500,
-      },
-      false: {
-        backgroundColor: colors.gray50,
-        color: colors.gray500,
-        selectors: {
-          '&:hover': {
-            backgroundColor: colors.gray100,
-            color: colors.gray700,
-          },
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    on: false,
-  },
 })
 
 export const itemControlButtonStyle = style({
@@ -946,6 +883,7 @@ export const scoreHeaderNameStyle = style({
 export const attendanceHeaderTopStyle = style({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'space-between',
   gap: '8px',
   width: '100%',
   minWidth: 0,

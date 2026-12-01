@@ -94,25 +94,22 @@ export const aiPreviewStyle = style({
   borderRadius: '14px',
 })
 
-export const parentPastStyle = style({
-  left: '-5px',
-  top: '174px',
-  width: '200px',
-  height: '400px',
-  borderRadius: '20px',
-})
-
 export const parentSideStyle = style({
-  top: '180px',
-  zIndex: 2,
+  top: '181px',
   width: '200px',
   height: '400px',
   borderRadius: '20px',
   border: `5px solid ${colors.white}`,
 })
 
+export const parentPastStyle = style({
+  left: '-7px',
+  zIndex: 2,
+})
+
 export const parentNoticeStyle = style({
-  left: '481px',
+  left: '479px',
+  zIndex: 2,
 })
 
 export const parentTodayStyle = style({

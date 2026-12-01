@@ -114,7 +114,7 @@ export function SelectCell({
       {options.map((opt) => (
         <button
           key={opt.id}
-          className={cellButtonRecipe({ variant: choice === opt.label ? 'attend' : 'default' })}
+          className={cellButtonRecipe({ variant: choice === opt.label ? 'selected' : 'default' })}
           onClick={() => onChange(joinColumnNote(choice === opt.label ? '' : opt.label, note))}
         >
           {opt.label}

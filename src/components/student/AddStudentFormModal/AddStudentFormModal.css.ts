@@ -4,41 +4,14 @@ import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 
-export const fieldGroupStyle = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '36px',
-  marginBottom: '40px',
-})
-
-export const fieldStyle = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '12px',
-})
-
-export const labelStyle = style({
-  fontSize: fontStyles.headingSm.fontSize,
-  fontWeight: fontStyles.headingSm.fontWeight,
-  color: colors.gray900,
-  letterSpacing: '-0.03em',
-  lineHeight: '140%',
-})
-
 export const classChipGroupStyle = style({
   display: 'flex',
   flexWrap: 'wrap',
   gap: '8px',
   maxHeight: '160px',
+  minWidth: 0,
+  overflowX: 'hidden',
   overflowY: 'auto',
-})
-
-export const headerStyle = style({
-  marginBottom: '24px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  flexShrink: 0,
 })
 
 export const requiredMarkStyle = style({
@@ -69,13 +42,6 @@ export const parentSendHintStyle = style({
   color: colors.gray500,
   letterSpacing: '-0.02em',
   lineHeight: '140%',
-})
-
-export const actionsStyle = style({
-  display: 'flex',
-  gap: '8px',
-  flexShrink: 0,
-  paddingTop: '8px',
 })
 
 export const createTitleStyle = style({
@@ -183,6 +149,10 @@ export const createChipRecipe = recipe({
     letterSpacing: '-0.01em',
     lineHeight: '140%',
     boxSizing: 'border-box',
+    maxWidth: '100%',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   variants: {
     selected: {
@@ -197,47 +167,6 @@ export const createChipRecipe = recipe({
         border: '1px solid transparent',
         color: colors.gray700,
         fontWeight: fontStyles.bodyMd.fontWeight,
-      },
-    },
-  },
-  defaultVariants: {
-    selected: false,
-  },
-})
-
-export const classChipRecipe = recipe({
-  base: {
-    padding: '8px 16px',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    fontSize: fontStyles.bodyMd.fontSize,
-    fontWeight: fontStyles.bodyMd.fontWeight,
-    letterSpacing: '-0.03em',
-    lineHeight: '140%',
-    transition: 'background-color 0.15s, border-color 0.15s, color 0.15s',
-  },
-  variants: {
-    selected: {
-      true: {
-        backgroundColor: colors.primary50,
-        border: `1px solid ${colors.primary500}`,
-        color: colors.primary500,
-        selector: {
-          '&hover': {
-            backgroundColor: colors.primary100,
-          },
-        },
-      },
-      false: {
-        backgroundColor: colors.white,
-        border: `1px solid ${colors.gray100}`,
-        color: colors.gray700,
-        selectors: {
-          '&:hover': {
-            backgroundColor: colors.gray50,
-            borderColor: colors.gray200,
-          },
-        },
       },
     },
   },

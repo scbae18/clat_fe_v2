@@ -1,49 +1,9 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
-import { listItemRowStyle, listItemRowSelectedStyle } from '@/components/common/styles/listItem.css'
-
-export const titleStyle = style({
-  marginBottom: '20px',
-})
 
 export const searchWrapperStyle = style({
   marginBottom: '16px',
-})
-
-export const studentListStyle = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-  marginBottom: '40px',
-  maxHeight: '320px',
-  overflowY: 'auto',
-})
-
-export const studentRowStyle = listItemRowStyle
-
-export const studentRowSelectedStyle = listItemRowSelectedStyle
-
-export const studentNameStyle = style({
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  color: colors.gray900,
-  letterSpacing: '-0.03em',
-  lineHeight: '140%',
-})
-
-export const studentPhoneStyle = style({
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
-  color: colors.gray500,
-  letterSpacing: '-0.03em',
-  lineHeight: '140%',
-})
-
-export const actionsStyle = style({
-  display: 'flex',
-  gap: '8px',
-  marginTop: '24px',
 })
 
 export const classTitleGroupStyle = style({
@@ -63,6 +23,8 @@ export const classListStyle = style({
   gap: '2px',
   marginBottom: '24px',
   maxHeight: '240px',
+  minWidth: 0,
+  overflowX: 'hidden',
   overflowY: 'auto',
 })
 
@@ -70,9 +32,11 @@ export const classRowStyle = style({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
+  minWidth: 0,
   minHeight: '38px',
   padding: '0 8px',
   borderRadius: '8px',
+  overflow: 'hidden',
   cursor: 'pointer',
   selectors: {
     '&:hover': {
@@ -108,7 +72,12 @@ export const classCheckOnStyle = style({
 })
 
 export const classNameStyle = style({
-  flexShrink: 0,
+  flex: '0 1 auto',
+  minWidth: 0,
+  maxWidth: '34%',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
   fontSize: fontStyles.titleSm.fontSize,
   fontWeight: fontStyles.titleSm.fontWeight,
   color: colors.gray900,
@@ -135,12 +104,31 @@ export const classSpacerStyle = style({
 })
 
 export const classAffiliationStyle = style({
-  flexShrink: 0,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '4px',
+  flex: '0 1 auto',
+  minWidth: 0,
+  maxWidth: '46%',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   color: colors.gray500,
   letterSpacing: '-0.03em',
   lineHeight: '140%',
+})
+
+export const classAffiliationNameStyle = style({
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+})
+
+export const classAffiliationExtraStyle = style({
+  flexShrink: 0,
 })
 
 export const classActionsStyle = style({
@@ -150,8 +138,8 @@ export const classActionsStyle = style({
 })
 
 const classActionButton = {
-  flex: '1 1 240px',
-  width: '240px',
+  flex: '1 1 0',
+  minWidth: 0,
   maxWidth: '240px',
   height: '46px',
   boxSizing: 'border-box',

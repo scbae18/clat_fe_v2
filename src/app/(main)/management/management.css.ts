@@ -91,10 +91,12 @@ export const excelAddButtonStyle = style({
 export const studentAddButtonStyle = style({
   selectors: {
     '&&': {
-      width: '100px',
       height: '36px',
-      padding: 0,
-      borderRadius: '8px',
+      padding: '8px 12px',
+      borderRadius: '6px',
+      gap: '4px',
+      lineHeight: '1.4',
+      letterSpacing: '-0.14px',
       color: colors.white,
     },
   },
