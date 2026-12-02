@@ -126,7 +126,7 @@ export default function AddStudentFormModal({
               variant="default"
               className={createInputStyle}
               value={form.grade}
-              placeholder="예) 고2"
+              placeholder="예) 2학년"
               onChange={(e) => form.setGrade(e.target.value)}
             />
           </div>
