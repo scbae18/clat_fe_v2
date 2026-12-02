@@ -529,6 +529,7 @@ export default function AlimtalkBroadcastPage() {
   return (
     <div className={baseStyles.pageRoot}>
       <h1 className={baseStyles.pageTitle}>알림톡</h1>
+      <AlimtalkTabs />
 
       {deliveryMode === 'mock' && (
         <div className={baseStyles.deliveryBanner}>
@@ -536,8 +537,6 @@ export default function AlimtalkBroadcastPage() {
           않아요.
         </div>
       )}
-
-      <AlimtalkTabs />
 
       <div className={styles.layout}>
         <div className={styles.leftColumn}>

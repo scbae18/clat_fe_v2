@@ -7,7 +7,10 @@ const tabBase = {
   display: 'inline-flex',
   flexDirection: 'column',
   alignItems: 'center',
+  justifyContent: 'center',
   gap: '8px',
+  boxSizing: 'border-box',
+  height: '38px',
   background: 'none',
   border: 'none',
   cursor: 'pointer',
@@ -30,19 +33,43 @@ const tabUnderline = {
   display: 'block',
   height: '2px',
   width: '100%',
-  marginBottom: '-1px',
 } as const
+
+export const pageTitleStyle = style({
+  selectors: {
+    '&&': {
+      marginTop: '32px',
+      marginBottom: 0,
+      height: '39px',
+      lineHeight: '39px',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          marginTop: 0,
+          height: 'auto',
+          lineHeight: '140%',
+        },
+      },
+    },
+  },
+})
 
 export const tabContainerStyle = style({
   display: 'flex',
   alignItems: 'flex-end',
+  boxSizing: 'border-box',
+  height: '39px',
   flexWrap: 'wrap',
   gap: '12px 32px',
-  marginTop: '60px',
-  marginBottom: '24px',
+  marginTop: '28px',
+  marginBottom: '29px',
   borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
+      height: 'auto',
       marginTop: '16px',
       marginBottom: '16px',
       gap: '12px',

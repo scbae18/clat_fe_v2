@@ -193,7 +193,6 @@ export default function HelpCenter() {
     <div className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>도움말 · 소식</h1>
-        <p className={styles.subtitle}>클랫 사용법과 새 소식을 한곳에서 확인하세요.</p>
       </header>
 
       <div className={styles.below}>

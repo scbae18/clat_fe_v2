@@ -8,9 +8,11 @@ export const titleRow = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '16px',
-  marginBottom: '24px',
+  marginTop: '32px',
+  marginBottom: '28px',
   '@media': {
     [media.phone]: {
+      marginTop: 0,
       marginBottom: '16px',
     },
   },
@@ -18,17 +20,95 @@ export const titleRow = style({
 
 export const title = style({
   margin: 0,
+  height: '39px',
   fontFamily: 'Pretendard, sans-serif',
   fontSize: '28px',
   fontWeight: 700,
-  lineHeight: 1.4,
+  lineHeight: '39px',
   letterSpacing: '-0.03em',
   color: colors.gray900,
   '@media': {
     [media.phone]: {
+      height: 'auto',
       fontSize: fontStyles.headingLg.fontSize,
+      lineHeight: '140%',
     },
   },
+})
+
+export const tabBar = style({
+  display: 'flex',
+  alignItems: 'flex-end',
+  boxSizing: 'border-box',
+  height: '39px',
+  gap: '28px',
+  marginBottom: '29px',
+  borderBottom: `1px solid ${colors.gray100}`,
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      marginBottom: '16px',
+      overflowX: 'auto',
+      WebkitOverflowScrolling: 'touch',
+      scrollbarWidth: 'none',
+      selectors: {
+        '&::-webkit-scrollbar': { display: 'none' },
+      },
+    },
+  },
+})
+
+export const tab = style({
+  display: 'inline-flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '8px',
+  boxSizing: 'border-box',
+  height: '38px',
+  flexShrink: 0,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '20px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  textDecoration: 'none',
+  color: colors.gray500,
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&::after': {
+      content: '""',
+      display: 'block',
+      height: '2px',
+      width: '100%',
+      backgroundColor: 'transparent',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      minHeight: '44px',
+      justifyContent: 'flex-end',
+    },
+  },
+})
+
+export const tabActive = style({
+  color: colors.primary500,
+  fontWeight: 700,
+  selectors: {
+    '&::after': {
+      backgroundColor: colors.primary500,
+    },
+  },
+})
+
+export const replaySlot = style({
+  marginLeft: 'auto',
+  display: 'flex',
+  alignItems: 'center',
+  alignSelf: 'center',
+  flexShrink: 0,
 })
 
 export const lead = style({

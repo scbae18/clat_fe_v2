@@ -14,14 +14,18 @@ export const pageTitle = style({
   fontFamily: 'Pretendard, sans-serif',
   fontSize: '28px',
   fontWeight: 700,
-  lineHeight: 1.4,
+  lineHeight: '39px',
   letterSpacing: '-0.03em',
   color: colors.gray900,
-  margin: '0 0 24px',
+  margin: 0,
+  marginTop: '32px',
+  height: '39px',
   '@media': {
     [media.phone]: {
+      marginTop: 0,
+      height: 'auto',
       fontSize: fontStyles.headingLg.fontSize,
-      marginBottom: '16px',
+      lineHeight: '140%',
     },
   },
 })
@@ -32,20 +36,23 @@ export const replaySlot = style({
   display: 'flex',
   alignItems: 'center',
   alignSelf: 'center',
-  paddingBottom: '12px',
 })
 
 export const tabRow = style({
   display: 'flex',
   alignItems: 'flex-end',
+  boxSizing: 'border-box',
+  height: '39px',
   gap: '28px',
+  marginTop: '28px',
+  marginBottom: '29px',
   borderBottom: `1px solid ${colors.gray100}`,
-  marginBottom: '32px',
   '@media': {
     [media.phone]: {
-      gap: '16px',
+      height: 'auto',
+      marginTop: '16px',
+      marginBottom: '16px',
       overflowX: 'auto',
-      marginBottom: '20px',
       WebkitOverflowScrolling: 'touch',
       scrollbarWidth: 'none',
       selectors: {
@@ -56,22 +63,37 @@ export const tabRow = style({
 })
 
 export const tabLink = style({
+  display: 'inline-flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '8px',
+  boxSizing: 'border-box',
+  height: '38px',
+  flexShrink: 0,
   fontFamily: 'Pretendard, sans-serif',
   fontSize: '20px',
   fontWeight: 500,
-  lineHeight: 1.4,
+  lineHeight: '140%',
   letterSpacing: '-0.01em',
   textDecoration: 'none',
-  borderBottom: '2px solid transparent',
-  paddingBottom: '8px',
-  marginBottom: '-1px',
+  color: colors.gray500,
+  whiteSpace: 'nowrap',
+  padding: 0,
+  selectors: {
+    '&::after': {
+      content: '""',
+      display: 'block',
+      height: '2px',
+      width: '100%',
+      backgroundColor: 'transparent',
+    },
+  },
   '@media': {
     [media.phone]: {
-      fontSize: '16px',
-      flexShrink: 0,
+      height: 'auto',
       minHeight: '44px',
-      display: 'inline-flex',
-      alignItems: 'center',
+      justifyContent: 'flex-end',
     },
   },
 })
@@ -79,7 +101,11 @@ export const tabLink = style({
 export const tabActive = style({
   color: colors.primary500,
   fontWeight: 700,
-  borderBottomColor: colors.primary500,
+  selectors: {
+    '&::after': {
+      backgroundColor: colors.primary500,
+    },
+  },
 })
 
 export const tabInactive = style({

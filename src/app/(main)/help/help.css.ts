@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
+import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 
 const line = '#EAEBEF'
@@ -11,14 +12,13 @@ const track = '-0.03em'
 export const page = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '38px',
   maxWidth: '1200px',
   minHeight: 'calc(100dvh - 96px)',
   backgroundColor: pageBg,
   '@media': {
     [media.phone]: {
       margin: '-16px -16px 0',
-      padding: '8px 0 0',
+      padding: '16px 16px 0',
       maxWidth: 'none',
       minHeight: 'auto',
     },
@@ -28,60 +28,92 @@ export const page = style({
 export const header = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
 })
 
 export const title = style({
   margin: 0,
+  marginTop: '32px',
+  height: '39px',
   fontSize: '28px',
   fontWeight: 700,
-  lineHeight: 1.4,
-  letterSpacing: '-0.84px',
+  lineHeight: '39px',
+  letterSpacing: '-0.03em',
   color: colors.gray900,
-})
-
-export const subtitle = style({
-  margin: 0,
-  fontSize: '16px',
-  fontWeight: 400,
-  lineHeight: 1.4,
-  letterSpacing: track,
-  color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      marginTop: 0,
+      height: 'auto',
+      fontSize: fontStyles.headingLg.fontSize,
+      lineHeight: '140%',
+    },
+  },
 })
 
 export const below = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '28px',
 })
 
 export const tabs = style({
   display: 'flex',
   alignItems: 'flex-end',
+  boxSizing: 'border-box',
+  height: '39px',
   gap: '28px',
-  borderBottom: `1px solid ${line}`,
+  marginTop: '28px',
+  marginBottom: '29px',
+  borderBottom: `1px solid ${colors.gray100}`,
   overflowX: 'auto',
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      marginTop: '16px',
+      marginBottom: '16px',
+    },
+  },
 })
 
 export const tab = style({
+  display: 'inline-flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '8px',
+  boxSizing: 'border-box',
+  height: '38px',
   flexShrink: 0,
   margin: 0,
-  marginBottom: '-1px',
-  padding: '0 0 12px',
+  padding: 0,
   border: 'none',
-  borderBottom: '2px solid transparent',
   background: 'transparent',
   color: colors.gray500,
   fontSize: '20px',
   fontWeight: 500,
-  lineHeight: 1.4,
-  letterSpacing: track,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  whiteSpace: 'nowrap',
   cursor: 'pointer',
   selectors: {
+    '&::after': {
+      content: '""',
+      display: 'block',
+      height: '2px',
+      width: '100%',
+      backgroundColor: 'transparent',
+    },
     '&[data-active="true"]': {
-      color: colors.gray900,
+      color: colors.primary500,
       fontWeight: 700,
-      borderBottomColor: colors.gray900,
+    },
+    '&[data-active="true"]::after': {
+      backgroundColor: colors.primary500,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      minHeight: '44px',
+      justifyContent: 'flex-end',
     },
   },
 })

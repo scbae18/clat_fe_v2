@@ -18,6 +18,7 @@ import PlusCircleIcon from '@/assets/icons/icon-plus-circle.svg'
 import {
   tabStyle,
   tabActiveStyle,
+  pageTitleStyle,
   tabContainerStyle,
   tabGroupStyle,
   tabMetaStyle,
@@ -182,7 +183,7 @@ function ManagementContent() {
 
   return (
     <>
-      <Text variant="display" as="h1">
+      <Text variant="display" as="h1" className={pageTitleStyle}>
         학생·반 관리
       </Text>
       <div className={tabContainerStyle}>

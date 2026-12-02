@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { TutorialReplayButton } from '@/features/tutorial/TutorialProvider'
 import { screenForPath } from '@/features/tutorial/tutorialSteps'
-import * as styles from '@/app/(main)/alimtalk/alimtalkSettings.css'
 import * as tools from '../lessonTools.css'
 
 const TABS = [
@@ -36,17 +35,17 @@ export function LessonToolsHeader({ action }: { action?: ReactNode }) {
         <h1 className={tools.title}>수업 도구</h1>
         {action}
       </div>
-      <div className={styles.tabRow}>
+      <div className={tools.tabBar}>
         {TABS.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`${styles.tabLink} ${tab.match(pathname) ? styles.tabActive : styles.tabInactive}`}
+            className={`${tools.tab} ${tab.match(pathname) ? tools.tabActive : ''}`}
           >
             {tab.label}
           </Link>
         ))}
-        <div className={styles.replaySlot}>
+        <div className={tools.replaySlot}>
           {screen ? <TutorialReplayButton screen={screen} /> : null}
         </div>
       </div>

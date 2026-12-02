@@ -127,12 +127,12 @@ export default function AlimtalkTestPage() {
   return (
     <div className={baseStyles.pageRoot}>
       <h1 className={baseStyles.pageTitle}>알림톡</h1>
+      <AlimtalkTabs />
       {deliveryMode === 'mock' ? (
         <div className={baseStyles.deliveryBanner}>
           지금은 모의 모드라 실제 도착하지 않아요.
         </div>
       ) : null}
-      <AlimtalkTabs />
       <div className={styles.layout}>
         <div className={styles.menu}>
           <div className={styles.infoCard} data-tour="alimtalk-test-phone">
