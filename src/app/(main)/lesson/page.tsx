@@ -16,6 +16,7 @@ import ArrowLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ArrowRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import {
   pageStyle,
+  pageTitleStyle,
   dateGridStyle,
   lessonGridStyle,
   sectionTitleStyle,
@@ -117,7 +118,7 @@ function LessonPageContent() {
 
   return (
     <div className={pageStyle}>
-      <Text variant="display" as="h1">
+      <Text variant="display" as="h1" className={pageTitleStyle}>
         수업 입력
       </Text>
 

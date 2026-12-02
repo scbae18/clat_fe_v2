@@ -8,6 +8,28 @@ export const pageStyle = style({
   flexDirection: 'column',
 })
 
+export const pageTitleStyle = style({
+  selectors: {
+    '&&': {
+      marginTop: '32px',
+      marginBottom: 0,
+      height: '39px',
+      lineHeight: '39px',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          marginTop: 0,
+          height: 'auto',
+          lineHeight: '140%',
+        },
+      },
+    },
+  },
+})
+
 export const navButtonStyle = style({
   background: 'none',
   border: 'none',
