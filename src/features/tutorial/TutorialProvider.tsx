@@ -21,13 +21,12 @@ import { useUserStore } from '@/stores/userStore'
 import { isTutorialGateOpen, setTutorialActionHandler, type TutorialAction } from './tutorialEvents'
 import { tutorialApi, type TutorialScreen, type TutorialState } from './tutorialApi'
 import {
+  beatHref,
   isOnPlace,
-  PARENT_BEATS,
-  placeHref,
   SOLO_OPEN_BEAT,
   SCREEN_TOURS,
   screenForPath,
-  TOTAL_STEPS,
+  STEP_TITLES,
   TUTORIAL_BEATS,
   type ScreenTourId,
   type TutorialBeat,
@@ -129,9 +128,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   const returning = useRef(false)
   const pendingLeaveHref = useRef<string | null>(null)
 
-  const onParent = pathname.startsWith('/parent')
-  const beats =
-    onParent && state.step === TOTAL_STEPS ? PARENT_BEATS : (TUTORIAL_BEATS[state.step] ?? [])
+  const beats = TUTORIAL_BEATS[state.step] ?? []
   const beat: TutorialBeat | null = beats[beatIndex] ?? null
   const screen = screenForPath(pathname)
   const screenBeats =
@@ -171,15 +168,6 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
     const solo = soloRef.current
     setBeatIndex(solo === state.step ? (SOLO_OPEN_BEAT[state.step] ?? 0) : 0)
   }, [state.step])
-
-  const wasParent = useRef(false)
-  useEffect(() => {
-    const now = pathname.startsWith('/parent')
-    if (now && !wasParent.current && state.status === 'in_progress' && state.step === TOTAL_STEPS) {
-      setBeatIndex(0)
-    }
-    wasParent.current = now
-  }, [pathname, state.status, state.step])
 
   useEffect(() => {
     setScreenIndex(0)
@@ -235,11 +223,10 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       }
       const path = window.location.pathname
       const search = window.location.search
-      const parentOk = path.startsWith('/parent') && state.step === TOTAL_STEPS
       const mainBeats = TUTORIAL_BEATS[state.step] ?? []
       const mainBeat = mainBeats[Math.min(beatIndex, Math.max(mainBeats.length - 1, 0))] ?? null
-      const href = mainBeat?.place ? placeHref(mainBeat.place, state) : null
-      const here = parentOk || (href ? isOnPlace(path, search, href) : false)
+      const href = mainBeat ? beatHref(mainBeat, state) : null
+      const here = href ? isOnPlace(path, search, href) : false
       if (here) {
         if (href) followedHref.current = href
         returning.current = false
@@ -302,7 +289,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       soloRef.current = null
       setFollow(false)
       setHidden(true)
-      addToast({ variant: 'success', message: '이 단계 안내를 마쳤어요.' })
+      addToast({ variant: 'success', message: '이 단계 튜토리얼을 마쳤어요.' })
     }
   }, [addToast])
 
@@ -336,7 +323,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
           setFollow(false)
           setHidden(true)
           setDoneOpen(false)
-          addToast({ variant: 'success', message: '이 단계 안내를 마쳤어요.' })
+          addToast({ variant: 'success', message: '이 단계 튜토리얼을 마쳤어요.' })
         })
         .catch((error) => fail(error, 'release'))
         .finally(() => setBusy(false))
@@ -369,7 +356,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
 
   const skipBeat = useCallback(() => {
     const current = beats[beatIndex]
-    if (current?.local) {
+    if (current?.local && !current.allowSkip) {
       setBeatIndex((index) => index + 1)
       return
     }
@@ -378,16 +365,16 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       endSolo()
       return
     }
-    if (onParent || state.step === TOTAL_STEPS) {
+    if (state.step === 7) {
       void run(() => tutorialApi.complete())
       return
     }
     void run(() => tutorialApi.skip())
-  }, [beatIndex, beats, endSolo, onParent, run, state.step])
+  }, [beatIndex, beats, endSolo, run, state.step])
 
   useEffect(() => {
     setTutorialActionHandler((action, extra) => {
-      if (state.status !== 'in_progress' || hidden || onParent) return false
+      if (state.status !== 'in_progress' || hidden) return false
       const index = beats.findIndex(
         (item, itemIndex) => itemIndex >= beatIndex && item.mode === 'action' && item.action === action,
       )
@@ -406,7 +393,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       return true
     })
     return () => setTutorialActionHandler(null)
-  }, [beatIndex, beats, endSolo, hidden, onParent, run, state.status, state.student_id])
+  }, [beatIndex, beats, endSolo, hidden, run, state.status, state.student_id])
 
   const askLeave = () => {
     pendingLeaveHref.current = null
@@ -428,11 +415,10 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       const url = new URL(anchor.href, window.location.href)
       if (url.origin !== window.location.origin) return
       if (beat?.anchor && target.closest(`[data-tour="${beat.anchor}"]`)) return
-      const parentOk = url.pathname.startsWith('/parent') && state.step === TOTAL_STEPS
       const mainBeats = TUTORIAL_BEATS[state.step] ?? []
       const mainBeat = mainBeats[Math.min(beatIndex, Math.max(mainBeats.length - 1, 0))] ?? null
-      const href = mainBeat?.place ? placeHref(mainBeat.place, state) : null
-      if (parentOk || (href && isOnPlace(url.pathname, url.search, href))) return
+      const href = mainBeat ? beatHref(mainBeat, state) : null
+      if (href && isOnPlace(url.pathname, url.search, href)) return
       event.preventDefault()
       event.stopPropagation()
       pendingLeaveHref.current = `${url.pathname}${url.search}`
@@ -554,7 +540,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       {showLayer && beat ? (
         <TutorialLayer
           beat={beat}
-          stepLabel={onParent ? `학부모 ${beatIndex + 1}/${beats.length}` : `${state.step}/${TOTAL_STEPS}`}
+          stepLabel={`${STEP_TITLES[state.step] ?? '튜토리얼'} ${beatIndex + 1}/${beats.length}`}
           onNext={goNext}
           onSkip={skipBeat}
           onClose={askLeave}
@@ -577,10 +563,10 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       <Modal isOpen={startOpen} onClose={dismissIntro} size="sm">
         <div className={styles.dialogBody}>
           <Text variant="headingMd" as="h2">
-            수업 문자를 받아 봐요
+            튜토리얼을 시작합니다.
           </Text>
           <Text variant="bodyLg" color="gray500">
-            튜토리얼 수업으로 틀, 출결, 결과 문자까지 해 봐요. 튜토리얼 학생은 끝나면 지워져요.
+            클랫의 기능 체험을 시작합니다.
           </Text>
           <div className={styles.dialogActions}>
             <Button variant="ghost" size="md" fullWidth onClick={dismissIntro}>
@@ -668,7 +654,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
             : forceKind === 'focus'
               ? '지우고 고른 단계부터 할까요?'
               : forceKind === 'release'
-                ? '같이 지우고 이 단계 안내를 끝낼까요?'
+                ? '같이 지우고 이 단계 튜토리얼을 끝낼까요?'
                 : '지우고 처음부터 다시 할까요?',
         ]}
         confirmLabel={
@@ -692,7 +678,7 @@ export function TutorialReplayButton({ screen }: { screen: ScreenTourId }) {
   if (!tour.ready || tour.status !== 'completed') return null
   return (
     <Button variant="outlined" size="sm" onClick={() => tour.replay(screen)}>
-      안내 다시 보기
+      튜토리얼 다시 보기
     </Button>
   )
 }
@@ -732,7 +718,7 @@ export function TutorialHomeCard({ slot = 'top' }: { slot?: 'top' | 'bottom' }) 
             튜토리얼을 진행 중이에요
           </Text>
           <Text variant="bodyMd" color="gray700" as="p" className={styles.plainText}>
-            {`${tour.step}/${TOTAL_STEPS}단계`}
+            {STEP_TITLES[tour.step] ?? '튜토리얼'}
           </Text>
         </div>
         <div className={styles.homeActions}>

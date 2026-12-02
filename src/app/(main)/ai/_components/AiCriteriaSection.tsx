@@ -19,7 +19,7 @@ export function AiCriteriaSection({ settings, onUpdate, lengthLocked = false }: 
     <section className={styles.card}>
       <h2 className={styles.sectionTitle}>피드백 생성 기준</h2>
 
-      <div className={styles.optionGroup}>
+      <div className={styles.optionGroup} data-tour="ai-period">
         <h3 className={styles.fieldTitleInline}>데이터 기간</h3>
         <div className={styles.chipRow}>
           {DATA_PERIODS.map((it) => {
@@ -38,7 +38,10 @@ export function AiCriteriaSection({ settings, onUpdate, lengthLocked = false }: 
         </div>
       </div>
 
-      <div className={lengthLocked ? `${styles.optionGroup} ${styles.sectionDisabled}` : styles.optionGroup}>
+      <div
+        className={lengthLocked ? `${styles.optionGroup} ${styles.sectionDisabled}` : styles.optionGroup}
+        data-tour="ai-length"
+      >
         <h3 className={styles.fieldTitleInline}>피드백 길이</h3>
         <div className={styles.chipRow}>
           {FEEDBACK_LENGTHS.map((it) => {
@@ -57,7 +60,7 @@ export function AiCriteriaSection({ settings, onUpdate, lengthLocked = false }: 
         </div>
       </div>
 
-      <div className={styles.optionGroup}>
+      <div className={styles.optionGroup} data-tour="ai-include">
         <div className={styles.includeTitleRow}>
           <h3 className={styles.fieldTitleInline}>필수 포함 내용</h3>
           <span className={styles.includeHint}>여러 개 고를 수 있어요</span>

@@ -50,7 +50,16 @@ export function useAttendanceFloatingBar() {
     if (tour.step !== 4) return
     setDetailOpen(false)
     setEndConfirmOpen(false)
+    setEndedSummary(null)
   }, [tour.dismissTick, tour.step])
+
+  useEffect(() => {
+    if (tour.status === 'in_progress' && tour.step > 4) {
+      setDetailOpen(false)
+      setEndConfirmOpen(false)
+      setEndedSummary(null)
+    }
+  }, [tour.status, tour.step])
 
   useEffect(() => {
     if (tour.reopenTick === reopenSeen.current) return
@@ -144,7 +153,6 @@ export function useAttendanceFloatingBar() {
       const status = (e as { response?: { status?: number } })?.response?.status
       if (status === 404) {
         clearAndNotifyEnd(active.lessonRecordId)
-        reportTutorialAction('attendance-ended')
         addToast({ variant: 'error', message: '출결 세션을 찾을 수 없어요.' })
       } else {
         const msg =

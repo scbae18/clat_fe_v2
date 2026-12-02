@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import UsersIcon from '@/assets/icons/icon-users.svg'
 import StudentNameSearchBar, {
   emptyStateIconStyle,
@@ -50,7 +50,11 @@ import {
 import { DynamicColumnHeader } from './DynamicColumnHeader'
 import { AttendanceColumnHeader } from './AttendanceColumnHeader'
 import { MoreMenu } from './MoreMenu'
-import { reportTutorialAction } from '@/features/tutorial/tutorialEvents'
+import {
+  reportTutorialAction,
+  subscribeTutorialLessonSave,
+  tutorialLessonInputSaved,
+} from '@/features/tutorial/tutorialEvents'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import {
   getScoreColumnMax,
@@ -142,10 +146,10 @@ export default function LessonTable({
     setFocusedStudentId(null)
   }
 
-  const reportIfTutorialRowsReady = (nextStudents: LessonStudent[]) => {
-    if (tour.status !== 'in_progress' || tour.step !== 5 || tour.studentId == null) return
-    if (!nextStudents.some((row) => row.id === tour.studentId)) return
-    const ready = nextStudents.every((row) => {
+  const tutorialRowsReady = (nextStudents: LessonStudent[]) => {
+    if (tour.studentId == null) return false
+    if (!nextStudents.some((row) => row.id === tour.studentId)) return false
+    return nextStudents.every((row) => {
       if (!row.attendance) return false
       return dynamicItems.every((item) => {
         if (item.is_partial) return true
@@ -159,13 +163,26 @@ export default function LessonTable({
         return cell.value.trim() !== ''
       })
     })
-    if (ready) reportTutorialAction('lesson-input', { studentId: tour.studentId })
   }
+
+  const reportedLessonInput = useRef(false)
+  const [lessonSaveTick, setLessonSaveTick] = useState(0)
+  useEffect(() => subscribeTutorialLessonSave(() => setLessonSaveTick((tick) => tick + 1)), [])
+  useEffect(() => {
+    if (tour.step !== 5) reportedLessonInput.current = false
+  }, [tour.step])
+  useEffect(() => {
+    if (reportedLessonInput.current) return
+    if (tour.status !== 'in_progress' || tour.step !== 5 || tour.anchor !== 'lesson-table') return
+    if (tour.studentId == null || !tutorialLessonInputSaved()) return
+    if (!tutorialRowsReady(students)) return
+    reportedLessonInput.current = true
+    reportTutorialAction('lesson-input', { studentId: tour.studentId })
+  }, [lessonSaveTick, students, tour.anchor, tour.status, tour.step, tour.studentId])
 
   const updateAttendance = (studentId: number, value: Attendance) => {
     const next = students.map((s) => (s.id === studentId ? { ...s, attendance: value } : s))
     onChange(next)
-    reportIfTutorialRowsReady(next)
   }
 
   const updateItem = (
@@ -188,7 +205,6 @@ export default function LessonTable({
       return { ...s, items }
     })
     onChange(next)
-    reportIfTutorialRowsReady(next)
   }
 
   const allAttend =
@@ -199,7 +215,6 @@ export default function LessonTable({
       visibleIds.has(s.id) ? { ...s, attendance: checked ? '출석' : null } : s,
     )
     onChange(next)
-    reportIfTutorialRowsReady(next)
   }
 
   const isColumnComplete = (item: LessonItemDetail) =>
@@ -233,7 +248,6 @@ export default function LessonTable({
       return { ...student, items }
     })
     onChange(next)
-    reportIfTutorialRowsReady(next)
   }
 
   return (

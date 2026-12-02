@@ -45,6 +45,7 @@ import ConfirmModal from '@/components/common/ConfirmModal'
 import { bulkResultMessage, studentService } from '@/services/student'
 import type { Student } from '@/types/student'
 import { useToastStore } from '@/stores/toastStore'
+import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import { sortStudents, type StudentSortKey } from '@/lib/sortStudents'
 import { billingService } from '@/services/billing'
 import { isEnforcedBilling } from '@/lib/billingView'
@@ -98,6 +99,7 @@ function ManagementContent() {
   const studentCount = isEnforcedBilling(billing) ? billing.students.count : null
   const atStudentLimit = studentLimit != null && studentCount != null && studentCount >= studentLimit
   const addToast = useToastStore((s) => s.addToast)
+  const tour = useTutorial()
   const formatSchedule = (schedules: { day_of_week: number }[]) =>
     schedules.map((s) => DAY_NAMES[s.day_of_week]).join('·')
 
@@ -246,6 +248,7 @@ function ManagementContent() {
                 isEnded={!!cls.ended_at}
                 startDate={cls.created_at ? formatClassDate(cls.created_at) : undefined}
                 endDate={cls.ended_at ? formatClassDate(cls.ended_at) : undefined}
+                tourAnchor={tour.classId === cls.id ? 'tutorial-class' : undefined}
               />
             ))}
             <AddCard

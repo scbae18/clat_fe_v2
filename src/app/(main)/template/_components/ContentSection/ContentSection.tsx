@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Text from '@/components/common/Text'
 import CloseIcon from '@/assets/icons/icon-close.svg'
 import CheckIcon from '@/assets/icons/icon-check.svg'
@@ -59,9 +59,19 @@ export default function ContentSection({
 }: ContentSectionProps) {
   const tour = useTutorial()
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const showingTypeTour =
+    tourId === 'individual' &&
+    tour.status === 'in_progress' &&
+    tour.step === 1 &&
+    (tour.anchor?.startsWith('template-type-') ?? false)
+
+  useEffect(() => {
+    if (tourId !== 'individual' || tour.status !== 'in_progress' || tour.step !== 1) return
+    if (tour.anchor?.startsWith('template-type-')) setIsFormOpen(true)
+    if (tour.anchor === 'template-preview') setIsFormOpen(false)
+  }, [tour.anchor, tour.reopenTick, tour.status, tour.step, tourId])
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingValue, setEditingValue] = useState('')
-  const reopenSeen = useRef(tour.reopenTick)
 
   const handleInlineAdd = () => {
     if (!onAddInline) return
@@ -70,14 +80,6 @@ export default function ContentSection({
     setEditingValue('')
   }
 
-  useEffect(() => {
-    if (tour.reopenTick === reopenSeen.current) return
-    reopenSeen.current = tour.reopenTick
-    if (tour.status !== 'in_progress' || tour.step !== 1) return
-    if (tourId === 'individual') setIsFormOpen(true)
-    if (tourId === 'common' && editingId == null) handleInlineAdd()
-  }, [editingId, tour.reopenTick, tour.status, tour.step, tourId])
-
   const confirmEdit = (id: string) => {
     const trimmed = editingValue.trim()
     if (trimmed === '') {
@@ -85,10 +87,7 @@ export default function ContentSection({
       setEditingId(null)
       return
     }
-    const tourNeedsMore =
-      tourId === 'common' && tour.status === 'in_progress' && tour.step === 1 && trimmed.length < 2
     onUpdate?.(id, trimmed)
-    if (tourNeedsMore) return
     if (tourId === 'common') reportTutorialAction('common-added')
     setEditingId(null)
   }
@@ -119,7 +118,19 @@ export default function ContentSection({
             <div
               key={item.id}
               className={itemVariants[state]}
-              data-tour={item.itemType === 'attendance' ? 'template-attendance' : undefined}
+              data-tour={
+                item.itemType === 'attendance'
+                  ? 'template-attendance'
+                  : item.category === 'individual' && item.itemType === 'number'
+                    ? 'template-item-number'
+                    : item.category === 'individual' && item.itemType === 'text'
+                      ? 'template-item-text'
+                      : item.category === 'individual' && item.itemType === 'choice'
+                        ? 'template-item-choice'
+                        : item.category === 'individual' && item.itemType === 'completion'
+                          ? 'template-item-completion'
+                          : undefined
+              }
             >
               {item.id === editingId ? (
                 <input
@@ -171,11 +182,15 @@ export default function ContentSection({
       {isFormOpen && onAdd && (
         <AddItemForm
           onAdd={(label, type, choices) => {
+            if (showingTypeTour) return
             onAdd(label, type, choices)
             if (tourId === 'individual') reportTutorialAction('individual-added')
             setIsFormOpen(false)
           }}
-          onCancel={() => setIsFormOpen(false)}
+          onCancel={() => {
+            if (showingTypeTour) return
+            setIsFormOpen(false)
+          }}
         />
       )}
     </div>

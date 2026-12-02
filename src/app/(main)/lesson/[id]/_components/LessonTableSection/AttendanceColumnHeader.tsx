@@ -74,7 +74,7 @@ export function AttendanceColumnHeader({
   }
 
   return (
-    <th className={attendanceThStyle}>
+    <th className={attendanceThStyle} data-tour="lesson-col-attendance">
       <div className={attendanceThInnerStyle}>
         <div className={attendanceHeaderTopStyle}>
           <span className={colHeaderNameStyle}>출결</span>

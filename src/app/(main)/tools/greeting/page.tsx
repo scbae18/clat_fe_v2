@@ -54,9 +54,9 @@ function PreviewPhrase({ text, samples }: { text: string; samples: Record<string
   )
 }
 
-function InsertChips({ onInsert }: { onInsert: (token: string) => void }) {
+function InsertChips({ onInsert, tour }: { onInsert: (token: string) => void; tour?: string }) {
   return (
-    <div className={styles.autoInsert}>
+    <div className={styles.autoInsert} data-tour={tour}>
       <div className={styles.autoInsertHelp}>
         <p className={styles.autoInsertTitle}>자동 정보 넣기</p>
         <p className={styles.autoInsertText}>보낼 때 실제 정보로 바뀌어요.</p>
@@ -179,7 +179,7 @@ export default function GreetingSettingsPage() {
                     placeholder="비워 두면 문자에 넣지 않아요"
                     ariaLabel="인트로 문구"
                   />
-                  <InsertChips onInsert={(token) => introRef.current?.insertToken(token)} />
+                  <InsertChips tour="alimtalk-variables" onInsert={(token) => introRef.current?.insertToken(token)} />
                 </section>
 
                 <section className={styles.settingsSection} data-tour="alimtalk-outro">

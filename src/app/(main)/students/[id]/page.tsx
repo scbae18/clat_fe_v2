@@ -15,7 +15,7 @@ import { StudentIncompleteList } from './_components/StudentIncompleteList'
 import { StudentDashboardTabs } from './_components/StudentDashboardTabs'
 import { studentService } from '@/services/student'
 import { useToastStore } from '@/stores/toastStore'
-import { TutorialReplayButton, useTutorial } from '@/features/tutorial/TutorialProvider'
+import { TutorialReplayButton } from '@/features/tutorial/TutorialProvider'
 
 export default function StudentDashboardPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: idStr } = use(params)
@@ -24,17 +24,12 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
 
   const dash = useStudentDashboard(studentId)
   const addToast = useToastStore((s) => s.addToast)
-  const tour = useTutorial()
   const [openingParent, setOpeningParent] = useState(false)
 
   const openParentDashboard = async () => {
     setOpeningParent(true)
     try {
       const { token } = await studentService.openParentDashboard(studentId)
-      if (tour.status === 'in_progress' && tour.step === 7) {
-        router.push(`/parent/${token}`)
-        return
-      }
       const opened = window.open(`/parent/${token}`, '_blank', 'noopener,noreferrer')
       if (!opened) addToast({ variant: 'error', message: MSG.parentViewFail })
     } catch {

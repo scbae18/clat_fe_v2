@@ -25,6 +25,11 @@ import {
 } from '@/lib/lessonPartialSave'
 import { itemRef } from '@/lib/lessonItemRef'
 import { queryKeys } from '@/lib/queryKeys'
+import {
+  currentTutorialLessonGen,
+  markTutorialLessonDirty,
+  markTutorialLessonSaved,
+} from '@/features/tutorial/tutorialEvents'
 
 type SetState<T> = Dispatch<SetStateAction<T>>
 
@@ -274,6 +279,7 @@ export function useLessonDirtySave(lessonId: number) {
       const allowed = await confirmScheduleEdit()
       if (!allowed) return false
 
+      const savedGen = currentTutorialLessonGen()
       const body = buildLessonUpdateBodyForTargets({
         commonIds,
         studentCells,
@@ -290,6 +296,7 @@ export function useLessonDirtySave(lessonId: number) {
         const saved = await lessonService.updateLesson(lessonId, body)
         clearDirtyFromBody(body, removeDirtyCommon, removeDirtyCells)
         applySavedLesson(saved, setLessonRef.current, addToast, queryClient)
+        markTutorialLessonSaved(savedGen)
         return true
       } catch {
         if (!options.silent) {
@@ -363,6 +370,7 @@ export function useLessonDirtySave(lessonId: number) {
 
   const updateCommonValue = useCallback(
     (ref: string, value: string) => {
+      markTutorialLessonDirty()
       setCommonValuesRef.current((prev) => ({ ...prev, [ref]: value }))
       setDirtyCommonIds((prev) => {
         const next = new Set(prev)
@@ -378,6 +386,7 @@ export function useLessonDirtySave(lessonId: number) {
 
   const updateStudents = useCallback(
     (next: LessonStudent[] | ((prev: LessonStudent[]) => LessonStudent[])) => {
+      markTutorialLessonDirty()
       setStudentsRef.current((prev) => {
         const resolved = typeof next === 'function' ? next(prev) : next
         const attendanceItem = lessonRef.current?.items.find((i) => i.item_type === 'ATTENDANCE')
@@ -425,11 +434,13 @@ export function useLessonDirtySave(lessonId: number) {
     const allowed = await confirmScheduleEdit()
     if (!allowed) return false
 
+    const savedGen = currentTutorialLessonGen()
     setAutoSavingCount((c) => c + 1)
     try {
       const saved = await lessonService.updateLesson(lessonId, body)
       clearDirtyFromBody(body, removeDirtyCommon, removeDirtyCells)
       applySavedLesson(saved, setLessonRef.current, addToast, queryClient)
+      markTutorialLessonSaved(savedGen)
       addToast({ variant: 'success', message: '저장됐어요.' })
       return true
     } catch {

@@ -25,6 +25,7 @@ interface ClassCardProps {
   isEnded?: boolean
   startDate?: string
   endDate?: string
+  tourAnchor?: string
 }
 
 export default function ClassCard({
@@ -36,6 +37,7 @@ export default function ClassCard({
   isEnded,
   startDate,
   endDate,
+  tourAnchor,
 }: ClassCardProps) {
   const router = useRouter()
 
@@ -60,7 +62,11 @@ export default function ClassCard({
   )
 
   return (
-    <div className={cardRecipe({ ended: Boolean(isEnded) })} onClick={() => router.push(`/management/${id}`)}>
+    <div
+      className={cardRecipe({ ended: Boolean(isEnded) })}
+      data-tour={tourAnchor}
+      onClick={() => router.push(`/management/${id}`)}
+    >
       <div className={headerStyle}>
         <div className={chipGroupStyle}>
           <Chip

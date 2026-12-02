@@ -268,24 +268,20 @@ export default function HelpCenter() {
                 <div className={styles.startCard}>
                   <div className={styles.startCopy}>
                     <p className={styles.startKicker}>처음이라면 여기부터</p>
-                    <p className={styles.startTitle}>5분 만에 첫 알림톡 보내기</p>
+                    <p className={styles.startTitle}>연습 데이터로 처음부터 끝까지</p>
                   </div>
                   <button type="button" className={styles.guideButton} onClick={tour.startGuide} disabled={!tour.ready}>
                     가이드 시작
                   </button>
                 </div>
                 {MANUAL_STEPS.map((item) => {
-                  const needsTour = 'focus' in item
                   return (
                     <button
                       key={item.label}
                       type="button"
                       className={styles.manualRow}
-                      disabled={needsTour && !tour.ready}
-                      onClick={() => {
-                        if ('href' in item) router.push(item.href)
-                        else tour.focusStep(item.focus)
-                      }}
+                      disabled={!tour.ready}
+                      onClick={() => tour.focusStep(item.focus)}
                     >
                       <span className={styles.stepLabel}>{item.label}</span>
                       <span className={styles.updateCopy}>

@@ -99,7 +99,20 @@ export function DynamicColumnHeader({
   ]
 
   return (
-    <th className={showNote ? `${dynamicColThStyle} ${dynamicColThTopStyle}` : dynamicColThStyle}>
+    <th
+      className={showNote ? `${dynamicColThStyle} ${dynamicColThTopStyle}` : dynamicColThStyle}
+      data-tour={
+        item.item_type === 'SCORE'
+          ? 'lesson-col-score'
+          : item.item_type === 'TEXT'
+            ? 'lesson-col-text'
+            : item.item_type === 'SELECT'
+              ? 'lesson-col-select'
+              : item.item_type === 'COMPLETE'
+                ? 'lesson-col-complete'
+                : undefined
+      }
+    >
       <div className={columnHeaderStyle}>
         <div className={isScore ? scoreHeaderTopStyle : columnHeaderTopStyle}>
           <span className={isScore ? scoreHeaderNameStyle : colHeaderNameStyle}>{item.name}</span>

@@ -10,7 +10,6 @@ import { templateService } from '@/services/template'
 import { useToastStore } from '@/stores/toastStore'
 import TemplateSelectModal from '../_components/TemplateSelectModal/TemplateSelectModal'
 import { reportTutorialAction } from '@/features/tutorial/tutorialEvents'
-import { useTutorial } from '@/features/tutorial/TutorialProvider'
 
 function LessonNewContent() {
   const router = useRouter()
@@ -19,21 +18,11 @@ function LessonNewContent() {
   const date = searchParams.get('date') ?? ''
   const isAdhoc = searchParams.get('is_adhoc') !== 'false'
   const addToast = useToastStore((s) => s.addToast)
-  const tour = useTutorial()
   const [pickerOpen, setPickerOpen] = useState(false)
   const started = useRef(false)
   const confirmRef = useRef<(templateId: number, fromDefault?: boolean) => Promise<void>>(async () => {})
 
   const handleConfirm = async (templateId: number, fromDefault = false) => {
-    if (
-      tour.status === 'in_progress' &&
-      tour.step === 3 &&
-      tour.templateId &&
-      templateId !== tour.templateId
-    ) {
-      addToast({ variant: 'error', message: '튜토리얼 틀을 골라 주세요.' })
-      return
-    }
     try {
       const classStudents = await classService.getClassStudents(classId, date)
       const lesson = await lessonService.createLesson({
@@ -79,8 +68,7 @@ function LessonNewContent() {
 
   useEffect(() => {
     if (started.current) return
-    const inTutorial = tour.status === 'in_progress' && tour.step === 3
-    if (!Number.isFinite(classId) || classId <= 0 || inTutorial) {
+    if (!Number.isFinite(classId) || classId <= 0) {
       setPickerOpen(true)
       return
     }
@@ -104,7 +92,7 @@ function LessonNewContent() {
     return () => {
       cancelled = true
     }
-  }, [classId, date, isAdhoc, tour.status, tour.step])
+  }, [classId, date, isAdhoc])
 
   if (!pickerOpen) return null
 
@@ -115,9 +103,6 @@ function LessonNewContent() {
       onConfirm={handleConfirm}
       title="템플릿 선택"
       confirmLabel="수업 입력하기"
-      initialTemplateId={
-        tour.status === 'in_progress' && tour.step === 3 ? (tour.templateId ?? undefined) : undefined
-      }
     />
   )
 }

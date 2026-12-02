@@ -28,7 +28,6 @@ import {
 } from './lesson.css'
 import { useLessonList } from '@/hooks/lesson/useLessonList'
 import { formatCompletionRatePercent } from '@/lib/completionRate'
-import { useTutorial } from '@/features/tutorial/TutorialProvider'
 
 const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일']
 type DateStatus = 'done' | 'inProgress' | 'none'
@@ -93,7 +92,6 @@ function LessonPageContent() {
   }
 
   const list = useLessonList(selectedDate, currentWeek)
-  const tour = useTutorial()
   const isTodaySelected = isSameDay(selectedDate, new Date())
 
   const getDateStatus = (date: Date): DateStatus => {
@@ -196,9 +194,6 @@ function LessonPageContent() {
               isDone={recordId !== null}
               alimtalkSent={lesson.alimtalk_sent ?? false}
               alimtalkDeliveryMode={lesson.alimtalk_delivery_mode ?? null}
-              tourAnchor={
-                tour.step === 3 && tour.classId === lesson.class_id ? 'lesson-enter' : undefined
-              }
               onDelete={recordId != null ? () => list.setDeleteTarget(lesson) : undefined}
               onClick={() => {
                 if (recordId) {

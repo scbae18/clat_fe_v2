@@ -43,7 +43,7 @@ export function StudentStatsRow({
   scoreDeltaIsPercent,
 }: StudentStatsRowProps) {
   return (
-    <div className={styles.statsRow}>
+    <div className={styles.statsRow} data-tour="student-stats">
       <div className={styles.statMini}>
         <span className={styles.statMiniLabel}>{MSG.monthComplete}</span>
         <span className={styles.statMiniValue}>{monthlyCompletionPct}%</span>
