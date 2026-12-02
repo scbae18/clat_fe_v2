@@ -27,6 +27,11 @@ export const itemListStyle = style({
   },
 })
 
+export const itemListOpenStyle = style([
+  itemListStyle,
+  { paddingBottom: '10px' },
+])
+
 const itemBase = {
   display: 'flex',
   alignItems: 'center',

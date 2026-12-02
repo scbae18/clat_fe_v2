@@ -4,14 +4,15 @@ import { useState } from 'react'
 import Input from '@/components/common/Input'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
-import NumberIcon from '@/assets/icons/icon-number.svg'
-import TextIcon from '@/assets/icons/icon-text.svg'
-import SelectIcon from '@/assets/icons/icon-select.svg'
-import CheckIcon from '@/assets/icons/icon-check.svg'
+import NumberIcon from '@/assets/icons/icon-item-number.svg'
+import TextIcon from '@/assets/icons/icon-item-text.svg'
+import SelectIcon from '@/assets/icons/icon-item-select.svg'
+import CheckIcon from '@/assets/icons/icon-item-check.svg'
 import CloseIcon from '@/assets/icons/icon-close.svg'
-import InfoIcon from '@/assets/icons/icon-info.svg'
+import InfoIcon from '@/assets/icons/icon-item-info.svg'
 import {
   formStyle,
+  panelInputStyle,
   modalFormStyle,
   fieldStyle,
   modalFieldStyle,
@@ -126,6 +127,7 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="예) 금요일 과제"
+          className={isModal ? undefined : panelInputStyle}
         />
       </div>
 
@@ -136,7 +138,6 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
         <div className={typeGridStyle}>
           {itemTypes.map((type) => {
             const isSelected = selectedType === type.id
-            const iconSize = 18
             return (
               <button
                 key={type.id}
@@ -157,10 +158,10 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
                         : typeIconRecipe({ selected: isSelected })
                     }
                   >
-                    {type.id === 'number' && <NumberIcon width={iconSize} height={iconSize} />}
-                    {type.id === 'text' && <TextIcon width={iconSize} height={iconSize} />}
-                    {type.id === 'choice' && <SelectIcon width={iconSize} height={iconSize} />}
-                    {type.id === 'completion' && <CheckIcon width={iconSize} height={iconSize} />}
+                    {type.id === 'number' && <NumberIcon width={18} height={18} />}
+                    {type.id === 'text' && <TextIcon width={18} height={18} />}
+                    {type.id === 'choice' && <SelectIcon width={18} height={18} />}
+                    {type.id === 'completion' && <CheckIcon width={18} height={18} />}
                   </span>
                   {isModal ? (
                     <span className={isSelected ? modalTypeNameSelectedStyle : modalTypeNameStyle}>
@@ -209,7 +210,7 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
         {selectedType === 'number' && (
           <div className={scoreInfoStyle}>
             <div className={infoTitleRowStyle}>
-              <InfoIcon width={16} height={16} />
+              <InfoIcon width={13.616} height={13.616} />
               <span className={completionInfoTitleStyle}>점수형은 이런 기능을 지원해요</span>
             </div>
             <p className={scoreInfoLineStyle}>· 수업 입력 화면에서 반 평균·최고점을 바로 확인해요</p>
@@ -220,7 +221,7 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
         {selectedType === 'completion' && (
           <div className={completionInfoStyle}>
             <div className={infoTitleRowStyle}>
-              <InfoIcon width={16} height={16} />
+              <InfoIcon width={13.616} height={13.616} />
               <span className={completionInfoTitleStyle}>
                 {'\uC644\uB8CC\uD615\uC740 \uC774\uB7F0 \uAE30\uB2A5\uC744 \uC9C0\uC6D0\uD574\uC694'}
               </span>

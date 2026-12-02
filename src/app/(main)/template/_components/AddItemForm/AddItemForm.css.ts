@@ -1,31 +1,28 @@
-import { globalStyle, style } from '@vanilla-extract/css'
+import { style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 
 export const formStyle = style({
-  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
   gap: '20px',
-  padding: '20px 0',
-  borderTop: `1px solid ${colors.primary400}`,
-  '::before': {
-    content: '""',
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: '39px',
-    background: `linear-gradient(to bottom, ${colors.primary100}, ${colors.gray50})`,
-    pointerEvents: 'none',
-    zIndex: 0,
-  },
+  padding: '10px',
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.gray100}`,
+  borderRadius: '10px',
 })
 
-globalStyle(`${formStyle} > *`, {
-  position: 'relative',
-  zIndex: 1,
+export const panelInputStyle = style({
+  selectors: {
+    '&&': {
+      height: '44px',
+      padding: '12px 16px',
+      color: colors.gray900,
+      fontWeight: 500,
+      letterSpacing: '-0.01em',
+    },
+  },
 })
 
 export const modalFormStyle = style({
@@ -62,8 +59,8 @@ export const typeCardRecipe = recipe({
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: '4px',
-    backgroundColor: colors.white,
-    border: `1px solid ${colors.gray75}`,
+    backgroundColor: colors.background,
+    border: `1px solid ${colors.gray80}`,
     borderRadius: '8px',
     padding: '12px 14px',
     cursor: 'pointer',
@@ -80,11 +77,8 @@ export const typeCardRecipe = recipe({
       true: {
         backgroundColor: colors.primary50,
         border: `1.5px solid ${colors.primary500}`,
-        color: colors.primary500,
       },
-      false: {
-        color: colors.gray500,
-      },
+      false: {},
     },
   },
   defaultVariants: {
@@ -96,12 +90,14 @@ export const typeIconRecipe = recipe({
   base: {
     display: 'inline-flex',
     flexShrink: 0,
-    color: colors.gray200,
+    width: '18px',
+    height: '18px',
+    color: colors.gray150,
   },
   variants: {
     selected: {
       true: { color: colors.primary500 },
-      false: { color: colors.gray200 },
+      false: { color: colors.gray150 },
     },
   },
   defaultVariants: {
@@ -115,11 +111,13 @@ export const typeCardTitleStyle = style({
   gap: '6px',
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 500,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
+  color: colors.gray900,
   selectors: {
     [`${typeCardRecipe.classNames.variants.selected.true} &`]: {
       fontWeight: 700,
+      color: colors.primary500,
     },
   },
 })
@@ -127,7 +125,7 @@ export const typeCardTitleStyle = style({
 export const typeCardDescStyle = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
   color: colors.gray500,
   selectors: {
@@ -266,10 +264,10 @@ export const actionsStyle = style({
 })
 
 export const labelStyle = style({
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
   color: colors.gray900,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
 })
 
@@ -332,11 +330,12 @@ export const infoTitleRowStyle = style({
 
 export const scoreInfoStyle = style({
   padding: '14px 16px',
-  backgroundColor: colors.white,
+  backgroundColor: colors.background,
   borderRadius: '8px',
   display: 'flex',
   flexDirection: 'column',
   gap: '6px',
+  width: '100%',
 })
 
 export const scoreInfoLineStyle = style({
@@ -344,24 +343,25 @@ export const scoreInfoLineStyle = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   color: colors.gray700,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
 })
 
 export const completionInfoStyle = style({
-  padding: '12px',
-  backgroundColor: colors.primary50,
+  padding: '14px 16px',
+  backgroundColor: colors.background,
   borderRadius: '8px',
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '6px',
+  width: '100%',
 })
 
 export const completionInfoTitleStyle = style({
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 700,
   color: colors.primary500,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
 })
 
@@ -374,6 +374,6 @@ export const completionInfoListStyle = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   color: colors.gray700,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
 })

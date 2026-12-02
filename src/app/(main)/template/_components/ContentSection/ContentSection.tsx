@@ -10,6 +10,7 @@ import {
   sectionStyle,
   sectionHeaderStyle,
   itemListStyle,
+  itemListOpenStyle,
   itemVariants,
   itemLabelVariants,
   itemInputVariants,
@@ -111,7 +112,7 @@ export default function ContentSection({
         <Text variant="headingMd">{title}</Text>
         <Text variant="bodyMd" color="gray500">{description}</Text>
       </div>
-      <div className={itemListStyle}>
+      <div className={isFormOpen ? itemListOpenStyle : itemListStyle}>
         {items.map((item) => {
           const state = item.isActive ? 'active' : 'inactive'
           return (
