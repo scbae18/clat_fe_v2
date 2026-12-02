@@ -8,10 +8,9 @@ import ConfirmModal from '@/components/common/ConfirmModal'
 import { isEnforcedBilling } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import { useLogout } from '@/hooks/useLogout'
-import { MORE_LINKS } from '@/lib/mobileNav'
+import { isLessonToolsPath, MORE_LINKS } from '@/lib/mobileNav'
 import ClipboardToolsIcon from '@/assets/icons/icon-clipboard-tools.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
-import AiAssistantIcon from '@/assets/icons/icon-ai-assistant.svg'
 import HelpIcon from '@/assets/icons/icon-help.svg'
 import UsersIcon from '@/assets/icons/icon-users.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
@@ -20,8 +19,7 @@ import * as styles from './MoreSheet.css'
 
 const LINK_ICONS = {
   '/template': ClipboardToolsIcon,
-  '/alimtalk': AlimtalkIcon,
-  '/ai': AiAssistantIcon,
+  '/alimtalk/broadcast': AlimtalkIcon,
   '/help': HelpIcon,
   '/me': UsersIcon,
 } as const
@@ -82,7 +80,12 @@ export default function MoreSheet({ open, onClose }: MoreSheetProps) {
         <MoreBillingRow onClose={onClose} />
         {MORE_LINKS.map(({ href, label }) => {
           const Icon = LINK_ICONS[href]
-          const isActive = pathname === href || pathname.startsWith(`${href}/`)
+          const isActive =
+            href === '/template'
+              ? isLessonToolsPath(pathname)
+              : href.startsWith('/alimtalk')
+                ? pathname.startsWith('/alimtalk')
+                : pathname === href || pathname.startsWith(`${href}/`)
           return (
             <Link
               key={href}

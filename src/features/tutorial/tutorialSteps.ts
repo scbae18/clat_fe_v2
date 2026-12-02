@@ -84,7 +84,7 @@ export function isOnPlace(pathname: string, search: string, href: string | null)
 
 export function screenForPath(pathname: string): ScreenTourId | null {
   if (/^\/students\/\d+/.test(pathname)) return 'student'
-  if (pathname === '/alimtalk' || pathname === '/alimtalk/') return 'alimtalk-settings'
+  if (pathname.startsWith('/tools/greeting')) return 'alimtalk-settings'
   if (pathname.startsWith('/alimtalk/broadcast')) return 'alimtalk-broadcast'
   if (pathname.startsWith('/alimtalk/history')) return 'alimtalk-history'
   if (pathname.startsWith('/alimtalk/test')) return 'alimtalk-test'

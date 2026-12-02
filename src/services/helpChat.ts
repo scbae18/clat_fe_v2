@@ -26,6 +26,7 @@ const ALLOWED_HREFS = new Set([
   '/template',
   '/template/new',
   '/alimtalk',
+  '/tools/greeting',
   '/alimtalk/broadcast',
   '/alimtalk/history',
   '/alimtalk/test',

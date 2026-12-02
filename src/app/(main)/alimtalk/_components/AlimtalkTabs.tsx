@@ -7,7 +7,6 @@ import { screenForPath } from '@/features/tutorial/tutorialSteps'
 import * as styles from '../alimtalkSettings.css'
 
 const TABS = [
-  { href: '/alimtalk', label: '문자 설정', match: (p: string) => p === '/alimtalk' || p === '/alimtalk/' },
   {
     href: '/alimtalk/broadcast',
     label: '전체 공지',

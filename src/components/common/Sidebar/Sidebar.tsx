@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useUserStore } from '@/stores/userStore'
 import { useUiStore } from '@/stores/uiStore'
 import { useLogout } from '@/hooks/useLogout'
+import { isLessonToolsPath } from '@/lib/mobileNav'
 import { queryKeys } from '@/lib/queryKeys'
 import { lessonService, type LessonSendScheduleCard } from '@/services/lesson'
 import { alimtalkService, type BroadcastChannel, type BroadcastSchedule, type BroadcastScheduleStudent } from '@/services/alimtalk'
@@ -57,7 +58,6 @@ import EditIcon from '@/assets/icons/icon-edit.svg'
 import UsersIcon from '@/assets/icons/icon-users.svg'
 import ClipboardToolsIcon from '@/assets/icons/icon-clipboard-tools.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
-import AiAssistantIcon from '@/assets/icons/icon-ai-assistant.svg'
 import HelpIcon from '@/assets/icons/icon-help.svg'
 import LogoIcon from '@/assets/logo/logo-symbol.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
@@ -68,9 +68,8 @@ const NAV_ITEMS = [
   { href: '/home', label: '\uD648', icon: HomeIcon },
   { href: '/lesson', label: '\uC218\uC5C5 \uC785\uB825', icon: EditIcon },
   { href: '/management', label: '\uD559\uC0DD\u00B7\uBC18 \uAD00\uB9AC', icon: UsersIcon },
-  { href: '/template', label: '\uC218\uC5C5 \uD15C\uD50C\uB9BF', icon: ClipboardToolsIcon },
-  { href: '/alimtalk', label: '\uC54C\uB9BC\uD1A1', icon: AlimtalkIcon },
-  { href: '/ai', label: 'AI \uC870\uAD50', icon: AiAssistantIcon },
+  { href: '/template', label: '수업 도구', icon: ClipboardToolsIcon },
+  { href: '/alimtalk/broadcast', label: '알림톡', icon: AlimtalkIcon },
   { href: '/help', label: '\uB3C4\uC6C0\uB9D0 \u00B7 \uC18C\uC2DD', icon: HelpIcon },
 ]
 
@@ -499,8 +498,12 @@ export default function Sidebar() {
       <nav ref={navRef} className={`${navStyle[mode]}${bottomScroll ? ` ${navFixedStyle}` : ''}`}>
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const isActive =
-            pathname.startsWith(href) ||
-            (href === '/management' && pathname.startsWith('/students'))
+            href === '/template'
+              ? isLessonToolsPath(pathname)
+              : href.startsWith('/alimtalk')
+                ? pathname.startsWith('/alimtalk')
+                : pathname.startsWith(href) ||
+                  (href === '/management' && pathname.startsWith('/students'))
           return (
             <Link
               key={href}

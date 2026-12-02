@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToastStore } from '@/stores/toastStore'
-import Text from '@/components/common/Text'
 import AddCard from '@/components/common/AddCard'
 import TemplateCard from './_components/TemplateCard/TemplateCard'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import PlusCircleIcon from '@/assets/icons/icon-plus-circle.svg'
 import { gridStyle } from './template.css'
 import { templateService, type Template } from '@/services/template'
+import { LessonToolsHeader } from '@/app/(main)/tools/_components/LessonToolsHeader'
 
 type DeleteTarget = {
   id: number
@@ -53,46 +53,44 @@ export default function TemplatePage() {
     }
   }
 
-  if (isLoading) {
-    return null
-  }
-
   return (
     <>
-      <Text variant="display" as="h1">
-        수업 템플릿
-      </Text>
-      <div className={gridStyle}>
-        {templates.map((template) => (
-          <TemplateCard
-            key={template.id}
-            id={template.id}
-            title={template.name}
-            classCount={template.class_count}
-            classList={template.class_list.map((c) => c.name)}
-            onDelete={(id) =>
-              setDeleteTarget({ id, title: template.name, classCount: template.class_count })
-            }
+      <LessonToolsHeader />
+      {isLoading ? null : (
+        <>
+          <div className={gridStyle}>
+            {templates.map((template) => (
+              <TemplateCard
+                key={template.id}
+                id={template.id}
+                title={template.name}
+                classCount={template.class_count}
+                classList={template.class_list.map((c) => c.name)}
+                onDelete={(id) =>
+                  setDeleteTarget({ id, title: template.name, classCount: template.class_count })
+                }
+              />
+            ))}
+            <AddCard
+              icon={<PlusCircleIcon width={36} height={36} />}
+              label="템플릿 추가"
+              onClick={() => router.push('/template/new')}
+            />
+          </div>
+          <ConfirmModal
+            isOpen={!!deleteTarget}
+            onClose={() => setDeleteTarget(null)}
+            onConfirm={handleDelete}
+            title={`'${deleteTarget?.title ?? ''}'을 삭제할까요?`}
+            descriptions={[
+              `현재 ${deleteTarget?.classCount ?? 0}개의 반에서 사용하고 있어요.`,
+              `삭제 후에는 복구할 수 없어요.`,
+            ]}
+            confirmLabel="삭제"
+            confirmVariant="danger"
           />
-        ))}
-        <AddCard
-          icon={<PlusCircleIcon width={36} height={36} />}
-          label="템플릿 추가"
-          onClick={() => router.push('/template/new')}
-        />
-      </div>
-      <ConfirmModal
-        isOpen={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleDelete}
-        title={`'${deleteTarget?.title ?? ''}'을 삭제할까요?`}
-        descriptions={[
-          `현재 ${deleteTarget?.classCount ?? 0}개의 반에서 사용하고 있어요.`,
-          `삭제 후에는 복구할 수 없어요.`,
-        ]}
-        confirmLabel="삭제"
-        confirmVariant="danger"
-      />
+        </>
+      )}
     </>
   )
 }

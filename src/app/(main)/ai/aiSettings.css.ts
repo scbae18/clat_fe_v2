@@ -2,57 +2,14 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
-import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
 
 export const pageRoot = style({
   maxWidth: '1200px',
 })
 
-export const saveBar = style({
-  position: 'sticky',
-  top: mobileTopBarHeightVar,
-  zIndex: 20,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '16px',
-  margin: '0 -48px 24px',
-  padding: '0 48px 16px',
-  backgroundColor: colors.background,
-  '@media': {
-    [media.phone]: {
-      margin: '0 -16px 16px',
-      padding: '0 16px 12px',
-    },
-  },
-})
-
-export const pageTitle = style({
-  margin: 0,
-  fontSize: fontStyles.display.fontSize,
-  fontWeight: 700,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-  color: colors.gray900,
-  '@media': {
-    [media.phone]: {
-      fontSize: fontStyles.headingLg.fontSize,
-    },
-  },
-})
-
 export const sectionDisabled = style({
   opacity: 0.45,
   pointerEvents: 'none',
-})
-
-export const intro = style({
-  margin: '0 0 20px',
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-  color: colors.gray600,
 })
 
 export const cardStack = style({
@@ -330,11 +287,5 @@ export const saveButton = style({
       color: colors.white,
     },
   },
-})
-
-export const saveRow = style({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  flexShrink: 0,
 })
 
