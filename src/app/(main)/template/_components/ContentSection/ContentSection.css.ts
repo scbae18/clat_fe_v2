@@ -36,9 +36,10 @@ const itemBase = {
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
+  height: '46px',
   backgroundColor: colors.white,
   borderRadius: '8px',
-  padding: '8px 12px',
+  padding: '0 12px',
 } as const
 
 export const itemVariants = styleVariants({
@@ -79,10 +80,11 @@ export const addButtonStyle = style({
   alignItems: 'center',
   justifyContent: 'center',
   gap: '4px',
+  height: '46px',
   backgroundColor: colors.primary100,
   border: 'none',
   borderRadius: '8px',
-  padding: '8px 12px',
+  padding: '0 12px',
   cursor: 'pointer',
   fontSize: fontStyles.titleSm.fontSize,
   fontWeight: fontStyles.titleSm.fontWeight,

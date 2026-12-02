@@ -93,7 +93,7 @@ export const titleStyle = style({
 
 export const brandLogoStyle = style({
   display: 'block',
-  height: '32px',
+  height: '22px',
   width: 'auto',
 })
 
