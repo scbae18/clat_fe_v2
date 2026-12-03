@@ -113,6 +113,13 @@ function resolveChannel(
   return null
 }
 
+function channelAudienceLabel(sendToParent: boolean, sendToStudent: boolean) {
+  if (sendToParent && sendToStudent) return '학생·학부모 번호'
+  if (sendToParent) return '학부모 번호'
+  if (sendToStudent) return '학생 번호'
+  return '수신 대상'
+}
+
 function isSelectable(
   student: Student,
   sendToParent: boolean,
@@ -192,6 +199,7 @@ export default function AlimtalkBroadcastPage() {
   const [scheduling, setScheduling] = useState(false)
   const [cancelId, setCancelId] = useState<number | null>(null)
   const [sending, setSending] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [sendProgress, setSendProgress] = useState<{ sent: number; total: number } | null>(null)
   const [lengthOpen, setLengthOpen] = useState(false)
   const [lengthNames, setLengthNames] = useState<string[]>([])
@@ -464,8 +472,7 @@ export default function AlimtalkBroadcastPage() {
     }
   }
 
-  const handleSend = async () => {
-    if (sending) return
+  const requestSend = () => {
     if (!channel) {
       error('학부모 또는 학생 중 하나 이상 선택해 주세요.')
       return
@@ -478,6 +485,18 @@ export default function AlimtalkBroadcastPage() {
       error('안내사항을 입력해 주세요.')
       return
     }
+    if (overNames.length > 0) {
+      setLengthNames(overNames)
+      setLengthOpen(true)
+      return
+    }
+    setConfirmOpen(true)
+  }
+
+  const handleSend = async () => {
+    setConfirmOpen(false)
+    if (sending) return
+    if (!channel || selectedIds.size === 0 || !body.trim()) return
     if (overNames.length > 0) {
       setLengthNames(overNames)
       setLengthOpen(true)
@@ -770,7 +789,7 @@ export default function AlimtalkBroadcastPage() {
                   className={styles.sendButton}
                   variant="primary"
                   size="form"
-                  onClick={() => void handleSend()}
+                  onClick={requestSend}
                   disabled={sending || scheduling}
                 >
                   {sendProgress
@@ -880,6 +899,18 @@ export default function AlimtalkBroadcastPage() {
           확인
         </Button>
       </Modal>
+      <ConfirmModal
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => void handleSend()}
+        title="알림톡을 보내시겠습니까?"
+        descriptions={[
+          `${selectedIds.size}명의 ${channelAudienceLabel(sendToParent, sendToStudent)}로 알림톡이 발송됩니다.`,
+        ]}
+        confirmLabel="발송"
+        cancelLabel="취소"
+        buttonSize="form"
+      />
       <ConfirmModal
         isOpen={cancelTarget != null}
         onClose={() => setCancelId(null)}
