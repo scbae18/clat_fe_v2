@@ -1,8 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal'
@@ -174,7 +174,6 @@ function estimateCount(
 }
 
 export default function AlimtalkBroadcastPage() {
-  const router = useRouter()
   const queryClient = useQueryClient()
   const { success, error, warning } = useToast()
   const teacherName = useUserStore((s) => s.user?.name) ?? ''
@@ -525,7 +524,6 @@ export default function AlimtalkBroadcastPage() {
       }
       const kakaoNotice = kakaoUnavailableToastMessage(res)
       if (kakaoNotice) warning(kakaoNotice, 8000)
-      router.push('/alimtalk/history')
     } catch (err) {
       const tooLong = tooLongNames(err)
       if (tooLong) {
@@ -792,11 +790,7 @@ export default function AlimtalkBroadcastPage() {
                   onClick={requestSend}
                   disabled={sending || scheduling}
                 >
-                  {sendProgress
-                    ? `보내는 중 ${sendProgress.sent}/${sendProgress.total}`
-                    : sending
-                      ? '발송 중…'
-                      : '보내기'}
+                  {sending ? '보내는 중…' : '보내기'}
                 </Button>
               </div>
             </div>
@@ -911,6 +905,28 @@ export default function AlimtalkBroadcastPage() {
         cancelLabel="취소"
         buttonSize="form"
       />
+      {sending && typeof document !== 'undefined'
+        ? createPortal(
+            <div className={styles.sendingOverlay} role="status" aria-live="polite">
+              <div className={styles.sendingModal}>
+                <Text variant="titleMd">
+                  {sendProgress
+                    ? `보내는 중 ${sendProgress.sent}/${sendProgress.total}`
+                    : '보내는 중…'}
+                </Text>
+                <div className={styles.loadingDots} aria-hidden>
+                  <span className={styles.loadingDot} />
+                  <span className={`${styles.loadingDot} ${styles.loadingDotDelay1}`} />
+                  <span className={`${styles.loadingDot} ${styles.loadingDotDelay2}`} />
+                </div>
+                <Text variant="bodyMd" color="gray500">
+                  알림톡을 발송하고 있어요. 잠시만 기다려 주세요.
+                </Text>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
       <ConfirmModal
         isOpen={cancelTarget != null}
         onClose={() => setCancelId(null)}

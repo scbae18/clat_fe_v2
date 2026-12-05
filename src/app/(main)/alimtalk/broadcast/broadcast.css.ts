@@ -1,7 +1,19 @@
-import { style } from '@vanilla-extract/css'
+import { keyframes, style } from '@vanilla-extract/css'
 
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
+import { zIndex } from '@/styles/tokens/zIndex'
+
+const bounceDot = keyframes({
+  '0%, 80%, 100%': {
+    transform: 'translateY(0) scale(0.85)',
+    opacity: 0.45,
+  },
+  '40%': {
+    transform: 'translateY(-6px) scale(1)',
+    opacity: 1,
+  },
+})
 
 export const layout = style({
   display: 'grid',
@@ -735,6 +747,55 @@ export const scheduleItem = style({
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: tracking,
+})
+
+export const sendingOverlay = style({
+  position: 'fixed',
+  inset: 0,
+  backgroundColor: 'rgba(0, 0, 0, 0.28)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: zIndex.modal,
+  padding: '24px',
+})
+
+export const sendingModal = style({
+  minWidth: '280px',
+  maxWidth: '420px',
+  backgroundColor: colors.white,
+  borderRadius: '14px',
+  border: `1px solid ${colors.gray100}`,
+  boxShadow: '0 16px 40px rgba(15, 23, 42, 0.2)',
+  padding: '24px 20px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+  textAlign: 'center',
+})
+
+export const loadingDots = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
+  marginTop: '2px',
+})
+
+export const loadingDot = style({
+  width: '8px',
+  height: '8px',
+  borderRadius: '50%',
+  backgroundColor: colors.primary500,
+  animation: `${bounceDot} 1.2s infinite ease-in-out`,
+})
+
+export const loadingDotDelay1 = style({
+  animationDelay: '0.15s',
+})
+
+export const loadingDotDelay2 = style({
+  animationDelay: '0.3s',
 })
 
 export const countBadge = style({
