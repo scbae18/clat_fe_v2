@@ -54,6 +54,17 @@ function WeekBand(props: { x?: number; y?: number; width?: number; height?: numb
   return <rect x={x + width / 2 - band / 2} y={y} width={band} height={height} fill={colors.primary50} />
 }
 
+type PointLabelProps = {
+  x?: number | string
+  y?: number | string
+  value?: number | string | boolean | null
+  index?: number
+}
+
+function pointValue(value: PointLabelProps['value']): number | string | null {
+  return typeof value === 'number' || typeof value === 'string' ? value : null
+}
+
 function PointLabel({
   x,
   y,
@@ -301,9 +312,12 @@ export default function HomeWeekReport() {
                     strokeWidth={2}
                     dot={{ r: 4.5, fill: colors.primary500, strokeWidth: 0 }}
                     connectNulls={false}
-                    label={(props: { x?: number; y?: number; value?: number | null; index?: number }) => (
+                    label={(props: PointLabelProps) => (
                       <PointLabel
-                        {...props}
+                        x={props.x}
+                        y={props.y}
+                        value={pointValue(props.value)}
+                        index={props.index}
                         color={colors.primary500}
                         lastIndex={report.trend.length - 1}
                         place="above"
@@ -318,9 +332,12 @@ export default function HomeWeekReport() {
                     strokeWidth={2}
                     dot={{ r: 4.5, fill: TASK_GREEN, strokeWidth: 0 }}
                     connectNulls={false}
-                    label={(props: { x?: number; y?: number; value?: number | null; index?: number }) => (
+                    label={(props: PointLabelProps) => (
                       <PointLabel
-                        {...props}
+                        x={props.x}
+                        y={props.y}
+                        value={pointValue(props.value)}
+                        index={props.index}
                         color={TASK_GREEN}
                         lastIndex={report.trend.length - 1}
                         place="below"
