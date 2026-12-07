@@ -330,18 +330,22 @@ function ManagementContent() {
             onConfirm={() => {
               setLimitOpen(false)
               if (isEnforcedBilling(billing) && billing.status !== 'GRANT') {
-                router.push('/billing/plans')
+                router.push('/me')
               }
             }}
             title={
-              isEnforcedBilling(billing)
-                ? `${billing.plan.name} 요금제는 학생 ${billing.students.limit}명까지 등록할 수 있어요.`
-                : '학생을 더 등록할 수 없어요.'
+              isEnforcedBilling(billing) && billing.status === 'PAST_DUE'
+                ? `결제가 되지 않아 지금은 학생 ${billing.students.limit ?? 10}명까지만 등록할 수 있어요.`
+                : isEnforcedBilling(billing)
+                  ? `${billing.plan.name} 요금제는 학생 ${billing.students.limit}명까지 등록할 수 있어요.`
+                  : '학생을 더 등록할 수 없어요.'
             }
             descriptions={
-              isEnforcedBilling(billing) && billing.status === 'GRANT'
-                ? ['더 큰 요금제가 필요하면 010-7324-7708 로 문의해 주세요.']
-                : ['더 등록하려면 요금제를 올려 주세요.']
+              isEnforcedBilling(billing) && billing.status === 'PAST_DUE'
+                ? ['결제되면 원래 요금제로 돌아와요.']
+                : isEnforcedBilling(billing) && billing.status === 'GRANT'
+                  ? ['더 큰 요금제가 필요하면 010-7324-7708 로 문의해 주세요.']
+                  : ['더 등록하려면 요금제를 올려 주세요.']
             }
             confirmLabel={isEnforcedBilling(billing) && billing.status === 'GRANT' ? '닫기' : '요금제 보기'}
             cancelLabel="닫기"
