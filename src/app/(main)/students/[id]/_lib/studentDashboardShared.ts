@@ -34,6 +34,7 @@ export const MSG = {
   loading: '불러오는 중…',
   back: '뒤로',
   pageTitle: '학생 대시보드',
+  replayGuide: '안내 다시 보기',
   parentView: '학부모 대시보드 보기',
   parentViewFail: '학부모 대시보드를 열지 못했어요.',
   academy: '학원명',
@@ -83,8 +84,6 @@ export const MSG = {
   alimStudent: '학생',
   alimParent: '학부모',
   alimOpenParent: '학부모 대시보드 열기',
-  today: '오늘',
-  daysOverdue: (n: number) => `${n}일 지남`,
   arrowUp: '↗',
   arrowDown: '↘',
 } as const

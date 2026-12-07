@@ -62,25 +62,47 @@ export const headerActions = style({
   marginLeft: 'auto',
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
+  gap: '12px',
   flexShrink: 0,
+})
+
+export const replayButton = style({
+  flexShrink: 0,
+  height: '36px',
+  padding: '8px 12px',
+  borderRadius: '6px',
+  border: `1px solid ${colors.gray100}`,
+  background: colors.white,
+  color: colors.gray700,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  whiteSpace: 'nowrap',
+  cursor: 'pointer',
+  ':hover': {
+    background: colors.gray50,
+  },
 })
 
 export const parentViewButton = style({
   flexShrink: 0,
   height: '36px',
-  padding: '0 14px',
-  borderRadius: '999px',
-  border: `1px solid ${colors.gray100}`,
-  background: colors.white,
-  color: colors.gray900,
+  padding: '8px 12px',
+  borderRadius: '6px',
+  border: 'none',
+  background: colors.primary100,
+  color: colors.primary500,
+  fontFamily: 'Pretendard, sans-serif',
   fontSize: '14px',
   fontWeight: 600,
-  letterSpacing: '-0.02em',
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  whiteSpace: 'nowrap',
   cursor: 'pointer',
   ':hover': {
-    background: colors.gray50,
-    borderColor: colors.gray200,
+    background: colors.primary200,
   },
   ':disabled': {
     cursor: 'default',
@@ -297,11 +319,11 @@ export const statTrendDown = style({
 export const incompleteCard = style({
   background: colors.white,
   border: `1px solid ${colors.gray50}`,
-  borderRadius: '20px',
-  padding: '28px',
+  borderRadius: '16px',
+  padding: '24px',
   display: 'flex',
   flexDirection: 'column',
-  gap: '24px',
+  gap: '12px',
 })
 
 export const incompleteHeader = style({
@@ -312,10 +334,14 @@ export const incompleteHeader = style({
 })
 
 export const incompleteTitle = style({
-  fontSize: '20px',
-  fontWeight: 600,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
   lineHeight: 1.4,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray900,
 })
 
@@ -386,21 +412,16 @@ export const incompleteCount = style({
 export const incompleteList = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '12px',
 })
 
 export const incompleteRow = style({
-  position: 'relative',
-  minHeight: '51px',
   background: colors.gray50,
-  borderRadius: '12px',
-  padding: '10px 16px',
+  borderRadius: '8px',
+  padding: '10px 12px',
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
-  ':hover': {
-    filter: 'brightness(0.98)',
-  },
 })
 
 export const incompleteRowSelected = style({
@@ -419,7 +440,6 @@ export const incompleteCheck = style({
 export const incompleteOpen = style({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
   gap: '12px',
   flex: 1,
   minWidth: 0,
@@ -428,103 +448,52 @@ export const incompleteOpen = style({
   padding: 0,
   cursor: 'pointer',
   textAlign: 'left',
+  ':disabled': {
+    cursor: 'default',
+  },
 })
 
-export const incompleteLeft = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '12px',
-  minWidth: 0,
-  flex: 1,
-})
-
-export const incompleteCheckIcon = style({
+export const incompleteDate = style({
   flexShrink: 0,
-})
-
-export const incompleteTextBlock = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2px',
-  minWidth: 0,
-})
-
-export const incompleteHomeworkMain = style({
-  fontSize: '16px',
-  fontWeight: 600,
+  fontSize: '12px',
+  fontWeight: 500,
   lineHeight: 1.4,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+  whiteSpace: 'nowrap',
+})
+
+export const incompleteName = style({
+  flex: 1,
+  minWidth: 0,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
   color: colors.gray900,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 })
 
-export const incompleteNote = style({
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: 500,
-  lineHeight: 1.4,
-  letterSpacing: '-0.03em',
-  color: colors.gray500,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-})
-
-export const incompleteTagsRow = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  flexWrap: 'wrap',
-  gap: '8px',
+export const incompleteEnter = style({
+  flexShrink: 1,
   minWidth: 0,
-  flex: 1,
-})
-
-export const incompleteClassAccent = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  maxWidth: '100%',
+  maxWidth: '40%',
+  display: 'inline-block',
+  height: '24px',
+  padding: '0 8px',
+  borderRadius: '4px',
   background: colors.primary100,
   color: colors.primary500,
   fontSize: '12px',
-  fontWeight: 600,
-  lineHeight: 1.4,
-  letterSpacing: '-0.03em',
-  padding: '4px 8px',
-  borderRadius: '6px',
+  fontWeight: 500,
+  lineHeight: '24px',
+  letterSpacing: '-0.01em',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
-})
-
-export const incompleteTemplateAccent = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  maxWidth: '100%',
-  background: colors.success50,
-  color: colors.success500,
-  fontSize: '12px',
-  fontWeight: 600,
-  lineHeight: 1.4,
-  letterSpacing: '-0.03em',
-  padding: '4px 8px',
-  borderRadius: '6px',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-})
-
-export const badgeOverdue = style({
-  background: colors.error50,
-  color: colors.error500,
-  fontSize: '12px',
-  fontWeight: 600,
-  lineHeight: 1.4,
-  letterSpacing: '-0.03em',
-  padding: '4px 8px',
-  borderRadius: '6px',
-  flexShrink: 0,
+  verticalAlign: 'middle',
 })
 
 export const rightCol = style({
@@ -556,45 +525,71 @@ export const panelCard = style({
 
 export const tabRow = style({
   display: 'flex',
-  alignItems: 'center',
-  gap: '32px',
-  padding: '27px 27px 0',
-  borderBottom: `1px solid ${colors.gray50}`,
-  position: 'relative',
+  alignItems: 'flex-end',
+  boxSizing: 'border-box',
+  height: '55px',
+  gap: '28px',
+  padding: '16px 27px 0',
+  borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
+      height: 'auto',
       gap: '16px',
       padding: '16px 16px 0',
       overflowX: 'auto',
+      WebkitOverflowScrolling: 'touch',
+      scrollbarWidth: 'none',
+      selectors: {
+        '&::-webkit-scrollbar': { display: 'none' },
+      },
     },
   },
 })
 
 export const tabBtn = style({
-  padding: '0 0 16px',
+  display: 'inline-flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '8px',
+  boxSizing: 'border-box',
+  height: '38px',
+  flexShrink: 0,
+  padding: 0,
   border: 'none',
   background: 'none',
   cursor: 'pointer',
+  fontFamily: 'Pretendard, sans-serif',
   fontSize: '20px',
-  fontWeight: 600,
-  lineHeight: 1.4,
-  letterSpacing: '-0.03em',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
   color: colors.gray500,
-  position: 'relative',
-})
-
-export const tabBtnActive = style({
-  color: colors.gray900,
+  whiteSpace: 'nowrap',
   selectors: {
     '&::after': {
       content: '""',
-      position: 'absolute',
-      left: 0,
-      right: 0,
-      bottom: '-1px',
+      display: 'block',
       height: '2px',
-      background: colors.gray900,
-      borderRadius: '1px',
+      width: '100%',
+      backgroundColor: 'transparent',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      minHeight: '44px',
+      justifyContent: 'flex-end',
+    },
+  },
+})
+
+export const tabBtnActive = style({
+  color: colors.primary500,
+  fontWeight: 700,
+  selectors: {
+    '&::after': {
+      backgroundColor: colors.primary500,
     },
   },
 })
@@ -861,7 +856,7 @@ export const lessonColDate = style({
 })
 
 export const lessonColClass = style({
-  width: '22%',
+  width: '30%',
 })
 
 export const lessonColAttendance = style({

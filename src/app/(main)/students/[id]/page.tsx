@@ -64,7 +64,11 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
           {MSG.pageTitle}
         </h1>
         <div className={styles.headerActions}>
-          <TutorialReplayButton screen="student" />
+          <TutorialReplayButton
+            screen="student"
+            label={MSG.replayGuide}
+            className={styles.replayButton}
+          />
           <button
             type="button"
             className={styles.parentViewButton}
@@ -96,7 +100,6 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
           />
           <StudentIncompleteList
             items={detail.incomplete_items}
-            overdueLabel={dash.overdueLabel}
             submitting={dash.completeSubmitting}
             bulkModeReset={dash.bulkModeReset}
             onSelect={dash.setCompletePending}

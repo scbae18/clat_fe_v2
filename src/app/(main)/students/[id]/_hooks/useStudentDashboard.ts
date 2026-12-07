@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { differenceInCalendarDays, parseISO } from 'date-fns'
 
 import useDisclosure from '@/hooks/useDisclosure'
 import { studentService, type UpdateStudentDto } from '@/services/student'
@@ -214,16 +213,6 @@ export function useStudentDashboard(studentId: number) {
 
   const aiSections = useMemo(() => parseAiAnalysis(aiText), [aiText])
 
-  const overdueLabel = (lessonDate: string) => {
-    try {
-      const d = differenceInCalendarDays(new Date(), parseISO(lessonDate))
-      if (d <= 0) return MSG.today
-      return MSG.daysOverdue(d)
-    } catch {
-      return '-'
-    }
-  }
-
   return {
     detail,
     loading,
@@ -258,6 +247,5 @@ export function useStudentDashboard(studentId: number) {
     scoreDeltaIsPercent,
     completionDelta,
     attendanceDelta,
-    overdueLabel,
   }
 }

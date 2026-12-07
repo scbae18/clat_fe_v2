@@ -5,7 +5,6 @@ import type { StudentDetail } from '@/types/student'
 import * as styles from '../studentDashboard.css'
 import { MSG } from '../_lib/studentDashboardShared'
 import { listParentPhones } from '@/lib/parentPhones'
-import { IconBook, IconBuilding, IconPhone, IconSchool } from './StudentDashboardIcons'
 
 type ClassLabel = { display: string; full: string }
 
@@ -45,50 +44,32 @@ export function StudentProfileCard({
         )}
       </div>
       <div className={styles.infoGrid}>
-        <div className={styles.infoLabelCell}>
-          <IconBuilding />
-          {MSG.academy}
-        </div>
+        <div className={styles.infoLabelCell}>{MSG.academy}</div>
         <div className={styles.infoValueCell} title={academyName}>
           {academyName}
         </div>
 
-        <div className={styles.infoLabelCell}>
-          <IconBook />
-          {MSG.className}
-        </div>
+        <div className={styles.infoLabelCell}>{MSG.className}</div>
         <div className={styles.infoValueCell} title={classLabel.full}>
           {classLabel.display}
         </div>
 
-        <div className={styles.infoLabelCell}>
-          <IconSchool />
-          {MSG.school}
-        </div>
+        <div className={styles.infoLabelCell}>{MSG.school}</div>
         <div className={styles.infoValueCell} title={detail.school_name?.trim() || '-'}>
           {detail.school_name?.trim() || '-'}
         </div>
 
-        <div className={styles.infoLabelCell}>
-          <IconSchool />
-          {MSG.grade}
-        </div>
+        <div className={styles.infoLabelCell}>{MSG.grade}</div>
         <div className={styles.infoValueCell} title={detail.grade?.trim() || '-'}>
           {detail.grade?.trim() || '-'}
         </div>
 
-        <div className={styles.infoLabelCell}>
-          <IconPhone />
-          {MSG.phone}
-        </div>
+        <div className={styles.infoLabelCell}>{MSG.phone}</div>
         <div className={styles.infoPhoneValueCell} title={detail.phone?.trim() || '-'}>
           {detail.phone?.trim() || '-'}
         </div>
 
-        <div className={styles.infoLabelCell}>
-          <IconPhone />
-          {MSG.parentPhone}
-        </div>
+        <div className={styles.infoLabelCell}>{MSG.parentPhone}</div>
         <div className={styles.infoParentPhonesValueCell}>
           {listParentPhones(detail).length === 0
             ? '-'

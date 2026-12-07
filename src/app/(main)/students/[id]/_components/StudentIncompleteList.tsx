@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import CheckIcon from '@/assets/icons/icon-check.svg'
 import type { IncompleteItem } from '@/types/student'
 import { incompleteItemKey } from '@/lib/incompleteItem'
 import { formatLessonDateKo } from '@/lib/formatLessonDate'
@@ -10,7 +9,6 @@ import { MSG } from '../_lib/studentDashboardShared'
 
 type StudentIncompleteListProps = {
   items: IncompleteItem[]
-  overdueLabel: (lessonDate: string) => string
   submitting?: boolean
   bulkModeReset?: number
   onSelect: (item: IncompleteItem) => void
@@ -19,7 +17,6 @@ type StudentIncompleteListProps = {
 
 export function StudentIncompleteList({
   items,
-  overdueLabel,
   submitting = false,
   bulkModeReset = 0,
   onSelect,
@@ -64,7 +61,8 @@ export function StudentIncompleteList({
     <section className={styles.incompleteCard} data-tour="student-incomplete">
       <div className={styles.incompleteHeader}>
         <h2 className={styles.incompleteTitle}>
-          {MSG.incompleteTitle} <span className={styles.incompleteCount}>{items.length}</span>
+          <span>{MSG.incompleteTitle}</span>
+          <span className={styles.incompleteCount}>{items.length}</span>
         </h2>
         {items.length > 0 ? (
           <div className={styles.incompleteActions}>
@@ -139,22 +137,13 @@ export function StudentIncompleteList({
                   onClick={() => (selectionMode ? toggle(key) : onSelect(item))}
                   disabled={submitting}
                 >
-                  <div className={styles.incompleteLeft}>
-                    <CheckIcon width={24} height={24} className={styles.incompleteCheckIcon} />
-                    <span className={styles.incompleteTextBlock}>
-                      <span className={styles.incompleteHomeworkMain}>{item.item_name}</span>
-                      {item.note ? (
-                        <span className={styles.incompleteNote}>{item.note}</span>
-                      ) : null}
-                    </span>
-                  </div>
-                  <div className={styles.incompleteTagsRow}>
-                    <span className={styles.incompleteClassAccent}>{item.class_name}</span>
-                    <span className={styles.incompleteTemplateAccent}>
-                      {formatLessonDateKo(item.lesson_date)}
-                    </span>
-                    <span className={styles.badgeOverdue}>{overdueLabel(item.lesson_date)}</span>
-                  </div>
+                  <span className={styles.incompleteDate}>
+                    {formatLessonDateKo(item.lesson_date)}
+                  </span>
+                  <span className={styles.incompleteName}>{item.item_name}</span>
+                  <span className={styles.incompleteEnter} title={item.class_name}>
+                    {item.class_name}
+                  </span>
                 </button>
               </div>
             )
