@@ -40,18 +40,18 @@ export const empty = style({
   color: colors.gray500,
 })
 
+export const row = style({
+  position: 'relative',
+})
+
 export const scroller = style({
   display: 'flex',
   alignItems: 'stretch',
-  overflowX: 'auto',
-  scrollbarWidth: 'none',
-  selectors: {
-    '&::-webkit-scrollbar': { display: 'none' },
-  },
+  overflow: 'hidden',
 })
 
 export const person = style({
-  flex: '1 0 240px',
+  flex: '1 1 0',
   minWidth: 0,
   padding: '8px 16px',
   display: 'flex',
@@ -59,9 +59,54 @@ export const person = style({
   gap: '10px',
   textDecoration: 'none',
   color: 'inherit',
-  borderLeft: '1px solid #EDEDF2',
+  borderLeft: `1px solid ${colors.gray75}`,
   selectors: {
     '&:first-child': { borderLeft: 'none', paddingLeft: '12px' },
+    '[data-paged="true"] &': {
+      flex: '0 0 25%',
+    },
+  },
+})
+
+export const next = style({
+  position: 'absolute',
+  right: '-8px',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  width: '37px',
+  height: '37px',
+  borderRadius: '90px',
+  border: `1px solid ${colors.gray75}`,
+  background: colors.white,
+  boxShadow: '0 2px 8px rgba(54, 55, 68, 0.12)',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingLeft: '3px',
+  cursor: 'pointer',
+  color: colors.gray700,
+  zIndex: 1,
+})
+
+export const pager = style({
+  display: 'flex',
+  justifyContent: 'center',
+  gap: '5px',
+})
+
+export const pagerDot = style({
+  width: '5px',
+  height: '5px',
+  border: 'none',
+  padding: 0,
+  borderRadius: '100px',
+  background: colors.gray200,
+  cursor: 'pointer',
+  selectors: {
+    '&[data-active="true"]': {
+      width: '15px',
+      background: colors.primary500,
+    },
   },
 })
 
