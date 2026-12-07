@@ -48,4 +48,12 @@ export interface WeekReport {
     completion_rate: number | null
   }>
   class_completion: Array<{ class_id: number; class_name: string; rate: number | null }>
+  class_summary: {
+    class_id: number
+    class_name: string
+    score_average: number | null
+    score_delta: number | null
+    completion_note: string | null
+    attention: Array<{ student_id: number; student_name: string; text: string }>
+  } | null
 }

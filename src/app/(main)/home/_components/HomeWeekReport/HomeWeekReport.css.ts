@@ -8,21 +8,23 @@ export const card = style({
   borderRadius: '12px',
   boxShadow: '0 2px 10px rgba(20, 30, 70, 0.05)',
   padding: '18px 20px 20px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
 })
 
 export const head = style({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '12px',
-  alignItems: 'flex-start',
-  marginBottom: '14px',
+  alignItems: 'center',
 })
 
 export const headMain = style({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '10px',
+  gap: '16px',
   minWidth: 0,
 })
 
@@ -37,7 +39,7 @@ export const title = style({
 
 export const filters = style({
   display: 'flex',
-  gap: '6px',
+  gap: '4px',
   overflowX: 'auto',
   maxWidth: '100%',
 })
@@ -65,15 +67,18 @@ export const filter = style({
 
 export const asOf = style({
   ...fontStyles.labelSm,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
   color: colors.gray500,
-  margin: '6px 0 0',
+  margin: 0,
   flexShrink: 0,
+  whiteSpace: 'nowrap',
 })
 
 export const kpis = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-  gap: '10px',
+  gap: '12px',
   '@media': {
     [media.phone]: {
       gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -110,6 +115,9 @@ export const kpiValue = style({
   lineHeight: 1.4,
   letterSpacing: '-0.28px',
   color: colors.primary500,
+  selectors: {
+    '&[data-low="true"]': { color: colors.error500 },
+  },
 })
 
 export const unit = style({
@@ -120,8 +128,10 @@ export const unit = style({
 })
 
 export const delta = style({
-  ...fontStyles.labelSm,
-  marginLeft: '4px',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
   selectors: {
     '&[data-up="true"]': { color: colors.success500 },
     '&[data-up="false"]': { color: colors.error500 },
@@ -130,8 +140,8 @@ export const delta = style({
 
 export const charts = style({
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 391fr) minmax(0, 199fr) minmax(0, 192fr)',
-  marginTop: '16px',
+  gridTemplateColumns: 'minmax(0, 391fr) 1px minmax(0, 199fr) 1px minmax(0, 192fr)',
+  alignItems: 'stretch',
   '@media': {
     [media.phone]: {
       gridTemplateColumns: '1fr',
@@ -140,24 +150,57 @@ export const charts = style({
   },
 })
 
-export const chart = style({
-  minWidth: 0,
-  selectors: {
-    '&:not(:first-child)': {
-      borderLeft: `1px solid ${colors.gray100}`,
-      paddingLeft: '16px',
-      marginLeft: '8px',
+export const sep = style({
+  background: colors.gray100,
+  width: '1px',
+  '@media': {
+    [media.phone]: {
+      display: 'none',
     },
+  },
+})
+
+export const trend = style({
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  padding: '0 24px 0 4px',
+  '@media': {
+    [media.phone]: {
+      padding: 0,
+    },
+  },
+})
+
+export const attend = style({
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: '12px',
+  padding: '0 24px',
+  '@media': {
+    [media.phone]: {
+      justifyContent: 'flex-start',
+      padding: 0,
+    },
+  },
+})
+
+export const barsCol = style({
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '30px',
+  padding: '0 4px 0 24px',
+  selectors: {
+    '&[data-mode="summary"]': { gap: '20px' },
   },
   '@media': {
     [media.phone]: {
-      selectors: {
-        '&:not(:first-child)': {
-          borderLeft: 'none',
-          paddingLeft: 0,
-          marginLeft: 0,
-        },
-      },
+      gap: '16px',
+      padding: 0,
     },
   },
 })
@@ -168,7 +211,7 @@ export const chartHead = style({
   alignItems: 'center',
   flexWrap: 'wrap',
   gap: '8px',
-  marginBottom: '8px',
+  marginBottom: 0,
 })
 
 export const chartTitle = style({
@@ -193,9 +236,18 @@ export const chartMeta = style({
 export const legend = style({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: '6px',
-  ...fontStyles.labelSm,
-  color: colors.gray600,
+  gap: '12px',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray700,
+})
+
+export const legendItem = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '5px',
 })
 
 export const swatch = style({
@@ -203,7 +255,7 @@ export const swatch = style({
   height: '8px',
   borderRadius: '50%',
   display: 'inline-block',
-  marginLeft: '6px',
+  flexShrink: 0,
   selectors: {
     '&[data-tone="learn"]': { background: colors.primary500 },
     '&[data-tone="task"]': { background: '#4CA67A' },
@@ -214,7 +266,8 @@ export const swatch = style({
 })
 
 export const chartBox = style({
-  height: '220px',
+  height: '283px',
+  position: 'relative',
 })
 
 export const empty = style({
@@ -225,9 +278,10 @@ export const empty = style({
 
 export const donutWrap = style({
   position: 'relative',
-  width: '80%',
+  width: '160px',
+  maxWidth: '100%',
   aspectRatio: '1',
-  margin: '12px auto 8px',
+  margin: '0 auto',
 })
 
 export const donut = style({
@@ -247,9 +301,9 @@ export const donutCenter = style({
 export const donutRate = style({
   fontSize: '28px',
   fontWeight: 700,
-  lineHeight: 1.2,
+  lineHeight: 1.4,
   letterSpacing: '-0.28px',
-  color: colors.primary500,
+  color: colors.gray900,
 })
 
 export const donutCaption = style({
@@ -259,13 +313,14 @@ export const donutCaption = style({
 
 export const attendLegend = style({
   display: 'flex',
-  flexWrap: 'wrap',
-  justifyContent: 'center',
-  gap: '8px 10px',
-  margin: '8px 0 0',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '4px',
+  margin: 0,
   fontSize: '12px',
   fontWeight: 500,
   lineHeight: 1.4,
+  letterSpacing: '-0.12px',
   color: colors.gray700,
 })
 
@@ -281,21 +336,38 @@ export const bars = style({
   padding: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: '12px',
+  gap: '35px',
+  '@media': {
+    [media.phone]: {
+      gap: '16px',
+    },
+  },
 })
 
 export const barLabel = style({
   display: 'flex',
   justifyContent: 'space-between',
-  ...fontStyles.labelSm,
+  gap: '8px',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
   color: colors.gray700,
-  marginBottom: '4px',
+  marginBottom: '5px',
+})
+
+export const barRate = style({
+  fontWeight: 700,
+  color: colors.gray900,
+  selectors: {
+    '&[data-low="true"]': { color: colors.error500 },
+  },
 })
 
 export const track = style({
   display: 'block',
-  height: '6px',
-  borderRadius: '999px',
+  height: '8px',
+  borderRadius: '4px',
   background: colors.gray75,
   overflow: 'hidden',
 })
@@ -303,9 +375,120 @@ export const track = style({
 export const fill = style({
   display: 'block',
   height: '100%',
-  borderRadius: '999px',
-  background: colors.primary500,
+  borderRadius: '4px',
+  background: '#1E2864',
   selectors: {
     '&[data-low="true"]': { background: colors.error500 },
   },
+})
+
+export const summary = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+})
+
+export const summaryBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+})
+
+export const summaryLabel = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.primary500,
+})
+
+export const summaryValueRow = style({
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: '6px',
+  marginTop: '4px',
+})
+
+export const summaryValue = style({
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.18px',
+  color: colors.gray900,
+})
+
+export const summaryDelta = style({
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  selectors: {
+    '&[data-up="true"]': { color: '#4CA67A' },
+    '&[data-up="false"]': { color: colors.error500 },
+  },
+})
+
+export const summaryRateRow = style({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '8px',
+})
+
+export const summaryRate = style({
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray900,
+  selectors: {
+    '&[data-low="true"]': { color: colors.error500 },
+  },
+})
+
+export const summaryNote = style({
+  margin: '6px 0 0',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const summaryStudents = style({
+  listStyle: 'none',
+  margin: '4px 0 0',
+  padding: 0,
+  display: 'flex',
+  flexDirection: 'column',
+})
+
+export const summaryStudent = style({
+  display: 'flex',
+  flexDirection: 'column',
+  padding: '4px 0',
+  selectors: {
+    '&:not(:first-child)': {
+      borderTop: `1px solid ${colors.gray100}`,
+    },
+  },
+})
+
+export const summaryName = style({
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray900,
+  textDecoration: 'none',
+})
+
+export const summaryReason = style({
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray700,
 })

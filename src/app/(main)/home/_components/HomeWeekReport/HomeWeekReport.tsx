@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import {
   CartesianGrid,
@@ -26,6 +27,8 @@ function deltaText(value: number | null): string | null {
   return value > 0 ? `↑${value}` : `↓${Math.abs(value)}`
 }
 
+const TASK_GREEN = '#4CA67A'
+
 function asOfLabel(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
@@ -42,6 +45,50 @@ function asOfLabel(iso: string): string {
   return `${read('month')}.${read('day')} ${hour}:${read('minute')} 기준`
 }
 
+function WeekBand(props: { x?: number; y?: number; width?: number; height?: number }) {
+  const x = Number(props.x ?? 0)
+  const y = Number(props.y ?? 0)
+  const height = Number(props.height ?? 0)
+  const width = Number(props.width ?? 0)
+  const band = Math.max(width, 56)
+  return <rect x={x + width / 2 - band / 2} y={y} width={band} height={height} fill={colors.primary50} />
+}
+
+function PointLabel({
+  x,
+  y,
+  value,
+  index,
+  color,
+  lastIndex,
+  place,
+}: {
+  x?: number | string
+  y?: number | string
+  value?: number | string | null
+  index?: number
+  color: string
+  lastIndex: number
+  place: 'above' | 'below'
+}) {
+  if (index !== lastIndex || value == null || value === '') return null
+  const px = typeof x === 'number' ? x : Number(x)
+  const py = typeof y === 'number' ? y : Number(y)
+  if (Number.isNaN(px) || Number.isNaN(py)) return null
+  return (
+    <text
+      x={px}
+      y={place === 'above' ? py - 12 : py + 18}
+      textAnchor="middle"
+      fill={color}
+      fontSize={12}
+      fontWeight={700}
+    >
+      {value}%
+    </text>
+  )
+}
+
 function Donut({
   present,
   late,
@@ -56,13 +103,13 @@ function Donut({
     { value: other, color: colors.gray300 },
   ].filter((slice) => slice.value > 0)
   const total = slices.reduce((sum, slice) => sum + slice.value, 0)
-  const radius = 52
+  const radius = 66
   const circumference = 2 * Math.PI * radius
   let offset = 0
   return (
     <div className={styles.donutWrap}>
       <svg viewBox="0 0 160 160" className={styles.donut} aria-hidden>
-        <circle cx="80" cy="80" r={radius} fill="none" stroke={colors.gray75} strokeWidth="22" />
+        <circle cx="80" cy="80" r={radius} fill="none" stroke={colors.gray75} strokeWidth="20" />
         {total > 0
           ? slices.map((slice) => {
               const length = (slice.value / total) * circumference
@@ -75,7 +122,7 @@ function Donut({
                   r={radius}
                   fill="none"
                   stroke={slice.color}
-                  strokeWidth="22"
+                  strokeWidth="20"
                   strokeDasharray={dash}
                   strokeDashoffset={-offset}
                   transform="rotate(-90 80 80)"
@@ -118,8 +165,14 @@ export default function HomeWeekReport() {
     }
   }, [classId])
 
-  const delta = deltaText(report?.completion_delta ?? null)
+  const classMode = classId != null
+  const delta = classMode ? null : deltaText(report?.completion_delta ?? null)
   const attendance = report?.attendance
+  const completionLow = classMode && report?.completion_rate != null && report.completion_rate < 80
+  const summary = classMode ? report?.class_summary ?? null : null
+  const summaryName =
+    summary?.class_name ?? report?.classes.find((row) => row.id === classId)?.name ?? ''
+  const scoreDelta = deltaText(summary?.score_delta ?? null)
 
   return (
     <section className={styles.card} aria-label="주간 리포트">
@@ -155,14 +208,14 @@ export default function HomeWeekReport() {
 
       <div className={styles.kpis}>
         <div className={styles.kpi}>
-          <p className={styles.kpiLabel}>이번주 수업</p>
+          <p className={styles.kpiLabel}>{classMode ? '이번 주 수업' : '이번주 수업'}</p>
           <p className={styles.kpiValue}>
             {report ? report.lesson_count : '—'}
-            <span className={styles.unit}>개</span>
+            <span className={styles.unit}>{classMode ? '회' : '개'}</span>
           </p>
         </div>
         <div className={styles.kpi}>
-          <p className={styles.kpiLabel}>전체 학생</p>
+          <p className={styles.kpiLabel}>{classMode ? '반 학생' : '전체 학생'}</p>
           <p className={styles.kpiValue}>
             {report ? report.student_count : '—'}
             <span className={styles.unit}>명</span>
@@ -177,7 +230,7 @@ export default function HomeWeekReport() {
         </div>
         <div className={styles.kpi}>
           <p className={styles.kpiLabel}>과제 완료율</p>
-          <p className={styles.kpiValue}>
+          <p className={styles.kpiValue} data-low={completionLow ? 'true' : 'false'}>
             {rateText(report?.completion_rate ?? null)}
             {report?.completion_rate != null ? <span className={styles.unit}>%</span> : null}
             {delta ? <span className={styles.delta} data-up={delta.startsWith('↑') ? 'true' : 'false'}>{delta}</span> : null}
@@ -186,18 +239,18 @@ export default function HomeWeekReport() {
       </div>
 
       <div className={styles.charts}>
-        <div className={styles.chart}>
+        <div className={styles.trend}>
           <div className={styles.chartHead}>
             <h3 className={styles.chartTitle}>학습율 추이</h3>
             <span className={styles.legend}>
-              <i className={styles.swatch} data-tone="learn" /> 학습율
-              <i className={styles.swatch} data-tone="task" /> 과제 완료율
+              <span className={styles.legendItem}><i className={styles.swatch} data-tone="learn" />학습율</span>
+              <span className={styles.legendItem}><i className={styles.swatch} data-tone="task" />과제 완료율</span>
             </span>
           </div>
           <div className={styles.chartBox}>
             {report ? (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={report.trend} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
+                <LineChart data={report.trend} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke={colors.gray100} />
                   {report.trend.length > 0 ? (
                     <ReferenceArea
@@ -205,19 +258,21 @@ export default function HomeWeekReport() {
                       x2={report.trend[report.trend.length - 1]?.label}
                       fill={colors.primary50}
                       fillOpacity={1}
+                      shape={WeekBand}
                     />
                   ) : null}
                   <XAxis
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
+                    padding={{ left: 24, right: 28 }}
                     tick={(props: XAxisTickContentProps) => {
                       const last = props.index === report.trend.length - 1
                       const y = typeof props.y === 'number' ? props.y : Number(props.y)
                       return (
                         <text
                           x={props.x}
-                          y={y + 14}
+                          y={y + 16}
                           textAnchor="middle"
                           fill={last ? colors.primary500 : colors.gray500}
                           fontSize={12}
@@ -238,8 +293,40 @@ export default function HomeWeekReport() {
                     tickFormatter={(value: number) => `${value}%`}
                   />
                   <Tooltip />
-                  <Line type="monotone" dataKey="learning_rate" name="학습율" stroke={colors.primary500} strokeWidth={2} dot={{ r: 4 }} connectNulls={false} />
-                  <Line type="monotone" dataKey="completion_rate" name="과제 완료율" stroke="#4CA67A" strokeWidth={2} dot={{ r: 4 }} connectNulls={false} />
+                  <Line
+                    type="linear"
+                    dataKey="learning_rate"
+                    name="학습율"
+                    stroke={colors.primary500}
+                    strokeWidth={2}
+                    dot={{ r: 4.5, fill: colors.primary500, strokeWidth: 0 }}
+                    connectNulls={false}
+                    label={(props: { x?: number; y?: number; value?: number | null; index?: number }) => (
+                      <PointLabel
+                        {...props}
+                        color={colors.primary500}
+                        lastIndex={report.trend.length - 1}
+                        place="above"
+                      />
+                    )}
+                  />
+                  <Line
+                    type="linear"
+                    dataKey="completion_rate"
+                    name="과제 완료율"
+                    stroke={TASK_GREEN}
+                    strokeWidth={2}
+                    dot={{ r: 4.5, fill: TASK_GREEN, strokeWidth: 0 }}
+                    connectNulls={false}
+                    label={(props: { x?: number; y?: number; value?: number | null; index?: number }) => (
+                      <PointLabel
+                        {...props}
+                        color={TASK_GREEN}
+                        lastIndex={report.trend.length - 1}
+                        place="below"
+                      />
+                    )}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
@@ -248,7 +335,9 @@ export default function HomeWeekReport() {
           </div>
         </div>
 
-        <div className={styles.chart}>
+        <div className={styles.sep} aria-hidden />
+
+        <div className={styles.attend}>
           <div className={styles.chartHead}>
             <h3 className={styles.chartTitle}>이번 주 출석</h3>
             {attendance ? (
@@ -272,31 +361,91 @@ export default function HomeWeekReport() {
           ) : null}
         </div>
 
-        <div className={styles.chart}>
-          <div className={styles.chartHead}>
-            <h3 className={styles.chartTitle}>반별 과제 완료율</h3>
-            <span className={styles.chartMeta}>
-              {report?.completion_rate == null ? '' : `평균 ${report.completion_rate}%`}
-            </span>
-          </div>
-          {report && report.class_completion.length === 0 ? <p className={styles.empty}>이번 주 완료 기록이 없어요.</p> : null}
-          <ul className={styles.bars}>
-            {(report?.class_completion ?? []).map((row) => (
-              <li key={row.class_id}>
-                <span className={styles.barLabel}>
-                  <span>{row.class_name}</span>
-                  <span>{row.rate}%</span>
+        <div className={styles.sep} aria-hidden />
+
+        <div className={styles.barsCol} data-mode={classMode ? 'summary' : 'bars'}>
+          {classMode ? (
+            <>
+              <h3 className={styles.chartTitle}>{summaryName ? `${summaryName} 요약` : '반 요약'}</h3>
+              <div className={styles.summary}>
+                <div>
+                  <p className={styles.summaryLabel}>| 반 평균 점수</p>
+                  <p className={styles.summaryValueRow}>
+                    <span className={styles.summaryValue}>
+                      {summary?.score_average == null ? '—' : `${summary.score_average}점`}
+                    </span>
+                    {scoreDelta ? (
+                      <span className={styles.summaryDelta} data-up={scoreDelta.startsWith('↑') ? 'true' : 'false'}>
+                        {scoreDelta}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                <div className={styles.summaryBlock}>
+                  <div className={styles.summaryRateRow}>
+                    <p className={styles.summaryLabel}>| 과제 완료율</p>
+                    <span className={styles.summaryRate} data-low={completionLow ? 'true' : 'false'}>
+                      {report?.completion_rate == null ? '—' : `${report.completion_rate}%`}
+                    </span>
+                  </div>
+                  <span className={styles.track}>
+                    <span
+                      className={styles.fill}
+                      data-low={completionLow ? 'true' : 'false'}
+                      style={{ width: `${report?.completion_rate ?? 0}%` }}
+                    />
+                  </span>
+                  {summary?.completion_note ? <p className={styles.summaryNote}>{summary.completion_note}</p> : null}
+                </div>
+                <div>
+                  <p className={styles.summaryLabel}>| 관심이 필요한 학생</p>
+                  {summary && summary.attention.length === 0 ? (
+                    <p className={styles.summaryNote}>지금은 챙겨볼 학생이 없어요.</p>
+                  ) : null}
+                  <ul className={styles.summaryStudents}>
+                    {(summary?.attention ?? []).map((student) => (
+                      <li key={student.student_id} className={styles.summaryStudent}>
+                        <Link href={`/students/${student.student_id}`} className={styles.summaryName}>
+                          {student.student_name}
+                        </Link>
+                        <span className={styles.summaryReason}>{student.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className={styles.chartHead}>
+                <h3 className={styles.chartTitle}>반별 과제 완료율</h3>
+                <span className={styles.chartMeta}>
+                  {report?.completion_rate == null ? '' : `평균 ${report.completion_rate}%`}
                 </span>
-                <span className={styles.track}>
-                  <span
-                    className={styles.fill}
-                    data-low={row.rate != null && row.rate < 80 ? 'true' : 'false'}
-                    style={{ width: `${row.rate ?? 0}%` }}
-                  />
-                </span>
-              </li>
-            ))}
-          </ul>
+              </div>
+              {report && report.class_completion.length === 0 ? <p className={styles.empty}>이번 주 완료 기록이 없어요.</p> : null}
+              <ul className={styles.bars}>
+                {(report?.class_completion ?? []).map((row) => {
+                  const low = row.rate != null && row.rate < 80
+                  return (
+                    <li key={row.class_id}>
+                      <span className={styles.barLabel}>
+                        <span>{row.class_name}</span>
+                        <span className={styles.barRate} data-low={low ? 'true' : 'false'}>{row.rate}%</span>
+                      </span>
+                      <span className={styles.track}>
+                        <span
+                          className={styles.fill}
+                          data-low={low ? 'true' : 'false'}
+                          style={{ width: `${row.rate ?? 0}%` }}
+                        />
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </section>
