@@ -2,26 +2,18 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
-import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import { studentService } from '@/services/student'
 import type { AttentionStudent } from '@/types/student'
 import * as styles from './HomeAttention.css'
 
-const PAGE_SIZE = 4
+const PREVIEW = 4
 
 export default function HomeAttention() {
   const [students, setStudents] = useState<AttentionStudent[]>([])
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [page, setPage] = useState(0)
-  const pages = Math.max(1, Math.ceil(students.length / PAGE_SIZE))
-  const current = Math.min(page, pages - 1)
-  const visible = students.slice(current * PAGE_SIZE, current * PAGE_SIZE + PAGE_SIZE)
-  const paged = pages > 1
-
-  const showPage = (index: number) => {
-    setPage((index + pages) % pages)
-  }
+  const [expanded, setExpanded] = useState(false)
+  const more = students.length > PREVIEW
+  const visible = expanded ? students : students.slice(0, PREVIEW)
 
   useEffect(() => {
     let cancelled = false
@@ -52,7 +44,7 @@ export default function HomeAttention() {
       {status === 'ready' && students.length === 0 ? <p className={styles.empty}>지금은 챙겨볼 학생이 없어요.</p> : null}
       {status === 'ready' && students.length > 0 ? (
         <div className={styles.row}>
-          <div className={styles.scroller} data-paged={paged ? 'true' : 'false'}>
+          <div className={styles.scroller} data-wrap={expanded && more ? 'true' : 'false'}>
             {visible.map((student) => (
               <Link key={student.student_id} href={`/students/${student.student_id}`} className={styles.person}>
                 <span className={styles.who}>
@@ -78,32 +70,12 @@ export default function HomeAttention() {
               </Link>
             ))}
           </div>
-          {current > 0 ? (
-            <button type="button" className={styles.prev} aria-label="이전 학생" onClick={() => showPage(current - 1)}>
-              <ChevronLeftIcon width={24} height={24} aria-hidden />
-            </button>
-          ) : null}
-          {paged ? (
-            <button type="button" className={styles.next} aria-label="다음 학생" onClick={() => showPage(current + 1)}>
-              <ChevronRightIcon width={24} height={24} aria-hidden />
-            </button>
-          ) : null}
         </div>
       ) : null}
-      {status === 'ready' && paged ? (
-        <div className={styles.pager}>
-          {Array.from({ length: pages }, (_, index) => (
-            <button
-              key={index}
-              type="button"
-              className={styles.pagerDot}
-              data-active={index === current ? 'true' : 'false'}
-              aria-label={`${index + 1}번째 학생`}
-              aria-current={index === current ? 'true' : undefined}
-              onClick={() => showPage(index)}
-            />
-          ))}
-        </div>
+      {status === 'ready' && more && !expanded ? (
+        <button type="button" className={styles.more} onClick={() => setExpanded(true)}>
+          더보기
+        </button>
       ) : null}
     </section>
   )

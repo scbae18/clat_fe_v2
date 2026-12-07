@@ -48,6 +48,12 @@ export const scroller = style({
   display: 'flex',
   alignItems: 'stretch',
   overflow: 'hidden',
+  selectors: {
+    '&[data-wrap="true"]': {
+      flexWrap: 'wrap',
+      rowGap: '8px',
+    },
+  },
 })
 
 export const person = style({
@@ -62,54 +68,28 @@ export const person = style({
   borderLeft: `1px solid ${colors.gray75}`,
   selectors: {
     '&:first-child': { borderLeft: 'none', paddingLeft: '12px' },
-    '[data-paged="true"] &': {
+    '[data-wrap="true"] &': {
       flex: '0 0 25%',
+      boxSizing: 'border-box',
+    },
+    '[data-wrap="true"] &:nth-child(4n + 1)': {
+      borderLeft: 'none',
+      paddingLeft: '12px',
     },
   },
 })
 
-const arrow = style({
-  position: 'absolute',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  width: '37px',
-  height: '37px',
-  borderRadius: '90px',
-  border: `1px solid ${colors.gray75}`,
-  background: colors.white,
-  boxShadow: '0 2px 8px rgba(54, 55, 68, 0.12)',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  cursor: 'pointer',
-  color: colors.gray700,
-  zIndex: 1,
-})
-
-export const prev = style([arrow, { left: '-8px', paddingRight: '3px' }])
-
-export const next = style([arrow, { right: '-8px', paddingLeft: '3px' }])
-
-export const pager = style({
-  display: 'flex',
-  justifyContent: 'center',
-  gap: '5px',
-})
-
-export const pagerDot = style({
-  width: '5px',
-  height: '5px',
+export const more = style({
+  alignSelf: 'center',
   border: 'none',
-  padding: 0,
-  borderRadius: '100px',
-  background: colors.gray200,
+  background: 'transparent',
+  padding: '4px 8px',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.primary500,
   cursor: 'pointer',
-  selectors: {
-    '&[data-active="true"]': {
-      width: '15px',
-      background: colors.primary500,
-    },
-  },
 })
 
 export const who = style({
