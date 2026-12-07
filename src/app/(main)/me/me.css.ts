@@ -332,7 +332,7 @@ const pillBase = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  boxSizing: 'border-box' as const,
+  boxSizing: 'border-box',
   height: '34px',
   padding: '6px 16px',
   borderRadius: '999px',
@@ -342,14 +342,14 @@ const pillBase = {
   textDecoration: 'none',
   cursor: 'pointer',
   fontFamily: 'Pretendard, sans-serif',
-  whiteSpace: 'nowrap' as const,
+  whiteSpace: 'nowrap',
   selectors: {
     '&:disabled': {
       opacity: 0.45,
       cursor: 'not-allowed',
     },
   },
-}
+} as const
 
 export const primaryPill = style({
   ...pillBase,
@@ -803,8 +803,8 @@ const planCardBase = {
   padding: '21px 19px 19px',
   borderRadius: '18px',
   background: colors.white,
-  boxSizing: 'border-box' as const,
-}
+  boxSizing: 'border-box',
+} as const
 
 export const planCard = style({
   ...planCardBase,
@@ -897,12 +897,12 @@ const planActionBase = {
   fontWeight: 600,
   lineHeight: 1.4,
   letterSpacing: '-0.01em',
-  whiteSpace: 'nowrap' as const,
+  whiteSpace: 'nowrap',
   cursor: 'pointer',
   ':disabled': {
     cursor: 'default',
   },
-}
+} as const
 
 export const planBtnDown = style({
   ...planActionBase,
