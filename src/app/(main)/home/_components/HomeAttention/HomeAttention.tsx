@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import { studentService } from '@/services/student'
 import type { AttentionStudent } from '@/types/student'
@@ -77,6 +78,11 @@ export default function HomeAttention() {
               </Link>
             ))}
           </div>
+          {current > 0 ? (
+            <button type="button" className={styles.prev} aria-label="이전 학생" onClick={() => showPage(current - 1)}>
+              <ChevronLeftIcon width={24} height={24} aria-hidden />
+            </button>
+          ) : null}
           {paged ? (
             <button type="button" className={styles.next} aria-label="다음 학생" onClick={() => showPage(current + 1)}>
               <ChevronRightIcon width={24} height={24} aria-hidden />

@@ -68,9 +68,8 @@ export const person = style({
   },
 })
 
-export const next = style({
+const arrow = style({
   position: 'absolute',
-  right: '-8px',
   top: '50%',
   transform: 'translateY(-50%)',
   width: '37px',
@@ -82,11 +81,14 @@ export const next = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  paddingLeft: '3px',
   cursor: 'pointer',
   color: colors.gray700,
   zIndex: 1,
 })
+
+export const prev = style([arrow, { left: '-8px', paddingRight: '3px' }])
+
+export const next = style([arrow, { right: '-8px', paddingLeft: '3px' }])
 
 export const pager = style({
   display: 'flex',
