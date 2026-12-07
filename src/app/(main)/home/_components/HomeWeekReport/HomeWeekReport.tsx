@@ -6,11 +6,12 @@ import {
   CartesianGrid,
   Line,
   LineChart,
-  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
+  usePlotArea,
+  useXAxisScale,
   type XAxisTickContentProps,
 } from 'recharts'
 import { colors } from '@/styles/tokens/colors'
@@ -45,13 +46,14 @@ function asOfLabel(iso: string): string {
   return `${read('month')}.${read('day')} ${hour}:${read('minute')} 기준`
 }
 
-function WeekBand(props: { x?: number; y?: number; width?: number; height?: number }) {
-  const x = Number(props.x ?? 0)
-  const y = Number(props.y ?? 0)
-  const height = Number(props.height ?? 0)
-  const width = Number(props.width ?? 0)
-  const band = Math.max(width, 56)
-  return <rect x={x + width / 2 - band / 2} y={y} width={band} height={height} fill={colors.primary50} />
+function WeekBand({ label }: { label: string }) {
+  const xScale = useXAxisScale()
+  const plot = usePlotArea()
+  if (!xScale || !plot || label === '') return null
+  const center = xScale(label, { position: 'middle' })
+  if (center == null || Number.isNaN(center)) return null
+  const width = 61
+  return <rect x={center - width / 2} y={plot.y} width={width} height={plot.height} fill={colors.primary50} />
 }
 
 type PointLabelProps = {
@@ -261,22 +263,21 @@ export default function HomeWeekReport() {
           <div className={styles.chartBox}>
             {report ? (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={report.trend} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
+                <LineChart
+                  data={report.trend.map((row, index) => ({
+                    ...row,
+                    scaleTop: index === 0 ? 100 : null,
+                    scaleBottom: index === 0 ? 70 : null,
+                  }))}
+                  margin={{ top: 18, right: 8, left: 0, bottom: 4 }}
+                >
                   <CartesianGrid vertical={false} stroke={colors.gray100} />
-                  {report.trend.length > 0 ? (
-                    <ReferenceArea
-                      x1={report.trend[report.trend.length - 1]?.label}
-                      x2={report.trend[report.trend.length - 1]?.label}
-                      fill={colors.primary50}
-                      fillOpacity={1}
-                      shape={WeekBand}
-                    />
-                  ) : null}
+                  <WeekBand label={report.trend[report.trend.length - 1]?.label ?? ''} />
                   <XAxis
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
-                    padding={{ left: 24, right: 28 }}
+                    padding={{ left: 28, right: 28 }}
                     tick={(props: XAxisTickContentProps) => {
                       const last = props.index === report.trend.length - 1
                       const y = typeof props.y === 'number' ? props.y : Number(props.y)
@@ -296,21 +297,31 @@ export default function HomeWeekReport() {
                   />
                   <YAxis
                     domain={[70, 100]}
-                    ticks={[70, 80, 90, 100]}
-                    width={36}
+                    ticks={[100, 90, 80, 70]}
+                    allowDataOverflow
+                    interval={0}
+                    width={40}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: colors.gray500 }}
+                    tick={{ fontSize: 12, fill: colors.gray500, fontWeight: 500 }}
                     tickFormatter={(value: number) => `${value}%`}
                   />
-                  <Tooltip />
+                  <Tooltip
+                    filterNull
+                    formatter={(value, name) => (name === 'scaleTop' || name === 'scaleBottom' ? [null, null] : [`${value}%`, name])}
+                  />
+                  <Line dataKey="scaleTop" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
+                  <Line dataKey="scaleBottom" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
                   <Line
                     type="linear"
                     dataKey="learning_rate"
                     name="학습율"
                     stroke={colors.primary500}
-                    strokeWidth={2}
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     dot={{ r: 4.5, fill: colors.primary500, strokeWidth: 0 }}
+                    activeDot={{ r: 4.5 }}
                     connectNulls={false}
                     label={(props: PointLabelProps) => (
                       <PointLabel
@@ -329,8 +340,11 @@ export default function HomeWeekReport() {
                     dataKey="completion_rate"
                     name="과제 완료율"
                     stroke={TASK_GREEN}
-                    strokeWidth={2}
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     dot={{ r: 4.5, fill: TASK_GREEN, strokeWidth: 0 }}
+                    activeDot={{ r: 4.5 }}
                     connectNulls={false}
                     label={(props: PointLabelProps) => (
                       <PointLabel
@@ -420,8 +434,8 @@ export default function HomeWeekReport() {
                     <p className={styles.summaryNote}>지금은 챙겨볼 학생이 없어요.</p>
                   ) : null}
                   <ul className={styles.summaryStudents}>
-                    {(summary?.attention ?? []).map((student) => (
-                      <li key={student.student_id} className={styles.summaryStudent}>
+                    {(summary?.attention ?? []).map((student, index) => (
+                      <li key={`${student.student_id}-${index}`} className={styles.summaryStudent}>
                         <Link href={`/students/${student.student_id}`} className={styles.summaryName}>
                           {student.student_name}
                         </Link>
