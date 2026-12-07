@@ -42,12 +42,13 @@ function monthCells(anchor: Date): Date[] {
   })
 }
 
-export default function HomeCalendar() {
+export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: (count: number) => void }) {
   const today = useMemo(() => new Date(), [])
   const todayKey = dateKey(today)
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
   const [selectedKey, setSelectedKey] = useState(todayKey)
   const [events, setEvents] = useState<CalendarEvent[]>([])
+  const [eventsReady, setEventsReady] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [body, setBody] = useState('')
@@ -78,6 +79,7 @@ export default function HomeCalendar() {
         const rows = await calendarService.list(rangeFrom, rangeTo)
         if (!cancelled) {
           setEvents(rows)
+          setEventsReady(true)
           setError('')
         }
       } catch {
@@ -89,6 +91,12 @@ export default function HomeCalendar() {
       cancelled = true
     }
   }, [rangeFrom, rangeTo])
+
+  useEffect(() => {
+    if (!eventsReady || !onTodayOpenCount) return
+    if (todayKey < rangeFrom || todayKey > rangeTo) return
+    onTodayOpenCount(events.filter((event) => event.event_date === todayKey && !event.done).length)
+  }, [events, eventsReady, onTodayOpenCount, rangeFrom, rangeTo, todayKey])
 
   const marked = useMemo(() => {
     const dates = new Set<string>()
@@ -302,42 +310,28 @@ export default function HomeCalendar() {
 
   return (
     <section className={styles.card} aria-label="캘린더">
+      <div className={styles.monthPane}>
       <div className={styles.header}>
         <Text variant="headingSm" as="h2" className={styles.headingReset}>
           {month.getFullYear()}년 {month.getMonth() + 1}월
         </Text>
         <div className={styles.nav}>
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
-            className={styles.navIcon}
-            aria-label="이전"
-            onClick={() => shiftMonth(-1)}
-          >
-            <ChevronLeftIcon width={16} height={16} />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+            className={styles.todayButton}
             onClick={() => {
               setMonth(new Date(today.getFullYear(), today.getMonth(), 1))
               setSelectedKey(todayKey)
             }}
           >
             오늘
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className={styles.navIcon}
-            aria-label="다음"
-            onClick={() => shiftMonth(1)}
-          >
-            <ChevronRightIcon width={16} height={16} />
-          </Button>
+          </button>
+          <button type="button" className={styles.navIcon} aria-label="이전" onClick={() => shiftMonth(-1)}>
+            <ChevronLeftIcon width={24} height={24} />
+          </button>
+          <button type="button" className={styles.navIcon} aria-label="다음" onClick={() => shiftMonth(1)}>
+            <ChevronRightIcon width={24} height={24} />
+          </button>
         </div>
       </div>
       <div className={styles.weekdays}>
@@ -360,22 +354,29 @@ export default function HomeCalendar() {
                 outside: date.getMonth() !== month.getMonth(),
                 selected: key === selectedKey,
                 today: key === todayKey,
+                sunday: date.getDay() === 0,
               })}
               onClick={() => setSelectedKey(key)}
             >
               <span>{date.getDate()}</span>
-              {marked.has(key) ? <span className={styles.dot} /> : <span className={styles.dotSpacer} />}
+              {marked.has(key) ? (
+                <span className={key === selectedKey ? styles.dotOn : styles.dot} />
+              ) : (
+                <span className={styles.dotSpacer} />
+              )}
             </button>
           )
         })}
       </div>
+      </div>
+      <div className={styles.eventPane}>
       <div className={styles.dayHead}>
         <Text variant="titleSm" as="h3" className={styles.headingReset}>
           {selectedDate.getMonth() + 1}월 {selectedDate.getDate()}일
         </Text>
-        <Button type="button" variant="secondary" size="sm" onClick={() => void openAdd()}>
-          추가
-        </Button>
+        <button type="button" className={styles.addButton} onClick={() => void openAdd()}>
+          + 일정 추가
+        </button>
       </div>
       {selectedEvents.length === 0 ? (
         <Text variant="bodyMd" color="gray500" as="p" className={styles.note}>
@@ -414,9 +415,9 @@ export default function HomeCalendar() {
                 ) : null}
               </button>
               <span className={styles.itemActions}>
-                <Button type="button" variant="ghost" size="sm" onClick={() => void openEdit(event)}>
+                <button type="button" className={styles.editButton} onClick={() => void openEdit(event)}>
                   수정
-                </Button>
+                </button>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setDeleteId(event.id)}>
                   지우기
                 </Button>
@@ -430,6 +431,7 @@ export default function HomeCalendar() {
           {error}
         </Text>
       ) : null}
+      </div>
       <ConfirmModal
         isOpen={deleteId != null}
         onClose={() => {
@@ -437,7 +439,7 @@ export default function HomeCalendar() {
         }}
         onConfirm={() => void removeEvent()}
         title="이 일정을 지울까요?"
-        descriptions={['지운 일정은 캘린더와 하루 브리핑에서 사라져요.']}
+        descriptions={['지운 일정은 캘린더에서 사라져요.']}
         confirmLabel="지우기"
         confirmVariant="danger"
       />

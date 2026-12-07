@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
@@ -49,8 +49,11 @@ function UpdateImage({ src, alt }: { src: string; alt: string }) {
   )
 }
 
-function UpdateRows({ notices }: { notices: UpdateNotice[] }) {
-  const [openId, setOpenId] = useState<number | null>(null)
+function UpdateRows({ notices, focusId }: { notices: UpdateNotice[]; focusId?: number | null }) {
+  const [openId, setOpenId] = useState<number | null>(focusId ?? null)
+  useEffect(() => {
+    if (focusId) setOpenId(focusId)
+  }, [focusId])
   if (notices.length === 0) {
     return <p className={styles.empty}>아직 등록된 업데이트가 없어요.</p>
   }
@@ -98,8 +101,11 @@ function UpdateRows({ notices }: { notices: UpdateNotice[] }) {
   )
 }
 
-function NoticeRows({ notices }: { notices: HelpNotice[] }) {
-  const [openId, setOpenId] = useState<number | null>(null)
+function NoticeRows({ notices, focusId }: { notices: HelpNotice[]; focusId?: number | null }) {
+  const [openId, setOpenId] = useState<number | null>(focusId ?? null)
+  useEffect(() => {
+    if (focusId) setOpenId(focusId)
+  }, [focusId])
   if (notices.length === 0) {
     return <p className={styles.empty}>등록된 공지가 없어요.</p>
   }
@@ -146,9 +152,16 @@ export default function HelpCenter() {
   const router = useRouter()
   const params = useSearchParams()
   const tab = readTab(params.get('tab'))
+  const openRaw = Number(params.get('open'))
+  const openId = Number.isInteger(openRaw) && openRaw > 0 ? openRaw : null
   const toast = useToast()
   const tour = useTutorial()
-  const [faqId, setFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null)
+  const [faqId, setFaqId] = useState<string | null>(params.get('open') || FAQ_ITEMS[0]?.id || null)
+
+  useEffect(() => {
+    const next = params.get('open')
+    if (tab === 'faq' && next) setFaqId(next)
+  }, [params, tab])
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [sending, setSending] = useState(false)
@@ -229,7 +242,7 @@ export default function HelpCenter() {
                 ) : noticesQuery.isError ? (
                   <p className={styles.empty}>공지를 불러오지 못했어요.</p>
                 ) : (
-                  <NoticeRows notices={noticesQuery.data ?? []} />
+                  <NoticeRows notices={noticesQuery.data ?? []} focusId={tab === 'notices' ? openId : null} />
                 )}
               </section>
             ) : null}
@@ -250,6 +263,7 @@ export default function HelpCenter() {
                   <p className={styles.empty}>업데이트 소식을 불러오지 못했어요.</p>
                 ) : (
                   <UpdateRows
+                    focusId={tab === 'updates' ? openId : null}
                     notices={
                       tab === 'all'
                         ? (updatesQuery.data ?? []).slice(0, UPDATE_PREVIEW)

@@ -23,3 +23,29 @@ export interface HomeToday {
   summary: string
   items: BriefingItem[]
 }
+
+export interface WeekReportClass {
+  id: number
+  name: string
+}
+
+export interface WeekReport {
+  week_start: string
+  week_label: string
+  as_of: string
+  classes: WeekReportClass[]
+  lesson_count: number
+  student_count: number
+  attendance_rate: number | null
+  attendance: { present: number; late: number; absent: number; other: number }
+  completion_rate: number | null
+  completion_delta: number | null
+  learning_rate: number | null
+  trend: Array<{
+    week_start: string
+    label: string
+    learning_rate: number | null
+    completion_rate: number | null
+  }>
+  class_completion: Array<{ class_id: number; class_name: string; rate: number | null }>
+}

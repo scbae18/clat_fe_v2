@@ -1,17 +1,55 @@
 import { style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
-import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const card = style({
   minWidth: 0,
   background: colors.white,
-  border: `1px solid ${colors.gray75}`,
-  borderRadius: '20px',
-  padding: '8px',
+  border: '1px solid #EDEDF2',
+  borderRadius: '16px',
+  padding: '20px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  '@media': {
+    [media.desktop]: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
+    },
+  },
+})
+
+export const monthPane = style({
+  flex: '1 1 auto',
+  minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  '@media': {
+    [media.desktop]: {
+      flex: '383 1 0',
+    },
+  },
+})
+
+export const eventPane = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  borderTop: '1px solid #EDEDF2',
+  paddingTop: '12px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '13px',
+  '@media': {
+    [media.desktop]: {
+      flex: '375 1 0',
+      borderTop: 'none',
+      borderLeft: '1px solid #EDEDF2',
+      paddingTop: '11px',
+      paddingLeft: '22px',
+    },
+  },
 })
 
 export const header = style({
@@ -19,7 +57,7 @@ export const header = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '8px',
-  padding: '12px 8px 4px',
+  padding: '0 10px 0 20px',
 })
 
 export const headingReset = style({
@@ -35,18 +73,47 @@ export const nav = style({
 })
 
 export const navIcon = style({
-  selectors: {
-    '&&': {
-      padding: '8px',
-    },
-  },
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  color: colors.gray500,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+})
+
+export const todayButton = style({
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray500,
+})
+
+export const addButton = style({
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.primary500,
 })
 
 export const weekdays = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-  gap: '4px',
-  padding: '0 8px',
+  gap: '0',
+  padding: '4px 0',
 })
 
 export const weekday = style({
@@ -56,17 +123,17 @@ export const weekday = style({
 export const grid = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-  gap: '4px',
-  padding: '0 8px',
+  gap: '0',
+  padding: '0',
 })
 
 export const day = recipe({
   base: {
-    border: '1px solid transparent',
+    border: 'none',
     background: 'transparent',
     borderRadius: '8px',
-    minHeight: '40px',
-    padding: '2px 0',
+    minHeight: '32px',
+    padding: '4px 0',
     cursor: 'pointer',
     display: 'flex',
     flexDirection: 'column',
@@ -75,9 +142,9 @@ export const day = recipe({
     gap: '2px',
     color: colors.gray900,
     fontFamily: 'Pretendard, sans-serif',
-    fontSize: fontStyles.bodyMd.fontSize,
-    fontWeight: fontStyles.bodyMd.fontWeight,
-    letterSpacing: '-0.03em',
+    fontSize: '14px',
+    fontWeight: 500,
+    letterSpacing: '-0.14px',
     lineHeight: '140%',
     ':focus-visible': {
       outline: `2px solid ${colors.primary500}`,
@@ -91,25 +158,34 @@ export const day = recipe({
     },
     selected: {
       true: {
-        backgroundColor: colors.primary100,
-        borderColor: colors.primary500,
-        color: colors.primary500,
+        width: '36px',
+        height: '36px',
+        minHeight: '36px',
+        margin: '0 auto',
+        borderRadius: '20px',
+        backgroundColor: colors.primary500,
+        color: colors.white,
+        fontWeight: 600,
       },
       false: {},
     },
     today: {
-      true: { borderColor: colors.primary300 },
+      true: {},
+      false: {},
+    },
+    sunday: {
+      true: { color: colors.error500 },
       false: {},
     },
   },
   compoundVariants: [
     {
-      variants: { selected: true, today: true },
-      style: { borderColor: colors.primary500 },
+      variants: { selected: true, outside: true },
+      style: { color: colors.white },
     },
     {
-      variants: { selected: true, outside: true },
-      style: { color: colors.primary500 },
+      variants: { selected: true, sunday: true },
+      style: { color: colors.white },
     },
   ],
 })
@@ -119,6 +195,13 @@ export const dot = style({
   height: '4px',
   borderRadius: '999px',
   background: colors.primary500,
+})
+
+export const dotOn = style({
+  width: '4px',
+  height: '4px',
+  borderRadius: '999px',
+  background: colors.white,
 })
 
 export const dotSpacer = style({
@@ -146,11 +229,21 @@ export const list = style({
 export const item = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '12px',
-  padding: '12px 16px',
-  borderRadius: '8px',
-  border: `1px solid ${colors.gray75}`,
-  background: colors.white,
+  gap: '10px',
+  padding: '0',
+  background: 'transparent',
+})
+
+export const editButton = style({
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray200,
 })
 
 export const itemBodyButton = style({

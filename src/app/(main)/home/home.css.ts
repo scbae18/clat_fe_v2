@@ -3,6 +3,8 @@ import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 
+const figmaWide = 'screen and (min-width: 1280px)'
+
 export const pageStyle = style({
   display: 'flex',
   flexDirection: 'column',
@@ -10,6 +12,11 @@ export const pageStyle = style({
   '@media': {
     [media.phone]: {
       gap: '20px',
+    },
+    [figmaWide]: {
+      width: 'calc(100% + 96px)',
+      marginLeft: '-48px',
+      marginRight: '-48px',
     },
   },
 })
@@ -315,4 +322,100 @@ export const guideCardIconLightStyle = style({
 
 export const guideCardIconAccentStyle = style({
   color: colors.primary100,
+})
+
+export const board = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 17fr) minmax(0, 824fr) minmax(0, 15fr) minmax(0, 344fr)',
+  alignItems: 'start',
+  '@media': {
+    [media.tablet]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+})
+
+export const column = style({
+  gridColumn: '2',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  minWidth: 0,
+  '@media': {
+    [media.tablet]: {
+      gridColumn: 'auto',
+    },
+  },
+})
+
+export const hero = style({
+  marginBottom: '8px',
+})
+
+export const heroDate = style({
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.18px',
+  color: colors.gray500,
+})
+
+export const heroTitle = style({
+  margin: '6px 0 0',
+  fontSize: '40px',
+  fontWeight: 700,
+  lineHeight: 1.3,
+  letterSpacing: '-0.4px',
+  color: colors.gray900,
+  '@media': {
+    [media.phone]: {
+      fontSize: '28px',
+    },
+  },
+})
+
+export const heroCount = style({
+  color: colors.primary500,
+})
+
+export const chipRow = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '8px',
+  marginTop: '16px',
+})
+
+export const chip = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
+  height: '42px',
+  padding: '0 14px 0 12px',
+  borderRadius: '999px',
+  border: `1px solid ${colors.gray75}`,
+  background: colors.white,
+  color: colors.gray900,
+  textDecoration: 'none',
+  ...fontStyles.bodyMd,
+  fontWeight: 600,
+})
+
+export const card = style({
+  background: colors.white,
+  border: `1px solid ${colors.gray75}`,
+  borderRadius: '20px',
+  padding: '20px',
+})
+
+export const cardTitle = style({
+  ...fontStyles.headingSm,
+  color: colors.gray900,
+  margin: 0,
+})
+
+export const cardMeta = style({
+  ...fontStyles.labelSm,
+  color: colors.gray500,
+  margin: '4px 0 0',
 })
