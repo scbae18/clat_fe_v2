@@ -62,6 +62,7 @@ export default function PastDueNoticeHost() {
         intent: 'past_due',
         email: user?.email,
         name: user?.name,
+        returnTo: '/me',
       })
       close()
       await opening

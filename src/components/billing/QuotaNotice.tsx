@@ -7,7 +7,7 @@ import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Text from '@/components/common/Text'
 import { apiErrorMessage } from '@/lib/api/http'
-import { isEnforcedBilling, quotaNotice } from '@/lib/billingView'
+import { isEnforcedBilling, overageEnableCopy, quotaNotice } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import useToast from '@/hooks/useToast'
 import * as styles from '@/app/(main)/billing/billing.css'
@@ -46,7 +46,7 @@ export default function QuotaNotice({ needed }: { needed: number }) {
       {notice.action === 'plans' || notice.action === 'upgrade' || notice.action === 'overage' ? (
         <div className={styles.noticeActions}>
           {notice.action === 'plans' || notice.action === 'upgrade' ? (
-            <Link href="/billing/plans">
+            <Link href="/me">
               <Button variant="secondary" size="sm">
                 {notice.action === 'upgrade' ? '요금제 올리기' : '요금제 보기'}
               </Button>
@@ -68,11 +68,7 @@ export default function QuotaNotice({ needed }: { needed: number }) {
         onClose={() => setOpen(false)}
         onConfirm={() => void enable()}
         title="초과 사용을 켤까요?"
-        descriptions={
-          me.status === 'GRANT'
-            ? ['무료 기간에는 요금이 없고 한 달 500통까지예요.']
-            : ['통당 20원, 한 달 최대 1만 원. 다음 결제일에 함께 결제돼요.']
-        }
+        descriptions={overageEnableCopy(me)}
         confirmLabel="켜기"
       />
     </div>

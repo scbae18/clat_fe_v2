@@ -66,6 +66,7 @@ export async function beginBillingCard(input: {
   planName?: string
   email?: string | null
   name?: string | null
+  returnTo?: BillingReturnPath
 }): Promise<void> {
   const clientKey = process.env.NEXT_PUBLIC_TOSS_PAYMENTS_CLIENT_KEY
   if (!clientKey) throw new Error('결제 키가 없습니다.')
@@ -74,7 +75,7 @@ export async function beginBillingCard(input: {
   else sessionStorage.removeItem(BILLING_PLAN_KEY)
   if (input.planName) sessionStorage.setItem(BILLING_PLAN_NAME_KEY, input.planName)
   else sessionStorage.removeItem(BILLING_PLAN_NAME_KEY)
-  rememberBillingReturn(window.location.pathname === '/me' ? '/me' : '/billing')
+  rememberBillingReturn(input.returnTo ?? (window.location.pathname === '/me' ? '/me' : '/billing'))
   const toss = await loadTossPayments(clientKey)
   const here = new URL(window.location.pathname, window.location.origin)
   const fail = new URL(window.location.pathname, window.location.origin)

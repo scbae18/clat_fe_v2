@@ -1,15 +1,17 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { User } from '@/types/user'
 import type { EnforcedBilling } from '@/lib/billingView'
 import type { BillingInvoice } from '@/services/billing'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
-import { beginBillingCard, isCardCancel } from '@/lib/billingCard'
-import { moneyLabel, resetDayLabel } from '@/lib/billingView'
+import Input from '@/components/common/Input'
+import Toggle from '@/components/common/Toggle/Toggle'
+import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
+import { moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
 import { apiErrorMessage } from '@/lib/api/http'
 import { billingService } from '@/services/billing'
 import useToast from '@/hooks/useToast'
@@ -18,9 +20,13 @@ import {
   invoiceDateLabel,
   invoiceStatusLabel,
   invoiceTitle,
+  freeUntilLabel,
   messageUsage,
   nextPayLine,
-  renewalLabel,
+  overageSummary,
+  pastDueLines,
+  planChips,
+  studentUsage,
   wonLabel,
 } from '../_lib/meBilling'
 import { MePlanChangeModal } from './MePlanChangeModal'
@@ -45,10 +51,29 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
   const [busy, setBusy] = useState(false)
   const [cancelMode, setCancelMode] = useState<CancelMode | null>(null)
   const [deleteCardId, setDeleteCardId] = useState<number | null>(null)
+  const [confirmOverage, setConfirmOverage] = useState(false)
+  const [refundRow, setRefundRow] = useState<BillingInvoice | null>(null)
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [activeCode, setActiveCode] = useState('')
 
-  const renewal = enforced ? renewalLabel(enforced) : null
+  const pendingCode = enforced?.billing?.pending_plan_code ?? null
+  const plansQuery = useQuery({
+    queryKey: ['billing', 'plans'],
+    queryFn: () => billingService.plans(),
+    enabled: Boolean(pendingCode),
+    refetchOnWindowFocus: false,
+    retry: false,
+  })
+  const pendingPlanName =
+    plansQuery.data?.plans.find((plan) => plan.code === pendingCode)?.name ?? '낮은 요금제'
+
+  const chips = enforced ? planChips(enforced) : []
+  const freeUntil = enforced ? freeUntilLabel(enforced) : ''
   const nextLine = enforced ? nextPayLine(enforced) : ''
   const usage = enforced ? messageUsage(enforced) : null
+  const students = enforced ? studentUsage(enforced) : null
+  const overage = enforced ? overageSummary(enforced) : null
+  const dueLines = enforced ? pastDueLines(enforced) : []
   const scheduledCancel = Boolean(enforced?.billing?.cancel_at_period_end)
   const inFreePeriod = Boolean(
     enforced?.status === 'ACTIVE' &&
@@ -130,6 +155,10 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
       setCancelMode('undo')
       return
     }
+    if (invoices.some((row) => row.kind === 'UPGRADE' && row.status === 'PENDING')) {
+      error('요금제 올리기 결과를 확인하는 중이에요. 확인된 뒤에 해지할 수 있어요.')
+      return
+    }
     if (inFreePeriod) {
       error('무료 기간에는 해지할 수 없어요.')
       return
@@ -156,6 +185,90 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
       setCancelMode(null)
     } catch (err) {
       error(apiErrorMessage(err, '구독을 바꾸지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const setOverage = async (enabled: boolean) => {
+    setBusy(true)
+    try {
+      await billingService.setOverage(enabled, enabled ? true : undefined)
+      success(enabled ? '초과 사용을 켰어요.' : '초과 사용을 껐어요.')
+      await refreshBilling()
+    } catch (err) {
+      error(apiErrorMessage(err, '초과 사용을 바꾸지 못했어요.'))
+    } finally {
+      setBusy(false)
+      setConfirmOverage(false)
+    }
+  }
+
+  const confirmRefund = async () => {
+    if (!refundRow) return
+    setBusy(true)
+    try {
+      await billingService.refundInvoice(refundRow.id)
+      success('환불했어요. 무료 요금제로 바뀌었어요.')
+      setRefundRow(null)
+      await refreshBilling()
+    } catch (err) {
+      error(apiErrorMessage(err, '환불하지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const applyActiveCode = async (event: FormEvent) => {
+    event.preventDefault()
+    const typed = activeCode.trim()
+    if (!typed) {
+      error('혜택 코드를 입력해 주세요.')
+      return
+    }
+    setBusy(true)
+    try {
+      await billingService.redeemBenefit(typed)
+      success('다음 결제일부터 코드의 개월 수만큼 청구되지 않아요.')
+      setActiveCode('')
+      setCodeOpen(false)
+      await refreshBilling()
+    } catch (err) {
+      error(apiErrorMessage(err, '코드를 적용하지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const retryPayment = async () => {
+    setBusy(true)
+    try {
+      await withBillingProgress('결제하는 중…', () => billingService.retryPastDue())
+      success('결제됐어요. 오늘이 새 결제일이에요.')
+      await refreshBilling()
+    } catch (err) {
+      error(apiErrorMessage(err, '다시 결제하지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const changePastDueCard = async () => {
+    if (!enforced?.customer_key) {
+      error('결제 정보를 만들지 못했어요. 화면을 다시 열어 주세요.')
+      return
+    }
+    setBusy(true)
+    try {
+      await beginBillingCard({
+        customerKey: enforced.customer_key,
+        intent: 'past_due',
+        email: user.email,
+        name: user.name,
+      })
+    } catch (err) {
+      if (isCardCancel(err)) return
+      error(err instanceof Error ? err.message : apiErrorMessage(err, '카드를 바꾸지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -188,18 +301,47 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               {enforced ? (
                 <div className={styles.valueLine}>
                   <span className={styles.rowValue}>{enforced.plan.name}</span>
-                  {renewal ? <span className={styles.infoChip}>{renewal}</span> : null}
+                  {chips.map((chip) => (
+                    <span key={chip} className={styles.infoChip}>
+                      {chip}
+                    </span>
+                  ))}
+                  {pendingCode ? <span className={styles.infoChip}>다음 결제일부터 {pendingPlanName}</span> : null}
                 </div>
               ) : null}
-              {nextLine ? <p className={styles.rowHint}>{nextLine}</p> : null}
+              {freeUntil ? <p className={styles.rowHint}>{freeUntil}</p> : null}
+              {enforced?.status === 'PAST_DUE' ? (
+                <>
+                  {dueLines.map((line) => (
+                    <p key={line} className={styles.rowHint}>
+                      {line}
+                    </p>
+                  ))}
+                  <div className={styles.pastDueActions}>
+                    <Button type="button" size="sm" disabled={busy || !enforced.card} onClick={() => void retryPayment()}>
+                      다시 결제
+                    </Button>
+                    <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void changePastDueCard()}>
+                      카드 바꾸기
+                    </Button>
+                    <Button type="button" size="sm" variant="danger" disabled={busy} onClick={() => setCancelMode('cancel')}>
+                      해지하기
+                    </Button>
+                  </div>
+                </>
+              ) : nextLine ? (
+                <p className={styles.rowHint}>{nextLine}</p>
+              ) : null}
             </div>
             <div className={styles.pillRow}>
               <Pill tone="primary" disabled={!enforced || busy} onClick={() => setPlanOpen(true)}>
                 요금제 변경
               </Pill>
-              <Pill tone="quiet" disabled={!enforced || busy} onClick={onCancelClick}>
-                {scheduledCancel ? '해지 취소' : '구독 해지'}
-              </Pill>
+              {inFreePeriod && !scheduledCancel ? null : (
+                <Pill tone="quiet" disabled={!enforced || busy} onClick={onCancelClick}>
+                  {scheduledCancel ? '해지 취소' : '구독 해지'}
+                </Pill>
+              )}
             </div>
           </div>
           <div className={styles.row}>
@@ -218,6 +360,71 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               </div>
             </div>
           </div>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>학생</span>
+            <div className={styles.rowValueStack}>
+              {students ? (
+                <div className={styles.usageHead}>
+                  <span className={styles.rowValue}>{students.left}</span>
+                  {students.ratio ? <span className={styles.usageRatio}>{students.ratio}</span> : null}
+                </div>
+              ) : (
+                <div className={styles.usageHead} />
+              )}
+              <div className={styles.usageTrack}>
+                <div className={styles.usageFill} style={{ width: `${students?.percent ?? 0}%` }} />
+              </div>
+            </div>
+          </div>
+          <div className={styles.row}>
+            <span className={styles.rowLabel}>초과 사용</span>
+            <div className={styles.rowValueStack}>
+              {overage ? (
+                <>
+                  <span className={styles.rowValue}>{overage.usage}</span>
+                  <p className={styles.rowHint}>{overage.policy}</p>
+                  {enforced?.messages.overage_available ? null : (
+                    <p className={styles.rowHint}>지금은 켤 수 없어요.</p>
+                  )}
+                </>
+              ) : null}
+            </div>
+            <Toggle
+              checked={Boolean(enforced?.messages.overage_enabled)}
+              disabled={!enforced?.messages.overage_available || busy}
+              onChange={() => {
+                if (!enforced) return
+                if (enforced.messages.overage_enabled) void setOverage(false)
+                else setConfirmOverage(true)
+              }}
+            />
+          </div>
+          {enforced?.status === 'ACTIVE' ? (
+            <div className={styles.codeBelow}>
+              <button
+                type="button"
+                className={styles.codeToggle}
+                disabled={busy}
+                aria-expanded={codeOpen}
+                onClick={() => setCodeOpen((open) => !open)}
+              >
+                무료코드 등록하기
+              </button>
+              {codeOpen ? (
+                <form className={styles.codeForm} onSubmit={(event) => void applyActiveCode(event)}>
+                  <Input
+                    className={styles.codeInput}
+                    value={activeCode}
+                    onChange={(event) => setActiveCode(event.target.value)}
+                    placeholder="혜택 코드"
+                  />
+                  <Button type="submit" variant="secondary" size="sm" disabled={busy}>
+                    코드 적용
+                  </Button>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -344,6 +551,20 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                   <div className={styles.invoiceTrail}>
                     <span className={styles.invoiceAmount}>{amount}</span>
                     {refundNote ? <span className={styles.invoiceMeta}>{refundNote}</span> : null}
+                    {row.kind === 'SUBSCRIPTION' && row.status === 'PAID' && row.refund_block_reason ? (
+                      <span className={styles.invoiceMeta}>{row.refund_block_reason}</span>
+                    ) : null}
+                    {row.refundable ? (
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => setRefundRow(row)}
+                      >
+                        환불 받기
+                      </Button>
+                    ) : null}
                     {row.receipt_url ? (
                       <a className={styles.chevronLink} href={row.receipt_url} target="_blank" rel="noreferrer" aria-label="영수증">
                         <ChevronRightIcon width={16} height={16} />
@@ -383,6 +604,37 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
         descriptions={cancelCopy?.descriptions}
         confirmLabel={cancelCopy?.confirmLabel}
         confirmVariant={cancelCopy?.variant}
+      />
+      <ConfirmModal
+        isOpen={confirmOverage}
+        onClose={() => setConfirmOverage(false)}
+        onConfirm={() => void setOverage(true)}
+        title="초과 사용을 켤까요?"
+        descriptions={enforced ? overageEnableCopy(enforced) : []}
+        confirmLabel="켜기"
+      />
+      <ConfirmModal
+        isOpen={refundRow != null}
+        onClose={() => setRefundRow(null)}
+        onConfirm={() => void confirmRefund()}
+        title="이 결제를 환불할까요?"
+        descriptions={
+          refundRow
+            ? [
+                `${moneyLabel(refundRow.refund_amount ?? 0)}을 환불하고 바로 무료로 바뀌어요.`,
+                ...(refundRow.includes_upgrade ? ['요금제를 올리며 낸 차액도 함께 취소돼요.'] : []),
+                refundRow.locked_students.length === 0
+                  ? '잠기는 학생은 없어요.'
+                  : `잠기는 학생은 ${refundRow.locked_students
+                      .slice(0, 4)
+                      .map((student) => student.name)
+                      .join(', ')}${refundRow.locked_students.length > 4 ? ` 외 ${refundRow.locked_students.length - 4}명` : ''}이에요.`,
+                '카드사 반영에는 며칠 걸릴 수 있어요.',
+              ]
+            : []
+        }
+        confirmLabel="환불 받기"
+        confirmVariant="danger"
       />
       <ConfirmModal
         isOpen={deleteTarget != null}

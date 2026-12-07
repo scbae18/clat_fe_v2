@@ -81,8 +81,13 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     if (!downPreview) return
     setBusy(true)
     try {
+      const hadCancel = Boolean(enforced.billing?.cancel_at_period_end)
       await billingService.changePlan(downPreview.plan_code)
-      success(`${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요.`)
+      success(
+        hadCancel
+          ? `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요. 해지 예약은 취소됐어요.`
+          : `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요.`,
+      )
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
       close()
     } catch (err) {
@@ -185,7 +190,9 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
         : `오늘 ${moneyLabel(todayCharge)}이 결제되고, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
 
   const plans = plansQuery.data?.plans ?? []
-  const downCopy = downPreview ? downgradeCopy(downPreview) : null
+  const downCopy = downPreview
+    ? downgradeCopy(downPreview, Boolean(enforced.billing?.cancel_at_period_end))
+    : null
 
   return (
     <>
@@ -331,7 +338,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                 <div>
                   <p className={styles.sectionDesc}>해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없어요.</p>
                   <p className={styles.sectionDesc}>
-                    결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요.
+                    결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 그 기간에 학생이 10명을 넘거나 같은 카드로 30일 안에 환불한 적이 있으면 문의로 받아요.
                   </p>
                   <BusinessInfo tone="light" />
                 </div>
@@ -378,14 +385,14 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
   )
 }
 
-function downgradeCopy(preview: Extract<PlanPreview, { direction: 'DOWN' }>) {
+function downgradeCopy(preview: Extract<PlanPreview, { direction: 'DOWN' }>, cancelScheduled: boolean) {
   const names = preview.locked_students.map((student) => student.name)
   const shown = names.slice(0, 4).join(', ')
   return {
     title: `${preview.plan_name} 요금제로 내릴까요?`,
     descriptions: [
       `${resetDayLabel(preview.effective_at)}부터 월 ${moneyLabel(preview.new_monthly_price)}이에요. 그때까지는 지금 요금제예요.`,
-      '해지 예약이 있으면 그대로 유지돼요.',
+      ...(cancelScheduled ? ['해지 예약은 취소되고, 다음 결제일부터 이 요금제로 결제돼요.'] : []),
       names.length === 0
         ? '그때 잠기는 학생은 없어요.'
         : `그때 잠기는 학생은 ${shown}${names.length > 4 ? ` 외 ${names.length - 4}명` : ''}이에요.`,

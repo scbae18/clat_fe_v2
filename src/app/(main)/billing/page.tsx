@@ -11,7 +11,7 @@ import Text from '@/components/common/Text'
 import PlanCompare from '@/components/billing/PlanCompare'
 import BusinessInfo from '@/components/legal/BusinessInfo'
 import { apiErrorMessage } from '@/lib/api/http'
-import { isEnforcedBilling, kstHourLabel, moneyLabel, resetDayLabel } from '@/lib/billingView'
+import { isEnforcedBilling, kstHourLabel, moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
 import { billingService, type BillingInvoice, type PlanPreview } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
 import useToast from '@/hooks/useToast'
@@ -134,11 +134,14 @@ export default function BillingPage() {
     setBusy(true)
     try {
       if (planAction.kind === 'change') {
+        const hadCancel = Boolean(me.billing?.cancel_at_period_end)
         await billingService.changePlan(planAction.preview.plan_code)
         success(
           planAction.preview.direction === 'UP'
             ? `${planAction.preview.plan_name} 요금제로 바꿨어요.`
-            : `${planAction.preview.plan_name} 요금제로 바꾸는 날을 예약했어요.`,
+            : hadCancel
+              ? `${planAction.preview.plan_name} 요금제로 바꾸는 날을 예약했어요. 해지 예약은 취소됐어요.`
+              : `${planAction.preview.plan_name} 요금제로 바꾸는 날을 예약했어요.`,
         )
       } else if (planAction.kind === 'cancel') {
         await billingService.scheduleCancel()
@@ -302,11 +305,20 @@ export default function BillingPage() {
       : `오늘 ${moneyLabel(todayCharge)}이 결제되고, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const nextExtra = (me.billing?.next_overage_amount ?? 0) + (me.billing?.next_carried_amount ?? 0)
   const nextMixed = Boolean(me.billing && me.billing.next_plan_amount > 0 && nextExtra > 0)
+  const upgradePending = invoiceRows.some((row) => row.kind === 'UPGRADE' && row.status === 'PENDING')
+  const startCancel = () => {
+    if (upgradePending) {
+      error('요금제 올리기 결과를 확인하는 중이에요. 확인된 뒤에 해지할 수 있어요.')
+      return
+    }
+    setPlanAction({ kind: 'cancel' })
+  }
   const planCopy = planActionCopy(
     planAction,
     me.billing?.next_billing_at ?? null,
     me.status,
     benefitHoldsBilling,
+    Boolean(me.billing?.cancel_at_period_end),
   )
 
   const applyActiveCode = async (event: FormEvent) => {
@@ -444,7 +456,7 @@ export default function BillingPage() {
                   해지 취소
                 </Button>
               ) : inFreePeriod ? null : (
-                <Button size="sm" variant="danger" disabled={busy} onClick={() => setPlanAction({ kind: 'cancel' })}>
+                <Button size="sm" variant="danger" disabled={busy} onClick={startCancel}>
                   해지하기
                 </Button>
               )}
@@ -534,7 +546,7 @@ export default function BillingPage() {
                   size="sm"
                   variant="danger"
                   disabled={busy}
-                  onClick={() => setPlanAction({ kind: 'cancel' })}
+                  onClick={startCancel}
                 >
                   해지하기
                 </Button>
@@ -563,7 +575,7 @@ export default function BillingPage() {
             <div>
               <h2 className={styles.sectionTitle}>초과 사용</h2>
               <p className={styles.sectionDesc}>
-                {me.status === 'GRANT'
+                {me.status === 'GRANT' || inFreePeriod
                   ? '무료 기간에는 요금이 없고 한 달 500통까지예요.'
                   : '통당 20원, 한 달 최대 1만 원. 다음 결제일에 구독료와 함께 결제돼요.'}
               </p>
@@ -733,7 +745,7 @@ export default function BillingPage() {
                     해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없어요.
                   </p>
                   <p className={styles.sectionDesc}>
-                    결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요.
+                    결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 그 기간에 학생이 10명을 넘거나 같은 카드로 30일 안에 환불한 적이 있으면 문의로 받아요.
                   </p>
                   <BusinessInfo tone="light" />
                 </div>
@@ -778,11 +790,7 @@ export default function BillingPage() {
         onClose={() => setConfirmOn(false)}
         onConfirm={() => void toggle(true)}
         title="초과 사용을 켤까요?"
-        descriptions={
-          me.status === 'GRANT'
-            ? ['무료 기간에는 요금이 없고 한 달 500통까지예요.', '유료로 넘어가면 초과 사용은 꺼져요.']
-            : ['통당 20원이고 한 달 최대 1만 원(500통)이에요.', '다음 결제일에 구독료와 함께 결제되고, 언제든 끌 수 있어요.']
-        }
+        descriptions={overageEnableCopy(me)}
         confirmLabel="켜기"
       />
       <ConfirmModal
@@ -846,6 +854,7 @@ function planActionCopy(
   periodEnd: string | null,
   status: string | null,
   benefitPeriod: boolean,
+  cancelScheduled: boolean,
 ): { title: string; descriptions: string[]; confirmLabel: string } {
   if (!action || action.kind === 'undo-down') {
     return {
@@ -909,7 +918,7 @@ function planActionCopy(
     title: `${preview.plan_name} 요금제로 내릴까요?`,
     descriptions: [
       `${resetDayLabel(preview.effective_at)}부터 월 ${moneyLabel(preview.new_monthly_price)}이에요. 그때까지는 지금 요금제예요.`,
-      '해지 예약이 있으면 그대로 유지돼요.',
+      ...(cancelScheduled ? ['해지 예약은 취소되고, 다음 결제일부터 이 요금제로 결제돼요.'] : []),
       names.length === 0
         ? '그때 잠기는 학생은 없어요.'
         : `그때 잠기는 학생은 ${shown}${names.length > 4 ? ` 외 ${names.length - 4}명` : ''}이에요.`,

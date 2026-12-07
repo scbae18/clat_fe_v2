@@ -47,6 +47,31 @@ export function moneyLabel(amount: number): string {
   return `${amount.toLocaleString('ko-KR')}원`
 }
 
+export function planMessageRemaining(me: EnforcedBilling): number | null {
+  const { included, used, overage_used, reserved } = me.messages
+  if (included == null) return null
+  const planUsed = Math.max(0, used - overage_used)
+  return Math.max(0, included - planUsed - reserved)
+}
+
+export function inNoChargePeriod(me: EnforcedBilling): boolean {
+  const until = me.billing?.no_charge_until
+  return until != null && Date.parse(until) > Date.now()
+}
+
+export function overageEnableCopy(me: EnforcedBilling): string[] {
+  if (me.status === 'GRANT') {
+    return ['무료 기간에는 요금이 없고 한 달 500통까지예요.', '유료로 넘어가면 초과 사용은 꺼져요.']
+  }
+  if (inNoChargePeriod(me)) {
+    return [
+      '무료 기간에는 요금이 없고 한 달 500통까지예요.',
+      '무료 기간이 끝나면 켜 둔 초과 사용은 통당 20원으로 결제돼요.',
+    ]
+  }
+  return ['통당 20원이고 한 달 최대 1만 원(500통)이에요.', '다음 결제일에 구독료와 함께 결제되고, 언제든 끌 수 있어요.']
+}
+
 export type QuotaAction = 'none' | 'plans' | 'overage' | 'upgrade'
 
 export function quotaNotice(me: EnforcedBilling, needed: number): {
@@ -66,7 +91,7 @@ export function quotaNotice(me: EnforcedBilling, needed: number): {
 
   if (needed <= room) {
     const extra = includedLeft == null ? 0 : Math.max(0, needed - includedLeft)
-    if (extra > 0 && messages.overage_enabled && status === 'GRANT') {
+    if (extra > 0 && messages.overage_enabled && (status === 'GRANT' || inNoChargePeriod(me))) {
       return {
         text: `포함 통수를 넘는 ${extra}통은 무료 기간이라 요금이 없어요.`,
         warn: false,
@@ -98,7 +123,7 @@ export function quotaNotice(me: EnforcedBilling, needed: number): {
       action: 'plans',
     }
   }
-  if (status === 'GRANT' && !messages.overage_enabled) {
+  if ((status === 'GRANT' || inNoChargePeriod(me)) && !messages.overage_enabled) {
     return {
       text: `이번 달 포함된 통수를 다 썼어요. ${day}에 다시 채워져요. 무료 기간에는 초과 사용도 무료예요(한 달 500통까지).`,
       warn: true,
@@ -106,12 +131,12 @@ export function quotaNotice(me: EnforcedBilling, needed: number): {
       action: 'overage',
     }
   }
-  if (status === 'GRANT') {
+  if (status === 'GRANT' || inNoChargePeriod(me)) {
     return {
       text: `이번 달 초과 사용 한도(500통)에 닿았어요. ${day}에 다시 채워져요.`,
       warn: true,
       blocked: true,
-      action: 'none',
+      action: status === 'GRANT' ? 'none' : 'upgrade',
     }
   }
   if (!messages.overage_enabled) {

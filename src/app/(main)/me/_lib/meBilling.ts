@@ -1,4 +1,4 @@
-import { kstDateLabel } from '@/lib/billingView'
+import { kstDateLabel, kstHourLabel, moneyLabel, planMessageRemaining, resetDayLabel } from '@/lib/billingView'
 import type { EnforcedBilling } from '@/lib/billingView'
 import type { BillingInvoice } from '@/services/billing'
 import { normalizeKoreanMobile } from '@/lib/phone'
@@ -12,33 +12,92 @@ export function wonLabel(amount: number): string {
   return `₩${amount.toLocaleString('ko-KR')}`
 }
 
-export function renewalLabel(me: EnforcedBilling): string | null {
-  if (me.billing?.cancel_at_period_end) return '해지 예약'
-  if (me.status === 'PAST_DUE') return '결제 대기'
-  if (me.status === 'GRANT') return '무료 이용'
-  if (me.billing?.no_charge_until && Date.parse(me.billing.no_charge_until) > Date.now()) return '청구 없음'
-  if (me.status === 'ACTIVE') return '자동 갱신'
-  return null
+function benefitFreeUntil(me: EnforcedBilling): string | null {
+  const iso = me.billing?.no_charge_until
+  if (!iso || Date.parse(iso) <= Date.now()) return null
+  return iso
+}
+
+export function planChips(me: EnforcedBilling): string[] {
+  const chips: string[] = []
+  if (me.billing?.cancel_at_period_end) chips.push('해지 예약')
+  else if (me.status === 'PAST_DUE') chips.push('결제 대기')
+  else if (me.status === 'ACTIVE') chips.push('자동 갱신')
+  if (me.status === 'GRANT' || me.status === 'FREE' || benefitFreeUntil(me)) chips.push('무료')
+  return chips
+}
+
+export function freeUntilLabel(me: EnforcedBilling): string {
+  const iso = me.status === 'GRANT' ? me.grant?.ends_at ?? null : benefitFreeUntil(me)
+  if (!iso) return ''
+  const day = kstDateLabel(iso, 'ymd')
+  return day ? `무료 적용 ${day}까지` : ''
+}
+
+export function pastDueLines(me: EnforcedBilling): string[] {
+  if (me.status !== 'PAST_DUE') return []
+  const due = me.past_due
+  const amount = due
+    ? due.carried_amount > 0
+      ? `결제할 금액은 ${moneyLabel(due.amount)}이에요. 구독료 ${moneyLabel(due.plan_amount)} + 지난 초과 사용 ${moneyLabel(due.carried_amount)}.`
+      : `결제할 금액은 ${moneyLabel(due.amount)}이에요.`
+    : '결제가 되지 않았어요.'
+  const when = due?.next_attempt_at
+    ? `다음 자동 결제는 ${kstHourLabel(due.next_attempt_at)}예요.`
+    : me.past_due_until
+      ? `${resetDayLabel(me.past_due_until)}까지 결제되지 않으면 무료로 바뀌어요.`
+      : '지금 다시 결제할 수 있어요.'
+  return [amount, ...(due?.failure_message ? [`거절 사유: ${due.failure_message}`] : []), when]
 }
 
 export function nextPayLine(me: EnforcedBilling): string {
+  if (me.status === 'GRANT') {
+    const day = me.grant?.ends_at ? kstDateLabel(me.grant.ends_at, 'ymd') : ''
+    return day ? `다음 결제 ${day}` : ''
+  }
   const billing = me.billing
   if (!billing) return ''
-  const hold = Boolean(billing.no_charge_until && Date.parse(billing.no_charge_until) > Date.now())
-  const iso = hold ? billing.no_charge_until : billing.next_billing_at
+  const hold = benefitFreeUntil(me)
+  const iso = hold ?? billing.next_billing_at
   if (!iso) return ''
   const day = kstDateLabel(iso, 'ymd')
   if (!day) return ''
-  if (hold) return `${day}까지 청구 없음`
+  if (hold) return `다음 결제 ${day}`
   return `다음 결제 ${day} · ${wonLabel(billing.next_amount)}`
 }
 
 export function messageUsage(me: EnforcedBilling): { left: string; ratio: string; percent: number } {
-  const { used, included, remaining } = me.messages
-  const left = remaining == null ? '제한 없음' : `${remaining.toLocaleString('ko-KR')}통 남음`
-  const ratio = included == null ? '' : `${used.toLocaleString('ko-KR')}/${included.toLocaleString('ko-KR')}`
-  const percent = included != null && included > 0 ? Math.min(100, (used / included) * 100) : 0
+  const { used, included, overage_used, reserved } = me.messages
+  const leftCount = planMessageRemaining(me)
+  const left = leftCount == null ? '제한 없음' : `${leftCount.toLocaleString('ko-KR')}통 남음`
+  const consumed =
+    included == null ? 0 : Math.min(included, Math.max(0, used - overage_used) + reserved)
+  const ratio = included == null ? '' : `${consumed.toLocaleString('ko-KR')}/${included.toLocaleString('ko-KR')}`
+  const percent = included != null && included > 0 ? Math.min(100, (consumed / included) * 100) : 0
   return { left, ratio, percent }
+}
+
+export function studentUsage(me: EnforcedBilling): { left: string; ratio: string; percent: number } {
+  const { count, limit } = me.students
+  const left = `${count.toLocaleString('ko-KR')}명`
+  const ratio = limit == null ? '제한 없음' : `${count.toLocaleString('ko-KR')}/${limit.toLocaleString('ko-KR')}`
+  const percent = limit != null && limit > 0 ? Math.min(100, (count / limit) * 100) : count > 0 ? 8 : 0
+  return { left, ratio, percent }
+}
+
+export function overageSummary(me: EnforcedBilling): { policy: string; usage: string } {
+  const inGrant = me.status === 'GRANT'
+  const inBenefit = benefitFreeUntil(me) != null
+  const policy = inGrant || inBenefit
+    ? '무료 적용 중에는 요금이 없고 한 달 500통까지예요.'
+    : '통당 20원, 한 달 최대 1만 원이에요.'
+  const count = me.messages.overage_used
+  const billable = !inGrant && !inBenefit && me.messages.overage_billable && me.status !== 'FREE'
+  const amount = billable ? me.billing?.next_overage_amount || count * 20 : 0
+  return {
+    policy,
+    usage: `이번 기간 초과 ${count.toLocaleString('ko-KR')}통 · ${moneyLabel(amount)}`,
+  }
 }
 
 export function invoiceTitle(row: BillingInvoice): string {

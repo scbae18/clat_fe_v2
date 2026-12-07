@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { bannerText, isEnforcedBilling } from '@/lib/billingView'
+import { bannerText, isEnforcedBilling, planMessageRemaining } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import {
   usageAlertStyle,
@@ -23,7 +23,7 @@ export default function SidebarUsage({ collapsed }: { collapsed: boolean }) {
   if (!isEnforcedBilling(me)) return null
 
   const mode = collapsed ? 'collapsed' : 'expanded'
-  const remaining = me.messages.remaining
+  const remaining = planMessageRemaining(me)
   const messageLine =
     remaining == null ? '알림톡 제한 없음' : `알림톡 ${remaining.toLocaleString('ko-KR')}통 남음`
   const studentLine =
@@ -34,7 +34,7 @@ export default function SidebarUsage({ collapsed }: { collapsed: boolean }) {
 
   return (
     <Link
-      href="/billing"
+      href="/me"
       className={usageCardStyle[mode]}
       title={collapsed ? `${me.plan.name} · ${messageLine}` : undefined}
       aria-label={`${me.plan.name} ${messageLine}`}
