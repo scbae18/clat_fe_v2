@@ -16,6 +16,7 @@ import EnrollStudentsModal from '@/components/student/EnrollStudentsModal/Enroll
 import ConfirmModal from '@/components/common/ConfirmModal'
 import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import { classService, type ClassDetail } from '@/services/class'
+import { templateService, type Template } from '@/services/template'
 import { useToastStore } from '@/stores/toastStore'
 import type { Student } from '@/types/student'
 import { sortStudentsByNameKo } from '@/lib/sortStudents'
@@ -40,7 +41,7 @@ interface ClassDraft {
   name: string
   academyName: string
   dayOfWeek: number[]
-  lessonTime: string
+  defaultTemplateId: number | null
 }
 
 function objectParticle(name: string) {
@@ -54,12 +55,16 @@ function draftFromClass(detail: ClassDetail): ClassDraft {
     name: detail.name,
     academyName: detail.academy_name,
     dayOfWeek: detail.schedules.map((schedule) => schedule.day_of_week),
-    lessonTime: detail.lesson_time ?? '',
+    defaultTemplateId: detail.default_template_id ?? null,
   }
 }
 
 function sameDraft(left: ClassDraft, right: ClassDraft) {
-  if (left.name !== right.name || left.academyName !== right.academyName || left.lessonTime !== right.lessonTime) {
+  if (
+    left.name !== right.name ||
+    left.academyName !== right.academyName ||
+    left.defaultTemplateId !== right.defaultTemplateId
+  ) {
     return false
   }
   if (left.dayOfWeek.length !== right.dayOfWeek.length) return false
@@ -86,6 +91,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   const deleteClass = useDisclosure()
 
   const [classDetail, setClassDetail] = useState<ClassDetail | null>(null)
+  const [templates, setTemplates] = useState<Template[]>([])
   const [students, setStudents] = useState<Student[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [editing, setEditing] = useState(false)
@@ -103,17 +109,28 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   } = useToggleArray<number>()
 
   useEffect(() => {
-    classService
-      .getClass(classId)
-      .then((data) => {
+    let cancelled = false
+    Promise.all([
+      classService.getClass(classId),
+      templateService.getTemplates().catch(() => [] as Template[]),
+    ])
+      .then(([data, templateList]) => {
+        if (cancelled) return
         setClassDetail(data)
         setStudents(sortStudentsByNameKo(data.students))
+        setTemplates(templateList)
       })
       .catch(() => {
+        if (cancelled) return
         addToast({ variant: 'error', message: '반 정보를 불러오지 못했어요.' })
         router.push('/management')
       })
-      .finally(() => setIsLoading(false))
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [classId])
 
   const exitEdit = () => {
@@ -161,7 +178,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
           name,
           academy_name: academyName,
           day_of_week: draft.dayOfWeek,
-          lesson_time: draft.lessonTime.trim(),
+          default_template_id: draft.defaultTemplateId,
         })
       }
       if (removes.length > 0) {
@@ -285,13 +302,16 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
           name={info.name}
           academyName={info.academyName}
           dayOfWeek={info.dayOfWeek}
-          lessonTime={info.lessonTime}
+          defaultTemplateId={info.defaultTemplateId}
+          templates={templates}
           editing={editing}
           activeField={editing ? activeField : null}
           onEditField={setActiveField}
           onChangeName={(value) => setDraft((prev) => (prev ? { ...prev, name: value } : prev))}
           onChangeAcademy={(value) => setDraft((prev) => (prev ? { ...prev, academyName: value } : prev))}
-          onChangeTime={(value) => setDraft((prev) => (prev ? { ...prev, lessonTime: value } : prev))}
+          onChangeTemplate={(templateId) =>
+            setDraft((prev) => (prev ? { ...prev, defaultTemplateId: templateId } : prev))
+          }
           onToggleDay={(day) =>
             setDraft((prev) => {
               if (!prev) return prev

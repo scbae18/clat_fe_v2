@@ -96,6 +96,15 @@ export const tdValueStyle = style({
   },
 })
 
+export const tableWrapMenuStyle = style([
+  tableWrapStyle,
+  {
+    position: 'relative',
+    zIndex: 5,
+    overflow: 'visible',
+  },
+])
+
 export const tdEditStyle = style({
   height: '40px',
   padding: '0 12px',
@@ -142,6 +151,13 @@ export const pencilButtonStyle = style({
   flexShrink: 0,
 })
 
+export const tdEditMenuStyle = style([
+  tdEditStyle,
+  {
+    overflow: 'visible',
+  },
+])
+
 export const cellInputStyle = style({
   width: '100%',
   height: '28px',
@@ -158,6 +174,27 @@ export const cellInputStyle = style({
   boxSizing: 'border-box',
   selectors: {
     '&::placeholder': {
+      color: colors.gray300,
+    },
+  },
+})
+
+export const templateTriggerStyle = style({
+  selectors: {
+    '&&': {
+      height: '28px',
+      boxSizing: 'border-box',
+      padding: '0 8px',
+      gap: '8px',
+      borderColor: colors.primary500,
+      borderRadius: '6px',
+    },
+  },
+})
+
+export const templatePlaceholderStyle = style({
+  selectors: {
+    '&&': {
       color: colors.gray300,
     },
   },

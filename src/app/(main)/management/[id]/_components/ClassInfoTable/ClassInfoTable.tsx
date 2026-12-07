@@ -1,15 +1,20 @@
 import EditIcon from '@/assets/icons/icon-edit.svg'
+import Dropdown from '@/components/common/Dropdown'
 import {
   infoGridStyle,
   tableWrapStyle,
+  tableWrapMenuStyle,
   tableStyle,
   thStyle,
   tdValueStyle,
   tdEditStyle,
+  tdEditMenuStyle,
   valueLineStyle,
   valueTextStyle,
   pencilButtonStyle,
   cellInputStyle,
+  templateTriggerStyle,
+  templatePlaceholderStyle,
   dayGroupStyle,
   dayButtonRecipe,
 } from './ClassInfoTable.css'
@@ -25,19 +30,25 @@ const DAY_OPTIONS = [
   { label: '일', value: 0 },
 ]
 
-export type ClassInfoField = 'name' | 'academy' | 'days' | 'time'
+export type ClassInfoField = 'name' | 'academy' | 'days' | 'template'
+
+export interface ClassTemplateOption {
+  id: number
+  name: string
+}
 
 interface ClassInfoTableProps {
   name: string
   academyName: string
   dayOfWeek: number[]
-  lessonTime: string
+  defaultTemplateId: number | null
+  templates: ClassTemplateOption[]
   editing: boolean
   activeField: ClassInfoField | null
   onEditField: (field: ClassInfoField) => void
   onChangeName: (value: string) => void
   onChangeAcademy: (value: string) => void
-  onChangeTime: (value: string) => void
+  onChangeTemplate: (templateId: number | null) => void
   onToggleDay: (day: number) => void
 }
 
@@ -84,20 +95,29 @@ function DisplayValue({
   )
 }
 
+function templateLabel(templateId: number | null, templates: ClassTemplateOption[]) {
+  if (templateId == null) return ''
+  return templates.find((template) => template.id === templateId)?.name ?? '삭제된 템플릿'
+}
+
 export default function ClassInfoTable({
   name,
   academyName,
   dayOfWeek,
-  lessonTime,
+  defaultTemplateId,
+  templates,
   editing,
   activeField,
   onEditField,
   onChangeName,
   onChangeAcademy,
-  onChangeTime,
+  onChangeTemplate,
   onToggleDay,
 }: ClassInfoTableProps) {
   const dayLabel = formatDays(dayOfWeek)
+  const selectedTemplate = templateLabel(defaultTemplateId, templates)
+  const templateMissing =
+    defaultTemplateId != null && !templates.some((template) => template.id === defaultTemplateId)
 
   return (
     <div className={infoGridStyle}>
@@ -155,7 +175,7 @@ export default function ClassInfoTable({
           </tbody>
         </table>
       </div>
-      <div className={tableWrapStyle}>
+      <div className={activeField === 'template' ? tableWrapMenuStyle : tableWrapStyle}>
         <table className={tableStyle}>
           <colgroup>
             <col style={{ width: '116px' }} />
@@ -191,25 +211,36 @@ export default function ClassInfoTable({
               )}
             </tr>
             <tr>
-              <th className={thStyle}>수업 시간</th>
-              {activeField === 'time' ? (
-                <td className={tdEditStyle}>
-                  <input
-                    className={cellInputStyle}
-                    value={lessonTime}
-                    autoFocus
-                    aria-label="수업 시간"
-                    placeholder="예) 16:00 - 17:30"
-                    maxLength={50}
-                    onChange={(event) => onChangeTime(event.target.value)}
+              <th className={thStyle}>기본 템플릿</th>
+              {activeField === 'template' ? (
+                <td className={tdEditMenuStyle}>
+                  <Dropdown
+                    fullWidth
+                    ariaLabel="기본 템플릿"
+                    placeholder="선택 안 함"
+                    triggerClassName={`${templateTriggerStyle}${
+                      defaultTemplateId == null ? ` ${templatePlaceholderStyle}` : ''
+                    }`}
+                    value={defaultTemplateId == null ? '' : String(defaultTemplateId)}
+                    onChange={(value) => onChangeTemplate(value ? Number(value) : null)}
+                    options={[
+                      { label: '선택 안 함', value: '' },
+                      ...(templateMissing
+                        ? [{ label: '삭제된 템플릿', value: String(defaultTemplateId) }]
+                        : []),
+                      ...templates.map((template) => ({
+                        label: template.name,
+                        value: String(template.id),
+                      })),
+                    ]}
                   />
                 </td>
               ) : (
                 <DisplayValue
-                  label="수업 시간"
-                  value={lessonTime}
+                  label="기본 템플릿"
+                  value={selectedTemplate}
                   editing={editing}
-                  field="time"
+                  field="template"
                   onEditField={onEditField}
                 />
               )}

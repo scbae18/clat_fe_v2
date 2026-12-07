@@ -40,6 +40,7 @@ export interface UpdateClassDto {
   name?: string
   day_of_week?: number[]
   lesson_time?: string
+  default_template_id?: number | null
 }
 
 export const classService = {
