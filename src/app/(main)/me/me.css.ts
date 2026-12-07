@@ -739,9 +739,336 @@ export const cardMenuHint = style({
 export const planModal = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
-  overflowX: 'hidden',
+  gap: '24px',
   maxWidth: '100%',
+})
+
+export const planModalHead = style({
+  display: 'flex',
+  alignItems: 'flex-start',
+  justifyContent: 'space-between',
+  gap: '16px',
+  marginBottom: '6px',
+})
+
+export const planModalTitle = style({
+  margin: 0,
+  fontSize: '28px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const planModalSubtitle = style({
+  margin: '3px 0 0',
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const planModalClose = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  flexShrink: 0,
+})
+
+export const planCardRow = style({
+  display: 'flex',
+  gap: '12px',
+  alignItems: 'stretch',
+  overflowX: 'auto',
+  '@media': {
+    [media.phone]: {
+      paddingBottom: '4px',
+    },
+  },
+})
+
+const planCardBase = {
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1 0 0',
+  minWidth: '180px',
+  minHeight: '440px',
+  padding: '21px 19px 19px',
+  borderRadius: '18px',
+  background: colors.white,
+  boxSizing: 'border-box' as const,
+}
+
+export const planCard = style({
+  ...planCardBase,
+  border: `1px solid ${colors.gray75}`,
+})
+
+export const planCardRecommended = style({
+  ...planCardBase,
+  border: `1.5px solid ${colors.primary300}`,
+  background: `linear-gradient(180deg, ${colors.primary50} 0%, ${colors.white} 70%)`,
+})
+
+export const planCardTop = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  minHeight: '28px',
+})
+
+export const planCardName = style({
+  margin: 0,
+  fontSize: '24px',
+  fontWeight: 600,
+  lineHeight: 1.3,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const planBadgeCurrent = style({
+  flexShrink: 0,
+  padding: '3px 8px',
+  borderRadius: '999px',
+  background: colors.gray50,
+  color: colors.gray700,
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+})
+
+export const planBadgeRecommend = style({
+  flexShrink: 0,
+  padding: '3px 8px',
+  borderRadius: '999px',
+  background: colors.primary200,
+  color: colors.primary500,
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+})
+
+export const planPriceRow = style({
+  display: 'flex',
+  alignItems: 'flex-end',
+  gap: '2px',
+  marginTop: '16px',
+})
+
+export const planPriceNum = style({
+  fontSize: '40px',
+  fontWeight: 700,
+  lineHeight: 1.3,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const planPriceUnit = style({
+  marginBottom: '6px',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+  whiteSpace: 'nowrap',
+})
+
+const planActionBase = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '100%',
+  height: '36px',
+  marginTop: '18px',
+  padding: '8px 12px',
+  borderRadius: '6px',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  whiteSpace: 'nowrap' as const,
+  cursor: 'pointer',
+  ':disabled': {
+    cursor: 'default',
+  },
+}
+
+export const planBtnDown = style({
+  ...planActionBase,
+  border: `1px solid ${colors.gray100}`,
+  background: colors.white,
+  color: colors.gray700,
+  ':hover': {
+    background: colors.gray50,
+  },
+  ':disabled': {
+    ...planActionBase[':disabled'],
+    background: colors.white,
+  },
+})
+
+export const planBtnCurrent = style({
+  ...planActionBase,
+  border: 'none',
+  background: colors.gray50,
+  color: colors.gray700,
+})
+
+export const planBtnUp = style({
+  ...planActionBase,
+  border: `1px solid ${colors.primary500}`,
+  background: colors.white,
+  color: colors.primary500,
+  ':hover': {
+    background: colors.primary50,
+  },
+  ':disabled': {
+    ...planActionBase[':disabled'],
+    background: colors.white,
+  },
+})
+
+export const planBtnSolid = style({
+  ...planActionBase,
+  border: 'none',
+  background: colors.primary500,
+  color: colors.white,
+  ':hover': {
+    background: colors.primary600,
+  },
+  ':disabled': {
+    ...planActionBase[':disabled'],
+    background: colors.primary500,
+  },
+})
+
+export const planDivider = style({
+  height: '1px',
+  margin: '20px 0',
+  background: colors.gray100,
+  border: 'none',
+})
+
+export const planFeatureList = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '18px',
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+})
+
+export const planFeature = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  minWidth: 0,
+})
+
+export const planFeatureIcon = style({
+  display: 'inline-flex',
+  flexShrink: 0,
+  color: colors.primary500,
+})
+
+export const planFeatureIconMuted = style({
+  display: 'inline-flex',
+  flexShrink: 0,
+  color: colors.gray500,
+})
+
+export const planFeatureText = style({
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const planFeatureMuted = style({
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const planUsage = style({
+  marginTop: 'auto',
+  padding: '8px 10px',
+  borderRadius: '10px',
+  background: colors.gray50,
+})
+
+export const planUsageLabel = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const planUsageLine = style({
+  margin: '3px 0 0',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const planUsageTrack = style({
+  height: '6px',
+  marginTop: '8px',
+  borderRadius: '3px',
+  background: colors.gray100,
+  overflow: 'hidden',
+})
+
+export const planUsageFill = style({
+  height: '6px',
+  borderRadius: '3px',
+  background: colors.primary500,
+})
+
+export const planFoot = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+})
+
+export const planHelpLink = style({
+  alignSelf: 'flex-start',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.primary500,
+  textDecoration: 'none',
+  ':hover': {
+    textDecoration: 'underline',
+  },
+})
+
+export const planFootNote = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
 })
 
 export const planBenefit = style({

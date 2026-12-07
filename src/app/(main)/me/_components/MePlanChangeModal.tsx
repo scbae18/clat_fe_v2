@@ -8,8 +8,11 @@ import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Input from '@/components/common/Input'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
-import PlanCompare from '@/components/billing/PlanCompare'
 import BusinessInfo from '@/components/legal/BusinessInfo'
+import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
+import UsersIcon from '@/assets/icons/plan/icon-users-02.svg'
+import MessageIcon from '@/assets/icons/plan/icon-message-circle.svg'
+import PlusCircleIcon from '@/assets/icons/plan/icon-plus-circle.svg'
 import { apiErrorMessage } from '@/lib/api/http'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import { moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
@@ -190,33 +193,72 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
         : `오늘 ${moneyLabel(todayCharge)}이 결제되고, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
 
   const plans = plansQuery.data?.plans ?? []
+  const currentCode = plansQuery.data?.current_plan_code ?? enforced.plan.code
+  const recommendedCode = plansQuery.data?.recommended_plan_code
+  const currentPrice =
+    plans.find((plan) => plan.code === currentCode)?.monthly_price ?? enforced.plan.monthly_price
+  const changeLocked = enforced.status === 'GRANT' || enforced.status === 'PAST_DUE'
+  const studentRemain =
+    enforced.students.limit == null
+      ? '학생 제한 없음'
+      : `학생 ${Math.max(0, enforced.students.limit - enforced.students.count).toLocaleString('ko-KR')}명 남음`
+  const messageRemain =
+    enforced.messages.remaining == null
+      ? '알림톡 제한 없음'
+      : `알림톡 ${Math.max(0, enforced.messages.remaining).toLocaleString('ko-KR')}통 남음`
+  const includedMessages = enforced.messages.included
+  const usedMessages = enforced.messages.used + enforced.messages.reserved
+  const usagePercent =
+    includedMessages != null && includedMessages > 0
+      ? Math.min(100, Math.max(0, (usedMessages / includedMessages) * 100))
+      : 0
   const downCopy = downPreview
     ? downgradeCopy(downPreview, Boolean(enforced.billing?.cancel_at_period_end))
     : null
 
+  const choosePlan = (plan: (typeof plans)[number]) => {
+    if (changeLocked || busy || plan.code === currentCode) return
+    const higher = plan.monthly_price > currentPrice
+    if (enforced.status === 'FREE') {
+      if (payPanel?.mode === 'subscribe' && payPanel.code === plan.code) {
+        setPayPanel(null)
+        return
+      }
+      setDownPreview(null)
+      setPayPanel({ mode: 'subscribe', code: plan.code })
+      setDetailsOpen(false)
+      setAgreed(false)
+      return
+    }
+    if (
+      higher &&
+      payPanel?.mode === 'upgrade' &&
+      payPanel.preview.plan_code === plan.code
+    ) {
+      setPayPanel(null)
+      return
+    }
+    void openPlanChange(plan.code)
+  }
+
   return (
     <>
-      <Modal isOpen={open} onClose={close} size="lg">
+      <Modal isOpen={open} onClose={close} size="plans">
         <div className={styles.planModal}>
-          <Text variant="headingMd" as="h2">
-            요금제 변경
-          </Text>
-          <p className={styles.sectionDesc}>
-            더 높은 요금제는 남은 기간만큼 바로 결제되고, 낮은 요금제는 다음 결제일부터 바뀌어요.
-          </p>
+          <div className={styles.planModalHead}>
+            <div>
+              <h2 className={styles.planModalTitle}>요금제</h2>
+              <p className={styles.planModalSubtitle}>학원 강사를 위한 플랫폼 클랫</p>
+            </div>
+            <button type="button" className={styles.planModalClose} onClick={close} aria-label="닫기">
+              <CloseIcon width={24} height={24} />
+            </button>
+          </div>
           {plansQuery.isLoading ? <Text variant="bodyMd" color="gray500">요금제를 불러오는 중…</Text> : null}
           {plansQuery.isError ? (
             <Text variant="bodyMd" color="gray500">
               {apiErrorMessage(plansQuery.error, '요금제를 불러오지 못했어요.')}
             </Text>
-          ) : null}
-          {plansQuery.data ? (
-            <PlanCompare
-              plans={plansQuery.data.plans}
-              currentCode={plansQuery.data.current_plan_code}
-              recommendedCode={plansQuery.data.recommended_plan_code}
-              fit
-            />
           ) : null}
           {enforced.status === 'GRANT' ? (
             <Text variant="bodyMd" color="gray500">
@@ -228,66 +270,96 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
               결제 대기 중에는 요금제를 바꿀 수 없어요.
             </Text>
           ) : null}
-          {enforced.status === 'FREE' && plans.length > 0 ? (
-            <div className={billingStyles.noticeActions}>
-              {plans
-                .filter((plan) => plan.monthly_price > 0)
-                .map((plan) => (
-                  <Button
+          {plans.length > 0 ? (
+            <div className={styles.planCardRow}>
+              {plans.map((plan) => {
+                const current = plan.code === currentCode
+                const recommended = plan.code === recommendedCode && !current
+                const higher = plan.monthly_price > currentPrice
+                const actionLabel = current
+                  ? '현재 요금제'
+                  : `${plan.name}${planParticle(plan.name)} ${higher ? '올리기' : '내리기'}`
+                const actionClass = current
+                  ? styles.planBtnCurrent
+                  : recommended && higher
+                    ? styles.planBtnSolid
+                    : higher
+                      ? styles.planBtnUp
+                      : styles.planBtnDown
+                return (
+                  <article
                     key={plan.code}
-                    type="button"
-                    variant={
-                      (payPanel?.mode === 'subscribe' && payPanel.code === plan.code) ||
-                      (payPanel?.mode !== 'subscribe' && plan.code === plansQuery.data?.recommended_plan_code)
-                        ? 'primary'
-                        : 'secondary'
-                    }
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => {
-                      if (payPanel?.mode === 'subscribe' && payPanel.code === plan.code) {
-                        setPayPanel(null)
-                        return
-                      }
-                      setDownPreview(null)
-                      setPayPanel({ mode: 'subscribe', code: plan.code })
-                      setDetailsOpen(false)
-                      setAgreed(false)
-                    }}
+                    className={recommended ? styles.planCardRecommended : styles.planCard}
                   >
-                    {plan.name} 결제
-                  </Button>
-                ))}
+                    <div className={styles.planCardTop}>
+                      <h3 className={styles.planCardName}>{plan.name}</h3>
+                      {current ? <span className={styles.planBadgeCurrent}>이용 중</span> : null}
+                      {recommended ? <span className={styles.planBadgeRecommend}>추천</span> : null}
+                    </div>
+                    <div className={styles.planPriceRow}>
+                      <span className={styles.planPriceNum}>{plan.monthly_price.toLocaleString('ko-KR')}</span>
+                      <span className={styles.planPriceUnit}>원 / 월</span>
+                    </div>
+                    <button
+                      type="button"
+                      className={actionClass}
+                      disabled={current || changeLocked || busy}
+                      onClick={() => choosePlan(plan)}
+                    >
+                      {actionLabel}
+                    </button>
+                    <hr className={styles.planDivider} />
+                    <ul className={styles.planFeatureList}>
+                      <li className={styles.planFeature}>
+                        <span className={styles.planFeatureIcon}>
+                          <UsersIcon width={16} height={16} />
+                        </span>
+                        <span className={styles.planFeatureText}>
+                          {plan.student_limit == null
+                            ? '학생 제한 없음'
+                            : `학생 ${plan.student_limit.toLocaleString('ko-KR')}명`}
+                        </span>
+                      </li>
+                      <li className={styles.planFeature}>
+                        <span className={styles.planFeatureIcon}>
+                          <MessageIcon width={16} height={16} />
+                        </span>
+                        <span className={styles.planFeatureText}>
+                          알림톡 월 {plan.included_messages.toLocaleString('ko-KR')}통
+                        </span>
+                      </li>
+                      <li className={styles.planFeature}>
+                        <span className={styles.planFeatureIconMuted}>
+                          <PlusCircleIcon width={16} height={16} />
+                        </span>
+                        <span className={styles.planFeatureMuted}>
+                          초과 알림톡 통당 {plan.overage_unit_price.toLocaleString('ko-KR')}원
+                        </span>
+                      </li>
+                    </ul>
+                    {current ? (
+                      <div className={styles.planUsage}>
+                        <p className={styles.planUsageLabel}>지금 사용량</p>
+                        <p className={styles.planUsageLine}>{studentRemain}</p>
+                        <p className={styles.planUsageLine}>{messageRemain}</p>
+                        <div className={styles.planUsageTrack} aria-hidden>
+                          <div className={styles.planUsageFill} style={{ width: `${usagePercent}%` }} />
+                        </div>
+                      </div>
+                    ) : null}
+                  </article>
+                )
+              })}
             </div>
           ) : null}
-          {enforced.status === 'ACTIVE' && plans.length > 0 ? (
-            <div className={billingStyles.noticeActions}>
-              {plans
-                .filter((plan) => plan.monthly_price > 0 && plan.code !== enforced.plan.code)
-                .map((plan) => (
-                  <Button
-                    key={plan.code}
-                    type="button"
-                    variant={plan.monthly_price > enforced.plan.monthly_price ? 'primary' : 'secondary'}
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => {
-                      if (
-                        plan.monthly_price > enforced.plan.monthly_price &&
-                        payPanel?.mode === 'upgrade' &&
-                        payPanel.preview.plan_code === plan.code
-                      ) {
-                        setPayPanel(null)
-                        return
-                      }
-                      void openPlanChange(plan.code)
-                    }}
-                  >
-                    {plan.name} {plan.monthly_price > enforced.plan.monthly_price ? '올리기' : '내리기'}
-                  </Button>
-                ))}
-            </div>
-          ) : null}
+          <div className={styles.planFoot}>
+            <Link href="/help" className={styles.planHelpLink}>
+              결제 관련 도움말 ›
+            </Link>
+            <p className={styles.planFootNote}>
+              초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. 올리기는 바로 적용되고, 내리기와 해지는 다음 결제일부터 적용돼요.
+            </p>
+          </div>
           {payPanel ? (
             <div className={billingStyles.payPanel}>
               <div>
@@ -383,6 +455,12 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
       />
     </>
   )
+}
+
+function planParticle(name: string) {
+  const last = name.charCodeAt(name.length - 1)
+  const hasBatchim = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0
+  return hasBatchim ? '으로' : '로'
 }
 
 function downgradeCopy(preview: Extract<PlanPreview, { direction: 'DOWN' }>, cancelScheduled: boolean) {

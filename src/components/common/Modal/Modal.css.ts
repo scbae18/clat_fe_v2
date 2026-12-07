@@ -156,6 +156,22 @@ export const modalRecipe = recipe({
           },
         },
       },
+      plans: {
+        width: '1200px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '24px',
+        padding: '32px',
+        boxShadow: '0 24px 60px rgba(10, 14, 40, 0.18)',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+            borderRadius: '20px 20px 0 0',
+            boxShadow: 'none',
+          },
+        },
+      },
     },
   },
   defaultVariants: {
