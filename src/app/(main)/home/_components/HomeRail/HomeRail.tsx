@@ -72,7 +72,7 @@ export default function HomeRail() {
     return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3)
   }, [updates, notices])
 
-  const current = slides[slide] ?? slides[0]
+  const index = slides.length === 0 ? 0 : Math.min(slide, slides.length - 1)
 
   useEffect(() => {
     if (slide >= slides.length) setSlide(0)
@@ -104,25 +104,39 @@ export default function HomeRail() {
           <h2 className={styles.heading}>클랫 소식</h2>
           {slides.length > 1 ? (
             <span className={styles.dots}>
-              {slides.map((item, index) => (
+              {slides.map((item, dotIndex) => (
                 <button
                   key={item.key}
                   type="button"
                   className={styles.dot}
-                  data-active={index === slide ? 'true' : 'false'}
-                  aria-label={`${index + 1}번째 소식`}
-                  onClick={() => setSlide(index)}
+                  data-active={dotIndex === index ? 'true' : 'false'}
+                  aria-label={`${dotIndex + 1}번째 소식`}
+                  aria-current={dotIndex === index ? 'true' : undefined}
+                  onClick={() => setSlide(dotIndex)}
                 />
               ))}
             </span>
           ) : null}
         </div>
-        {current ? (
-          <button type="button" className={styles.banner} onClick={() => router.push(current.href)}>
-            <span className={styles.bannerTag}>업데이트</span>
-            <span className={styles.bannerTitle}>{current.title}</span>
-            <img className={styles.bannerArt} src="/home/news-chart.svg" alt="" />
-          </button>
+        {slides.length > 0 ? (
+          <div className={styles.viewport}>
+            <div className={styles.track} data-index={index}>
+              {slides.map((item, itemIndex) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={styles.banner}
+                  aria-hidden={itemIndex !== index}
+                  tabIndex={itemIndex === index ? 0 : -1}
+                  onClick={() => router.push(item.href)}
+                >
+                  <span className={styles.bannerTag}>업데이트</span>
+                  <span className={styles.bannerTitle}>{item.title}</span>
+                  <img className={styles.bannerArt} src="/home/news-chart.svg" alt="" />
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
           <p className={styles.muted}>아직 소식이 없어요.</p>
         )}

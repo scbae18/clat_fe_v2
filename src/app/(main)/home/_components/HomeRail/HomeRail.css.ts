@@ -72,6 +72,12 @@ export const dot = style({
   padding: 0,
   background: colors.gray200,
   cursor: 'pointer',
+  transition: 'width 220ms ease, background-color 220ms ease',
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      transition: 'none',
+    },
+  },
   selectors: {
     '&[data-active="true"]': {
       width: '20px',
@@ -80,12 +86,35 @@ export const dot = style({
   },
 })
 
+export const viewport = style({
+  overflow: 'hidden',
+  width: '100%',
+  borderRadius: '12px',
+})
+
+export const track = style({
+  display: 'flex',
+  width: '100%',
+  transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      transition: 'none',
+    },
+  },
+  selectors: {
+    '&[data-index="1"]': { transform: 'translateX(-100%)' },
+    '&[data-index="2"]': { transform: 'translateX(-200%)' },
+  },
+})
+
 export const banner = style({
   position: 'relative',
+  flex: '0 0 100%',
+  boxSizing: 'border-box',
+  minWidth: 0,
   height: '120px',
   width: '100%',
   border: 'none',
-  borderRadius: '12px',
   background: '#FFF8ED',
   textAlign: 'left',
   padding: '16px',
