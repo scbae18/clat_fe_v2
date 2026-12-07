@@ -1,9 +1,11 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 export const titleStyle = style({
   margin: 0,
+  letterSpacing: '-0.01em',
+  lineHeight: '1.3',
 })
 
 export const formStyle = style({
@@ -34,9 +36,15 @@ export const requiredMarkStyle = style({
 })
 
 export const fieldInputStyle = style({
+  height: '44px',
+  boxSizing: 'border-box',
+  padding: '12px 16px',
+  borderColor: colors.gray100,
+  color: colors.gray900,
+  fontWeight: 500,
   selectors: {
     '&::placeholder': {
-      color: colors.gray500,
+      color: colors.gray300,
     },
   },
 })
@@ -49,27 +57,28 @@ export const dayGroupStyle = style({
 
 export const dayButtonRecipe = recipe({
   base: {
-    padding: '6px 14px',
-    borderRadius: '8px',
+    width: '32px',
+    padding: '6px 0',
+    border: 'none',
+    borderRadius: '6px',
     cursor: 'pointer',
+    fontFamily: 'Pretendard, sans-serif',
     fontSize: fontStyles.bodyMd.fontSize,
+    fontWeight: 600,
     letterSpacing: '-0.01em',
     lineHeight: '140%',
     boxSizing: 'border-box',
+    textAlign: 'center',
   },
   variants: {
     selected: {
       true: {
-        backgroundColor: colors.primary50,
-        border: `1px solid ${colors.primary300}`,
+        backgroundColor: colors.primary100,
         color: colors.primary500,
-        fontWeight: '700',
       },
       false: {
         backgroundColor: colors.gray50,
-        border: '1px solid transparent',
-        color: colors.gray700,
-        fontWeight: fontStyles.bodyMd.fontWeight,
+        color: colors.gray600,
       },
     },
   },
@@ -78,16 +87,145 @@ export const dayButtonRecipe = recipe({
   },
 })
 
+export const templateWrapStyle = style({
+  position: 'relative',
+})
+
 export const templateTriggerStyle = style({
-  height: '48px',
+  height: '44px',
   boxSizing: 'border-box',
+  padding: '12px 40px 12px 14px',
   borderColor: colors.gray100,
-  fontWeight: '500',
+  fontSize: '14px',
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  gap: '8px',
   selectors: {
     '&&': {
       color: colors.gray900,
     },
+    '&:hover': {
+      backgroundColor: colors.white,
+    },
   },
+})
+
+globalStyle(`${templateTriggerStyle} svg`, {
+  display: 'none',
+})
+
+export const templatePlaceholderStyle = style({
+  selectors: {
+    '&&': {
+      color: colors.gray300,
+    },
+  },
+})
+
+export const templateChevronStyle = style({
+  position: 'absolute',
+  top: '14px',
+  right: '14px',
+  pointerEvents: 'none',
+})
+
+export const searchInputStyle = style({
+  height: '46px',
+  boxSizing: 'border-box',
+  padding: '12px 14px',
+  borderColor: colors.gray100,
+  color: colors.gray900,
+  fontSize: '12px',
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  selectors: {
+    '&::placeholder': {
+      color: colors.gray500,
+      fontSize: '12px',
+      fontWeight: 500,
+    },
+  },
+})
+
+export const studentsStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  maxHeight: '196px',
+  overflowY: 'auto',
+})
+
+export const studentButtonRecipe = recipe({
+  base: {
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    padding: '8px',
+    border: 'none',
+    borderRadius: '6px',
+    background: 'transparent',
+    cursor: 'pointer',
+    textAlign: 'left',
+    font: 'inherit',
+    ':focus-visible': {
+      outline: `2px solid ${colors.primary500}`,
+      outlineOffset: '2px',
+    },
+  },
+  variants: {
+    selected: {
+      true: {
+        backgroundColor: colors.primary50,
+        padding: '9px 8px',
+      },
+      false: {},
+    },
+  },
+})
+
+export const checkOffStyle = style({
+  flexShrink: 0,
+  width: '16px',
+  height: '16px',
+  boxSizing: 'border-box',
+  border: '1.5px solid #C8CAD6',
+  borderRadius: '4px',
+  backgroundColor: colors.white,
+})
+
+export const studentNameStyle = style({
+  flexShrink: 0,
+  fontWeight: 700,
+})
+
+export const studentMetaStyle = style({
+  flex: '1 1 0',
+  minWidth: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+})
+
+export const studentSchoolStyle = style({
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+})
+
+export const studentClassStyle = style({
+  flexShrink: 0,
+  maxWidth: '40%',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
 })
 
 export const actionsStyle = style({

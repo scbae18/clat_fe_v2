@@ -281,61 +281,357 @@ export const note = style({
   padding: '0 12px 12px',
 })
 
-export const modalTitle = style({
-  marginBottom: '36px',
-})
-
-export const fieldGroup = style({
+export const dialog = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '36px',
-  marginBottom: '48px',
+})
+
+export const dialogHeader = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  padding: '28px 28px 16px',
+})
+
+export const dialogTitleRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+})
+
+export const dialogTitle = style({
+  margin: 0,
+  letterSpacing: '-0.01em',
+  lineHeight: '1.3',
+})
+
+export const closeButton = style({
+  marginLeft: 'auto',
+  display: 'inline-flex',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  ':focus-visible': {
+    outline: `2px solid ${colors.primary500}`,
+    outlineOffset: '2px',
+  },
+})
+
+export const dateNav = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+})
+
+export const navChevron = style({
+  display: 'inline-flex',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  ':focus-visible': {
+    outline: `2px solid ${colors.primary500}`,
+    outlineOffset: '2px',
+  },
+})
+
+export const navChevronBack = style({
+  transform: 'rotate(180deg)',
+})
+
+export const dateLabel = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const todayChip = style({
+  height: '24px',
+  padding: '0 8px',
+  border: `1px solid ${colors.gray100}`,
+  borderRadius: '4px',
+  backgroundColor: colors.white,
+  color: colors.gray700,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '12px',
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  cursor: 'pointer',
+})
+
+export const taskBlock = style({
+  padding: '0 28px',
+})
+
+export const taskGroupTitle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  margin: 0,
+  padding: '16px 0 6px',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const taskCount = style({
+  color: colors.primary500,
+})
+
+export const taskItem = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '14px',
+  width: '100%',
+  padding: '14px 0',
+  border: 'none',
+  borderTop: `1px solid ${colors.gray100}`,
+  background: 'transparent',
+  textAlign: 'left',
+  cursor: 'pointer',
+  font: 'inherit',
+})
+
+export const taskItemLast = style({
+  borderBottom: `1px solid ${colors.gray100}`,
+})
+
+export const taskText = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '4px',
+  minWidth: 0,
+})
+
+export const taskChips = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '4px',
+})
+
+export const taskChip = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  height: '23px',
+  padding: '0 8px',
+  borderRadius: '4px',
+  backgroundColor: colors.primary50,
+  color: colors.primary500,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  selectors: {
+    '&[data-done="true"]': {
+      backgroundColor: colors.gray50,
+      color: colors.gray500,
+    },
+  },
+})
+
+export const taskBody = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  color: colors.gray600,
+  selectors: {
+    '&[data-done="true"]': {
+      color: colors.gray200,
+    },
+  },
+})
+
+export const composer = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+  padding: '23px 28px 16px',
+})
+
+export const composerPanel = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+  gap: '14px',
+  padding: '23px 14px 14px',
+  borderRadius: '10px',
+  backgroundColor: colors.background,
+  '@media': {
+    [media.phone]: {
+      gridTemplateColumns: '1fr',
+    },
+  },
+})
+
+export const form = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '14px',
+  minWidth: 0,
+})
+
+export const modalTitle = style({
+  margin: 0,
+  letterSpacing: '-0.01em',
 })
 
 export const field = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '12px',
+  gap: '10px',
+})
+
+export const dateField = style({
+  position: 'relative',
+})
+
+export const dateText = style({
+  position: 'absolute',
+  zIndex: 1,
+  left: '14px',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  color: colors.gray900,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  pointerEvents: 'none',
+})
+
+export const dateInput = style({
+  position: 'relative',
+  height: '46px',
+  padding: '12px 40px 12px 14px',
+  border: `1px solid ${colors.gray80}`,
+  color: 'transparent',
+  fontWeight: 500,
+  selectors: {
+    '&::-webkit-datetime-edit': {
+      color: 'transparent',
+    },
+    '&::-webkit-calendar-picker-indicator': {
+      position: 'absolute',
+      right: 0,
+      width: '40px',
+      height: '100%',
+      margin: 0,
+      padding: 0,
+      opacity: 0,
+      cursor: 'pointer',
+    },
+  },
+})
+
+export const dateIcon = style({
+  position: 'absolute',
+  top: '15px',
+  right: '15px',
+  width: '16px',
+  height: '16px',
+  color: colors.gray700,
+  pointerEvents: 'none',
+})
+
+export const bodyInput = style({
+  height: '229px',
+  padding: '12px 14px',
+  border: `1px solid ${colors.gray80}`,
+  backgroundColor: colors.white,
+  color: colors.gray900,
+  fontWeight: 500,
+  resize: 'none',
+})
+
+export const searchInput = style({
+  height: '46px',
+  padding: '12px 14px',
+  border: `1px solid ${colors.gray80}`,
+  color: colors.gray900,
+  fontSize: '12px',
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  selectors: {
+    '&::placeholder': {
+      color: colors.gray500,
+      fontSize: '12px',
+      fontWeight: 500,
+    },
+  },
 })
 
 export const students = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
-  maxHeight: '240px',
+  gap: '4px',
+  maxHeight: '204px',
   overflowY: 'auto',
 })
 
-export const studentButton = recipe({
-  base: {
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '12px 16px',
-    borderRadius: '8px',
-    border: 'none',
-    background: 'transparent',
-    cursor: 'pointer',
-    textAlign: 'left',
-    font: 'inherit',
-    ':hover': {
-      backgroundColor: colors.gray50,
-    },
-    ':focus-visible': {
-      outline: `2px solid ${colors.primary500}`,
-      outlineOffset: '2px',
+export const studentButton = style({
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  padding: '8px',
+  borderRadius: '6px',
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  textAlign: 'left',
+  font: 'inherit',
+  ':focus-visible': {
+    outline: `2px solid ${colors.primary500}`,
+    outlineOffset: '2px',
+  },
+  selectors: {
+    '&[aria-pressed="true"]': {
+      padding: '9px 8px',
+      backgroundColor: colors.primary50,
     },
   },
-  variants: {
-    selected: {
-      true: {
-        backgroundColor: colors.primary50,
-        ':hover': { backgroundColor: colors.primary100 },
-      },
-      false: {},
-    },
-  },
+})
+
+export const studentName = style({
+  flexShrink: 0,
+  fontWeight: 700,
+})
+
+export const studentMeta = style({
+  flex: '1 1 0',
+  minWidth: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+})
+
+export const studentSchool = style({
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+})
+
+export const studentClass = style({
+  flexShrink: 0,
+  maxWidth: '40%',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
 })
 
 export const checkOn = style({
@@ -343,14 +639,51 @@ export const checkOn = style({
   flexShrink: 0,
 })
 
-export const checkOff = style({
+export const checkIconOff = style({
   color: colors.gray200,
   flexShrink: 0,
 })
 
+export const checkOff = style({
+  flexShrink: 0,
+  width: '16px',
+  height: '16px',
+  boxSizing: 'border-box',
+  border: '1.5px solid #C8CAD6',
+  borderRadius: '4px',
+  backgroundColor: colors.white,
+})
+
 export const actions = style({
   display: 'flex',
-  gap: '8px',
+  justifyContent: 'flex-end',
+  gap: '20px',
+})
+
+export const textAction = style({
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  cursor: 'pointer',
+})
+
+export const cancelAction = style({
+  color: colors.gray300,
+})
+
+export const saveAction = style({
+  color: colors.primary500,
+  selectors: {
+    '&:disabled': {
+      color: colors.gray300,
+      cursor: 'not-allowed',
+    },
+  },
 })
 
 export const itemActions = style({
@@ -361,19 +694,21 @@ export const itemActions = style({
 
 export const targetTabs = style({
   display: 'flex',
-  alignItems: 'center',
+  alignItems: 'flex-start',
   gap: '20px',
-  borderBottom: `1px solid ${colors.gray100}`,
-  paddingBottom: '12px',
 })
 
 export const targetTab = style({
-  background: 'none',
+  padding: 0,
   border: 'none',
-  padding: '0 0 10px',
-  marginBottom: '-13px',
+  background: 'none',
   cursor: 'pointer',
-  borderBottom: '2px solid transparent',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '16px',
+  fontWeight: 500,
+  lineHeight: '1.4',
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
     outlineOffset: '2px',
@@ -381,5 +716,6 @@ export const targetTab = style({
 })
 
 export const targetTabActive = style({
-  borderBottomColor: colors.primary500,
+  fontWeight: 700,
+  color: colors.primary500,
 })

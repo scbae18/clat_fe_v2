@@ -263,7 +263,7 @@ function ManagementContent() {
               onClose={addClass.close}
               onConfirm={async (data) => {
                 try {
-                  await classService.createClass({
+                  const created = await classService.createClass({
                     academy_name: data.academyName,
                     name: data.name,
                     day_of_week: data.dayOfWeek,
@@ -271,6 +271,9 @@ function ManagementContent() {
                       ? { default_template_id: data.defaultTemplateId }
                       : {}),
                   })
+                  if (data.studentIds.length > 0) {
+                    await classService.addStudents(created.id, data.studentIds)
+                  }
                   const res = await classService.getClasses(
                     filter === 'all' ? undefined : { status: filter as 'active' | 'ended' }
                   )

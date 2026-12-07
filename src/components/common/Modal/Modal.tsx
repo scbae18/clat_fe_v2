@@ -8,7 +8,7 @@ import { useRegisterModal } from './useRegisterModal'
 interface ModalProps {
   isOpen: boolean
   onClose: () => void
-  size?: 'sm' | 'md' | 'lg' | 'form' | 'narrow' | 'panel' | 'confirm'
+  size?: 'sm' | 'md' | 'lg' | 'form' | 'narrow' | 'panel' | 'confirm' | 'day'
   children: ReactNode
   tour?: string
   allowOverflow?: boolean
