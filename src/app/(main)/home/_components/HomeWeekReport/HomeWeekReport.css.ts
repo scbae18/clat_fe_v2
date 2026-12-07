@@ -67,6 +67,10 @@ export const filter = style({
 
 export const asOf = style({
   ...fontStyles.labelSm,
+  display: 'inline-flex',
+  alignItems: 'center',
+  boxSizing: 'border-box',
+  height: '28px',
   lineHeight: 1.4,
   letterSpacing: '-0.12px',
   color: colors.gray500,

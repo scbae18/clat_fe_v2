@@ -67,6 +67,26 @@ function pointValue(value: PointLabelProps['value']): number | string | null {
   return typeof value === 'number' || typeof value === 'string' ? value : null
 }
 
+function percentScale(rows: WeekReport['trend']): { domain: [number, number]; ticks: number[] } {
+  const values = rows.flatMap((row) => [row.learning_rate, row.completion_rate]).filter((value): value is number => value != null)
+  if (values.length === 0) return { domain: [0, 100], ticks: [0, 25, 50, 75, 100] }
+  const low = Math.min(...values)
+  const high = Math.max(...values)
+  const span = high - low
+  const pad = span === 0 ? 10 : Math.max(5, span * 0.25)
+  let min = Math.max(0, Math.floor((low - pad) / 5) * 5)
+  let max = Math.min(100, Math.ceil((high + pad) / 5) * 5)
+  if (max - min < 20) {
+    min = Math.max(0, max - 20)
+    max = Math.min(100, min + 20)
+  }
+  const step = max - min <= 20 ? 5 : max - min <= 50 ? 10 : 25
+  const ticks: number[] = []
+  for (let value = min; value <= max; value += step) ticks.push(value)
+  if (ticks[ticks.length - 1] !== max) ticks.push(max)
+  return { domain: [min, max], ticks }
+}
+
 function PointLabel({
   x,
   y,
@@ -178,6 +198,12 @@ export default function HomeWeekReport() {
     }
   }, [classId])
 
+  const trend = report?.trend ?? []
+  const hasRate = trend.some((row) => row.learning_rate != null || row.completion_rate != null)
+  const scale = percentScale(trend)
+  const chartRows = trend.map((row, index) =>
+    hasRate ? row : { ...row, scaleTop: index === 0 ? 100 : null, scaleBottom: index === 0 ? 0 : null },
+  )
   const classMode = classId != null
   const delta = classMode ? null : deltaText(report?.completion_delta ?? null)
   const attendance = report?.attendance
@@ -263,14 +289,7 @@ export default function HomeWeekReport() {
           <div className={styles.chartBox}>
             {report ? (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={report.trend.map((row, index) => ({
-                    ...row,
-                    scaleTop: index === 0 ? 100 : null,
-                    scaleBottom: index === 0 ? 70 : null,
-                  }))}
-                  margin={{ top: 18, right: 8, left: 0, bottom: 4 }}
-                >
+                <LineChart data={chartRows} margin={{ top: 18, right: 8, left: 0, bottom: 4 }}>
                   <CartesianGrid vertical={false} stroke={colors.gray100} />
                   <WeekBand label={report.trend[report.trend.length - 1]?.label ?? ''} />
                   <XAxis
@@ -296,9 +315,9 @@ export default function HomeWeekReport() {
                     }}
                   />
                   <YAxis
-                    domain={[70, 100]}
-                    ticks={[100, 90, 80, 70]}
-                    allowDataOverflow
+                    domain={scale.domain}
+                    ticks={scale.ticks}
+                    allowDecimals={false}
                     interval={0}
                     width={40}
                     axisLine={false}
@@ -306,12 +325,13 @@ export default function HomeWeekReport() {
                     tick={{ fontSize: 12, fill: colors.gray500, fontWeight: 500 }}
                     tickFormatter={(value: number) => `${value}%`}
                   />
-                  <Tooltip
-                    filterNull
-                    formatter={(value, name) => (name === 'scaleTop' || name === 'scaleBottom' ? [null, null] : [`${value}%`, name])}
-                  />
-                  <Line dataKey="scaleTop" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
-                  <Line dataKey="scaleBottom" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
+                  <Tooltip filterNull formatter={(value, name) => [`${value}%`, name]} />
+                  {hasRate ? null : (
+                    <>
+                      <Line dataKey="scaleTop" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
+                      <Line dataKey="scaleBottom" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
+                    </>
+                  )}
                   <Line
                     type="linear"
                     dataKey="learning_rate"
