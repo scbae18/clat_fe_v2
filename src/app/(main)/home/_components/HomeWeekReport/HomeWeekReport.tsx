@@ -1,7 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceArea,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type XAxisTickContentProps,
+} from 'recharts'
 import { colors } from '@/styles/tokens/colors'
 import { homeService } from '@/services/home'
 import type { WeekReport } from '@/types/home'
@@ -201,12 +211,13 @@ export default function HomeWeekReport() {
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
-                    tick={(props: { x?: number; y?: number; payload?: { value?: string }; index?: number }) => {
+                    tick={(props: XAxisTickContentProps) => {
                       const last = props.index === report.trend.length - 1
+                      const y = typeof props.y === 'number' ? props.y : Number(props.y)
                       return (
                         <text
                           x={props.x}
-                          y={(props.y ?? 0) + 14}
+                          y={y + 14}
                           textAnchor="middle"
                           fill={last ? colors.primary500 : colors.gray500}
                           fontSize={12}
