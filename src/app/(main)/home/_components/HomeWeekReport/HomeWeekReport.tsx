@@ -178,9 +178,11 @@ export default function HomeWeekReport() {
   const [classId, setClassId] = useState<number | null>(null)
   const [report, setReport] = useState<WeekReport | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [attentionOpen, setAttentionOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
+    setAttentionOpen(false)
     setStatus('loading')
     void homeService
       .weekReport(classId ?? undefined)
@@ -212,6 +214,9 @@ export default function HomeWeekReport() {
   const summaryName =
     summary?.class_name ?? report?.classes.find((row) => row.id === classId)?.name ?? ''
   const scoreDelta = deltaText(summary?.score_delta ?? null)
+  const attention = summary?.attention ?? []
+  const attentionMore = attention.length > 4
+  const attentionVisible = attentionOpen ? attention : attention.slice(0, 4)
 
   return (
     <section className={styles.card} aria-label="주간 리포트">
@@ -454,7 +459,7 @@ export default function HomeWeekReport() {
                     <p className={styles.summaryNote}>지금은 챙겨볼 학생이 없어요.</p>
                   ) : null}
                   <ul className={styles.summaryStudents}>
-                    {(summary?.attention ?? []).map((student, index) => (
+                    {attentionVisible.map((student, index) => (
                       <li key={`${student.student_id}-${index}`} className={styles.summaryStudent}>
                         <Link href={`/students/${student.student_id}`} className={styles.summaryName}>
                           {student.student_name}
@@ -463,6 +468,11 @@ export default function HomeWeekReport() {
                       </li>
                     ))}
                   </ul>
+                  {attentionMore && !attentionOpen ? (
+                    <button type="button" className={styles.summaryMore} onClick={() => setAttentionOpen(true)}>
+                      더보기
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </>

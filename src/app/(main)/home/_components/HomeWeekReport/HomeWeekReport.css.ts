@@ -496,3 +496,16 @@ export const summaryReason = style({
   letterSpacing: '-0.12px',
   color: colors.gray700,
 })
+
+export const summaryMore = style({
+  marginTop: '4px',
+  border: 'none',
+  background: 'transparent',
+  padding: '2px 0',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.primary500,
+  cursor: 'pointer',
+})
