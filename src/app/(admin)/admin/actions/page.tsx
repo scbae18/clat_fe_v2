@@ -36,7 +36,7 @@ export default function AdminActionsPage() {
     <div className={styles.stack}>
       <AdminHeader
         title="기록"
-        subtitle="승인, 거절, 삭제, 정지, 비밀번호 재설정, 정보 수정을 누가 언제 했는지 남깁니다."
+        subtitle="승인, 거절, 삭제, 정지, 비밀번호 재설정, 정보 수정, 혜택, 요금 적용을 누가 언제 했는지 남깁니다."
       />
       <section className={styles.card}>
         {data.items.length === 0 ? (

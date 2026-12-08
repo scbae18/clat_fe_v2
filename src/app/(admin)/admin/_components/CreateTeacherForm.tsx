@@ -58,6 +58,9 @@ export default function CreateTeacherForm() {
       </button>
       {open ? (
         <form className={styles.formBody} onSubmit={handleSubmit}>
+          <p className={styles.dangerNote}>
+            만들면 바로 승인됩니다. 비밀번호는 이 화면을 닫으면 다시 볼 수 없으니 선생님에게 직접 전달하세요.
+          </p>
           <div className={styles.formGrid}>
             <label className={styles.field}>
               <span className={styles.fieldLabel}>이름</span>

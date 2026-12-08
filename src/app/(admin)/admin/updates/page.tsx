@@ -4,6 +4,7 @@ import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImagePlus, Loader2, Megaphone, Plus, Trash2 } from 'lucide-react'
 import Button from '@/components/common/Button/Button'
+import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Input from '@/components/common/Input/Input'
 import Textarea from '@/components/common/Textarea'
 import { AdminHeader } from '../_components/AdminUi'
@@ -31,6 +32,7 @@ export default function AdminUpdatesPage() {
   const [items, setItems] = useState<UpdateNoticeItem[]>([emptyItem(), emptyItem()])
   const [saving, setSaving] = useState(false)
   const [deactivating, setDeactivating] = useState(false)
+  const [confirm, setConfirm] = useState<'publish' | 'off' | null>(null)
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null)
 
   const { data, isLoading, isError, error: loadError } = useQuery({
@@ -83,12 +85,17 @@ export default function AdminUpdatesPage() {
     }
   }
 
-  const handlePublish = async (e: FormEvent) => {
+  const handlePublish = (e: FormEvent) => {
     e.preventDefault()
     if (filledItems.length === 0) {
       error('항목을 1개 이상 입력해 주세요.')
       return
     }
+    setConfirm('publish')
+  }
+
+  const publish = async () => {
+    setConfirm(null)
     setSaving(true)
     try {
       await admin.publishUpdateNotice({
@@ -113,6 +120,7 @@ export default function AdminUpdatesPage() {
   }
 
   const handleDeactivate = async () => {
+    setConfirm(null)
     setDeactivating(true)
     try {
       const res = await admin.deactivateUpdateNotice()
@@ -144,7 +152,7 @@ export default function AdminUpdatesPage() {
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => void handleDeactivate()}
+              onClick={() => setConfirm('off')}
               disabled={deactivating}
             >
               {deactivating ? '내리는 중…' : '모달 내리기'}
@@ -327,6 +335,23 @@ export default function AdminUpdatesPage() {
           </table>
         </div>
       </section>
+      <ConfirmModal
+        isOpen={confirm === 'publish'}
+        onClose={() => setConfirm(null)}
+        onConfirm={() => void publish()}
+        title="업데이트 모달을 게시할까요?"
+        descriptions={['지금 떠 있는 모달은 내려가고, 아직 안 본 선생님에게 새 모달이 한 번 뜹니다.']}
+        confirmLabel="게시"
+      />
+      <ConfirmModal
+        isOpen={confirm === 'off'}
+        onClose={() => setConfirm(null)}
+        onConfirm={() => void handleDeactivate()}
+        title="업데이트 모달을 내릴까요?"
+        descriptions={['아직 확인하지 않은 선생님에게도 이 모달이 더 이상 뜨지 않습니다.']}
+        confirmLabel="내리기"
+        confirmVariant="danger"
+      />
     </div>
   )
 }

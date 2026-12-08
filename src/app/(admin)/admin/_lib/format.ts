@@ -50,6 +50,16 @@ export function fromNow(value: string | Date | null): string {
   return formatDistanceToNow(d, { locale: ko, addSuffix: true })
 }
 
+export function withdrawalDeletionLabel(requestedAt: string): string {
+  const requested = parseISO(requestedAt)
+  if (Number.isNaN(requested.getTime())) return '-'
+  const deleteAt = new Date(requested.getTime() + 30 * 24 * 60 * 60 * 1000)
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const due = format(deleteAt, 'yyyy-MM-dd')
+  if (due <= today) return '오늘 새벽 이후 삭제'
+  return format(deleteAt, 'yyyy.MM.dd')
+}
+
 export function daysLabel(days: number[]): string {
   if (days.length === 0) return '-'
   return [...days]

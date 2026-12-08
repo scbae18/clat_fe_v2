@@ -15,6 +15,12 @@ function channelLabel(type: 'STUDENT' | 'PARENT'): string {
   return type === 'PARENT' ? '학부모' : '학생'
 }
 
+function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '')
+  const last4 = digits.slice(-4)
+  return last4 ? `끝 ${last4}` : '번호 없음'
+}
+
 export default function AdminAlimtalkDetailPage({
   params,
 }: {
@@ -39,6 +45,9 @@ export default function AdminAlimtalkDetailPage({
   if (isError || !data) return <p className={styles.loading}>{adminErrorMessage(error)}</p>
 
   const recipients = groupBatchMessages(data.messages)
+  const failed = recipients.filter(
+    (group) => group.student?.status === 'FAIL' || group.parent?.status === 'FAIL',
+  )
   const title = batchTitle(data)
 
   return (
@@ -116,47 +125,27 @@ export default function AdminAlimtalkDetailPage({
 
       <section className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>수신자별 문자</h2>
-          <span className={styles.badge.indigo}>{recipients.length}명</span>
+          <h2 className={styles.cardTitle}>실패 건</h2>
+          <span className={styles.badge.indigo}>성공 {recipients.length - failed.length}명은 열지 않음</span>
         </div>
         <div className={styles.formBody}>
-          {recipients.length === 0 ? (
-            <p className={styles.empty}>수신 메시지가 없습니다.</p>
+          {failed.length === 0 ? (
+            <p className={styles.empty}>실패한 수신자가 없습니다.</p>
           ) : (
             <div className={styles.recipientList}>
-              {recipients.map((group) => (
+              {failed.map((group) => (
                 <article key={group.student_id} className={styles.messageCard}>
                   <div className={styles.messageCardHead}>
                     <strong>{group.student_name}</strong>
-                    {group.student ? (
-                      <span
-                        className={
-                          group.student.status === 'SUCCESS' ? styles.badge.green : styles.badge.red
-                        }
-                      >
-                        학생 {group.student.status === 'SUCCESS' ? '성공' : '실패'}
-                      </span>
-                    ) : null}
-                    {group.parent ? (
-                      <span
-                        className={
-                          group.parent.status === 'SUCCESS' ? styles.badge.green : styles.badge.red
-                        }
-                      >
-                        학부모 {group.parent.status === 'SUCCESS' ? '성공' : '실패'}
-                      </span>
-                    ) : null}
                   </div>
                   {([group.student, group.parent] as const)
-                    .filter((msg): msg is NonNullable<typeof msg> => Boolean(msg))
+                    .filter((msg): msg is NonNullable<typeof msg> => Boolean(msg && msg.status === 'FAIL'))
                     .map((msg) => (
                       <div key={msg.message_id} className={styles.cellStack}>
                         <span className={styles.messageLabel}>
-                          {channelLabel(msg.phone_type)} · {msg.phone}
+                          {channelLabel(msg.phone_type)} · {maskPhone(msg.phone)} · 실패
                         </span>
-                        {msg.error_message ? (
-                          <p className={styles.dropText}>{msg.error_message}</p>
-                        ) : null}
+                        {msg.error_message ? <p className={styles.dropText}>{msg.error_message}</p> : null}
                         <p className={styles.messageBody}>{msg.message_body}</p>
                       </div>
                     ))}

@@ -1,6 +1,7 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/components/common/Button'
 import Input from '@/components/common/Input'
@@ -20,6 +21,30 @@ const BENEFIT_PLANS: Array<{ code: AdminBenefitPlanCode; label: string }> = [
   { code: 'PLUS', label: '플러스' },
   { code: 'PRO', label: '프로' },
 ]
+
+function ReviewTeacher({
+  email,
+  name,
+  rows,
+}: {
+  email: string
+  name: string
+  rows: Array<{ user_id: number; email: string }>
+}) {
+  const userId = rows.find((row) => row.email === email)?.user_id
+  const label = (
+    <>
+      {name}
+      {email ? <span className={styles.mutedInline}> · {email}</span> : null}
+    </>
+  )
+  if (!userId) return label
+  return (
+    <Link href={`/admin/users/${userId}`} className={styles.nameLink}>
+      {label}
+    </Link>
+  )
+}
 
 function won(amount: number): string {
   return `${amount.toLocaleString('ko-KR')}원`
@@ -50,6 +75,8 @@ export default function AdminBillingPage() {
   const [refundName, setRefundName] = useState('')
   const [refundAsk, setRefundAsk] = useState(false)
   const [timelineUserId, setTimelineUserId] = useState<number | null>(null)
+  const [benefitAsk, setBenefitAsk] = useState<{ userId: number; name: string } | null>(null)
+  const [earlyAsk, setEarlyAsk] = useState<{ userId: number; name: string; on: boolean } | null>(null)
 
   const precheckQuery = useQuery({
     queryKey: ['admin', 'billing', 'precheck', search],
@@ -136,6 +163,16 @@ export default function AdminBillingPage() {
   const data = precheckQuery.data
   const enforced = data?.enforced ?? false
   const sales = salesQuery.data
+  const codeItems = [...(codesQuery.data?.items ?? [])].sort((a, b) => {
+    const used = Number(Boolean(a.used_by_name)) - Number(Boolean(b.used_by_name))
+    if (used !== 0) return used
+    return b.id - a.id
+  })
+
+  useEffect(() => {
+    if (window.location.hash !== '#review') return
+    document.getElementById('review')?.scrollIntoView({ block: 'start' })
+  }, [reviewQuery.data])
 
   return (
     <div className={styles.stack}>
@@ -144,40 +181,7 @@ export default function AdminBillingPage() {
         subtitle="선생님은 요금제를 고르고 카드를 등록한 뒤 결제합니다. 무료 기간은 코드나 직접 입력으로 결제만 미룹니다."
       />
 
-      <section className={styles.warnBox}>
-        <Text variant="bodyMd" color="gray700">
-          전체 스위치는 1월에 켜세요. 확인은 표의 「이 계정만 적용」으로 하세요. 이 컴퓨터에서 수업·공지·출결 알림톡을 보내면 실제 카카오로 나갑니다. 시험 발송은 통수에 들어가지 않습니다.
-        </Text>
-      </section>
-
-      <section className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>{enforced ? '한도 적용 중' : '한도 꺼짐'}</h2>
-        </div>
-        <div className={styles.formBody}>
-          <Text variant="bodyMd" color="gray700" as="p">
-            {enforced
-              ? `전체 적용 시작 ${data?.enforced_at ? formatMdHm(data.enforced_at) : ''}. 결제 전이면 학생 10명, 알림톡 30통입니다.`
-              : '통수는 이번 달 기준으로 쌓입니다. 학생 추가와 알림톡은 막지 않습니다.'}
-          </Text>
-          <Text variant="bodyMd" color="gray500" as="p">
-            승인된 선생님 {data?.teachers ?? 0}명 · 한도를 적용하면 잠길 학생 {data?.will_lock_total ?? 0}명
-          </Text>
-          <div className={styles.formActions}>
-            {enforced ? (
-              <Button variant="danger" disabled={busy} onClick={() => setConfirm('off')}>
-                전체 적용 끄기
-              </Button>
-            ) : (
-              <Button variant="danger" disabled={busy || !data} onClick={() => setConfirm('on')}>
-                전체 적용 켜기
-              </Button>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.card}>
+      <section id="review" className={`${styles.card} ${styles.scrollAnchor}`}>
         <div className={styles.cardHeader}>
           <h2 className={styles.cardTitle}>확인 필요</h2>
         </div>
@@ -203,8 +207,7 @@ export default function AdminBillingPage() {
                     <td className={styles.td}>{formatMdHm(item.at)}</td>
                     <td className={styles.td}>{item.kind}</td>
                     <td className={styles.td}>
-                      {item.name}
-                      {item.email ? <span className={styles.mutedInline}> · {item.email}</span> : null}
+                      <ReviewTeacher email={item.email} name={item.name} rows={data?.rows ?? []} />
                     </td>
                     <td className={styles.td}>{item.amount == null ? '-' : won(item.amount)}</td>
                     <td className={styles.td}>{item.reason}</td>
@@ -294,13 +297,9 @@ export default function AdminBillingPage() {
 
       <section className={styles.card}>
         <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>환불</h2>
+          <h2 className={styles.cardTitle}>환불 내역</h2>
         </div>
-        {refundInvoiceId == null ? (
-          <p className={styles.empty}>
-            결제 내역에서 환불을 누르면 금액과 이유를 적습니다. 오류나 중복 결제, 요금제 올리기 차액은 여기서 처리합니다.
-          </p>
-        ) : (
+        {refundInvoiceId == null ? null : (
           <form
             className={styles.formBody}
             onSubmit={(event) => {
@@ -424,9 +423,24 @@ export default function AdminBillingPage() {
             <Button type="submit" disabled={busy}>
               코드 만들기
             </Button>
-            <Text variant="bodyMd" color="gray500" as="span">
-              {latestCode ? `방금 만든 코드 ${latestCode}` : '한 사람이 쓰면 그 코드는 끝입니다. 상관없음이면 지금 쓰는 유료 요금제 그대로, 다음 결제일부터 그 개월만 청구하지 않습니다.'}
-            </Text>
+            {latestCode ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  void navigator.clipboard.writeText(latestCode).then(
+                    () => success(`코드 ${latestCode}를 복사했습니다.`),
+                    () => error('코드를 복사하지 못했습니다.'),
+                  )
+                }}
+              >
+                {latestCode} 복사
+              </Button>
+            ) : (
+              <Text variant="bodyMd" color="gray500" as="span">
+                한 사람이 쓰면 그 코드는 끝입니다. 상관없음이면 지금 쓰는 유료 요금제 그대로, 다음 결제일부터 그 개월만 청구하지 않습니다.
+              </Text>
+            )}
           </div>
         </form>
         {codesQuery.isLoading ? (
@@ -447,7 +461,7 @@ export default function AdminBillingPage() {
                 </tr>
               </thead>
               <tbody>
-                {codesQuery.data?.items.map((row) => (
+                {codeItems.map((row) => (
                   <tr key={row.id}>
                     <td className={styles.td}>{row.code}</td>
                     <td className={styles.td}>{row.plan_name}</td>
@@ -514,7 +528,6 @@ export default function AdminBillingPage() {
             <table className={`${styles.table} ${styles.tableWide}`}>
               <thead>
                 <tr>
-                  <th className={styles.th}>번호</th>
                   <th className={styles.th}>선생님</th>
                   <th className={styles.th}>현재 요금제</th>
                   <th className={styles.th}>다음 결제일</th>
@@ -527,12 +540,14 @@ export default function AdminBillingPage() {
               <tbody>
                 {(data?.rows ?? []).map((row) => (
                   <tr key={row.user_id}>
-                    <td className={styles.td}>{row.user_id}</td>
                     <td className={styles.td}>
-                      <Button type="button" size="sm" variant="ghost" onClick={() => setTimelineUserId(row.user_id)}>
+                      <Link href={`/admin/users/${row.user_id}`} className={styles.nameLink}>
                         {row.name}
-                      </Button>
+                      </Link>
                       <span className={styles.mutedInline}> · {row.email}</span>
+                      <Button type="button" size="sm" variant="ghost" onClick={() => setTimelineUserId(row.user_id)}>
+                        결제 기록
+                      </Button>
                     </td>
                     <td className={styles.td}>
                       {row.plan_name}
@@ -553,7 +568,12 @@ export default function AdminBillingPage() {
                     <td className={styles.td}>{row.student_count}</td>
                     <td className={styles.td}>{row.this_month_messages}</td>
                     <td className={styles.td}>
-                      <Button size="sm" variant="secondary" disabled={busy} onClick={() => giveBenefit(row.user_id, row.name)}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() => setBenefitAsk({ userId: row.user_id, name: row.name })}
+                      >
                         혜택 넣기
                       </Button>
                     </td>
@@ -566,14 +586,7 @@ export default function AdminBillingPage() {
                           variant={row.enforced_early ? 'danger' : 'secondary'}
                           disabled={busy}
                           onClick={() =>
-                            void run(async () => {
-                              await admin.setBillingEarly(row.user_id, !row.enforced_early)
-                              success(
-                                row.enforced_early
-                                  ? `${row.name} 계정의 미리 켜기를 껐습니다.`
-                                  : `${row.name} 계정만 한도를 적용했습니다.`,
-                              )
-                            })
+                            setEarlyAsk({ userId: row.user_id, name: row.name, on: !row.enforced_early })
                           }
                         >
                           {row.enforced_early ? '미리 켜기 끄기' : '이 계정만 적용'}
@@ -626,14 +639,44 @@ export default function AdminBillingPage() {
         </section>
       ) : null}
 
+      <section className={styles.card}>
+        <div className={styles.cardHeader}>
+          <h2 className={styles.cardTitle}>{enforced ? '한도 적용 중' : '한도 꺼짐'}</h2>
+        </div>
+        <div className={styles.formBody}>
+          <Text variant="bodyMd" color="gray700" as="p">
+            {enforced
+              ? `전체 적용 시작 ${data?.enforced_at ? formatMdHm(data.enforced_at) : ''}. 결제 전이면 학생 10명, 알림톡 30통입니다.`
+              : '1월에 켭니다. 그 전에는 표의 이 계정만 적용으로 확인합니다. 통수는 이번 달 기준으로 쌓이고, 학생 추가와 알림톡은 막지 않습니다.'}
+          </Text>
+          <Text variant="bodyMd" color="gray500" as="p">
+            승인된 선생님 {data?.teachers ?? 0}명 · 한도를 적용하면 잠길 학생 {data?.will_lock_total ?? 0}명
+          </Text>
+          <div className={styles.formActions}>
+            {enforced ? (
+              <Button variant="danger" disabled={busy} onClick={() => setConfirm('off')}>
+                전체 적용 끄기
+              </Button>
+            ) : (
+              <Button variant="danger" disabled={busy || !data} onClick={() => setConfirm('on')}>
+                전체 적용 켜기
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
+
       <ConfirmModal
         isOpen={confirm === 'on'}
         onClose={() => setConfirm(null)}
         onConfirm={() => applySwitch(true)}
         title="전체 선생님에게 한도를 적용할까요?"
         descriptions={[
-          '결제 전 계정은 학생 10명, 알림톡 30통이 됩니다.',
-          `지금 기준으로 잠길 학생은 ${data?.will_lock_total ?? 0}명입니다.`,
+          '대기 중인 혜택이 시작합니다.',
+          '나머지 계정은 무료가 됩니다.',
+          '한도를 넘는 학생은 잠깁니다.',
+          '모두 새 주기가 시작합니다.',
+          `잠길 학생은 ${data?.will_lock_total ?? 0}명입니다.`,
         ]}
         confirmLabel="전체 적용"
         confirmVariant="danger"
@@ -643,8 +686,56 @@ export default function AdminBillingPage() {
         onClose={() => setConfirm(null)}
         onConfirm={() => applySwitch(false)}
         title="한도 적용을 끌까요?"
-        descriptions={['학생 추가와 알림톡을 다시 막지 않습니다. 잠금 기록은 남겨 두고, 다시 켜면 그 기준으로 계산합니다.']}
+        descriptions={[
+          '한도 검사와 결제 예약을 멈춥니다.',
+          '이미 낸 결제는 취소되지 않습니다.',
+        ]}
         confirmLabel="끄기"
+        confirmVariant="danger"
+      />
+      <ConfirmModal
+        isOpen={benefitAsk != null}
+        onClose={() => setBenefitAsk(null)}
+        onConfirm={() => {
+          if (!benefitAsk) return
+          const target = benefitAsk
+          setBenefitAsk(null)
+          giveBenefit(target.userId, target.name)
+        }}
+        title={`${benefitAsk?.name ?? ''}에게 혜택을 넣을까요?`}
+        descriptions={[
+          `${BENEFIT_PLANS.find((plan) => plan.code === benefitPlan)?.label ?? benefitPlan} ${benefitMonths}개월입니다.`,
+          '결제 중이면 다음 결제일부터 그 개월은 청구하지 않습니다. 카드가 없으면 등록할 때 적용됩니다.',
+        ]}
+        confirmLabel="혜택 넣기"
+      />
+      <ConfirmModal
+        isOpen={earlyAsk != null}
+        onClose={() => setEarlyAsk(null)}
+        onConfirm={() => {
+          if (!earlyAsk) return
+          const target = earlyAsk
+          setEarlyAsk(null)
+          void run(async () => {
+            await admin.setBillingEarly(target.userId, target.on)
+            success(
+              target.on
+                ? `${target.name} 계정만 한도를 적용했습니다.`
+                : `${target.name} 계정의 미리 켜기를 껐습니다.`,
+            )
+          })
+        }}
+        title={earlyAsk?.on ? `${earlyAsk.name} 계정만 한도를 적용할까요?` : `${earlyAsk?.name ?? ''} 계정의 미리 켜기를 끌까요?`}
+        descriptions={
+          earlyAsk?.on
+            ? [
+                '이 선생님부터 학생 한도와 통수 한도가 적용됩니다.',
+                '한도를 넘는 학생은 잠깁니다.',
+                '전체 스위치는 꺼진 채로 둡니다.',
+              ]
+            : ['이 계정은 다시 한도 검사 없이 이용합니다.']
+        }
+        confirmLabel={earlyAsk?.on ? '이 계정만 적용' : '미리 켜기 끄기'}
         confirmVariant="danger"
       />
       <ConfirmModal
@@ -672,6 +763,7 @@ export default function AdminBillingPage() {
             : refundAfter === 'REVERT_PLAN'
               ? '환불 뒤 이전 요금제로 바꿉니다.'
               : '환불 뒤 무료로 바꿉니다.',
+          '이 환불은 선생님 앱의 자동 환불 조건과 다릅니다.',
         ]}
         confirmLabel="환불하기"
         confirmVariant="danger"

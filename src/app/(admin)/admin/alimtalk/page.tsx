@@ -18,6 +18,21 @@ const STATUS_FILTERS: Array<{ id: AdminAlimtalkStatus; label: string }> = [
   { id: 'FAIL', label: '실패 포함' },
 ]
 
+function DeliveryWarning() {
+  const { data } = useQuery({
+    queryKey: ['admin', 'notices', 'recipients'],
+    queryFn: () => admin.listNoticeRecipients(),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  })
+  if (data?.delivery_mode !== 'live') return null
+  return (
+    <section className={styles.warnBox}>
+      지금은 실제 카카오 알림톡으로 나갑니다. 이 목록은 이미 보낸 기록입니다.
+    </section>
+  )
+}
+
 const TYPE_FILTERS: Array<{ id: AdminAlimtalkBatchType | 'all'; label: string }> = [
   { id: 'all', label: '모든 유형' },
   { id: 'LESSON', label: '수업' },
@@ -54,8 +69,9 @@ export default function AdminAlimtalkPage() {
     <div className={styles.stack}>
       <AdminHeader
         title="알림톡 발송 내역"
-        subtitle="수업·출결·공지를 한 번 보낸 단위로 보여 줍니다. 행을 누르면 수신자와 문자 본문을 확인할 수 있습니다."
+        subtitle="수업·출결·공지를 한 번 보낸 단위로 보여 줍니다. 상세에서는 실패한 건만 이름과 본문을 엽니다."
       />
+      <DeliveryWarning />
       {teacherId ? (
         <p className={styles.statHint}>
           이 선생님의 발송만 봅니다. <Link href="/admin/alimtalk">전체 보기</Link>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
@@ -19,22 +19,7 @@ import {
   renderAdminNoticeMessage,
   todayKstYmd,
 } from './_lib/adminNotice'
-import HelpNoticePanel from '../help-notices/HelpNoticePanel'
-import HelpFeedbackPanel from '../help-feedback/HelpFeedbackPanel'
 import * as styles from '../admin.css'
-
-const HUB_TABS = [
-  { id: 'alimtalk', label: '안내 알림톡' },
-  { id: 'help', label: '도움말 공지' },
-  { id: 'feedback', label: '의견' },
-] as const
-
-type HubTab = (typeof HUB_TABS)[number]['id']
-
-function readHubTab(value: string | null): HubTab {
-  if (value === 'help' || value === 'feedback') return value
-  return 'alimtalk'
-}
 
 const POLL_MS = 2000
 const POLL_LIMIT_MS = 10 * 60 * 1000
@@ -137,8 +122,9 @@ function AlimtalkNoticePanel() {
   }
 
   const selectAllEligible = () => {
-    setSelectedIds(new Set(recipients.map((row) => row.id)))
+    setSelectedIds(new Set(recipients.filter((row) => !row.suspended).map((row) => row.id)))
   }
+  const suspendedSelected = recipients.filter((row) => selectedIds.has(row.id) && row.suspended).length
 
   const clearSelected = () => setSelectedIds(new Set())
 
@@ -222,19 +208,19 @@ function AlimtalkNoticePanel() {
               <div className={styles.formActions}>
                 <Button
                   type="button"
-                  variant="primary"
-                  disabled={!canSend}
-                  onClick={() => setConfirmOpen(true)}
-                >
-                  {sending && progress ? `보내는 중 ${progress.sent}/${progress.total}` : `${selectedCount}명에게 보내기`}
-                </Button>
-                <Button
-                  type="button"
                   variant="ghost"
                   disabled={!body.trim() || overLimit || sending}
                   onClick={() => setTestConfirmOpen(true)}
                 >
                   내 번호로 시험 발송
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={!canSend}
+                  onClick={() => setConfirmOpen(true)}
+                >
+                  {sending && progress ? `보내는 중 ${progress.sent}/${progress.total}` : `${selectedCount}명에게 보내기`}
                 </Button>
               </div>
             </div>
@@ -264,6 +250,7 @@ function AlimtalkNoticePanel() {
             <Button type="button" variant="ghost" size="sm" onClick={selectAllEligible}>
               전체 선택
             </Button>
+            <span className={styles.muted}>정지는 빠집니다. 필요하면 그 줄에서 고르세요.</span>
             <Button type="button" variant="ghost" size="sm" onClick={selectVisible}>
               검색 결과 선택
             </Button>
@@ -381,11 +368,12 @@ function AlimtalkNoticePanel() {
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => void runSend('all-selected')}
         title={`${selectedCount}명에게 안내 알림톡을 보낼까요?`}
-        descriptions={
+        descriptions={[
           deliveryMode === 'live'
-            ? ['실제 카카오 알림톡으로 나갑니다. 선생님 통수에는 들어가지 않습니다.']
-            : ['모의 모드라 실제 카톡에는 도착하지 않습니다.']
-        }
+            ? '실제 카카오 알림톡으로 나갑니다. 선생님 통수에는 들어가지 않습니다.'
+            : '모의 모드라 실제 카톡에는 도착하지 않습니다.',
+          ...(suspendedSelected > 0 ? [`정지 계정 ${suspendedSelected}명이 포함됩니다.`] : []),
+        ]}
         confirmLabel="보내기"
       />
       <ConfirmModal
@@ -406,31 +394,20 @@ function AlimtalkNoticePanel() {
 
 export default function AdminNoticesPage() {
   const router = useRouter()
-  const tab = readHubTab(useSearchParams().get('tab'))
+  const tab = useSearchParams().get('tab')
+
+  useEffect(() => {
+    if (tab === 'help') router.replace('/admin/help-notices')
+    if (tab === 'feedback') router.replace('/admin/help-feedback')
+  }, [tab, router])
 
   return (
     <div className={styles.stack}>
       <AdminHeader
-        title="안내"
-        subtitle="선생님에게 보내는 안내 알림톡, 도움말 공지, 도착한 의견입니다."
+        title="안내 알림톡"
+        subtitle="승인된 선생님 번호로 안내를 보냅니다. 업데이트 모달과는 따로입니다."
       />
-      <div className={styles.filterRow}>
-        {HUB_TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={styles.filterChip[tab === item.id ? 'active' : 'idle']}
-            onClick={() =>
-              router.replace(item.id === 'alimtalk' ? '/admin/notices' : `/admin/notices?tab=${item.id}`)
-            }
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      {tab === 'help' ? <HelpNoticePanel /> : null}
-      {tab === 'feedback' ? <HelpFeedbackPanel /> : null}
-      {tab === 'alimtalk' ? <AlimtalkNoticePanel /> : null}
+      <AlimtalkNoticePanel />
     </div>
   )
 }

@@ -15,8 +15,6 @@ import {
   BookOpen,
   FileText,
   ShieldAlert,
-  Zap,
-  CheckCircle2,
   ChevronRight,
 } from 'lucide-react'
 import { isAxiosError } from '@/lib/api/http'
@@ -27,7 +25,7 @@ import { BarChart, TrendChart } from '../../_components/AdminCharts'
 import DeleteTeacherDialog from '../../_components/DeleteTeacherDialog'
 import EditUserDialog from '../../_components/EditUserDialog'
 import ResetPasswordDialog from '../../_components/ResetPasswordDialog'
-import { daysLabel, formatMdE, formatMdHm, formatYmd, fromNow } from '../../_lib/format'
+import { daysLabel, formatMd, formatMdHm, formatYmd, fromNow } from '../../_lib/format'
 import { batchTitle, batchTypeLabel } from '../../_lib/alimtalk'
 import { colors } from '@/styles/tokens/colors'
 import * as styles from '../../admin.css'
@@ -55,6 +53,12 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     queryFn: () => admin.getUser(id),
     enabled,
     retry: false,
+    refetchOnWindowFocus: false,
+  })
+  const billingQuery = useQuery({
+    queryKey: ['admin', 'billing', 'precheck', 'user', id],
+    queryFn: () => admin.billingPrecheck(data?.email ?? ''),
+    enabled: enabled && Boolean(data?.email),
     refetchOnWindowFocus: false,
   })
   const setApproval = useMutation({
@@ -96,6 +100,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
     .slice(0, 8)
 
   const thirtyDayLessons = data.lesson_daily.reduce((s, d) => s + d.value, 0)
+  const billingRow = billingQuery.data?.rows.find((row) => row.user_id === data.id)
 
   return (
     <div className={styles.stack}>
@@ -190,6 +195,22 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           </div>
         </div>
       </div>
+
+      {billingRow ? (
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>구독</h2>
+          <p className={styles.statHint}>
+            {billingRow.plan_name}
+            {billingRow.subscription_status === 'PAST_DUE' ? ' · 결제 대기' : ''}
+            {billingRow.cancel_at_period_end ? ' · 해지 예약' : ''}
+            {billingRow.plan_name !== '무료' && !billingRow.has_card ? ' · 카드 없음' : ''}
+            {billingRow.has_card ? ' · 카드 등록' : ''}
+            {' · '}학생 {billingRow.student_count}명 · 이번 달 성공 {billingRow.this_month_messages}통
+            {billingRow.next_billing_at ? ` · 다음 결제 ${formatMd(billingRow.next_billing_at)}` : ''}
+            {billingRow.no_charge_until ? ` · ${formatMd(billingRow.no_charge_until)}까지 청구 없음` : ''}
+          </p>
+        </section>
+      ) : null}
 
       <div className={styles.kpiGrid}>
         <StatCard
@@ -360,73 +381,6 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           </div>
         )}
       </section>
-
-      <section className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>수업 템플릿</h2>
-          <span className={styles.badge.indigo}>{data.templates.length}개</span>
-        </div>
-        {data.templates.length === 0 ? (
-          <p className={styles.empty}>생성된 템플릿이 없습니다.</p>
-        ) : (
-          <div className={styles.divideList}>
-            {data.templates.map((t) => (
-              <div key={t.id} className={styles.padRow}>
-                <div className={styles.headerRow}>
-                  <div className={styles.funnelLeft}>
-                    <strong>{t.name}</strong>
-                    <span className={styles.badge.slate}>{t.lesson_count}회 사용</span>
-                    <span className={styles.badge.slate}>{t.item_count}개 항목</span>
-                  </div>
-                  <span className={styles.mutedInline}>{formatYmd(t.created_at)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {data.recent_lessons.length > 0 ? (
-        <section className={styles.card}>
-          <div className={styles.cardHeader}>
-            <h2 className={styles.cardTitle}>최근 수업 기록 (최신 20건)</h2>
-          </div>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th className={styles.th}>반</th>
-                  <th className={styles.th}>템플릿</th>
-                  <th className={styles.th}>수업일</th>
-                  <th className={styles.th}>저장일</th>
-                  <th className={styles.th}>유형</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recent_lessons.map((l) => (
-                  <tr key={l.id}>
-                    <td className={styles.td}>{l.class_name}</td>
-                    <td className={styles.td}>{l.template_name}</td>
-                    <td className={styles.td}>{formatMdE(l.lesson_date)}</td>
-                    <td className={styles.td}>{fromNow(l.created_at)}</td>
-                    <td className={styles.td}>
-                      {l.is_adhoc ? (
-                        <span className={styles.badge.yellow}>
-                          <Zap size={12} /> 임시
-                        </span>
-                      ) : (
-                        <span className={styles.badge.slate}>
-                          <CheckCircle2 size={12} /> 정규
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
 
       <div className={styles.dangerZone}>
         <div className={styles.headerRow}>

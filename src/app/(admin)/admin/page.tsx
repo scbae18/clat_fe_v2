@@ -1,33 +1,77 @@
 'use client'
 
+import { FormEvent, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Users,
-  TrendingUp,
-  GraduationCap,
-  CheckCircle2,
-  FileText,
-  Activity,
-  AlertCircle,
-  Trophy,
-} from 'lucide-react'
+import { Users, TrendingUp, FileText, Activity, Trophy } from 'lucide-react'
 import { admin, adminErrorMessage } from '@/services/admin'
+import type { AdminUserListItem } from '@/types/admin'
+import Input from '@/components/common/Input/Input'
+import { useToastStore } from '@/stores/toastStore'
 import { AdminHeader, PctBarSm, StatCard } from './_components/AdminUi'
 import { TrendChart } from './_components/AdminCharts'
-import { formatLong, formatMdE, formatToday, fromNow } from './_lib/format'
+import { formatLong, formatMdE, fromNow } from './_lib/format'
 import { colors } from '@/styles/tokens/colors'
 import * as styles from './admin.css'
 
 const RANK_TONE = ['gold', 'silver', 'bronze', 'rest', 'rest'] as const
 
+async function searchTeachers(q: string): Promise<AdminUserListItem[]> {
+  const [pending, active, inactive, withdrawal, rejected] = await Promise.all([
+    admin.listUsers({ page: 1, limit: 50, tab: 'pending', q }),
+    admin.listUsers({ page: 1, limit: 50, tab: 'active', q }),
+    admin.listUsers({ page: 1, limit: 50, tab: 'inactive', q }),
+    admin.listUsers({ page: 1, limit: 100, withdrawal: true, q }),
+    admin.listUsers({ page: 1, limit: 100, approvalStatus: 'REJECTED', q }),
+  ])
+  const found = new Map<number, AdminUserListItem>()
+  for (const list of [pending, active, inactive, withdrawal, rejected]) {
+    for (const item of list.items) found.set(item.id, item)
+  }
+  return [...found.values()]
+}
+
 export default function AdminDashboardPage() {
+  const router = useRouter()
+  const addToast = useToastStore((s) => s.addToast)
+  const [draft, setDraft] = useState('')
+  const [searching, setSearching] = useState(false)
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['admin', 'dashboard'],
     queryFn: () => admin.getDashboard(),
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   })
+  const reviewQuery = useQuery({
+    queryKey: ['admin', 'billing', 'review'],
+    queryFn: () => admin.billingReview(),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  })
+
+  async function onSearch(event: FormEvent) {
+    event.preventDefault()
+    const q = draft.trim()
+    if (!q || searching) return
+    setSearching(true)
+    try {
+      const items = await searchTeachers(q)
+      if (items.length === 1) {
+        router.push(`/admin/users/${items[0].id}`)
+        return
+      }
+      if (items.length === 0) {
+        addToast({ variant: 'error', message: '일치하는 선생님이 없습니다.' })
+        return
+      }
+      router.push(`/admin/users?q=${encodeURIComponent(q)}&scope=all`)
+    } catch (err) {
+      addToast({ variant: 'error', message: adminErrorMessage(err) })
+    } finally {
+      setSearching(false)
+    }
+  }
 
   if (isLoading) return <p className={styles.loading}>집계를 불러오는 중…</p>
   if (isError || !data) return <p className={styles.loading}>{adminErrorMessage(error)}</p>
@@ -35,73 +79,70 @@ export default function AdminDashboardPage() {
   const k = data.kpis
   const totalUsers = k.total_users
   const maxTeacher = data.top_teachers[0]?.lesson_count ?? 1
+  const reviewCount = reviewQuery.data?.items.length
+  const inbox = [
+    {
+      href: '/admin/users?tab=pending',
+      label: '승인 대기',
+      value: data.today.pending_approvals,
+      hint: '가입 승인',
+    },
+    {
+      href: '/admin/users?tab=pending&withdrawal=1',
+      label: '탈퇴 요청',
+      value: data.today.withdrawal_requests,
+      hint: '삭제일은 목록에 있습니다',
+    },
+    {
+      href: '/admin/alimtalk?status=FAIL',
+      label: '최근 발송 실패',
+      value: data.today.recent_send_failures,
+      hint: '최근 7일',
+    },
+    {
+      href: '/admin/billing#review',
+      label: '결제 확인',
+      value: reviewCount ?? 0,
+      hint: reviewQuery.isError ? '요금 확인을 불러오지 못했습니다' : '결제 대기·환불 실패',
+    },
+  ]
 
   return (
     <div className={styles.stack}>
-      <AdminHeader title="대시보드" subtitle={`${formatLong(data.generated_at)} · 베타 테스트 현황`} />
+      <AdminHeader title="대시보드" subtitle={`${formatLong(data.generated_at)} · 집계는 1–3분 전일 수 있습니다`} />
 
       <div className={styles.kpiGrid}>
-        <Link href="/admin/users?tab=pending" className={styles.statCard}>
-          <p className={styles.statLabel}>승인 대기</p>
-          <p className={styles.statValue}>{data.today.pending_approvals}</p>
-        </Link>
-        <Link href="/admin/users?tab=pending&withdrawal=1" className={styles.statCard}>
-          <p className={styles.statLabel}>탈퇴 요청</p>
-          <p className={styles.statValue}>{data.today.withdrawal_requests}</p>
-        </Link>
-        <Link href="/admin/alimtalk?status=FAIL" className={styles.statCard}>
-          <p className={styles.statLabel}>최근 발송 실패</p>
-          <p className={styles.statValue}>{data.today.recent_send_failures}</p>
-          <p className={styles.statHint}>최근 7일</p>
-        </Link>
-        <Link href="/admin/anomalies" className={styles.statCard}>
-          <p className={styles.statLabel}>이상 감지</p>
-          <p className={styles.statHint}>나중에 제공합니다</p>
-        </Link>
+        {inbox.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className={item.value > 0 ? styles.statCardAccent.error : styles.statCard}
+          >
+            <p className={styles.statLabel}>{item.label}</p>
+            <p className={item.value > 0 ? styles.statValueError : styles.statValue}>{item.value}</p>
+            <p className={styles.statHint}>{item.hint}</p>
+          </Link>
+        ))}
       </div>
 
-      <div className={styles.kpiGrid}>
-        <StatCard
-          label="가입 선생님"
-          value={k.total_users}
-          sub={k.withdrawal_users > 0 ? `탈퇴 요청 ${k.withdrawal_users}명` : '탈퇴 요청 없음'}
-          icon={Users}
-          iconTone="primary50"
+      <form className={styles.headerRow} onSubmit={(event) => void onSearch(event)}>
+        <Input
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="이름, 이메일, 전화번호"
         />
+        <button type="submit" className={styles.ghostBtn} disabled={searching || draft.trim().length === 0}>
+          {searching ? '찾는 중…' : '선생님 검색'}
+        </button>
+      </form>
+
+      <div className={styles.kpiGrid}>
         <StatCard
           label="7일 활성 선생님"
           value={k.active_users_7d}
-          sub={`전체의 ${totalUsers > 0 ? Math.round((k.active_users_7d / totalUsers) * 100) : 0}%`}
+          sub={`전체 ${totalUsers}명 중 ${totalUsers > 0 ? Math.round((k.active_users_7d / totalUsers) * 100) : 0}%`}
           icon={TrendingUp}
           iconTone="success"
-        />
-        <StatCard
-          label="활성 반"
-          value={k.active_classes}
-          sub={`종료 ${k.ended_classes}개 포함 총 ${k.total_classes}개`}
-          icon={GraduationCap}
-          iconTone="primary100"
-        />
-        <StatCard
-          label="등록 학생 수"
-          value={k.total_students}
-          sub={`반당 평균 ${k.active_classes > 0 ? Math.round(k.total_students / k.active_classes) : 0}명`}
-          icon={Users}
-          iconTone="primary50"
-        />
-        <StatCard
-          label="전체 수업 기록"
-          value={k.total_lessons}
-          sub="저장 완료 기준"
-          icon={CheckCircle2}
-          iconTone="success"
-        />
-        <StatCard
-          label="오늘 수업 기록"
-          value={k.today_lessons}
-          sub={formatToday(data.generated_at)}
-          icon={FileText}
-          iconTone="warning"
         />
         <StatCard
           label="이번 달 발송량"
@@ -119,12 +160,38 @@ export default function AdminDashboardPage() {
           wow={data.wow.lessons}
         />
         <StatCard
-          label="탈퇴 요청"
-          value={k.withdrawal_users}
-          sub={k.withdrawal_users > 0 ? '30일 유예 중' : '없음'}
-          icon={AlertCircle}
-          iconTone={k.withdrawal_users > 0 ? 'error' : 'gray'}
+          label="오늘 수업 기록"
+          value={k.today_lessons}
+          sub="저장 완료"
+          icon={FileText}
+          iconTone="warning"
         />
+      </div>
+
+      <h2 className={styles.sectionTitle}>최근 30일</h2>
+      <div className={styles.kpiGrid}>
+        <StatCard
+          label="가입 선생님"
+          value={k.total_users}
+          sub={k.withdrawal_users > 0 ? `탈퇴 요청 ${k.withdrawal_users}명` : '탈퇴 요청 없음'}
+          icon={Users}
+          iconTone="primary50"
+        />
+        <StatCard
+          label="활성 반"
+          value={k.active_classes}
+          sub={`종료 ${k.ended_classes}개 포함 총 ${k.total_classes}개`}
+          icon={Users}
+          iconTone="primary100"
+        />
+        <StatCard
+          label="등록 학생 수"
+          value={k.total_students}
+          sub={`반당 평균 ${k.active_classes > 0 ? Math.round(k.total_students / k.active_classes) : 0}명`}
+          icon={Users}
+          iconTone="primary50"
+        />
+        <StatCard label="전체 수업 기록" value={k.total_lessons} sub="저장 완료 기준" icon={FileText} iconTone="success" />
       </div>
 
       <div className={styles.grid2}>

@@ -83,8 +83,9 @@ export const nav = style({
   display: 'flex',
   flex: 1,
   flexDirection: 'column',
-  gap: '8px',
+  gap: '4px',
   padding: '0 24px',
+  overflowY: 'auto',
   '@media': {
     [media.phone]: {
       flex: 'none',
@@ -103,6 +104,37 @@ export const nav = style({
           display: 'none',
         },
       },
+    },
+  },
+})
+
+export const navGroup = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  marginTop: '16px',
+  selectors: {
+    '&:first-child': { marginTop: 0 },
+  },
+  '@media': {
+    [media.phone]: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 0,
+      gap: '4px',
+    },
+  },
+})
+
+export const navGroupLabel = style({
+  padding: '8px 16px 0',
+  fontSize: '11px',
+  fontWeight: 600,
+  letterSpacing: '0.04em',
+  color: vars.color.gray[500],
+  '@media': {
+    [media.phone]: {
+      padding: '0 4px 0 8px',
     },
   },
 })
