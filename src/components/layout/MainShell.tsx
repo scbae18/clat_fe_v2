@@ -8,6 +8,7 @@ import UserInitializer from '@/components/common/UserInitializer'
 import AttendanceFloatingBarHost from '@/components/attendance/AttendanceFloatingBarHost'
 import WhatsNewModalHost from '@/components/whats-new/WhatsNewModal/WhatsNewModalHost'
 import IdentityVerificationModal from '@/components/auth/IdentityVerificationModal'
+import LegalConsentModal from '@/components/auth/LegalConsentModal'
 import SocialLinkOfferModal from '@/components/auth/SocialLinkOfferModal'
 import GrantNoticeHost from '@/components/billing/GrantNoticeHost'
 import PastDueNoticeHost from '@/components/billing/PastDueNoticeHost'
@@ -15,6 +16,7 @@ import BillingProgressHost from '@/components/billing/BillingProgressHost'
 import BillingCardReturnHost from '@/components/billing/BillingCardReturnHost'
 import HelpChat from '@/components/help/HelpChat/HelpChat'
 import { useUiStore } from '@/stores/uiStore'
+import { useUserStore } from '@/stores/userStore'
 import { useAttendanceSessionStore } from '@/stores/attendanceSessionStore'
 import { isLessonDetailPath } from '@/lib/mobileNav'
 import BottomNav from './BottomNav'
@@ -24,6 +26,7 @@ import { mainStyle, shellStyle } from './MainShell.css'
 
 export default function MainShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? ''
+  const needsLegalConsent = useUserStore((s) => Boolean(s.user?.needs_legal_consent))
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed)
   const hydrateSidebar = useUiStore((s) => s.hydrateSidebar)
   const attendanceActive = useAttendanceSessionStore((s) => Boolean(s.active))
@@ -47,7 +50,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
       <UserInitializer />
       <Sidebar />
       <MobileTopBar />
-      <main className={mainStyle}>{children}</main>
+      <main className={mainStyle}>{needsLegalConsent ? null : children}</main>
       <BottomNav moreOpen={moreOpen} onMoreToggle={() => setMoreOpen((v) => !v)} />
       <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
       <HelpChat />
@@ -55,6 +58,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
       <AttendanceFloatingBarHost />
       <WhatsNewModalHost />
       <IdentityVerificationModal />
+      <LegalConsentModal />
       <SocialLinkOfferModal />
       <GrantNoticeHost />
       <PastDueNoticeHost />

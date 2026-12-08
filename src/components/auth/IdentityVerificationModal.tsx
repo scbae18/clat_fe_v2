@@ -28,8 +28,9 @@ export default function IdentityVerificationModal() {
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [agreePrivacy, setAgreePrivacy] = useState(false)
   const [agreeEntrust, setAgreeEntrust] = useState(false)
+  const [agreeAge, setAgreeAge] = useState(false)
   const codeTimer = useCodeTimer()
-  const consentReady = signupConsentReady({ terms: agreeTerms, privacy: agreePrivacy, entrust: agreeEntrust })
+  const consentReady = signupConsentReady({ terms: agreeTerms, privacy: agreePrivacy, entrust: agreeEntrust, age: agreeAge })
   const open = Boolean(user?.needs_identity_verification)
   const storedPhone = user?.phone ? normalizeKoreanMobile(user.phone) : null
   const normalized = normalizeKoreanMobile(phone)
@@ -60,7 +61,12 @@ export default function IdentityVerificationModal() {
     if (!normalized) return
     setIsLoading(true)
     try {
-      const next = await auth.verifyPhone(normalized, code.trim())
+      const next = await auth.verifyPhone(normalized, code.trim(), {
+        agreeTerms,
+        agreePrivacy,
+        agreeEntrust,
+        agreeAge,
+      })
       setUser(next)
     } catch (err: unknown) {
       setError(apiErrorMessage(err, '인증번호가 올바르지 않습니다.'))
@@ -122,6 +128,8 @@ export default function IdentityVerificationModal() {
           onTerms={setAgreeTerms}
           onPrivacy={setAgreePrivacy}
           onEntrust={setAgreeEntrust}
+          age={agreeAge}
+          onAge={setAgreeAge}
         />
         <Button variant="primary" size="md" shape="capsule" fullWidth type="button" disabled={code.length !== 6 || !consentReady || isLoading} onClick={confirm}>
           전화번호 인증

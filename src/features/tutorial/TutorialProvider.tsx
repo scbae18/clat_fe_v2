@@ -98,7 +98,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   const router = useRouter()
   const pathname = usePathname() ?? ''
   const user = useUserStore((s) => s.user)
-  const authGateOpen = Boolean(user?.needs_identity_verification || user?.needs_social_prompt)
+  const authGateOpen = Boolean(user?.needs_identity_verification || user?.needs_social_prompt || user?.needs_legal_consent)
   const addToast = useToastStore((s) => s.addToast)
   const [state, setState] = useState<TutorialState>(tutorialApi.empty)
   const [ready, setReady] = useState(false)

@@ -10,4 +10,5 @@ export interface User {
   linked_providers?: Array<'kakao' | 'google'>
   needs_identity_verification?: boolean
   needs_social_prompt?: boolean
+  needs_legal_consent?: boolean
 }

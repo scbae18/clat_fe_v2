@@ -47,6 +47,7 @@ function SignupContent() {
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [agreePrivacy, setAgreePrivacy] = useState(false)
   const [agreeEntrust, setAgreeEntrust] = useState(false)
+  const [agreeAge, setAgreeAge] = useState(false)
 
   const router = useRouter()
   const passwordConfirmRef = useRef<HTMLInputElement>(null)
@@ -64,7 +65,7 @@ function SignupContent() {
     email.length > 0 &&
     password.length >= MIN_PASSWORD_LEN &&
     password === passwordConfirm &&
-    signupConsentReady({ terms: agreeTerms, privacy: agreePrivacy, entrust: agreeEntrust }) &&
+    signupConsentReady({ terms: agreeTerms, privacy: agreePrivacy, entrust: agreeEntrust, age: agreeAge }) &&
     pending == null
 
   const sendCode = async () => {
@@ -134,6 +135,10 @@ function SignupContent() {
         name: name.trim(),
         phone: normalizedPhone,
         phoneProof,
+        agreeTerms,
+        agreePrivacy,
+        agreeEntrust,
+        agreeAge,
       })
       router.push('/login?joined=1')
     } catch (err: unknown) {
@@ -252,6 +257,8 @@ function SignupContent() {
           onTerms={setAgreeTerms}
           onPrivacy={setAgreePrivacy}
           onEntrust={setAgreeEntrust}
+          age={agreeAge}
+          onAge={setAgreeAge}
         />
         <Button
           variant="primary"

@@ -300,10 +300,10 @@ export default function BillingPage() {
       ? payPanel.preview.new_monthly_price
       : (selectedPlan?.monthly_price ?? 0)
   const consentText = payPanel?.mode === 'upgrade'
-    ? `오늘 ${moneyLabel(todayCharge)}이 결제되고, 다음 결제일부터 월 ${moneyLabel(monthlyAfter)}이 결제되는 것에 동의합니다.`
+    ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(monthlyAfter)}이 결제되는 것에 동의합니다.`
     : todayCharge === 0
-      ? `지금은 결제되지 않고, 무료 기간이 끝난 뒤 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
-      : `오늘 ${moneyLabel(todayCharge)}이 결제되고, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
+      ? `지금은 결제되지 않습니다. 무료 기간이 끝난 뒤 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되고, 그때부터 유료 요금제를 이용하는 것에 동의합니다.`
+      : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const nextExtra = (me.billing?.next_overage_amount ?? 0) + (me.billing?.next_carried_amount ?? 0)
   const nextMixed = Boolean(me.billing && me.billing.next_plan_amount > 0 && nextExtra > 0)
   const upgradePending = invoiceRows.some((row) => row.kind === 'UPGRADE' && row.status === 'PENDING')
@@ -730,7 +730,7 @@ export default function BillingPage() {
                   </p>
                   {payPanel.preview.charge_amount > 0 ? (
                     <p className={styles.sectionDesc}>
-                      이 차액만 따로 환불되지는 않아요. 구독료를 환불할 수 있을 때 함께 취소돼요.
+                      이 차액만 따로 환불되지는 않아요. 7일은 처음 결제한 날부터이고, 그 안에 구독료를 환불할 때 함께 취소돼요.
                     </p>
                   ) : null}
                 </>
@@ -746,7 +746,7 @@ export default function BillingPage() {
                     해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없어요.
                   </p>
                   <p className={styles.sectionDesc}>
-                    결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 그 기간에 학생이 10명을 넘거나 같은 카드로 30일 안에 환불한 적이 있으면 문의로 받아요.
+                    결제가 되면 그때부터 유료 요금제를 이용할 수 있어요. 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 같은 카드(카드사와 끝 4자리)로 30일 안에 환불한 적이 있으면 문의로 받아요.
                   </p>
                   <BusinessInfo tone="light" />
                 </div>

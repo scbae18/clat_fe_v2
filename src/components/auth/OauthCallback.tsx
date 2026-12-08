@@ -41,6 +41,7 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [agreePrivacy, setAgreePrivacy] = useState(false)
   const [agreeEntrust, setAgreeEntrust] = useState(false)
+  const [agreeAge, setAgreeAge] = useState(false)
   const normalizedPhone = normalizeKoreanMobile(phone)
   const codeTimer = useCodeTimer()
 
@@ -109,6 +110,10 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
         code: mode === 'connect' && smsMode ? code.trim() : undefined,
         phone: mode === 'signup' ? normalizedPhone ?? undefined : undefined,
         phoneProof,
+        agreeTerms: mode === 'signup' ? agreeTerms : undefined,
+        agreePrivacy: mode === 'signup' ? agreePrivacy : undefined,
+        agreeEntrust: mode === 'signup' ? agreeEntrust : undefined,
+        agreeAge: mode === 'signup' ? agreeAge : undefined,
       })
       finish(user)
     } catch (err: unknown) {
@@ -172,7 +177,7 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
         email.trim().length > 0 &&
         Boolean(normalizedPhone) &&
         code.length === 6 &&
-        signupConsentReady({ terms: agreeTerms, privacy: agreePrivacy, entrust: agreeEntrust })
+        signupConsentReady({ terms: agreeTerms, privacy: agreePrivacy, entrust: agreeEntrust, age: agreeAge })
       : email.trim().length > 0 && (smsMode ? code.length === 6 : password.length > 0))
 
   return (
@@ -273,6 +278,8 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
                 onTerms={setAgreeTerms}
                 onPrivacy={setAgreePrivacy}
                 onEntrust={setAgreeEntrust}
+                age={agreeAge}
+                onAge={setAgreeAge}
               />
             )}
             <Button variant="primary" size="lg" shape="capsule" fullWidth type="submit" className={submitButtonStyle} disabled={!canContinue}>

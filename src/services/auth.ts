@@ -106,13 +106,33 @@ export const auth = {
     return data.data.user
   },
 
-  async signup({ email, password, name, phone, phoneProof }: SignupRequest & { phoneProof: string }) {
+  async signup({
+    email,
+    password,
+    name,
+    phone,
+    phoneProof,
+    agreeTerms,
+    agreePrivacy,
+    agreeEntrust,
+    agreeAge,
+  }: SignupRequest & {
+    phoneProof: string
+    agreeTerms: boolean
+    agreePrivacy: boolean
+    agreeEntrust: boolean
+    agreeAge: boolean
+  }) {
     const { data } = await axiosInstance.post<SignupResponse>('/auth/signup', {
       email,
       password,
       name,
       phone,
       phone_proof: phoneProof,
+      agree_terms: agreeTerms,
+      agree_privacy: agreePrivacy,
+      agree_entrust: agreeEntrust,
+      agree_age: agreeAge,
     })
     return data.data.user
   },
@@ -178,8 +198,29 @@ export const auth = {
     await axiosInstance.post('/auth/account/code')
   },
 
-  async verifyPhone(phone: string, code: string) {
-    const { data } = await axiosInstance.post<MeResponse>('/auth/phone/verify', { phone, code })
+  async verifyPhone(
+    phone: string,
+    code: string,
+    consent: { agreeTerms: boolean; agreePrivacy: boolean; agreeEntrust: boolean; agreeAge: boolean },
+  ) {
+    const { data } = await axiosInstance.post<MeResponse>('/auth/phone/verify', {
+      phone,
+      code,
+      agree_terms: consent.agreeTerms,
+      agree_privacy: consent.agreePrivacy,
+      agree_entrust: consent.agreeEntrust,
+      agree_age: consent.agreeAge,
+    })
+    return data.data
+  },
+
+  async acceptLegalConsent(consent: { agreeTerms: boolean; agreePrivacy: boolean; agreeEntrust: boolean; agreeAge: boolean }) {
+    const { data } = await axiosInstance.post<MeResponse>('/auth/legal-consent', {
+      agree_terms: consent.agreeTerms,
+      agree_privacy: consent.agreePrivacy,
+      agree_entrust: consent.agreeEntrust,
+      agree_age: consent.agreeAge,
+    })
     return data.data
   },
 
@@ -222,6 +263,10 @@ export const auth = {
     code?: string
     phone?: string
     phoneProof?: string
+    agreeTerms?: boolean
+    agreePrivacy?: boolean
+    agreeEntrust?: boolean
+    agreeAge?: boolean
   }) {
     const { data } = await axiosInstance.post<{ success: boolean; data: OauthAuthenticated }>(
       '/auth/oauth/complete',
@@ -234,6 +279,10 @@ export const auth = {
         code: payload.code,
         phone: payload.phone,
         phone_proof: payload.phoneProof,
+        agree_terms: payload.agreeTerms,
+        agree_privacy: payload.agreePrivacy,
+        agree_entrust: payload.agreeEntrust,
+        agree_age: payload.agreeAge,
       },
     )
     setTokens(data.data.access_token, data.data.refresh_token)
