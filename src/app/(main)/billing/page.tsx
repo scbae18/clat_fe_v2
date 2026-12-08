@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
@@ -39,7 +39,6 @@ export default function BillingPage() {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [benefitCode, setBenefitCode] = useState('')
-  const [activeCode, setActiveCode] = useState('')
   const user = useUserStore((state) => state.user)
   const meQuery = useQuery({
     queryKey: ['billing', 'me'],
@@ -322,21 +321,14 @@ export default function BillingPage() {
     Boolean(me.billing?.cancel_at_period_end),
   )
 
-  const applyActiveCode = async (event: FormEvent) => {
-    event.preventDefault()
-    const typed = activeCode.trim()
-    if (!typed) {
-      error('혜택 코드를 입력해 주세요.')
-      return
-    }
+  const removePendingBenefit = async () => {
     setBusy(true)
     try {
-      await billingService.redeemBenefit(typed)
-      success('다음 결제일부터 코드의 개월 수만큼 청구되지 않아요.')
-      setActiveCode('')
+      await billingService.clearBenefit()
+      success('대기 중인 혜택 코드를 뺐어요.')
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
     } catch (err) {
-      error(apiErrorMessage(err, '코드를 적용하지 못했어요.'))
+      error(apiErrorMessage(err, '혜택 코드를 빼지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -554,21 +546,6 @@ export default function BillingPage() {
               </div>
             </div>
           ) : null}
-          {me.status === 'ACTIVE' ? (
-            <form className={styles.benefitBox} onSubmit={(event) => void applyActiveCode(event)}>
-              <p className={styles.sectionDesc}>
-                무료 코드를 입력하면 다음 결제일부터 그 개월 수만큼 청구되지 않아요. 예를 들어 매달 10일이 결제일이고 2개월 코드면, 다음 달과 다다음 달 10일에는 청구되지 않아요.
-              </p>
-              <Input
-                value={activeCode}
-                onChange={(event) => setActiveCode(event.target.value)}
-                placeholder="혜택 코드"
-              />
-              <Button type="submit" variant="secondary" size="sm" disabled={busy}>
-                코드 적용
-              </Button>
-            </form>
-          ) : null}
         </section>
 
         <section className={styles.card}>
@@ -756,6 +733,17 @@ export default function BillingPage() {
                   <Text variant="labelSm" color="gray700" as="span">
                     혜택 코드
                   </Text>
+                  {me.pending_benefit ? (
+                    <div>
+                      <p className={styles.sectionDesc}>
+                        대기 중인 혜택은 {me.pending_benefit.months}개월
+                        {me.pending_benefit.plan_name ? `, ${me.pending_benefit.plan_name}` : ''}이에요. 결제하면 이 개월이 먼저 적용돼요.
+                      </p>
+                      <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
+                        코드 빼기
+                      </Button>
+                    </div>
+                  ) : null}
                   <Input
                     value={benefitCode}
                     onChange={(event) => setBenefitCode(event.target.value)}

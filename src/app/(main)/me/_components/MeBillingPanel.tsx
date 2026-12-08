@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { User } from '@/types/user'
 import type { EnforcedBilling } from '@/lib/billingView'
@@ -8,7 +8,6 @@ import type { BillingInvoice } from '@/services/billing'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
-import Input from '@/components/common/Input'
 import Toggle from '@/components/common/Toggle/Toggle'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import { moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
@@ -54,8 +53,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
   const [deleteCardId, setDeleteCardId] = useState<number | null>(null)
   const [confirmOverage, setConfirmOverage] = useState(false)
   const [refundRow, setRefundRow] = useState<BillingInvoice | null>(null)
-  const [codeOpen, setCodeOpen] = useState(false)
-  const [activeCode, setActiveCode] = useState('')
 
   const pendingCode = enforced?.billing?.pending_plan_code ?? null
   const plansQuery = useQuery({
@@ -220,27 +217,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
     }
   }
 
-  const applyActiveCode = async (event: FormEvent) => {
-    event.preventDefault()
-    const typed = activeCode.trim()
-    if (!typed) {
-      error('혜택 코드를 입력해 주세요.')
-      return
-    }
-    setBusy(true)
-    try {
-      await billingService.redeemBenefit(typed)
-      success('다음 결제일부터 코드의 개월 수만큼 청구되지 않아요.')
-      setActiveCode('')
-      setCodeOpen(false)
-      await refreshBilling()
-    } catch (err) {
-      error(apiErrorMessage(err, '코드를 적용하지 못했어요.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const retryPayment = async () => {
     setBusy(true)
     try {
@@ -400,32 +376,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               }}
             />
           </div>
-          {enforced?.status === 'ACTIVE' ? (
-            <div className={styles.codeBelow}>
-              <button
-                type="button"
-                className={styles.codeToggle}
-                disabled={busy}
-                aria-expanded={codeOpen}
-                onClick={() => setCodeOpen((open) => !open)}
-              >
-                무료코드 등록하기
-              </button>
-              {codeOpen ? (
-                <form className={styles.codeForm} onSubmit={(event) => void applyActiveCode(event)}>
-                  <Input
-                    className={styles.codeInput}
-                    value={activeCode}
-                    onChange={(event) => setActiveCode(event.target.value)}
-                    placeholder="혜택 코드"
-                  />
-                  <Button type="submit" variant="secondary" size="sm" disabled={busy}>
-                    코드 적용
-                  </Button>
-                </form>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       </section>
 

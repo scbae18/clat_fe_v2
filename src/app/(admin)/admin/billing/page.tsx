@@ -516,7 +516,7 @@ export default function AdminBillingPage() {
             </Button>
           </div>
           <Text variant="bodyMd" color="gray500" as="p">
-            혜택 넣기는 코드를 입력한 것과 같습니다. 이미 결제 중이면 다음 결제일부터 그 개월 수만큼 청구하지 않습니다. 카드가 없으면 등록할 때 적용되고, 그 전까지는 결제되지 않습니다.
+            이용 중인 선생님에게 넣으면 다음 결제일부터 그 개월만큼 청구하지 않습니다. 이미 무료 개월이 있으면 그 끝이 늘어납니다. 아직 결제 전이면 첫 결제 때 적용됩니다.
           </Text>
         </form>
         {precheckQuery.isLoading ? (
@@ -705,7 +705,7 @@ export default function AdminBillingPage() {
         title={`${benefitAsk?.name ?? ''}에게 혜택을 넣을까요?`}
         descriptions={[
           `${BENEFIT_PLANS.find((plan) => plan.code === benefitPlan)?.label ?? benefitPlan} ${benefitMonths}개월입니다.`,
-          '결제 중이면 다음 결제일부터 그 개월은 청구하지 않습니다. 카드가 없으면 등록할 때 적용됩니다.',
+          '결제 중이면 다음 결제일부터 그 개월은 청구하지 않습니다. 이미 무료 개월이 있으면 그 끝이 늘어납니다. 카드가 없으면 등록할 때 적용됩니다.',
         ]}
         confirmLabel="혜택 넣기"
       />

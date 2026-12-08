@@ -100,6 +100,19 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     }
   }
 
+  const removePendingBenefit = async () => {
+    setBusy(true)
+    try {
+      await billingService.clearBenefit()
+      success('대기 중인 혜택 코드를 뺐어요.')
+      await queryClient.invalidateQueries({ queryKey: ['billing'] })
+    } catch (err) {
+      error(apiErrorMessage(err, '혜택 코드를 빼지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const pay = async () => {
     if (!payPanel) return
     if (!agreed) {
@@ -420,6 +433,17 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                   <Text variant="labelSm" color="gray700" as="span">
                     혜택 코드
                   </Text>
+                  {enforced.pending_benefit ? (
+                    <div>
+                      <p className={styles.sectionDesc}>
+                        대기 중인 혜택은 {enforced.pending_benefit.months}개월
+                        {enforced.pending_benefit.plan_name ? `, ${enforced.pending_benefit.plan_name}` : ''}이에요. 결제하면 이 개월이 먼저 적용돼요.
+                      </p>
+                      <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
+                        코드 빼기
+                      </Button>
+                    </div>
+                  ) : null}
                   <Input
                     value={benefitCode}
                     onChange={(event) => setBenefitCode(event.target.value)}
