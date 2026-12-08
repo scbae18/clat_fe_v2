@@ -12,6 +12,7 @@ import Input from '@/components/common/Input'
 import Toggle from '@/components/common/Toggle/Toggle'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import { moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
+import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
 import { apiErrorMessage } from '@/lib/api/http'
 import { billingService } from '@/services/billing'
 import useToast from '@/hooks/useToast'
@@ -565,8 +566,8 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                         환불 받기
                       </Button>
                     ) : null}
-                    {row.receipt_url ? (
-                      <a className={styles.chevronLink} href={row.receipt_url} target="_blank" rel="noreferrer" aria-label="영수증">
+                    {httpsUrlOrNull(row.receipt_url) ? (
+                      <a className={styles.chevronLink} href={httpsUrlOrNull(row.receipt_url)!} target="_blank" rel="noreferrer" aria-label="영수증">
                         <ChevronRightIcon width={16} height={16} />
                       </a>
                     ) : (

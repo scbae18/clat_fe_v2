@@ -12,6 +12,7 @@ import PlanCompare from '@/components/billing/PlanCompare'
 import BusinessInfo from '@/components/legal/BusinessInfo'
 import { apiErrorMessage } from '@/lib/api/http'
 import { isEnforcedBilling, kstHourLabel, moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
+import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
 import { billingService, type BillingInvoice, type PlanPreview } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
 import useToast from '@/hooks/useToast'
@@ -1002,8 +1003,8 @@ function InvoiceList({
                   환불 받기
                 </Button>
               ) : null}
-              {row.receipt_url ? (
-                <a href={row.receipt_url} target="_blank" rel="noreferrer">
+              {httpsUrlOrNull(row.receipt_url) ? (
+                <a href={httpsUrlOrNull(row.receipt_url)!} target="_blank" rel="noreferrer">
                   <Button variant="ghost" size="sm">
                     영수증
                   </Button>

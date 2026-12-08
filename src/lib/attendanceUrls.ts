@@ -3,6 +3,16 @@ export function studentCheckPath(sessionId: number, studentId: number) {
   return `/check/${sessionId}?studentId=${studentId}`
 }
 
+export function absoluteAppUrl(url: string) {
+  if (/^https?:\/\//i.test(url)) return url
+  const path = url.startsWith('/') ? url : `/${url}`
+  if (typeof window === 'undefined') {
+    const base = process.env.NEXT_PUBLIC_APP_ORIGIN ?? ''
+    return `${base.replace(/\/$/, '')}${path}`
+  }
+  return `${window.location.origin}${path}`
+}
+
 export function studentCheckFullUrl(sessionId: number, studentId: number) {
   if (typeof window === 'undefined') {
     const base = process.env.NEXT_PUBLIC_APP_ORIGIN ?? ''
@@ -39,7 +49,10 @@ export function resolveStudentCheckLinks(
   return roster.map((s) => ({
     student_id: s.id,
     student_name: s.name,
-    url: byId.get(s.id) ?? studentCheckFullUrl(sessionId, s.id),
+    url: (() => {
+      const fromApi = byId.get(s.id)
+      return fromApi ? absoluteAppUrl(fromApi) : studentCheckFullUrl(sessionId, s.id)
+    })(),
   }))
 }
 

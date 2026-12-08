@@ -144,7 +144,8 @@ export const attendanceService = {
   /** Public student check-in screen */
   async getPublicCheckSession(
     sessionId: number,
-    studentId: number
+    studentId: number,
+    token: string
   ): Promise<{
     ok: boolean
     class_name?: string
@@ -159,7 +160,7 @@ export const attendanceService = {
     current_status?: AttendanceCheckStatus | null
   }> {
     const { data } = await publicAxios.get(`/attendance/public/sessions/${sessionId}`, {
-      params: { student_id: studentId },
+      params: { student_id: studentId, t: token },
     })
     const raw = unwrapApiData(data)
     return raw as {
@@ -180,7 +181,8 @@ export const attendanceService = {
   async submitPublicCheckCode(
     sessionId: number,
     studentId: number,
-    code: string
+    code: string,
+    token: string
   ): Promise<{
     status: AttendanceCheckStatus
     class_name?: string
@@ -190,6 +192,7 @@ export const attendanceService = {
     const { data } = await publicAxios.post(`/attendance/public/sessions/${sessionId}/check`, {
       student_id: studentId,
       code,
+      token,
     })
     const raw = unwrapApiData(data)
     return raw as {

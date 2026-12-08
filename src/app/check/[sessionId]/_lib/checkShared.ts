@@ -58,6 +58,13 @@ export function applyPublicSessionToState(
     set.setBlocked(null)
     return true
   }
+  if (r.reason_code === 'INVALID_LINK') {
+    set.setBlocked({
+      title: '링크가 올바르지 않아요',
+      sub: r.message ?? '출결 안내의 링크로 다시 들어와 주세요.',
+    })
+    return true
+  }
   if (r.closed) {
     set.setBlocked({
       title: '출결이 마감됐어요',

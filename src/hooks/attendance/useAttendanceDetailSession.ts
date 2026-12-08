@@ -6,7 +6,7 @@ import {
   type AttendanceSessionDetail,
 } from '@/services/attendance'
 import { useToastStore } from '@/stores/toastStore'
-import { studentCheckFullUrl, type ResolvedStudentCheckLink } from '@/lib/attendanceUrls'
+import { absoluteAppUrl, studentCheckFullUrl, type ResolvedStudentCheckLink } from '@/lib/attendanceUrls'
 
 import { formatAttendanceRemaining, useRemainingSeconds } from './attendanceTime'
 
@@ -75,10 +75,10 @@ export function useAttendanceDetailSession({
     return m
   }, [prefetchedLinks])
 
-  const urlForStudent = (row: { student_id: number; check_url?: string | null }) =>
-    row.check_url ||
-    linkByStudentId.get(row.student_id) ||
-    studentCheckFullUrl(sessionId, row.student_id)
+  const urlForStudent = (row: { student_id: number; check_url?: string | null }) => {
+    const fromApi = row.check_url || linkByStudentId.get(row.student_id)
+    return fromApi ? absoluteAppUrl(fromApi) : studentCheckFullUrl(sessionId, row.student_id)
+  }
 
   const onStatusChange = async (studentId: number, st: AttendanceCheckStatus) => {
     setPatching(studentId)

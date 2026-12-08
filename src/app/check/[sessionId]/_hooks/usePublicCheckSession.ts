@@ -14,13 +14,21 @@ export function usePublicCheckSession(sessionId: number) {
   const search = useSearchParams()
   const studentIdRaw = search.get('studentId')
   const studentId = studentIdRaw ? Number(studentIdRaw) : NaN
+  const token = search.get('t') ?? ''
 
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [className, setClassName] = useState('')
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [studentName, setStudentName] = useState<string | null>(null)
-  const [blocked, setBlocked] = useState<CheckBlockedState | null>(null)
+  const [blocked, setBlocked] = useState<CheckBlockedState | null>(
+    token
+      ? null
+      : {
+          title: '링크가 올바르지 않아요',
+          sub: '출결 안내의 링크로 다시 들어와 주세요.',
+        }
+  )
   const [loadErr, setLoadErr] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [submitErr, setSubmitErr] = useState<string | null>(null)
@@ -30,10 +38,10 @@ export function usePublicCheckSession(sessionId: number) {
   const remain = useCountdown(expiresAt)
 
   useEffect(() => {
-    if (!Number.isFinite(sessionId) || !Number.isFinite(studentId)) return
+    if (!Number.isFinite(sessionId) || !Number.isFinite(studentId) || !token) return
     let cancelled = false
     attendanceService
-      .getPublicCheckSession(sessionId, studentId)
+      .getPublicCheckSession(sessionId, studentId, token)
       .then((r) => {
         if (cancelled) return
         applyPublicSessionToState(r, {
@@ -52,17 +60,17 @@ export function usePublicCheckSession(sessionId: number) {
     return () => {
       cancelled = true
     }
-  }, [sessionId, studentId])
+  }, [sessionId, studentId, token])
 
   /** 서버에서 만료·종료 반영 후 화면을 맞춤 (타이머 0 또는 세션 상태 변경) */
   useEffect(() => {
-    if (!Number.isFinite(sessionId) || !Number.isFinite(studentId)) return
+    if (!Number.isFinite(sessionId) || !Number.isFinite(studentId) || !token) return
     if (blocked != null || done != null || loadErr != null) return
     if (!expiresAt) return
     if (remain > 0) return
     let cancelled = false
     attendanceService
-      .getPublicCheckSession(sessionId, studentId)
+      .getPublicCheckSession(sessionId, studentId, token)
       .then((r) => {
         if (cancelled) return
         applyPublicSessionToState(r, {
@@ -77,7 +85,7 @@ export function usePublicCheckSession(sessionId: number) {
     return () => {
       cancelled = true
     }
-  }, [sessionId, studentId, remain, expiresAt, blocked, done, loadErr])
+  }, [sessionId, studentId, token, remain, expiresAt, blocked, done, loadErr])
 
   useEffect(() => {
     if (!Number.isFinite(sessionId) || !Number.isFinite(studentId)) return
@@ -100,7 +108,7 @@ export function usePublicCheckSession(sessionId: number) {
     setSubmitting(true)
     setSubmitErr(null)
     try {
-      const res = await attendanceService.submitPublicCheckCode(sessionId, studentId, code)
+      const res = await attendanceService.submitPublicCheckCode(sessionId, studentId, code, token)
       setDone({
         status: res.status,
         class_name: res.class_name,
