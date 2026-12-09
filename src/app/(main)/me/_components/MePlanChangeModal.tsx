@@ -300,17 +300,19 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
       : payPanel?.mode === 'upgrade'
         ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 ${billingCycle === 'year' ? '연' : '월'} ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
         : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
-  const noticeLines = checkoutNotices({
-    cycle: billingCycle,
-    todayCharge,
-    monthlyAfter,
-    payPanel,
-    credit,
-    carried,
-    lockedBenefitPlan,
-    savedPlanName: savedPlan?.name ?? null,
-    savedMonths: enforced.saved_benefit_months,
-  })
+  const noticeLines = payPanel
+    ? checkoutNotices({
+        cycle: billingCycle,
+        todayCharge,
+        monthlyAfter,
+        payPanel,
+        credit,
+        carried,
+        lockedBenefitPlan,
+        savedPlanName: savedPlan?.name ?? null,
+        savedMonths: enforced.saved_benefit_months,
+      })
+    : []
 
   return (
     <>
