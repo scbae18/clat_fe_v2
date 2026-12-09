@@ -42,7 +42,7 @@ function tipNumber(value: unknown): number | null {
   return null
 }
 
-function TrendTooltip({ active, payload, label }: TooltipContentProps<number, string>) {
+function TrendTooltip({ active, payload, label }: TooltipContentProps) {
   if (!active || payload.length === 0) return null
   const rows = payload.flatMap((item) => {
     const value = tipNumber(item.value)
