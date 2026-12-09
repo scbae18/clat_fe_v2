@@ -25,13 +25,13 @@ const ALLOWED_HREFS = new Set([
   '/management?tab=students',
   '/template',
   '/template/new',
-  '/alimtalk',
   '/tools/greeting',
   '/alimtalk/broadcast',
   '/alimtalk/history',
   '/alimtalk/test',
   '/ai',
   '/me',
+  '/help',
 ])
 
 export function allowedHelpLinks(links: HelpChatLink[]): HelpChatLink[] {
@@ -59,4 +59,20 @@ export async function askHelpChat(input: {
     reply: data.data.reply,
     links: allowedHelpLinks(data.data.links ?? []),
   }
+}
+
+export async function rateHelpChat(input: {
+  rating: 'up' | 'down'
+  question: string
+  reply: string
+  pagePath?: string
+  linkIds: string[]
+}): Promise<void> {
+  await axiosInstance.post('/help/chat/rating', {
+    rating: input.rating,
+    question: input.question.slice(0, 1200),
+    reply: input.reply.slice(0, 1200),
+    link_ids: input.linkIds.slice(0, 3),
+    ...(input.pagePath ? { page_path: input.pagePath } : {}),
+  })
 }

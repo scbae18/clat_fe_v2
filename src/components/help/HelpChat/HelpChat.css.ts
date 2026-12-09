@@ -279,6 +279,43 @@ export const caretStyle = style({
   ...reduced,
 })
 
+export const ratingRowStyle = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '8px',
+  marginTop: '10px',
+})
+
+export const ratingButtonStyle = style({
+  minHeight: '32px',
+  padding: '0 12px',
+  borderRadius: '999px',
+  border: `1px solid ${colors.gray200}`,
+  backgroundColor: colors.white,
+  color: colors.gray700,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  cursor: 'pointer',
+  selectors: {
+    '&:hover:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
+    '&:disabled': { cursor: 'default' },
+  },
+})
+
+export const ratingButtonOnStyle = style({
+  borderColor: colors.primary500,
+  backgroundColor: colors.primary50,
+  color: colors.primary700,
+})
+
+export const ratingNoteStyle = style({
+  margin: '8px 0 0',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: fontStyles.labelSm.fontSize,
+  color: colors.gray600,
+})
+
 export const linkCaptionStyle = style({
   margin: '0 0 6px',
   fontFamily: 'Pretendard, sans-serif',

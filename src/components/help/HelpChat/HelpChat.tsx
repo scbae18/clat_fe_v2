@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useRef, useState, type RefObject } from 'react'
 import Link from 'next/link'
 import { isAxiosError } from '@/lib/api/http'
-import { askHelpChat, helpPagePath, type HelpChatLink } from '@/services/helpChat'
+import { askHelpChat, helpPagePath, rateHelpChat, type HelpChatLink } from '@/services/helpChat'
 import CloseIcon from '@/assets/icons/icon-close.svg'
 import LogoMark from '@/assets/logo/logo-mark.svg'
 import LogoAiAssistant from '@/assets/logo/logo-ai-assistant.svg'
@@ -16,6 +16,8 @@ interface Turn {
   content: string
   links: HelpChatLink[]
   stream: boolean
+  rateable: boolean
+  question: string
 }
 
 const FAIL = '지금은 답변을 만들지 못했어요. 잠시 후 다시 물어봐 주세요.'
@@ -100,6 +102,9 @@ function AssistantMessage({
   const { count, done } = useTypewriter(turn.content, turn.stream)
   let left = count
   const reported = useRef(false)
+  const [vote, setVote] = useState<'up' | 'down' | null>(null)
+  const [rating, setRating] = useState(false)
+  const [ratingError, setRatingError] = useState('')
 
   useEffect(() => {
     const log = logRef.current
@@ -111,6 +116,26 @@ function AssistantMessage({
     reported.current = true
     onStreamDone(turn.id)
   }, [done, onStreamDone, turn.id, turn.stream])
+
+  async function voteFor(next: 'up' | 'down') {
+    if (!turn.rateable || rating || vote) return
+    setRating(true)
+    setRatingError('')
+    try {
+      await rateHelpChat({
+        rating: next,
+        question: turn.question,
+        reply: turn.content,
+        pagePath: helpPagePath(),
+        linkIds: turn.links.map((link) => link.id),
+      })
+      setVote(next)
+    } catch {
+      setRatingError('평가를 보내지 못했어요.')
+    } finally {
+      setRating(false)
+    }
+  }
 
   return (
     <div className={styles.rowStyle}>
@@ -146,6 +171,29 @@ function AssistantMessage({
             </div>
           </div>
         ) : null}
+        {done && turn.rateable ? (
+          <div className={styles.ratingRowStyle}>
+            <button
+              type="button"
+              className={`${styles.ratingButtonStyle}${vote === 'up' ? ` ${styles.ratingButtonOnStyle}` : ''}`}
+              aria-pressed={vote === 'up'}
+              disabled={rating || vote !== null}
+              onClick={() => void voteFor('up')}
+            >
+              도움 됨
+            </button>
+            <button
+              type="button"
+              className={`${styles.ratingButtonStyle}${vote === 'down' ? ` ${styles.ratingButtonOnStyle}` : ''}`}
+              aria-pressed={vote === 'down'}
+              disabled={rating || vote !== null}
+              onClick={() => void voteFor('down')}
+            >
+              아쉬워요
+            </button>
+          </div>
+        ) : null}
+        {ratingError ? <p className={styles.ratingNoteStyle}>{ratingError}</p> : null}
       </div>
     </div>
   )
@@ -198,7 +246,10 @@ export default function HelpChat() {
 
     const ticket = epoch.current
     const history = [...turns, { role: 'user' as const, content }].slice(-6)
-    setTurns((prev) => [...prev, { id: takeId(), role: 'user', content, links: [], stream: false }])
+    setTurns((prev) => [
+      ...prev,
+      { id: takeId(), role: 'user', content, links: [], stream: false, rateable: false, question: '' },
+    ])
     setDraft('')
     setSending(true)
     try {
@@ -209,7 +260,15 @@ export default function HelpChat() {
       if (epoch.current !== ticket) return
       setTurns((prev) => [
         ...prev,
-        { id: takeId(), role: 'assistant', content: result.reply, links: result.links, stream: true },
+        {
+          id: takeId(),
+          role: 'assistant',
+          content: result.reply,
+          links: result.links,
+          stream: true,
+          rateable: true,
+          question: content,
+        },
       ])
     } catch (error: unknown) {
       if (epoch.current !== ticket) return
@@ -221,6 +280,8 @@ export default function HelpChat() {
           content: messageFromError(error),
           links: [],
           stream: true,
+          rateable: false,
+          question: '',
         },
       ])
     } finally {
