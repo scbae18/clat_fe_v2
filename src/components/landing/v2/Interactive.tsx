@@ -135,7 +135,7 @@ export function Pricing() {
   )
 }
 
-type Review = (typeof reviewsRowA)[number]
+type Review = (typeof reviewsRowA)[number] | (typeof reviewsRowB)[number]
 
 function ReviewCard({ review }: { review: Review }) {
   return (
