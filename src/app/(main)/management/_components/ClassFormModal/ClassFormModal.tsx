@@ -15,7 +15,9 @@ import ChevronIcon from './chevron.svg'
 import {
   titleStyle,
   formStyle,
+  nameRowStyle,
   fieldStyle,
+  nameFieldStyle,
   labelStyle,
   requiredMarkStyle,
   fieldInputStyle,
@@ -176,29 +178,31 @@ export default function ClassFormModal({
         <Text variant="headingLg" as="h2" className={titleStyle}>
           {mode === 'add' ? '반 추가' : '반 정보 수정'}
         </Text>
-        <div className={fieldStyle}>
-          <span className={labelStyle}>
-            학원명 <span className={requiredMarkStyle}>*</span>
-          </span>
-          <Input
-            variant="default"
-            className={fieldInputStyle}
-            value={academyName}
-            onChange={(e) => setAcademyName(e.target.value)}
-            placeholder="예) OO학원"
-          />
-        </div>
-        <div className={fieldStyle}>
-          <span className={labelStyle}>
-            반 이름 <span className={requiredMarkStyle}>*</span>
-          </span>
-          <Input
-            variant="default"
-            className={fieldInputStyle}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="예) 미적분 A반"
-          />
+        <div className={nameRowStyle}>
+          <div className={`${fieldStyle} ${nameFieldStyle}`}>
+            <span className={labelStyle}>
+              학원명 <span className={requiredMarkStyle}>*</span>
+            </span>
+            <Input
+              variant="default"
+              className={fieldInputStyle}
+              value={academyName}
+              onChange={(e) => setAcademyName(e.target.value)}
+              placeholder="예) OO학원"
+            />
+          </div>
+          <div className={`${fieldStyle} ${nameFieldStyle}`}>
+            <span className={labelStyle}>
+              반 이름 <span className={requiredMarkStyle}>*</span>
+            </span>
+            <Input
+              variant="default"
+              className={fieldInputStyle}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="예) 미적분 A반"
+            />
+          </div>
         </div>
         <div className={fieldStyle}>
           <span className={labelStyle}>

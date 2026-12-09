@@ -2,6 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 export const titleStyle = style({
   margin: 0,
   letterSpacing: '-0.01em',
@@ -14,10 +15,32 @@ export const formStyle = style({
   gap: '20px',
 })
 
+export const nameRowStyle = style({
+  display: 'flex',
+  gap: '20px',
+  alignItems: 'flex-start',
+  width: '100%',
+  '@media': {
+    [media.phone]: {
+      flexDirection: 'column',
+    },
+  },
+})
+
 export const fieldStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '10px',
+})
+
+export const nameFieldStyle = style({
+  flex: '1 1 0',
+  minWidth: 0,
+  '@media': {
+    [media.phone]: {
+      width: '100%',
+    },
+  },
 })
 
 export const labelStyle = style({
