@@ -749,6 +749,63 @@ export const planModalHead = style({
   justifyContent: 'space-between',
   gap: '16px',
   marginBottom: '6px',
+  flexWrap: 'wrap',
+})
+
+export const planHeadActions = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  flexShrink: 0,
+})
+
+export const cycleToggle = style({
+  display: 'flex',
+  padding: '4px',
+  borderRadius: '999px',
+  background: colors.gray50,
+})
+
+const cycleBtn = {
+  border: 'none',
+  borderRadius: '999px',
+  padding: '8px 14px',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+} as const
+
+export const cycleOn = style({
+  ...cycleBtn,
+  background: colors.white,
+  color: colors.primary500,
+  boxShadow: '0 1px 2px rgba(16, 24, 40, 0.06)',
+})
+
+export const cycleOff = style({
+  ...cycleBtn,
+  background: 'transparent',
+  color: colors.gray500,
+})
+
+export const planBack = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '8px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  color: colors.gray900,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '28px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
 })
 
 export const planModalTitle = style({
@@ -881,6 +938,15 @@ export const planPriceUnit = style({
   letterSpacing: '-0.01em',
   color: colors.gray500,
   whiteSpace: 'nowrap',
+})
+
+export const planPriceEquiv = style({
+  margin: '4px 0 0',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
 })
 
 const planActionBase = {
@@ -1077,6 +1143,248 @@ export const planBenefit = style({
   alignItems: 'flex-start',
   gap: '8px',
   width: '100%',
+})
+
+export const checkoutGrid = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) 320px',
+  gap: '28px',
+  alignItems: 'start',
+  '@media': {
+    [media.phone]: {
+      gridTemplateColumns: '1fr',
+    },
+  },
+})
+
+export const checkoutCol = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '22px',
+  minWidth: 0,
+})
+
+export const checkoutLabel = style({
+  margin: '0 0 8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+})
+
+export const selectedPlan = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+  padding: '16px 18px',
+  borderRadius: '12px',
+  background: colors.gray50,
+})
+
+export const selectedPlanName = style({
+  margin: 0,
+  fontSize: '20px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const selectedPlanMeta = style({
+  margin: '2px 0 0',
+  fontSize: '13px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const changePlanLink = style({
+  flexShrink: 0,
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.primary500,
+})
+
+export const cycleChoices = style({
+  display: 'flex',
+  gap: '12px',
+})
+
+const cycleChoiceBase = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  flex: '1 1 0',
+  minWidth: 0,
+  padding: '14px 16px',
+  borderRadius: '12px',
+  textAlign: 'left',
+  cursor: 'pointer',
+  fontFamily: 'Pretendard, sans-serif',
+  background: colors.white,
+} as const
+
+export const cycleChoiceOn = style({
+  ...cycleChoiceBase,
+  border: `1.5px solid ${colors.primary500}`,
+  background: colors.primary50,
+})
+
+export const cycleChoiceOff = style({
+  ...cycleChoiceBase,
+  border: `1px solid ${colors.gray100}`,
+})
+
+export const choiceRadio = style({
+  width: '18px',
+  height: '18px',
+  borderRadius: '50%',
+  border: `2px solid ${colors.gray200}`,
+  flexShrink: 0,
+  boxSizing: 'border-box',
+  selectors: {
+    '&[data-on="true"]': {
+      border: `5px solid ${colors.primary500}`,
+    },
+  },
+})
+
+export const choiceTitle = style({
+  display: 'block',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const choicePrice = style({
+  display: 'block',
+  marginTop: '2px',
+  fontSize: '13px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const couponRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+})
+
+export const couponInput = style({
+  flex: 1,
+  minWidth: 0,
+})
+
+export const couponHint = style({
+  margin: '8px 0 0',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const payMethod = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  width: '100%',
+  padding: '16px 18px',
+  borderRadius: '12px',
+  border: `1.5px solid ${colors.primary500}`,
+  background: colors.white,
+  cursor: 'default',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '15px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+  textAlign: 'left',
+})
+
+export const summaryCard = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  padding: '22px 20px',
+  borderRadius: '16px',
+  background: colors.gray50,
+})
+
+export const summaryTitle = style({
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const summaryLine = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+})
+
+export const summaryDivider = style({
+  height: '1px',
+  margin: 0,
+  border: 'none',
+  background: colors.gray100,
+})
+
+export const summaryTodayLabel = style({
+  margin: 0,
+  fontSize: '13px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+})
+
+export const summaryToday = style({
+  margin: '4px 0 0',
+  fontSize: '32px',
+  fontWeight: 700,
+  lineHeight: 1.3,
+  letterSpacing: '-0.02em',
+  color: colors.primary500,
+})
+
+export const summaryNote = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.5,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const summaryNotes = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
 })
 
 export const emptyState = style({

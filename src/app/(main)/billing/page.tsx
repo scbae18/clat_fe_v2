@@ -258,11 +258,7 @@ export default function BillingPage() {
     payPanel?.mode === 'subscribe'
       ? plansQuery.data?.plans.find((plan) => plan.code === payPanel.code) ?? null
       : null
-  const pendingMatches = Boolean(
-    selectedPlan &&
-      me.pending_benefit &&
-      (me.pending_benefit.plan_code == null || me.pending_benefit.plan_code === selectedPlan.code),
-  )
+  const pendingMatches = Boolean(selectedPlan && me.pending_benefit)
   const benefitHoldsBilling = Boolean(
     me.billing?.no_charge_until &&
       me.billing.next_billing_at < me.billing.no_charge_until,
@@ -736,8 +732,7 @@ export default function BillingPage() {
                   {me.pending_benefit ? (
                     <div>
                       <p className={styles.sectionDesc}>
-                        대기 중인 혜택은 {me.pending_benefit.months}개월
-                        {me.pending_benefit.plan_name ? `, ${me.pending_benefit.plan_name}` : ''}이에요. 결제하면 이 개월이 먼저 적용돼요.
+                        대기 중인 혜택은 {me.pending_benefit.months}개월이에요. 고른 요금제로 결제하면 이 개월이 먼저 적용돼요.
                       </p>
                       <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
                         코드 빼기

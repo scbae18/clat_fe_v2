@@ -9,18 +9,10 @@ import Text from '@/components/common/Text'
 import Dropdown from '@/components/common/Dropdown'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import { AdminHeader } from '../_components/AdminUi'
-import { admin, adminErrorMessage, type AdminBenefitPlanCode } from '@/services/admin'
+import { admin, adminErrorMessage } from '@/services/admin'
 import useToast from '@/hooks/useToast'
 import { formatMd, formatMdHm } from '../_lib/format'
 import * as styles from '../admin.css'
-
-const BENEFIT_PLANS: Array<{ code: AdminBenefitPlanCode; label: string }> = [
-  { code: 'ANY', label: '상관없음' },
-  { code: 'BASIC', label: '베이직' },
-  { code: 'STANDARD', label: '스탠다드' },
-  { code: 'PLUS', label: '플러스' },
-  { code: 'PRO', label: '프로' },
-]
 
 function ReviewTeacher({
   email,
@@ -61,9 +53,7 @@ export default function AdminBillingPage() {
   const { success, error } = useToast()
   const [q, setQ] = useState('')
   const [search, setSearch] = useState('')
-  const [codePlan, setCodePlan] = useState<AdminBenefitPlanCode>('ANY')
   const [codeMonths, setCodeMonths] = useState('1')
-  const [benefitPlan, setBenefitPlan] = useState<AdminBenefitPlanCode>('ANY')
   const [benefitMonths, setBenefitMonths] = useState('1')
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState<'on' | 'off' | null>(null)
@@ -142,7 +132,7 @@ export default function AdminBillingPage() {
       return
     }
     void run(async () => {
-      const created = await admin.createBenefitCode({ plan_code: codePlan, months })
+      const created = await admin.createBenefitCode({ plan_code: 'ANY', months })
       setLatestCode(created.code)
       success(`코드 ${created.code}를 만들었습니다.`)
     })
@@ -155,7 +145,7 @@ export default function AdminBillingPage() {
       return
     }
     void run(async () => {
-      await admin.applyBillingBenefit(userId, { plan_code: benefitPlan, months })
+      await admin.applyBillingBenefit(userId, { plan_code: 'ANY', months })
       success(`${name}에게 ${months}개월 혜택을 넣었습니다. 카드가 없으면 등록할 때 적용됩니다.`)
     })
   }
@@ -401,17 +391,6 @@ export default function AdminBillingPage() {
         </div>
         <form className={styles.formBody} onSubmit={submitCode}>
           <div className={styles.formGrid}>
-            <div className={styles.field}>
-              <Text variant="labelSm" color="gray700" as="span">
-                요금제
-              </Text>
-              <Dropdown
-                fullWidth
-                value={codePlan}
-                onChange={(value) => setCodePlan(value as AdminBenefitPlanCode)}
-                options={BENEFIT_PLANS.map((plan) => ({ value: plan.code, label: plan.label }))}
-              />
-            </div>
             <label className={styles.field}>
               <Text variant="labelSm" color="gray700" as="span">
                 개월
@@ -438,7 +417,7 @@ export default function AdminBillingPage() {
               </Button>
             ) : (
               <Text variant="bodyMd" color="gray500" as="span">
-                한 사람이 쓰면 그 코드는 끝입니다. 상관없음이면 지금 쓰는 유료 요금제 그대로, 다음 결제일부터 그 개월만 청구하지 않습니다.
+                한 사람이 쓰면 그 코드는 끝입니다. 요금제와 상관없이, 고른 유료 요금제 그대로 그 개월만 청구하지 않습니다.
               </Text>
             )}
           </div>
@@ -455,7 +434,6 @@ export default function AdminBillingPage() {
               <thead>
                 <tr>
                   <th className={styles.th}>코드</th>
-                  <th className={styles.th}>요금제</th>
                   <th className={styles.th}>개월</th>
                   <th className={styles.th}>사용한 사람</th>
                 </tr>
@@ -464,7 +442,6 @@ export default function AdminBillingPage() {
                 {codeItems.map((row) => (
                   <tr key={row.id}>
                     <td className={styles.td}>{row.code}</td>
-                    <td className={styles.td}>{row.plan_name}</td>
                     <td className={styles.td}>{row.months}</td>
                     <td className={styles.td}>{row.used_by_name ?? '—'}</td>
                   </tr>
@@ -487,17 +464,6 @@ export default function AdminBillingPage() {
           }}
         >
           <div className={styles.formGrid}>
-            <div className={styles.field}>
-              <Text variant="labelSm" color="gray700" as="span">
-                직접 넣을 요금제
-              </Text>
-              <Dropdown
-                fullWidth
-                value={benefitPlan}
-                onChange={(value) => setBenefitPlan(value as AdminBenefitPlanCode)}
-                options={BENEFIT_PLANS.map((plan) => ({ value: plan.code, label: plan.label }))}
-              />
-            </div>
             <label className={styles.field}>
               <Text variant="labelSm" color="gray700" as="span">
                 개월
@@ -704,7 +670,7 @@ export default function AdminBillingPage() {
         }}
         title={`${benefitAsk?.name ?? ''}에게 혜택을 넣을까요?`}
         descriptions={[
-          `${BENEFIT_PLANS.find((plan) => plan.code === benefitPlan)?.label ?? benefitPlan} ${benefitMonths}개월입니다.`,
+          `${benefitMonths}개월입니다. 요금제는 바꾸지 않습니다.`,
           '결제 중이면 다음 결제일부터 그 개월은 청구하지 않습니다. 이미 무료 개월이 있으면 그 끝이 늘어납니다. 카드가 없으면 등록할 때 적용됩니다.',
         ]}
         confirmLabel="혜택 넣기"
