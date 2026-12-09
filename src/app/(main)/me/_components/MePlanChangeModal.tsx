@@ -31,12 +31,13 @@ type PayPanel =
 type MePlanChangeModalProps = {
   open: boolean
   onClose: () => void
+  onAskCancel?: () => void
   enforced: EnforcedBilling
   email?: string | null
   name?: string | null
 }
 
-export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePlanChangeModalProps) {
+export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email, name }: MePlanChangeModalProps) {
   const queryClient = useQueryClient()
   const { success, error } = useToast()
   const [busy, setBusy] = useState(false)
@@ -74,11 +75,28 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
   }
 
   const selectCycle = (next: BillingCycle) => {
-    setBillingCycle(next)
+    const activeCycle: BillingCycle = enforced.billing_cycle === 'YEAR' ? 'year' : 'month'
+    const planCode =
+      payPanel?.mode === 'upgrade'
+        ? payPanel.preview.plan_code
+        : payPanel?.mode === 'subscribe'
+          ? payPanel.code
+          : null
+    if (
+      step === 'checkout' &&
+      planCode != null &&
+      enforced.status !== 'FREE' &&
+      planCode === enforced.plan.code &&
+      next === activeCycle
+    ) {
+      return
+    }
     setAgreed(false)
     if (step === 'checkout' && payPanel?.mode === 'upgrade') {
       void openPlanChange(payPanel.preview.plan_code, next)
+      return
     }
+    setBillingCycle(next)
   }
 
   const openPlanChange = async (planCode: string, cycle: BillingCycle = billingCycle) => {
@@ -156,10 +174,6 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     setBusy(true)
     try {
       if (payPanel.mode === 'upgrade') {
-        if (couponApplied) {
-          error('이용 중에는 쿠폰을 쓸 수 없어요. 코드를 지우면 차액을 결제할 수 있어요.')
-          return
-        }
         await withBillingProgress('요금제를 바꾸는 중…', () =>
           billingService.changePlan(payPanel.preview.plan_code, payPanel.preview.cycle),
         )
@@ -235,6 +249,11 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     const samePlan = plan.code === currentCode
     const current = samePlan && (enforced.status === 'FREE' || billingCycle === currentCycle)
     if (changeLocked || busy || current) return
+    if (plan.code === 'FREE' && enforced.status !== 'FREE') {
+      close()
+      onAskCancel?.()
+      return
+    }
     if (enforced.status === 'FREE') {
       setDownPreview(null)
       setPayPanel({ mode: 'subscribe', code: plan.code })
@@ -382,16 +401,19 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                   {plans.map((plan) => {
                     const samePlan = plan.code === currentCode
                     const current = samePlan && (enforced.status === 'FREE' || billingCycle === currentCycle)
+                    const leaveForFree = plan.code === 'FREE' && enforced.status !== 'FREE'
                     const recommended = plan.code === recommendedCode && !current
                     const higher = plan.monthly_price > currentPrice
                     const shownPrice = annualPrice(plan.monthly_price, billingCycle)
                     const actionLabel = current
                       ? '현재 요금제'
-                      : samePlan
-                        ? billingCycle === 'year'
-                          ? '연간으로 바꾸기'
-                          : '월간으로 바꾸기'
-                        : `${plan.name}${planParticle(plan.name)} ${higher ? '올리기' : '내리기'}`
+                      : leaveForFree
+                        ? '해지하기'
+                        : samePlan
+                          ? billingCycle === 'year'
+                            ? '연간으로 바꾸기'
+                            : '월간으로 바꾸기'
+                          : `${plan.name}${planParticle(plan.name)} ${higher ? '올리기' : '내리기'}`
                     const actionClass = current
                       ? styles.planBtnCurrent
                       : recommended && higher
@@ -509,6 +531,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                     <button
                       type="button"
                       className={billingCycle === 'month' ? styles.cycleChoiceOn : styles.cycleChoiceOff}
+                      disabled={busy || (enforced.status !== 'FREE' && selectedPlan.code === currentCode && currentCycle === 'month')}
                       onClick={() => selectCycle('month')}
                     >
                       <span className={styles.choiceRadio} data-on={billingCycle === 'month'} />
@@ -522,6 +545,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                     <button
                       type="button"
                       className={billingCycle === 'year' ? styles.cycleChoiceOn : styles.cycleChoiceOff}
+                      disabled={busy || (enforced.status !== 'FREE' && selectedPlan.code === currentCode && currentCycle === 'year')}
                       onClick={() => selectCycle('year')}
                     >
                       <span className={styles.choiceRadio} data-on={billingCycle === 'year'} />
@@ -535,33 +559,35 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                   </div>
                 </section>
 
-                <section>
-                  <p className={styles.checkoutLabel}>쿠폰 코드</p>
-                  {enforced.pending_benefit ? (
-                    <div className={styles.planBenefit}>
-                      <p className={styles.couponHint}>
-                        대기 중인 혜택은 {enforced.pending_benefit.months}개월이에요. 고른 요금제로 결제하면 이 개월이 먼저 적용돼요.
-                      </p>
-                      <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
-                        코드 빼기
+                {enforced.status === 'FREE' ? (
+                  <section>
+                    <p className={styles.checkoutLabel}>쿠폰 코드</p>
+                    {enforced.pending_benefit ? (
+                      <div className={styles.planBenefit}>
+                        <p className={styles.couponHint}>
+                          대기 중인 혜택은 {enforced.pending_benefit.months}개월이에요. 고른 요금제로 결제하면 이 개월이 먼저 적용돼요.
+                        </p>
+                        <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
+                          코드 빼기
+                        </Button>
+                      </div>
+                    ) : null}
+                    <div className={styles.couponRow}>
+                      <Input
+                        className={styles.couponInput}
+                        value={benefitCode}
+                        onChange={(event) => setBenefitCode(event.target.value)}
+                        placeholder="쿠폰 코드를 입력하세요"
+                      />
+                      <Button type="button" variant="outlined" size="md" disabled={busy} onClick={applyCoupon}>
+                        적용
                       </Button>
                     </div>
-                  ) : null}
-                  <div className={styles.couponRow}>
-                    <Input
-                      className={styles.couponInput}
-                      value={benefitCode}
-                      onChange={(event) => setBenefitCode(event.target.value)}
-                      placeholder="쿠폰 코드를 입력하세요"
-                    />
-                    <Button type="button" variant="outlined" size="md" disabled={busy} onClick={applyCoupon}>
-                      적용
-                    </Button>
-                  </div>
-                  <p className={styles.couponHint}>
-                    코드를 입력하면 다음 결제일부터, 코드의 개월 수만큼 청구되지 않아요.
-                  </p>
-                </section>
+                    <p className={styles.couponHint}>
+                      코드를 적용하면 그 개월 동안은 요금이 청구되지 않아요. 끝난 뒤에 고른 주기로 결제돼요.
+                    </p>
+                  </section>
+                ) : null}
 
                 <section>
                   <p className={styles.checkoutLabel}>결제 수단</p>
@@ -586,10 +612,12 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                     <span>{`- ${moneyLabel(credit)}`}</span>
                   </div>
                 ) : null}
-                <div className={styles.summaryLine}>
-                  <span>쿠폰 할인</span>
-                  <span>{todayCharge === 0 && catalog > 0 ? `- ${moneyLabel(catalog)}` : '- 0원'}</span>
-                </div>
+                {enforced.status === 'FREE' ? (
+                  <div className={styles.summaryLine}>
+                    <span>쿠폰 할인</span>
+                    <span>{todayCharge === 0 && catalog > 0 ? `- ${moneyLabel(catalog)}` : '- 0원'}</span>
+                  </div>
+                ) : null}
                 <hr className={styles.summaryDivider} />
                 <div>
                   <p className={styles.summaryTodayLabel}>오늘 결제 금액</p>

@@ -65,6 +65,7 @@ export type BillingMe =
         no_charge_until: string | null
         saved_benefit_months: number
         cancel_at_period_end: boolean
+        plan_renews_at?: string | null
         pending_plan_code: string | null
       } | null
       banners: Array<{ type: string; lesson_ids?: number[]; past_due_until?: string; amount?: number }>

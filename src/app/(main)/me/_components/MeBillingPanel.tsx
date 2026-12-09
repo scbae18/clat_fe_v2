@@ -542,6 +542,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
         <MePlanChangeModal
           open={planOpen}
           onClose={() => setPlanOpen(false)}
+          onAskCancel={onCancelClick}
           enforced={enforced}
           email={user.email}
           name={user.name}
@@ -606,9 +607,10 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
 
 function cancelDescriptions(enforced: EnforcedBilling, mode: CancelMode) {
   if (mode === 'undo') {
+    const yearly = enforced.billing_cycle === 'YEAR'
     return {
       title: '해지를 취소할까요?',
-      descriptions: ['다음 결제일에도 지금 요금제로 결제돼요.'],
+      descriptions: [yearly ? '다음 연 결제일에도 연 요금이 결제돼요.' : '다음 결제일에도 지금 요금제로 결제돼요.'],
       confirmLabel: '해지 취소',
       variant: 'primary' as const,
     }
@@ -619,6 +621,20 @@ function cancelDescriptions(enforced: EnforcedBilling, mode: CancelMode) {
       descriptions: [
         '바로 무료로 바뀌고, 한도를 넘는 학생은 잠겨요.',
         '못 받은 초과 사용이 있으면 다음에 결제할 때 같이 내요.',
+      ],
+      confirmLabel: '해지하기',
+      variant: 'danger' as const,
+    }
+  }
+  const yearlyUntil =
+    enforced.billing_cycle === 'YEAR' ? enforced.billing?.plan_renews_at ?? null : null
+  if (yearlyUntil) {
+    return {
+      title: '요금제를 해지할까요?',
+      descriptions: [
+        `${resetDayLabel(yearlyUntil)}까지는 지금 요금제를 그대로 써요.`,
+        '그 사이에는 연 요금을 다시 내지 않아요. 초과 알림톡이 있으면 매달 그것만 결제돼요.',
+        '그날 무료가 돼요. 그 전에 해지 취소로 되돌릴 수 있어요.',
       ],
       confirmLabel: '해지하기',
       variant: 'danger' as const,

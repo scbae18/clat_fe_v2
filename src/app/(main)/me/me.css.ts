@@ -1234,15 +1234,26 @@ const cycleChoiceBase = {
   background: colors.white,
 } as const
 
+const cycleChoiceDisabled = {
+  cursor: 'default',
+  opacity: 0.45,
+} as const
+
 export const cycleChoiceOn = style({
   ...cycleChoiceBase,
   border: `1.5px solid ${colors.primary500}`,
   background: colors.primary50,
+  selectors: {
+    '&:disabled': cycleChoiceDisabled,
+  },
 })
 
 export const cycleChoiceOff = style({
   ...cycleChoiceBase,
   border: `1px solid ${colors.gray100}`,
+  selectors: {
+    '&:disabled': cycleChoiceDisabled,
+  },
 })
 
 export const choiceRadio = style({
