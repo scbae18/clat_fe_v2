@@ -5,6 +5,7 @@ import { billingProgress } from '@/lib/billingProgress'
 
 export const BILLING_PLAN_KEY = 'clat.billing.plan'
 export const BILLING_PLAN_NAME_KEY = 'clat.billing.planName'
+export const BILLING_CYCLE_KEY = 'clat.billing.cycle'
 export const BILLING_INTENT_KEY = 'clat.billing.cardIntent'
 export const BILLING_POPUP_KEY = 'clat.billing.popup'
 export const BILLING_CARD_SOURCE = 'clat-billing-card'
@@ -64,6 +65,7 @@ export async function beginBillingCard(input: {
   intent: CardIntent
   planCode?: string
   planName?: string
+  cycle?: 'MONTH' | 'YEAR'
   email?: string | null
   name?: string | null
   returnTo?: BillingReturnPath
@@ -75,6 +77,8 @@ export async function beginBillingCard(input: {
   else sessionStorage.removeItem(BILLING_PLAN_KEY)
   if (input.planName) sessionStorage.setItem(BILLING_PLAN_NAME_KEY, input.planName)
   else sessionStorage.removeItem(BILLING_PLAN_NAME_KEY)
+  if (input.cycle === 'YEAR') sessionStorage.setItem(BILLING_CYCLE_KEY, 'YEAR')
+  else sessionStorage.removeItem(BILLING_CYCLE_KEY)
   rememberBillingReturn(input.returnTo ?? (window.location.pathname === '/me' ? '/me' : '/billing'))
   const toss = await loadTossPayments(clientKey)
   const here = new URL(window.location.pathname, window.location.origin)
@@ -111,7 +115,8 @@ export function completeBillingCard(authKey: string, customerKey: string): Promi
         if (!planCode) {
           return { ok: false, message: '결제할 요금제를 찾지 못했어요. 요금제 화면에서 다시 결제해 주세요.' }
         }
-        const result = await billingService.subscribe(planCode)
+        const storedCycle = sessionStorage.getItem(BILLING_CYCLE_KEY)
+        const result = await billingService.subscribe(planCode, storedCycle === 'YEAR' ? 'YEAR' : 'MONTH')
         return {
           ok: true,
           message:
@@ -129,6 +134,7 @@ export function completeBillingCard(authKey: string, customerKey: string): Promi
     } finally {
       sessionStorage.removeItem(BILLING_PLAN_KEY)
       sessionStorage.removeItem(BILLING_PLAN_NAME_KEY)
+      sessionStorage.removeItem(BILLING_CYCLE_KEY)
       sessionStorage.removeItem(BILLING_INTENT_KEY)
     }
   })()

@@ -23,6 +23,7 @@ export type BillingMe =
         included_messages: number
         monthly_price: number
       }
+      billing_cycle?: 'MONTH' | 'YEAR'
       students: { count: number; limit: number | null }
       messages: {
         used: number
@@ -98,7 +99,11 @@ export type PlanPreview =
       direction: 'UP'
       plan_code: string
       plan_name: string
+      cycle: 'MONTH' | 'YEAR'
       charge_amount: number
+      credit_amount: number
+      catalog_amount: number
+      recurring_amount: number
       remaining_days: number
       period_days: number
       new_monthly_price: number
@@ -108,6 +113,9 @@ export type PlanPreview =
       direction: 'DOWN'
       plan_code: string
       plan_name: string
+      cycle: 'MONTH' | 'YEAR'
+      catalog_amount: number
+      recurring_amount: number
       effective_at: string
       new_monthly_price: number
       locked_students: Array<{ id: number; name: string }>
@@ -179,9 +187,10 @@ export const billingService = {
     return data.data
   },
 
-  async subscribe(planCode: string) {
+  async subscribe(planCode: string, cycle: 'MONTH' | 'YEAR' = 'MONTH') {
     const { data } = await axiosInstance.post<Envelope<BillingMe>>('/billing/subscribe', {
       plan_code: planCode,
+      cycle,
       agreed: true,
     })
     return data.data
@@ -213,16 +222,18 @@ export const billingService = {
     return data.data
   },
 
-  async previewPlanChange(planCode: string) {
+  async previewPlanChange(planCode: string, cycle: 'MONTH' | 'YEAR' = 'MONTH') {
     const { data } = await axiosInstance.post<Envelope<PlanPreview>>('/billing/plan-change/preview', {
       plan_code: planCode,
+      cycle,
     })
     return data.data
   },
 
-  async changePlan(planCode: string) {
+  async changePlan(planCode: string, cycle: 'MONTH' | 'YEAR' = 'MONTH') {
     const { data } = await axiosInstance.post<Envelope<BillingMe>>('/billing/plan-change', {
       plan_code: planCode,
+      cycle,
       agreed: true,
     })
     return data.data

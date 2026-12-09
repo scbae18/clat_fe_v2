@@ -76,12 +76,16 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
   const selectCycle = (next: BillingCycle) => {
     setBillingCycle(next)
     setAgreed(false)
+    if (step === 'checkout' && payPanel?.mode === 'upgrade') {
+      void openPlanChange(payPanel.preview.plan_code, next)
+    }
   }
 
-  const openPlanChange = async (planCode: string) => {
+  const openPlanChange = async (planCode: string, cycle: BillingCycle = billingCycle) => {
     setBusy(true)
     try {
-      const preview = await billingService.previewPlanChange(planCode)
+      const preview = await billingService.previewPlanChange(planCode, cycle === 'year' ? 'YEAR' : 'MONTH')
+      setBillingCycle(cycle)
       if (preview.direction === 'UP') {
         setDownPreview(null)
         setPayPanel({ mode: 'upgrade', preview })
@@ -90,6 +94,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
         return
       }
       setPayPanel(null)
+      setStep('plans')
       setDownPreview(preview)
     } catch (err) {
       error(apiErrorMessage(err, '요금제 변경을 확인하지 못했어요.'))
@@ -103,7 +108,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     setBusy(true)
     try {
       const hadCancel = Boolean(enforced.billing?.cancel_at_period_end)
-      await billingService.changePlan(downPreview.plan_code)
+      await billingService.changePlan(downPreview.plan_code, downPreview.cycle)
       success(
         hadCancel
           ? `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요. 해지 예약은 취소됐어요.`
@@ -155,7 +160,9 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
           error('이용 중에는 쿠폰을 쓸 수 없어요. 코드를 지우면 차액을 결제할 수 있어요.')
           return
         }
-        await withBillingProgress('요금제를 바꾸는 중…', () => billingService.changePlan(payPanel.preview.plan_code))
+        await withBillingProgress('요금제를 바꾸는 중…', () =>
+          billingService.changePlan(payPanel.preview.plan_code, payPanel.preview.cycle),
+        )
         success(`${payPanel.preview.plan_name} 요금제로 바꿨어요.`)
         await queryClient.invalidateQueries({ queryKey: ['billing'] })
         close()
@@ -173,6 +180,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
           intent: 'subscribe',
           planCode: plan.code,
           planName: plan.name,
+          cycle: billingCycle === 'year' ? 'YEAR' : 'MONTH',
           email,
           name,
         })
@@ -180,7 +188,9 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
         await opening
         return
       }
-      const result = await withBillingProgress('결제하는 중…', () => billingService.subscribe(plan.code))
+      const result = await withBillingProgress('결제하는 중…', () =>
+        billingService.subscribe(plan.code, billingCycle === 'year' ? 'YEAR' : 'MONTH'),
+      )
       success(
         result.enforced && result.billing?.no_charge_until
           ? '카드를 등록했어요. 혜택 기간이 끝난 뒤 결제돼요.'
@@ -198,6 +208,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
 
   const plans = plansQuery.data?.plans ?? []
   const currentCode = plansQuery.data?.current_plan_code ?? enforced.plan.code
+  const currentCycle: BillingCycle = enforced.billing_cycle === 'YEAR' ? 'year' : 'month'
   const recommendedCode = plansQuery.data?.recommended_plan_code
   const currentPrice =
     plans.find((plan) => plan.code === currentCode)?.monthly_price ?? enforced.plan.monthly_price
@@ -221,7 +232,9 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     : null
 
   const choosePlan = (plan: PlanRow) => {
-    if (changeLocked || busy || plan.code === currentCode) return
+    const samePlan = plan.code === currentCode
+    const current = samePlan && (enforced.status === 'FREE' || billingCycle === currentCycle)
+    if (changeLocked || busy || current) return
     if (enforced.status === 'FREE') {
       setDownPreview(null)
       setPayPanel({ mode: 'subscribe', code: plan.code })
@@ -262,29 +275,37 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
     payPanel?.mode === 'subscribe' && !freeMonthsFirst && !lockedBenefitPlan
       ? enforced.carried_overage_amount
       : 0
+  const credit = payPanel?.mode === 'upgrade' ? payPanel.preview.credit_amount : 0
+  const recurring =
+    payPanel?.mode === 'upgrade'
+      ? payPanel.preview.recurring_amount
+      : annualPrice(lockedBenefitPlan ? (savedPlan?.monthly_price ?? 0) : priceBasis, billingCycle)
   const catalog =
-    billingCycle === 'year'
-      ? annualPrice(priceBasis)
+    payPanel?.mode === 'upgrade'
+      ? credit > 0
+        ? payPanel.preview.catalog_amount
+        : payPanel.preview.charge_amount
+      : annualPrice(priceBasis, billingCycle) + carried
+  const todayCharge =
+    freeMonthsFirst || lockedBenefitPlan
+      ? 0
       : payPanel?.mode === 'upgrade'
         ? payPanel.preview.charge_amount
-        : priceBasis + carried
-  const todayCharge = freeMonthsFirst || lockedBenefitPlan ? 0 : catalog
-  const monthlyAfter = annualPrice(
-    lockedBenefitPlan ? (savedPlan?.monthly_price ?? 0) : priceBasis,
-    billingCycle,
-  )
+        : catalog
+  const monthlyAfter = recurring
   const periodWord = billingCycle === 'year' ? '매년' : '매달'
   const consentText =
     todayCharge === 0
       ? `지금은 결제되지 않습니다. 무료 기간이 끝난 뒤 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되고, 그때부터 유료 요금제를 이용하는 것에 동의합니다.`
-      : payPanel?.mode === 'upgrade' && billingCycle === 'month'
-        ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(payPanel.preview.new_monthly_price)}이 결제되는 것에 동의합니다.`
+      : payPanel?.mode === 'upgrade'
+        ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 ${billingCycle === 'year' ? '연' : '월'} ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
         : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const noticeLines = checkoutNotices({
     cycle: billingCycle,
     todayCharge,
     monthlyAfter,
     payPanel,
+    credit,
     carried,
     lockedBenefitPlan,
     savedPlanName: savedPlan?.name ?? null,
@@ -357,13 +378,18 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
               {plans.length > 0 ? (
                 <div className={styles.planCardRow}>
                   {plans.map((plan) => {
-                    const current = plan.code === currentCode
+                    const samePlan = plan.code === currentCode
+                    const current = samePlan && (enforced.status === 'FREE' || billingCycle === currentCycle)
                     const recommended = plan.code === recommendedCode && !current
                     const higher = plan.monthly_price > currentPrice
                     const shownPrice = annualPrice(plan.monthly_price, billingCycle)
                     const actionLabel = current
                       ? '현재 요금제'
-                      : `${plan.name}${planParticle(plan.name)} ${higher ? '올리기' : '내리기'}`
+                      : samePlan
+                        ? billingCycle === 'year'
+                          ? '연간으로 바꾸기'
+                          : '월간으로 바꾸기'
+                        : `${plan.name}${planParticle(plan.name)} ${higher ? '올리기' : '내리기'}`
                     const actionClass = current
                       ? styles.planBtnCurrent
                       : recommended && higher
@@ -552,9 +578,15 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                   </span>
                   <span>{moneyLabel(catalog)}</span>
                 </div>
+                {credit > 0 ? (
+                  <div className={styles.summaryLine}>
+                    <span>이번 달 남은 요금</span>
+                    <span>{`- ${moneyLabel(credit)}`}</span>
+                  </div>
+                ) : null}
                 <div className={styles.summaryLine}>
                   <span>쿠폰 할인</span>
-                  <span>{todayCharge === 0 ? `- ${moneyLabel(catalog)}` : '- 0원'}</span>
+                  <span>{todayCharge === 0 && catalog > 0 ? `- ${moneyLabel(catalog)}` : '- 0원'}</span>
                 </div>
                 <hr className={styles.summaryDivider} />
                 <div>
@@ -580,13 +612,7 @@ export function MePlanChangeModal({ open, onClose, enforced, email, name }: MePl
                   size="md"
                   fullWidth
                   disabled={busy || !agreed}
-                  onClick={() => {
-                    if (billingCycle === 'year' && todayCharge > 0) {
-                      error('연간 금액은 아직 청구되지 않아요. 월간 결제를 선택해 주세요.')
-                      return
-                    }
-                    void pay()
-                  }}
+                  onClick={() => void pay()}
                 >
                   결제하기
                 </Button>
@@ -627,7 +653,7 @@ function downgradeCopy(preview: Extract<PlanPreview, { direction: 'DOWN' }>, can
   return {
     title: `${preview.plan_name} 요금제로 내릴까요?`,
     descriptions: [
-      `${resetDayLabel(preview.effective_at)}부터 월 ${moneyLabel(preview.new_monthly_price)}이에요. 그때까지는 지금 요금제예요.`,
+      `${resetDayLabel(preview.effective_at)}부터 ${preview.cycle === 'YEAR' ? '연' : '월'} ${moneyLabel(preview.recurring_amount)}이에요. 그때까지는 지금 요금제예요.`,
       ...(cancelScheduled ? ['해지 예약은 취소되고, 다음 결제일부터 이 요금제로 결제돼요.'] : []),
       names.length === 0
         ? '그때 잠기는 학생은 없어요.'
@@ -641,6 +667,7 @@ function checkoutNotices(input: {
   todayCharge: number
   monthlyAfter: number
   payPanel: PayPanel
+  credit: number
   carried: number
   lockedBenefitPlan: boolean
   savedPlanName: string | null
@@ -656,13 +683,18 @@ function checkoutNotices(input: {
       '결제일부터 7일 이내이고 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 같은 카드로 30일 안에 환불한 적이 있으면 문의로 받아요.',
     ]
   }
-  if (input.payPanel.mode === 'upgrade' && input.cycle === 'month') {
+  if (input.payPanel.mode === 'upgrade') {
+    const periodLabel = input.cycle === 'year' ? '연' : '월'
+    const switchCredit =
+      input.credit > 0
+        ? `연 요금에서 이번 달에 남은 ${moneyLabel(input.credit)}을 뺐어요. 오늘은 매년 결제하는 날이 되고, 알림톡 기준일은 그대로예요.`
+        : `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 결제일은 그대로예요.`
     return [
-      `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 결제일은 그대로이고, 다음 결제일부터는 월 ${moneyLabel(input.payPanel.preview.new_monthly_price)}이에요.`,
+      `${switchCredit} 다음 결제일부터는 ${periodLabel} ${moneyLabel(input.monthlyAfter)}이에요.`,
       input.payPanel.preview.unlock_count > 0
         ? `잠긴 학생 ${input.payPanel.preview.unlock_count}명이 풀려요.`
         : '학생 한도와 알림톡 한도가 바로 늘어요.',
-      '내리기와 해지는 다음 결제일부터 적용돼요.',
+      '초과 알림톡은 매달 기준일에 따로 결제돼요. 내리기와 해지는 다음 결제일부터 적용돼요.',
     ]
   }
   return [

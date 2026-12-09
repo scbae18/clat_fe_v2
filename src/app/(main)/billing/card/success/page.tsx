@@ -7,6 +7,7 @@ import Button from '@/components/common/Button'
 import { apiErrorMessage } from '@/lib/api/http'
 import {
   BILLING_CARD_SOURCE,
+  BILLING_CYCLE_KEY,
   BILLING_INTENT_KEY,
   BILLING_PLAN_KEY,
   BILLING_POPUP_KEY,
@@ -44,9 +45,11 @@ function finishCard(authKey: string, customerKey: string): Promise<CardFinish> {
       const registered = await billingService.registerCard(authKey, customerKey, intent === 'add' ? 'add' : 'replace')
       if (intent === 'subscribe') {
         if (!planCode) return { ok: false, message: '결제할 요금제를 찾지 못했어요. 요금제 화면에서 다시 결제해 주세요.' }
-        await billingService.subscribe(planCode)
+        const storedCycle = sessionStorage.getItem(BILLING_CYCLE_KEY)
+        await billingService.subscribe(planCode, storedCycle === 'YEAR' ? 'YEAR' : 'MONTH')
       }
       sessionStorage.removeItem(PLAN_KEY)
+      sessionStorage.removeItem(BILLING_CYCLE_KEY)
       sessionStorage.removeItem(INTENT_KEY)
       return {
         ok: true,
