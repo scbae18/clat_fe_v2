@@ -207,7 +207,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       )
       success(
         result.enforced && result.billing?.no_charge_until
-          ? '카드를 등록했어요. 혜택 기간이 끝난 뒤 결제돼요.'
+          ? `${plan.name} 요금제를 시작했어요. 혜택 기간이 끝난 뒤 결제돼요.`
           : `${plan.name} 요금제로 결제했어요.`,
       )
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
@@ -312,18 +312,27 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         ? payPanel.preview.charge_amount
         : catalog
   const monthlyAfter = recurring
-  const periodWord = billingCycle === 'year' ? '매년' : '매달'
   const renewsAt = payPanel?.mode === 'upgrade' ? payPanel.preview.renews_at ?? null : null
   const renewsLabel = renewsAt ? kstDateLabel(renewsAt, 'ymd') : ''
   const samePlan = payPanel?.mode === 'upgrade' && payPanel.preview.plan_code === enforced.plan.code
+  const benefitConsent =
+    billingCycle === 'year'
+      ? `지금은 결제되지 않고 고른 요금제를 바로 이용합니다. 무료 개월이 끝나는 날 오전 10시부터 매년 그 날 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 혜택이 이어지는 달은 초과분도 청구하지 않고, 끝난 뒤 그 사이 달에는 초과 알림톡이 있을 때만 결제되는 것에 동의합니다.`
+      : `지금은 결제되지 않고 고른 요금제를 바로 이용합니다. 무료 개월이 끝나는 날 오전 10시부터 매달 그 날 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 혜택이 이어지는 달은 초과분도 청구하지 않고, 끝난 뒤에는 초과 알림톡이 구독료와 함께 결제되는 것에 동의합니다.`
   const consentText =
-    todayCharge === 0
-      ? `지금은 결제되지 않습니다. 무료 기간이 끝난 뒤 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되고, 그때부터 유료 요금제를 이용하는 것에 동의합니다.`
+    payPanel?.mode === 'subscribe' && todayCharge === 0
+      ? benefitConsent
       : payPanel?.mode === 'upgrade' && billingCycle === 'year' && renewsLabel
-        ? `오늘 ${moneyLabel(todayCharge)}이 결제됩니다. 다음 연 결제는 ${renewsLabel}에 ${moneyLabel(recurring)}이고, 그 사이에는 초과 알림톡이 있을 때만 결제되는 것에 동의합니다.`
+        ? todayCharge === 0
+          ? `오늘은 결제되지 않고 바로 바뀝니다. 다음 연 결제는 ${renewsLabel}에 ${moneyLabel(recurring)}이고, 그 사이에는 초과 알림톡이 있을 때만 결제되는 것에 동의합니다.`
+          : `오늘 ${moneyLabel(todayCharge)}이 결제됩니다. 다음 연 결제는 ${renewsLabel}에 ${moneyLabel(recurring)}이고, 그 사이에는 초과 알림톡이 있을 때만 결제되는 것에 동의합니다.`
         : payPanel?.mode === 'upgrade'
-          ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
-          : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
+          ? todayCharge === 0
+            ? `오늘은 결제되지 않고 바로 바뀝니다. 다음 결제일부터 월 ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
+            : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
+          : billingCycle === 'year'
+            ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 매년 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 그 사이 달에 초과 알림톡이 있으면 매달 기준일에 그것만 결제되는 것에 동의합니다.`
+            : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const noticeLines = payPanel
     ? checkoutNotices({
         cycle: billingCycle,
@@ -573,7 +582,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                     {enforced.pending_benefit ? (
                       <div className={styles.planBenefit}>
                         <p className={styles.couponHint}>
-                          대기 중인 혜택은 {enforced.pending_benefit.months}개월이에요. 고른 요금제로 결제하면 이 개월이 먼저 적용돼요.
+                          대기 중인 혜택은 {enforced.pending_benefit.months}개월이에요. 결제하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.
                         </p>
                         <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
                           코드 빼기
@@ -592,7 +601,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                       </Button>
                     </div>
                     <p className={styles.couponHint}>
-                      코드를 적용하면 그 개월 동안은 요금이 청구되지 않아요. 끝난 뒤에 고른 주기로 결제돼요.
+                      코드를 적용하면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 끝난 뒤에 고른 주기로 결제돼요.
                     </p>
                   </section>
                 ) : null}
@@ -721,15 +730,6 @@ function checkoutNotices(input: {
   samePlan: boolean
 }) {
   const periodWord = input.cycle === 'year' ? '매년' : '매달'
-  if (input.todayCharge === 0) {
-    return [
-      input.lockedBenefitPlan && input.savedPlanName
-        ? `저장된 무료 ${input.savedMonths}개월은 ${input.savedPlanName}으로 시작돼요. 지금은 결제되지 않아요.`
-        : `지금은 결제되지 않아요. 무료 기간이 끝난 뒤 ${periodWord} 이 날 오전 10시에 ${moneyLabel(input.monthlyAfter)}이 자동 결제돼요.`,
-      '해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없어요.',
-      '결제일부터 7일 이내이고 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 같은 카드로 30일 안에 환불한 적이 있으면 문의로 받아요.',
-    ]
-  }
   if (input.payPanel.mode === 'upgrade') {
     const limitLine =
       input.payPanel.preview.unlock_count > 0
@@ -737,20 +737,36 @@ function checkoutNotices(input: {
         : '학생 한도와 알림톡 한도가 바로 늘어요.'
     if (input.cycle === 'year' && input.renewsLabel) {
       const chargeLine =
-        input.credit > 0
-          ? `연 요금에서 이번 달에 남은 ${moneyLabel(input.credit)}을 뺐어요. 다음 연 결제는 ${input.renewsLabel}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
-          : `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 다음 연 결제는 ${input.renewsLabel}에 ${moneyLabel(input.monthlyAfter)}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
+        input.todayCharge === 0
+          ? `오늘은 결제되지 않아요. 다음 연 결제는 ${input.renewsLabel}에 ${moneyLabel(input.monthlyAfter)}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
+          : input.credit > 0
+            ? `연 요금에서 이번 달에 남은 ${moneyLabel(input.credit)}을 뺐어요. 다음 연 결제는 ${input.renewsLabel}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
+            : `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 다음 연 결제는 ${input.renewsLabel}에 ${moneyLabel(input.monthlyAfter)}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
       return [chargeLine, ...(input.samePlan ? [] : [limitLine]), changeTimingNote(input.cycle)]
     }
     return [
-      `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 결제일은 그대로예요. 다음 결제일부터는 월 ${moneyLabel(input.monthlyAfter)}이에요.`,
+      input.todayCharge === 0
+        ? `오늘은 결제되지 않아요. 결제일은 그대로예요. 다음 결제일부터는 월 ${moneyLabel(input.monthlyAfter)}이에요.`
+        : `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 결제일은 그대로예요. 다음 결제일부터는 월 ${moneyLabel(input.monthlyAfter)}이에요.`,
       ...(input.samePlan ? [] : [limitLine]),
-      `초과 알림톡은 매달 기준일에 따로 결제돼요. ${changeTimingNote(input.cycle)}`,
+      `초과 알림톡은 매달 결제일 구독료와 함께 결제돼요. ${changeTimingNote(input.cycle)}`,
+    ]
+  }
+  if (input.todayCharge === 0) {
+    return [
+      input.lockedBenefitPlan && input.savedPlanName
+        ? `저장된 무료 ${input.savedMonths}개월은 ${input.savedPlanName}으로 바로 시작돼요. 지금은 결제되지 않아요.`
+        : '지금은 결제되지 않아요. 고른 요금제를 바로 써요.',
+      `무료 개월이 끝나는 날 오전 10시부터 ${periodWord} 그 날 ${moneyLabel(input.monthlyAfter)}이 자동 결제돼요.`,
+      input.cycle === 'year'
+        ? '혜택이 이어지는 달은 초과분도 청구하지 않아요. 끝난 뒤 그 사이 달에는 초과 알림톡이 있을 때만 결제돼요.'
+        : '혜택이 이어지는 달은 초과분도 청구하지 않아요. 끝난 뒤에는 초과 알림톡이 구독료와 함께 결제돼요.',
+      '오늘은 결제되지 않아 환불할 금액이 없어요. 나중에 낸 결제는 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있어요.',
     ]
   }
   return [
     input.cycle === 'year'
-      ? '부가세 포함 · 매년 이 날 오전 10시에 자동 결제'
+      ? '부가세 포함 · 매년 이 날 오전 10시에 연 요금이 자동 결제돼요. 그 사이 달에 초과 알림톡이 있으면 매달 기준일에 그것만 결제돼요.'
       : '부가세 포함 · 매달 이 날 오전 10시에 자동 결제',
     ...(input.carried > 0
       ? [`지난 초과 사용 ${moneyLabel(input.carried)}이 이번 결제에 포함돼요.`]

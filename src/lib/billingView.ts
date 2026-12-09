@@ -69,6 +69,12 @@ export function overageEnableCopy(me: EnforcedBilling): string[] {
       '무료 기간이 끝나면 켜 둔 초과 사용은 통당 20원으로 결제돼요.',
     ]
   }
+  if (me.billing_cycle === 'YEAR') {
+    return [
+      '통당 20원이고 한 달 최대 1만 원(500통)이에요.',
+      '매달 기준일 오전 10시에 결제돼요. 연 요금 내는 날이면 연 요금과 함께, 그 사이 달은 초과분만 결제돼요.',
+    ]
+  }
   return ['통당 20원이고 한 달 최대 1만 원(500통)이에요.', '다음 결제일에 구독료와 함께 결제되고, 언제든 끌 수 있어요.']
 }
 
@@ -101,7 +107,10 @@ export function quotaNotice(me: EnforcedBilling, needed: number): {
     }
     if (extra > 0 && messages.overage_enabled) {
       return {
-        text: `포함 통수를 넘는 ${extra}통은 통당 20원, ${moneyLabel(extra * 20)}이 다음 결제일에 함께 결제돼요.`,
+        text:
+          me.billing_cycle === 'YEAR'
+            ? `포함 통수를 넘는 ${extra}통은 통당 20원, ${moneyLabel(extra * 20)}이 이번 달 기준일에 결제돼요.`
+            : `포함 통수를 넘는 ${extra}통은 통당 20원, ${moneyLabel(extra * 20)}이 다음 결제일에 함께 결제돼요.`,
         warn: true,
         blocked: false,
         action: 'none',

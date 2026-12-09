@@ -177,7 +177,13 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
         success('해지 예약을 취소했어요.')
       } else {
         await billingService.scheduleCancel()
-        success(enforced.status === 'PAST_DUE' ? '무료로 바꿨어요.' : '이번 결제 기간이 끝나면 무료로 돌아가요.')
+        success(
+          enforced.status === 'PAST_DUE'
+            ? '무료로 바꿨어요.'
+            : enforced.billing_cycle === 'YEAR'
+              ? '다음 연 결제일까지 쓰고 무료로 돌아가요.'
+              : '이번 결제 기간이 끝나면 무료로 돌아가요.',
+        )
       }
       await refreshBilling()
       setCancelMode(null)

@@ -90,25 +90,41 @@ function CheckoutForm() {
   return (
     <>
       <h1 className={styles.pageTitle}>{plan.name} 결제</h1>
-      <p className={styles.pageDesc}>오늘 {moneyLabel(plan.monthly_price)}이 결제되고, 오늘이 매달 결제일이 됩니다.</p>
+      <p className={styles.pageDesc}>
+        {me.pending_benefit || me.saved_benefit_months > 0
+          ? `대기 중인 무료 개월이 있어요. 결제하면 ${plan.name}을 바로 쓰고, 그 개월은 청구되지 않습니다. 무료 개월이 끝나는 날 오전 10시부터 매달 ${moneyLabel(plan.monthly_price)}이 결제됩니다.`
+          : `오늘 ${moneyLabel(plan.monthly_price)}이 결제되고, 오늘이 매달 결제일이 됩니다.`}
+      </p>
       <section className={styles.card}>
         <div>
           <h2 className={styles.sectionTitle}>오늘 결제</h2>
           <p className={styles.sectionDesc}>
-            {plan.name} · 월 {moneyLabel(plan.monthly_price)} · 부가세 포함
+            {me.pending_benefit || me.saved_benefit_months > 0
+              ? `${plan.name} · 월 ${moneyLabel(plan.monthly_price)} · 오늘은 결제되지 않음`
+              : `${plan.name} · 월 ${moneyLabel(plan.monthly_price)} · 부가세 포함`}
           </p>
           <p className={styles.sectionDesc}>
-            다음 결제부터는 같은 날 오전 10시에 {moneyLabel(plan.monthly_price)}이 결제됩니다.
+            {me.pending_benefit || me.saved_benefit_months > 0
+              ? '혜택이 이어지는 달은 초과분도 청구하지 않습니다. 끝난 뒤부터 같은 날 오전 10시에 구독료와 초과분이 함께 결제됩니다.'
+              : `다음 결제부터는 같은 날 오전 10시에 ${moneyLabel(plan.monthly_price)}이 결제됩니다.`}
           </p>
         </div>
         <div>
           <h2 className={styles.sectionTitle}>해지와 환불</h2>
-          <p className={styles.sectionDesc}>
-            해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없습니다. 결제한 뒤 요금제 화면에서 해지할 수 있습니다.
-          </p>
-          <p className={styles.sectionDesc}>
-            결제가 되면 그때부터 유료 요금제를 이용할 수 있고, 결제한 때와 이용할 수 있는 때는 같습니다. 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있습니다. 자동 환불은 계정당 한 번이고, 같은 카드(카드사와 끝 4자리)로 30일 안에 환불한 적이 있으면 문의로 받습니다. 그 외에는 남은 기간을 씁니다.
-          </p>
+          {me.pending_benefit || me.saved_benefit_months > 0 ? (
+            <p className={styles.sectionDesc}>
+              오늘은 결제되지 않습니다. 나중에 낸 결제는 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있습니다. 자동 환불은 계정당 한 번이고, 같은 카드(카드사와 끝 4자리)로 30일 안에 환불한 적이 있으면 문의로 받습니다.
+            </p>
+          ) : (
+            <>
+              <p className={styles.sectionDesc}>
+                해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없습니다. 결제한 뒤 요금제 화면에서 해지할 수 있습니다.
+              </p>
+              <p className={styles.sectionDesc}>
+                결제가 되면 그때부터 유료 요금제를 이용할 수 있고, 결제한 때와 이용할 수 있는 때는 같습니다. 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있습니다. 자동 환불은 계정당 한 번이고, 같은 카드(카드사와 끝 4자리)로 30일 안에 환불한 적이 있으면 문의로 받습니다. 그 외에는 남은 기간을 씁니다.
+              </p>
+            </>
+          )}
         </div>
         <div>
           <h2 className={styles.sectionTitle}>사업자 정보</h2>

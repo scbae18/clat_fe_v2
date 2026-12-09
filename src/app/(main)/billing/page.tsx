@@ -212,7 +212,7 @@ export default function BillingPage() {
       sessionStorage.removeItem('clat.billing.plan')
       success(
         result.enforced && result.billing?.no_charge_until
-          ? '카드를 등록했어요. 혜택 기간이 끝난 뒤 결제돼요.'
+          ? `${plan.name} 요금제를 시작했어요. 혜택 기간이 끝난 뒤 결제돼요.`
           : `${plan.name} 요금제로 결제했어요.`,
       )
       setPayPanel(null)
@@ -295,9 +295,11 @@ export default function BillingPage() {
       ? payPanel.preview.new_monthly_price
       : (selectedPlan?.monthly_price ?? 0)
   const consentText = payPanel?.mode === 'upgrade'
-    ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(monthlyAfter)}이 결제되는 것에 동의합니다.`
+    ? todayCharge === 0
+      ? `오늘은 결제되지 않고 바로 바뀝니다. 다음 결제일부터 월 ${moneyLabel(monthlyAfter)}이 결제되는 것에 동의합니다.`
+      : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(monthlyAfter)}이 결제되는 것에 동의합니다.`
     : todayCharge === 0
-      ? `지금은 결제되지 않습니다. 무료 기간이 끝난 뒤 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되고, 그때부터 유료 요금제를 이용하는 것에 동의합니다.`
+      ? `지금은 결제되지 않고 고른 요금제를 바로 이용합니다. 무료 개월이 끝나는 날 오전 10시부터 매달 그 날 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 혜택이 이어지는 달은 초과분도 청구하지 않고, 끝난 뒤에는 초과 알림톡이 구독료와 함께 결제되는 것에 동의합니다.`
       : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const nextExtra = (me.billing?.next_overage_amount ?? 0) + (me.billing?.next_carried_amount ?? 0)
   const nextMixed = Boolean(me.billing && me.billing.next_plan_amount > 0 && nextExtra > 0)
@@ -334,7 +336,10 @@ export default function BillingPage() {
     <div className={styles.pageRoot}>
       <h1 className={styles.pageTitle}>요금제</h1>
       <p className={styles.pageDesc}>
-        사용량과 다섯 요금제를 한눈에 볼 수 있어요. 더 높은 요금제는 남은 기간만큼 바로 결제되고, 내리기와 해지는 다음 결제일부터예요.
+        사용량과 다섯 요금제를 한눈에 볼 수 있어요. 더 높은 요금제는 남은 기간만큼 바로 결제되고,{' '}
+        {me.billing_cycle === 'YEAR'
+          ? '연간에서 내리거나 해지하면 다음 연 결제일까지예요.'
+          : '내리기와 해지는 다음 결제일부터예요.'}
       </p>
 
       <div className={styles.cardStack}>
@@ -551,7 +556,9 @@ export default function BillingPage() {
               <p className={styles.sectionDesc}>
                 {me.status === 'GRANT' || inFreePeriod
                   ? '무료 기간에는 요금이 없고 한 달 500통까지예요.'
-                  : '통당 20원, 한 달 최대 1만 원. 다음 결제일에 구독료와 함께 결제돼요.'}
+                  : me.billing_cycle === 'YEAR'
+                    ? '통당 20원, 한 달 최대 1만 원. 매달 기준일에 결제되고, 연 요금 내는 날이면 연 요금과 함께 결제돼요.'
+                    : '통당 20원, 한 달 최대 1만 원. 다음 결제일에 구독료와 함께 결제돼요.'}
               </p>
               {me.messages.overage_used > 0 && me.status !== 'FREE' ? (
                 <p className={styles.sectionDesc}>
@@ -715,12 +722,25 @@ export default function BillingPage() {
               ) : null}
               {detailsOpen && payPanel.mode === 'subscribe' ? (
                 <div>
-                  <p className={styles.sectionDesc}>
-                    해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없어요.
-                  </p>
-                  <p className={styles.sectionDesc}>
-                    결제가 되면 그때부터 유료 요금제를 이용할 수 있어요. 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 같은 카드(카드사와 끝 4자리)로 30일 안에 환불한 적이 있으면 문의로 받아요.
-                  </p>
+                  {todayCharge === 0 ? (
+                    <>
+                      <p className={styles.sectionDesc}>
+                        지금은 결제되지 않아요. 고른 요금제를 바로 쓰고, 무료 개월이 끝나는 날 오전 10시부터 매달 그 날 결제돼요.
+                      </p>
+                      <p className={styles.sectionDesc}>
+                        오늘은 환불할 금액이 없어요. 나중에 낸 결제는 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있어요.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className={styles.sectionDesc}>
+                        해지하면 이번 결제 기간이 끝날 때까지 쓸 수 있고, 그다음 결제는 없어요.
+                      </p>
+                      <p className={styles.sectionDesc}>
+                        결제가 되면 그때부터 유료 요금제를 이용할 수 있어요. 결제일부터 7일 이내이고, 그 기간에 알림톡을 30통 이하로 보냈으면 결제 내역에서 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 같은 카드(카드사와 끝 4자리)로 30일 안에 환불한 적이 있으면 문의로 받아요.
+                      </p>
+                    </>
+                  )}
                   <BusinessInfo tone="light" />
                 </div>
               ) : null}
@@ -732,7 +752,7 @@ export default function BillingPage() {
                   {me.pending_benefit ? (
                     <div>
                       <p className={styles.sectionDesc}>
-                        대기 중인 혜택은 {me.pending_benefit.months}개월이에요. 고른 요금제로 결제하면 이 개월이 먼저 적용돼요.
+                        대기 중인 혜택은 {me.pending_benefit.months}개월이에요. 결제하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.
                       </p>
                       <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
                         코드 빼기
@@ -745,7 +765,7 @@ export default function BillingPage() {
                     placeholder="없으면 비워 두세요"
                   />
                   <p className={styles.sectionDesc}>
-                    코드를 적으면 그 개월 수는 결제되지 않고 카드만 등록돼요. 혜택이 끝나면 같은 날부터 결제돼요.
+                    코드를 적으면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 혜택이 끝나면 같은 날부터 결제돼요.
                   </p>
                 </div>
               ) : null}
@@ -869,8 +889,10 @@ function planActionCopy(
       title: '요금제를 해지할까요?',
       descriptions: benefitPeriod
         ? [
-            '이미 결제한 기간이면 그 기간이 끝날 때까지 써요. 이번 기간에 결제가 없으면 지금 무료로 바뀌어요.',
-            '아직 쓰지 않은 혜택 개월은 없어지지 않고, 다시 결제할 때 먼저 이어져요.',
+            periodEnd
+              ? `${resetDayLabel(periodEnd)}까지는 지금 요금제를 그대로 써요. 그다음 무료가 돼요.`
+              : '이번 기간이 끝나면 무료가 돼요.',
+            '아직 남은 혜택 개월은 다음 구독으로 넘어가지 않아요.',
           ]
         : [
             periodEnd

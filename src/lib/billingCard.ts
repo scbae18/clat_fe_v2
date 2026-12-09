@@ -121,7 +121,7 @@ export function completeBillingCard(authKey: string, customerKey: string): Promi
           ok: true,
           message:
             result.enforced && result.billing?.no_charge_until
-              ? '카드를 등록했어요. 혜택 기간이 끝난 뒤 결제돼요.'
+              ? `${planName ?? '요금제'} 요금제를 시작했어요. 혜택 기간이 끝난 뒤 결제돼요.`
               : `${planName ?? '요금제'} 요금제로 결제했어요.`,
         }
       }
