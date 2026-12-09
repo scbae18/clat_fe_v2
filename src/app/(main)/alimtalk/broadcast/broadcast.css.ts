@@ -710,20 +710,6 @@ export const schedulePick = style({
   flexWrap: 'wrap',
 })
 
-export const scheduleInput = style({
-  height: '40px',
-  padding: '0 12px',
-  borderRadius: '8px',
-  border: `1px solid ${colors.gray200}`,
-  backgroundColor: colors.white,
-  color: colors.gray900,
-  fontFamily: pretendard,
-  fontSize: '14px',
-  fontWeight: 500,
-  lineHeight: 1.4,
-  letterSpacing: tracking,
-})
-
 export const scheduleList = style({
   display: 'flex',
   flexDirection: 'column',

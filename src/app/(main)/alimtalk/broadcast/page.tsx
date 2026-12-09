@@ -34,6 +34,8 @@ import {
   type AlimtalkDeliveryMode,
 } from '@/services/alimtalk'
 import CommonSuggestionPopover from '@/app/(main)/lesson/[id]/_components/CommonContent/CommonSuggestionPopover'
+import ScheduleDateField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleDateField'
+import ScheduleTimeField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleTimeField'
 import { hasSuggestionContent, type CommonSuggestionItem } from '@/types/commonSuggestion'
 import { AlimtalkTabs } from '../_components/AlimtalkTabs'
 import {
@@ -778,7 +780,14 @@ export default function AlimtalkBroadcastPage() {
                   className={styles.reserveButton}
                   variant="outlined"
                   size="form"
-                  onClick={() => setPickingTime((open) => !open)}
+                  onClick={() => {
+                    if (pickingTime) {
+                      setPickingTime(false)
+                      return
+                    }
+                    setTimeValue(seoulDatetimeLocal(new Date()))
+                    setPickingTime(true)
+                  }}
                   disabled={sending || scheduling}
                 >
                   {pickingTime ? '예약 닫기' : '예약'}
@@ -800,18 +809,45 @@ export default function AlimtalkBroadcastPage() {
                 <Text as="span" variant="bodyMd" color="gray500" className={styles.bodyType}>
                   한국 시간
                 </Text>
-                <input
-                  type="datetime-local"
-                  className={styles.scheduleInput}
-                  min={seoulDatetimeLocal(new Date())}
-                  value={timeValue}
-                  onChange={(event) => setTimeValue(event.target.value)}
+                <ScheduleDateField
+                  value={timeValue.slice(0, 10)}
+                  minDate={seoulDatetimeLocal(new Date()).slice(0, 10)}
+                  onChange={(date) => {
+                    const now = seoulDatetimeLocal(new Date())
+                    const time = timeValue.slice(11, 16)
+                    const nextTime =
+                      date === now.slice(0, 10) && time < now.slice(11, 16) ? now.slice(11, 16) : time
+                    setTimeValue(`${date}T${nextTime}`)
+                  }}
+                />
+                <ScheduleTimeField
+                  value={timeValue.slice(11, 16)}
+                  nowTime={seoulDatetimeLocal(new Date()).slice(11, 16)}
+                  minTime={
+                    timeValue.slice(0, 10) === seoulDatetimeLocal(new Date()).slice(0, 10)
+                      ? seoulDatetimeLocal(new Date()).slice(11, 16)
+                      : undefined
+                  }
+                  onChange={(time) => {
+                    const now = seoulDatetimeLocal(new Date())
+                    const next = `${timeValue.slice(0, 10)}T${time}`
+                    if (next < now) return
+                    setTimeValue(next)
+                  }}
                 />
                 <Button
                   variant="outlined"
                   size="md"
                   onClick={() => void confirmSchedule()}
-                  disabled={scheduling || sending || !timeValue || selectedIds.size === 0 || !channel || !body.trim()}
+                  disabled={
+                    scheduling ||
+                    sending ||
+                    !timeValue ||
+                    timeValue < seoulDatetimeLocal(new Date()) ||
+                    selectedIds.size === 0 ||
+                    !channel ||
+                    !body.trim()
+                  }
                 >
                   {scheduling ? '예약하는 중…' : '이 시각에 예약'}
                 </Button>
