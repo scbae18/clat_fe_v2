@@ -15,21 +15,17 @@ export const card = style({
 
 export const head = style({
   display: 'flex',
-  justifyContent: 'space-between',
-  gap: '12px',
-  alignItems: 'center',
-})
-
-export const headMain = style({
-  display: 'flex',
   flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '16px',
-  minWidth: 0,
+  alignItems: 'flex-start',
+  gap: '12px 16px',
 })
 
 export const title = style({
   margin: 0,
+  flexShrink: 0,
+  display: 'flex',
+  alignItems: 'center',
+  minHeight: '29px',
   fontSize: '18px',
   fontWeight: 700,
   lineHeight: 1.4,
@@ -37,11 +33,20 @@ export const title = style({
   color: colors.gray900,
 })
 
+export const filterRow = style({
+  flex: '1 1 280px',
+  minWidth: 0,
+  display: 'flex',
+  alignItems: 'flex-start',
+  justifyContent: 'space-between',
+  gap: '12px',
+})
+
 export const filters = style({
   display: 'flex',
+  flexWrap: 'wrap',
   gap: '4px',
-  overflowX: 'auto',
-  maxWidth: '100%',
+  minWidth: 0,
 })
 
 export const filter = style({
@@ -70,7 +75,7 @@ export const asOf = style({
   display: 'inline-flex',
   alignItems: 'center',
   boxSizing: 'border-box',
-  height: '28px',
+  height: '29px',
   lineHeight: 1.4,
   letterSpacing: '-0.12px',
   color: colors.gray500,
@@ -272,6 +277,44 @@ export const swatch = style({
 export const chartBox = style({
   height: '283px',
   position: 'relative',
+})
+
+export const tip = style({
+  minWidth: '148px',
+  padding: '10px 12px',
+  borderRadius: '10px',
+  background: colors.white,
+  border: `1px solid ${colors.gray100}`,
+  boxShadow: '0 4px 16px rgba(54, 55, 68, 0.12)',
+})
+
+export const tipTitle = style({
+  margin: '0 0 6px',
+  fontSize: '14px',
+  fontWeight: 600,
+  lineHeight: 1.45,
+  letterSpacing: '-0.03em',
+  color: colors.gray900,
+})
+
+export const tipRow = style({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: '12px',
+  marginTop: '2px',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.45,
+  letterSpacing: '-0.03em',
+  color: colors.gray700,
+})
+
+export const tipLabel = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
+  color: colors.gray500,
 })
 
 export const empty = style({

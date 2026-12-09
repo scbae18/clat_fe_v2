@@ -12,6 +12,7 @@ import {
   YAxis,
   usePlotArea,
   useXAxisScale,
+  type TooltipContentProps,
   type XAxisTickContentProps,
 } from 'recharts'
 import { colors } from '@/styles/tokens/colors'
@@ -29,6 +30,42 @@ function deltaText(value: number | null): string | null {
 }
 
 const TASK_GREEN = '#4CA67A'
+
+function RingDot({ cx, cy, stroke }: { cx?: number; cy?: number; stroke?: string }) {
+  if (typeof cx !== 'number' || typeof cy !== 'number' || Number.isNaN(cx) || Number.isNaN(cy)) return null
+  return <circle cx={cx} cy={cy} r={3.5} fill={colors.white} stroke={stroke ?? colors.primary500} strokeWidth={2} />
+}
+
+function tipNumber(value: unknown): number | null {
+  if (typeof value === 'number' && !Number.isNaN(value)) return value
+  if (typeof value === 'string' && value !== '' && !Number.isNaN(Number(value))) return Number(value)
+  return null
+}
+
+function TrendTooltip({ active, payload, label }: TooltipContentProps<number, string>) {
+  if (!active || payload.length === 0) return null
+  const rows = payload.flatMap((item) => {
+    const value = tipNumber(item.value)
+    const name = typeof item.name === 'string' || typeof item.name === 'number' ? String(item.name) : ''
+    if (value == null || name === '') return []
+    return [{ name, value, tone: item.dataKey === 'completion_rate' ? 'task' : 'learn' }]
+  })
+  if (rows.length === 0) return null
+  return (
+    <div className={styles.tip}>
+      <p className={styles.tipTitle}>{label}</p>
+      {rows.map((row) => (
+        <p key={row.name} className={styles.tipRow}>
+          <span className={styles.tipLabel}>
+            <i className={styles.swatch} data-tone={row.tone} />
+            {row.name}
+          </span>
+          <span>{row.value}%</span>
+        </p>
+      ))}
+    </div>
+  )
+}
 
 function asOfLabel(iso: string): string {
   const date = new Date(iso)
@@ -221,8 +258,8 @@ export default function HomeWeekReport() {
   return (
     <section className={styles.card} aria-label="주간 리포트">
       <div className={styles.head}>
-        <div className={styles.headMain}>
-          <h2 className={styles.title}>{report ? `${report.week_label} 리포트` : '이번 주 리포트'}</h2>
+        <h2 className={styles.title}>{report ? `${report.week_label} 리포트` : '이번 주 리포트'}</h2>
+        <div className={styles.filterRow}>
           <div className={styles.filters} role="tablist" aria-label="반">
             <button
               type="button"
@@ -244,8 +281,8 @@ export default function HomeWeekReport() {
               </button>
             ))}
           </div>
+          <p className={styles.asOf}>{report ? asOfLabel(report.as_of) : ''}</p>
         </div>
-        <p className={styles.asOf}>{report ? asOfLabel(report.as_of) : ''}</p>
       </div>
 
       {status === 'error' ? <p className={styles.empty}>리포트를 불러오지 못했어요.</p> : null}
@@ -330,7 +367,7 @@ export default function HomeWeekReport() {
                     tick={{ fontSize: 12, fill: colors.gray500, fontWeight: 500 }}
                     tickFormatter={(value: number) => `${value}%`}
                   />
-                  <Tooltip filterNull formatter={(value, name) => [`${value}%`, name]} />
+                  <Tooltip filterNull content={(props) => <TrendTooltip {...props} />} />
                   {hasRate ? null : (
                     <>
                       <Line dataKey="scaleTop" stroke="transparent" dot={false} activeDot={false} legendType="none" tooltipType="none" />
@@ -345,8 +382,8 @@ export default function HomeWeekReport() {
                     strokeWidth={2.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    dot={{ r: 4.5, fill: colors.primary500, strokeWidth: 0 }}
-                    activeDot={{ r: 4.5 }}
+                    dot={(props: { cx?: number; cy?: number; stroke?: string }) => <RingDot {...props} />}
+                    activeDot={(props: { cx?: number; cy?: number; stroke?: string }) => <RingDot {...props} />}
                     connectNulls={false}
                     label={(props: PointLabelProps) => (
                       <PointLabel
@@ -368,8 +405,8 @@ export default function HomeWeekReport() {
                     strokeWidth={2.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    dot={{ r: 4.5, fill: TASK_GREEN, strokeWidth: 0 }}
-                    activeDot={{ r: 4.5 }}
+                    dot={(props: { cx?: number; cy?: number; stroke?: string }) => <RingDot {...props} />}
+                    activeDot={(props: { cx?: number; cy?: number; stroke?: string }) => <RingDot {...props} />}
                     connectNulls={false}
                     label={(props: PointLabelProps) => (
                       <PointLabel

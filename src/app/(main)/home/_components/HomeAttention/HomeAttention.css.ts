@@ -63,7 +63,7 @@ export const person = style({
   selectors: {
     '&:first-child': { borderLeft: 'none', paddingLeft: '12px' },
     '[data-paged="true"] &': {
-      flex: '0 0 25%',
+      flex: '0 0 calc(100% / 3)',
     },
   },
 })
@@ -180,6 +180,13 @@ export const className = style({
   whiteSpace: 'nowrap',
 })
 
+export const copy = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  minWidth: 0,
+})
+
 export const headline = style({
   fontSize: '18px',
   fontWeight: 700,
@@ -189,12 +196,18 @@ export const headline = style({
 })
 
 export const detail = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2px',
   fontSize: '14px',
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray500,
+})
+
+export const open = style({
+  marginTop: 'auto',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.primary500,
 })

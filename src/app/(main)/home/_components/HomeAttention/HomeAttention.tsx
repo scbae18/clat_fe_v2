@@ -5,10 +5,22 @@ import { useEffect, useState } from 'react'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import { studentService } from '@/services/student'
-import type { AttentionStudent } from '@/types/student'
+import type { AttentionReason, AttentionStudent } from '@/types/student'
 import * as styles from './HomeAttention.css'
 
-const PAGE_SIZE = 4
+const PAGE_SIZE = 3
+
+function attentionSub(reason: AttentionReason | undefined): string | null {
+  if (!reason) return null
+  if (reason.code === 'ABSENT_STREAK') return '학부모님께 직접 연락해보는 것을 추천해요'
+  if (reason.code === 'INCOMPLETE_PILEUP') return '과제를 직접 확인해보는 것을 추천해요'
+  if (reason.code === 'SCORE_DROP') {
+    const scores = reason.text.match(/(\d+(?:\.\d+)?)점\s*→\s*(\d+(?:\.\d+)?)점/)
+    if (!scores) return null
+    return `최근 사이에 ${scores[1]}점에서 ${scores[2]}점으로 떨어졌어요`
+  }
+  return null
+}
 
 export default function HomeAttention() {
   const [students, setStudents] = useState<AttentionStudent[]>([])
@@ -53,30 +65,33 @@ export default function HomeAttention() {
       {status === 'ready' && students.length > 0 ? (
         <div className={styles.row}>
           <div className={styles.scroller} data-paged={paged ? 'true' : 'false'}>
-            {visible.map((student) => (
-              <Link key={student.student_id} href={`/students/${student.student_id}`} className={styles.person}>
-                <span className={styles.who}>
-                  <span className={styles.avatar} aria-hidden>
-                    {student.student_name.slice(0, 1)}
+            {visible.map((student) => {
+              const main = student.reasons[0]
+              const sub = attentionSub(main)
+              return (
+                <Link key={student.student_id} href={`/students/${student.student_id}`} className={styles.person}>
+                  <span className={styles.who}>
+                    <span className={styles.avatar} aria-hidden>
+                      {student.student_name.slice(0, 1)}
+                    </span>
+                    <span className={styles.whoText}>
+                      <span className={styles.name}>{student.student_name}</span>
+                      {student.has_lesson_today ? <span className={styles.today}>오늘 등원</span> : null}
+                      {student.class_names.length > 0 ? (
+                        <span className={styles.className}>[ {student.class_names.join(' · ')}]</span>
+                      ) : null}
+                    </span>
                   </span>
-                  <span className={styles.whoText}>
-                    <span className={styles.name}>{student.student_name}</span>
-                    {student.has_lesson_today ? <span className={styles.today}>오늘 등원</span> : null}
-                    {student.class_names.length > 0 ? (
-                      <span className={styles.className}>[ {student.class_names.join(' · ')}]</span>
-                    ) : null}
-                  </span>
-                </span>
-                {student.reasons[0] ? <span className={styles.headline}>{student.reasons[0].text}</span> : null}
-                {student.reasons.length > 1 ? (
-                  <span className={styles.detail}>
-                    {student.reasons.slice(1).map((reason) => (
-                      <span key={`${reason.code}-${reason.lesson_date}-${reason.class_name}`}>{reason.text}</span>
-                    ))}
-                  </span>
-                ) : null}
-              </Link>
-            ))}
+                  {main || sub ? (
+                    <span className={styles.copy}>
+                      {main ? <span className={styles.headline}>{main.text}</span> : null}
+                      {sub ? <span className={styles.detail}>{sub}</span> : null}
+                    </span>
+                  ) : null}
+                  <span className={styles.open}>→ 학생 대시보드</span>
+                </Link>
+              )
+            })}
           </div>
           {current > 0 ? (
             <button type="button" className={styles.prev} aria-label="이전 학생" onClick={() => showPage(current - 1)}>
