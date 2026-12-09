@@ -7,7 +7,7 @@ import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billi
 import Button from '@/components/common/Button'
 import BusinessInfo from '@/components/legal/BusinessInfo'
 import Text from '@/components/common/Text'
-import { apiErrorMessage } from '@/lib/api/http'
+import { actionErrorMessage } from '@/lib/api/http'
 import { isEnforcedBilling, moneyLabel } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
@@ -81,7 +81,7 @@ function CheckoutForm() {
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
       router.replace('/billing')
     } catch (err) {
-      if (!isCardCancel(err)) error(err instanceof Error ? err.message : apiErrorMessage(err, '결제를 시작하지 못했어요.'))
+      if (!isCardCancel(err)) error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
     } finally {
       setBusy(false)
     }

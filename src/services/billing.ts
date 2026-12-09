@@ -66,6 +66,7 @@ export type BillingMe =
         saved_benefit_months: number
         cancel_at_period_end: boolean
         plan_renews_at?: string | null
+        renewal_amount?: number | null
         pending_plan_code: string | null
       } | null
       banners: Array<{ type: string; lesson_ids?: number[]; past_due_until?: string; amount?: number }>
@@ -109,6 +110,7 @@ export type PlanPreview =
       period_days: number
       new_monthly_price: number
       unlock_count: number
+      renews_at?: string | null
     }
   | {
       direction: 'DOWN'

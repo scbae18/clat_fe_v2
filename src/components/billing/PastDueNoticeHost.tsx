@@ -7,7 +7,7 @@ import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
 import useToast from '@/hooks/useToast'
 import { isEnforcedBilling, kstHourLabel, moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
-import { apiErrorMessage } from '@/lib/api/http'
+import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { billingService } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
 
@@ -67,7 +67,7 @@ export default function PastDueNoticeHost() {
       close()
       await opening
     } catch (err) {
-      if (!isCardCancel(err)) error(err instanceof Error ? err.message : '카드를 바꾸지 못했어요.')
+      if (!isCardCancel(err)) error(actionErrorMessage(err, '카드를 바꾸지 못했어요.'))
     }
   }
 

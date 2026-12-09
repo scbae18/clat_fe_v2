@@ -58,11 +58,18 @@ export function nextPayLine(me: EnforcedBilling): string {
   const billing = me.billing
   if (!billing) return ''
   const hold = benefitFreeUntil(me)
-  const iso = hold ?? billing.next_billing_at
-  if (!iso) return ''
-  const day = kstDateLabel(iso, 'ymd')
+  if (hold) {
+    const day = kstDateLabel(hold, 'ymd')
+    return day ? `다음 결제 ${day}` : ''
+  }
+  if (me.billing_cycle === 'YEAR' && billing.plan_renews_at && !billing.cancel_at_period_end) {
+    const day = kstDateLabel(billing.plan_renews_at, 'ymd')
+    const amount = billing.renewal_amount ?? me.plan.monthly_price * 10
+    if (day && amount > 0) return `다음 결제 ${day} · ${wonLabel(amount)}`
+  }
+  if (me.billing_cycle === 'YEAR' && billing.next_amount <= 0) return ''
+  const day = kstDateLabel(billing.next_billing_at, 'ymd')
   if (!day) return ''
-  if (hold) return `다음 결제 ${day}`
   return `다음 결제 ${day} · ${wonLabel(billing.next_amount)}`
 }
 

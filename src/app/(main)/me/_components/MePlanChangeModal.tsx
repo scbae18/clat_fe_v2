@@ -13,9 +13,9 @@ import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import UsersIcon from '@/assets/icons/plan/icon-users-02.svg'
 import MessageIcon from '@/assets/icons/plan/icon-message-circle.svg'
 import PlusCircleIcon from '@/assets/icons/plan/icon-plus-circle.svg'
-import { apiErrorMessage } from '@/lib/api/http'
+import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
-import { moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
+import { kstDateLabel, moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
 import { billingService, type BillingPlans, type PlanPreview } from '@/services/billing'
 import useToast from '@/hooks/useToast'
 import * as billingStyles from '../../billing/billing.css'
@@ -214,7 +214,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       close()
     } catch (err) {
       if (isCardCancel(err)) return
-      error(err instanceof Error ? err.message : apiErrorMessage(err, '결제를 시작하지 못했어요.'))
+      error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -313,12 +313,17 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         : catalog
   const monthlyAfter = recurring
   const periodWord = billingCycle === 'year' ? '매년' : '매달'
+  const renewsAt = payPanel?.mode === 'upgrade' ? payPanel.preview.renews_at ?? null : null
+  const renewsLabel = renewsAt ? kstDateLabel(renewsAt, 'ymd') : ''
+  const samePlan = payPanel?.mode === 'upgrade' && payPanel.preview.plan_code === enforced.plan.code
   const consentText =
     todayCharge === 0
       ? `지금은 결제되지 않습니다. 무료 기간이 끝난 뒤 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되고, 그때부터 유료 요금제를 이용하는 것에 동의합니다.`
-      : payPanel?.mode === 'upgrade'
-        ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 ${billingCycle === 'year' ? '연' : '월'} ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
-        : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
+      : payPanel?.mode === 'upgrade' && billingCycle === 'year' && renewsLabel
+        ? `오늘 ${moneyLabel(todayCharge)}이 결제됩니다. 다음 연 결제는 ${renewsLabel}에 ${moneyLabel(recurring)}이고, 그 사이에는 초과 알림톡이 있을 때만 결제되는 것에 동의합니다.`
+        : payPanel?.mode === 'upgrade'
+          ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 바꾼 요금제를 이용할 수 있으며, 다음 결제일부터 월 ${moneyLabel(recurring)}이 결제되는 것에 동의합니다.`
+          : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 ${periodWord} 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const noticeLines = payPanel
     ? checkoutNotices({
         cycle: billingCycle,
@@ -330,6 +335,8 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         lockedBenefitPlan,
         savedPlanName: savedPlan?.name ?? null,
         savedMonths: enforced.saved_benefit_months,
+        renewsLabel,
+        samePlan,
       })
     : []
 
@@ -497,7 +504,8 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                   결제 관련 도움말 ›
                 </Link>
                 <p className={styles.planFootNote}>
-                  초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. 올리기는 바로 적용되고, 내리기와 해지는 다음 결제일부터 적용돼요.
+                  초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. 올리기는 바로 적용돼요.{' '}
+                  {changeTimingNote(enforced.status !== 'FREE' && enforced.billing_cycle === 'YEAR' ? 'year' : 'month')}
                 </p>
               </div>
             </>
@@ -663,6 +671,13 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
   )
 }
 
+function changeTimingNote(cycle: BillingCycle) {
+  if (cycle === 'year') {
+    return '연간에서 내리거나, 월간으로 바꾸거나, 해지하면 다음 연 결제일까지예요.'
+  }
+  return '월간을 내리거나 해지하면 다음 월 결제일부터예요. 더 낮은 연간만 다음 월 결제일부터고, 연간으로 바꾼 뒤 해지하면 다음 연 결제일까지예요.'
+}
+
 function annualPrice(monthly: number, cycle: BillingCycle = 'year') {
   return cycle === 'year' ? monthly * 10 : monthly
 }
@@ -702,6 +717,8 @@ function checkoutNotices(input: {
   lockedBenefitPlan: boolean
   savedPlanName: string | null
   savedMonths: number
+  renewsLabel: string
+  samePlan: boolean
 }) {
   const periodWord = input.cycle === 'year' ? '매년' : '매달'
   if (input.todayCharge === 0) {
@@ -714,17 +731,21 @@ function checkoutNotices(input: {
     ]
   }
   if (input.payPanel.mode === 'upgrade') {
-    const periodLabel = input.cycle === 'year' ? '연' : '월'
-    const switchCredit =
-      input.credit > 0
-        ? `연 요금에서 이번 달에 남은 ${moneyLabel(input.credit)}을 뺐어요. 오늘은 매년 결제하는 날이 되고, 알림톡 기준일은 그대로예요.`
-        : `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 결제일은 그대로예요.`
-    return [
-      `${switchCredit} 다음 결제일부터는 ${periodLabel} ${moneyLabel(input.monthlyAfter)}이에요.`,
+    const limitLine =
       input.payPanel.preview.unlock_count > 0
         ? `잠긴 학생 ${input.payPanel.preview.unlock_count}명이 풀려요.`
-        : '학생 한도와 알림톡 한도가 바로 늘어요.',
-      '초과 알림톡은 매달 기준일에 따로 결제돼요. 내리기와 해지는 다음 결제일부터 적용돼요.',
+        : '학생 한도와 알림톡 한도가 바로 늘어요.'
+    if (input.cycle === 'year' && input.renewsLabel) {
+      const chargeLine =
+        input.credit > 0
+          ? `연 요금에서 이번 달에 남은 ${moneyLabel(input.credit)}을 뺐어요. 다음 연 결제는 ${input.renewsLabel}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
+          : `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 다음 연 결제는 ${input.renewsLabel}에 ${moneyLabel(input.monthlyAfter)}이에요. 그 사이에는 초과 알림톡이 있을 때만 결제돼요.`
+      return [chargeLine, ...(input.samePlan ? [] : [limitLine]), changeTimingNote(input.cycle)]
+    }
+    return [
+      `남은 ${input.payPanel.preview.remaining_days}일 / ${input.payPanel.preview.period_days}일 차액이에요. 결제일은 그대로예요. 다음 결제일부터는 월 ${moneyLabel(input.monthlyAfter)}이에요.`,
+      ...(input.samePlan ? [] : [limitLine]),
+      `초과 알림톡은 매달 기준일에 따로 결제돼요. ${changeTimingNote(input.cycle)}`,
     ]
   }
   return [
@@ -734,7 +755,7 @@ function checkoutNotices(input: {
     ...(input.carried > 0
       ? [`지난 초과 사용 ${moneyLabel(input.carried)}이 이번 결제에 포함돼요.`]
       : []),
-    '올리기는 바로 적용되고, 내리기와 해지는 다음 결제일부터 적용돼요.',
+    `올리기는 바로 적용돼요. ${changeTimingNote(input.cycle)}`,
     '결제일부터 7일 이내이고 그 기간에 알림톡을 30통 이하로 보냈으면 전액을 돌려받을 수 있어요. 자동 환불은 계정당 한 번이고, 같은 카드로 30일 안에 환불한 적이 있으면 문의로 받아요.',
   ]
 }

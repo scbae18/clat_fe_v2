@@ -12,7 +12,7 @@ import Toggle from '@/components/common/Toggle/Toggle'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import { moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
 import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
-import { apiErrorMessage } from '@/lib/api/http'
+import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { billingService } from '@/services/billing'
 import useToast from '@/hooks/useToast'
 import * as styles from '../me.css'
@@ -122,7 +122,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
       })
     } catch (err) {
       if (isCardCancel(err)) return
-      error(err instanceof Error ? err.message : apiErrorMessage(err, '카드를 등록하지 못했어요.'))
+      error(actionErrorMessage(err, '카드를 등록하지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -245,7 +245,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
       })
     } catch (err) {
       if (isCardCancel(err)) return
-      error(err instanceof Error ? err.message : apiErrorMessage(err, '카드를 바꾸지 못했어요.'))
+      error(actionErrorMessage(err, '카드를 바꾸지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -335,6 +335,9 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               <div className={styles.usageTrack}>
                 <div className={styles.usageFill} style={{ width: `${usage?.percent ?? 0}%` }} />
               </div>
+              {enforced?.billing_cycle === 'YEAR' ? (
+                <p className={styles.rowHint}>{resetDayLabel(enforced.messages.resets_at)}에 알림톡이 다시 채워져요.</p>
+              ) : null}
             </div>
           </div>
           <div className={styles.row}>

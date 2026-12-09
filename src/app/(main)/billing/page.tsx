@@ -10,7 +10,7 @@ import Input from '@/components/common/Input'
 import Text from '@/components/common/Text'
 import PlanCompare from '@/components/billing/PlanCompare'
 import BusinessInfo from '@/components/legal/BusinessInfo'
-import { apiErrorMessage } from '@/lib/api/http'
+import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { isEnforcedBilling, kstHourLabel, moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
 import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
 import { billingService, type BillingInvoice, type PlanPreview } from '@/services/billing'
@@ -218,7 +218,7 @@ export default function BillingPage() {
       setPayPanel(null)
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
     } catch (err) {
-      if (!isCardCancel(err)) error(err instanceof Error ? err.message : apiErrorMessage(err, '결제를 시작하지 못했어요.'))
+      if (!isCardCancel(err)) error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -250,7 +250,7 @@ export default function BillingPage() {
         name: user?.name,
       })
     } catch (err) {
-      if (!isCardCancel(err)) error(err instanceof Error ? err.message : apiErrorMessage(err, '카드를 바꾸지 못했어요.'))
+      if (!isCardCancel(err)) error(actionErrorMessage(err, '카드를 바꾸지 못했어요.'))
     }
   }
 
