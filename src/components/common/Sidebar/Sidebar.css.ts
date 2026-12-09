@@ -685,7 +685,7 @@ export const userNameStyle = style({
   whiteSpace: 'nowrap',
 })
 
-export const userEmailStyle = style({
+export const userPlanStyle = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 500,
   lineHeight: 1.3,

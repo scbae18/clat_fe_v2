@@ -56,8 +56,10 @@ import {
   userAvatarStyle,
   userTextWrapStyle,
   userNameStyle,
-  userEmailStyle,
+  userPlanStyle,
 } from './Sidebar.css'
+import { isEnforcedBilling } from '@/lib/billingView'
+import { billingService } from '@/services/billing'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import ScheduleActionPopover, { type ScheduleActionTarget } from './ScheduleActionPopover'
 import SidebarUsage from '@/components/billing/SidebarUsage'
@@ -367,6 +369,13 @@ function avatarInitial(name: string | undefined): string {
 export default function Sidebar() {
   const pathname = usePathname()
   const user = useUserStore((s) => s.user)
+  const billingQuery = useQuery({
+    queryKey: ['billing', 'me'],
+    queryFn: () => billingService.me(),
+    refetchOnWindowFocus: false,
+    retry: false,
+  })
+  const planName = isEnforcedBilling(billingQuery.data) ? billingQuery.data.plan.name : null
   const collapsed = useUiStore((s) => s.sidebarCollapsed)
   const toggleSidebar = useUiStore((s) => s.toggleSidebar)
   const logout = useLogout()
@@ -578,7 +587,7 @@ export default function Sidebar() {
           <span className={userAvatarStyle}>{avatarInitial(user?.name)}</span>
           <span className={userTextWrapStyle[mode]}>
             <span className={userNameStyle}>{user?.name ?? '\uB0B4 \uC815\uBCF4'}</span>
-            <span className={userEmailStyle}>{user?.email ?? '\u2014'}</span>
+            {planName ? <span className={userPlanStyle}>{planName}</span> : null}
           </span>
         </Link>
 
