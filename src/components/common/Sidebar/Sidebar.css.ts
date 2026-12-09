@@ -245,11 +245,12 @@ export const scheduleCardStyle = styleVariants({
   expanded: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '2px',
+    alignItems: 'stretch',
+    gap: '8px',
     width: '100%',
-    padding: '10px 12px',
+    padding: '14px 16px',
     border: 'none',
-    borderRadius: '12px',
+    borderRadius: '8px',
     textAlign: 'left',
     font: 'inherit',
     cursor: 'pointer',
@@ -290,50 +291,84 @@ export const scheduleCardStyle = styleVariants({
   },
 })
 
+export const scheduleHeadStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+  width: '100%',
+  minWidth: 0,
+  color: colors.primary300,
+})
+
 export const scheduleBadgeStyle = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 700,
-  letterSpacing: '-0.03em',
-  lineHeight: 1.3,
+  letterSpacing: '-0.01em',
+  lineHeight: 1.4,
   color: colors.primary300,
+})
+
+export const scheduleCountStyle = style({
+  flexShrink: 0,
+  padding: '1px 7px',
+  borderRadius: '999px',
+  background: `color-mix(in srgb, ${colors.primary300} 20%, transparent)`,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 700,
+  letterSpacing: '-0.01em',
+  lineHeight: 1.4,
+  color: colors.primary300,
+})
+
+export const scheduleBodyStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '2px',
+  minWidth: 0,
 })
 
 export const scheduleTimeStyle = style({
-  fontSize: '13px',
-  fontWeight: 700,
-  letterSpacing: '-0.03em',
-  lineHeight: 1.3,
-  color: colors.primary300,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  lineHeight: 1.4,
+  color: colors.white,
+})
+
+export const scheduleMetaStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  maxWidth: '100%',
+  minWidth: 0,
 })
 
 export const scheduleClassStyle = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 600,
-  lineHeight: 1.3,
-  letterSpacing: '-0.03em',
-  color: colors.white,
+  flexShrink: 1,
+  minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.primary300,
 })
 
 export const scheduleDateStyle = style({
+  flexShrink: 0,
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 500,
-  lineHeight: 1.3,
-  letterSpacing: '-0.03em',
-  color: colors.gray500,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-})
-
-export const scheduleMoreStyle = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 700,
-  lineHeight: 1.3,
-  letterSpacing: '-0.03em',
-  color: colors.primary300,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray200,
 })
 
 export const scheduleLineButton = style({
@@ -362,37 +397,61 @@ export const scheduleLineButton = style({
   },
 })
 
+export const scheduleListHeader = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+})
+
 export const scheduleListHeading = style({
   margin: 0,
+  fontSize: fontStyles.headingSm.fontSize,
+  fontWeight: 700,
+  letterSpacing: '-0.02em',
+  lineHeight: 1.4,
+  color: colors.gray900,
+})
+
+export const scheduleListCount = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minWidth: '24px',
+  height: '21px',
+  padding: '0 6px',
+  borderRadius: '6px',
+  backgroundColor: colors.primary50,
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 700,
-  letterSpacing: '-0.03em',
-  color: colors.gray500,
+  letterSpacing: '-0.01em',
+  lineHeight: 1.4,
+  color: colors.primary500,
 })
 
 export const scheduleListStack = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
-  maxHeight: '280px',
+  gap: '4px',
+  maxHeight: '320px',
   overflowY: 'auto',
 })
 
 export const scheduleListItem = style({
   display: 'flex',
-  flexDirection: 'column',
-  gap: '2px',
+  alignItems: 'center',
+  gap: '8px',
   width: '100%',
-  padding: '10px 12px',
+  padding: '8px 4px',
   border: 'none',
-  borderRadius: '10px',
-  backgroundColor: colors.gray50,
+  borderRadius: '8px',
+  backgroundColor: 'transparent',
   textAlign: 'left',
   font: 'inherit',
   cursor: 'pointer',
+  color: colors.gray500,
   selectors: {
     '&:hover': {
-      backgroundColor: colors.gray100,
+      backgroundColor: colors.gray50,
     },
     '&[data-open="true"]': {
       backgroundColor: colors.primary50,
@@ -400,54 +459,75 @@ export const scheduleListItem = style({
   },
 })
 
-export const scheduleListTime = style({
-  fontSize: '13px',
-  fontWeight: 700,
-  letterSpacing: '-0.03em',
-  lineHeight: 1.3,
+export const scheduleListClock = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: '32px',
+  height: '32px',
+  borderRadius: '8px',
+  backgroundColor: colors.primary50,
   color: colors.primary500,
 })
 
-export const scheduleListBadge = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 700,
-  letterSpacing: '-0.03em',
-  lineHeight: 1.3,
-  color: colors.primary500,
+export const scheduleListText = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+  flex: '1 1 auto',
+  minWidth: 0,
+})
+
+export const scheduleListTime = style({
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 600,
+  letterSpacing: '-0.01em',
+  lineHeight: 1.4,
+  color: colors.gray900,
+})
+
+export const scheduleListMetaRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  minWidth: 0,
 })
 
 export const scheduleListName = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 600,
-  lineHeight: 1.3,
-  letterSpacing: '-0.03em',
-  color: colors.gray900,
+  flexShrink: 1,
+  minWidth: 0,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.primary500,
 })
 
 export const scheduleListMeta = style({
+  flexShrink: 0,
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 500,
-  lineHeight: 1.3,
-  letterSpacing: '-0.03em',
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
   color: colors.gray500,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
 })
 
-export const scheduleDetailStyle = styleVariants({
-  expanded: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2px',
-    minWidth: 0,
-  },
-  collapsed: {
-    display: 'none',
-  },
+export const scheduleListPeople = style({
+  flexShrink: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const scheduleListChevron = style({
+  flexShrink: 0,
+  color: colors.gray300,
 })
 
 export const usageCardStyle = styleVariants({
@@ -616,29 +696,54 @@ export const userEmailStyle = style({
   whiteSpace: 'nowrap',
 })
 
-export const scheduleActionPopover = style({
+const schedulePopoverBase = style({
   position: 'fixed',
   left: 'var(--schedule-popover-x, -9999px)',
   top: 'var(--schedule-popover-y, 0px)',
   zIndex: zIndex.tooltip,
-  width: '280px',
-  padding: '14px',
-  borderRadius: '14px',
-  border: `1px solid ${colors.gray100}`,
+  borderRadius: '16px',
   backgroundColor: colors.white,
-  boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
+  boxShadow: '0 16px 40px rgba(15, 23, 42, 0.16)',
+})
+
+export const scheduleListPopover = style([
+  schedulePopoverBase,
+  {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    width: '340px',
+    maxWidth: 'calc(100vw - 16px)',
+    padding: '20px',
+  },
+])
+
+export const scheduleActionPopover = style([
+  schedulePopoverBase,
+  {
+    width: '380px',
+    maxWidth: 'calc(100vw - 16px)',
+    padding: '20px',
+  },
+])
+
+export const scheduleCloseButton = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: '24px',
+  height: '24px',
+  marginLeft: 'auto',
+  padding: 0,
+  border: 'none',
+  borderRadius: '6px',
+  background: 'transparent',
+  color: colors.gray500,
+  cursor: 'pointer',
   selectors: {
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      left: '-6px',
-      top: 'var(--schedule-popover-arrow, 24px)',
-      width: '12px',
-      height: '12px',
-      backgroundColor: colors.white,
-      borderLeft: `1px solid ${colors.gray100}`,
-      borderBottom: `1px solid ${colors.gray100}`,
-      transform: 'translateY(-50%) rotate(45deg)',
+    '&:hover': {
+      backgroundColor: colors.gray50,
     },
   },
 })
@@ -646,28 +751,178 @@ export const scheduleActionPopover = style({
 export const scheduleActionStack = style({
   display: 'flex',
   flexDirection: 'column',
+  gap: '20px',
+})
+
+export const scheduleActionHeader = style({
+  display: 'flex',
+  alignItems: 'flex-start',
   gap: '12px',
+})
+
+export const scheduleActionTitleBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+  minWidth: 0,
+})
+
+export const scheduleActionTitle = style({
+  margin: 0,
+  fontSize: fontStyles.headingSm.fontSize,
+  fontWeight: 700,
+  letterSpacing: '-0.02em',
+  lineHeight: 1.4,
+  color: colors.gray900,
+})
+
+export const scheduleActionMeta = style({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '4px',
+  minWidth: 0,
+})
+
+export const scheduleActionClass = style({
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.primary400,
+})
+
+export const scheduleActionSubject = style({
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const scheduleActionDate = style({
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const scheduleActionLink = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '2px',
+  width: 'fit-content',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  font: 'inherit',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+  cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      color: colors.primary500,
+    },
+    '&:disabled': {
+      color: colors.gray300,
+      cursor: 'not-allowed',
+    },
+  },
 })
 
 export const scheduleActionField = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '6px',
+  gap: '8px',
+})
+
+export const scheduleActionLabel = style({
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
+})
+
+export const scheduleActionPicker = style({
+  position: 'relative',
+  width: '100%',
+})
+
+export const scheduleActionInputWrap = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  width: '100%',
+  height: '46px',
+  padding: '0 16px',
+  borderRadius: '8px',
+  border: `1px solid ${colors.gray100}`,
+  backgroundColor: colors.white,
+  color: colors.gray500,
+  font: 'inherit',
+  textAlign: 'left',
+  cursor: 'pointer',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      borderColor: colors.primary300,
+    },
+    '&:disabled': {
+      cursor: 'not-allowed',
+      opacity: 0.6,
+    },
+  },
+})
+
+export const scheduleActionInputText = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  letterSpacing: '-0.01em',
+  color: colors.gray900,
 })
 
 export const scheduleActionInput = style({
-  height: '40px',
-  padding: '0 12px',
-  borderRadius: '8px',
-  border: `1px solid ${colors.gray200}`,
-  backgroundColor: colors.white,
-  color: colors.gray900,
-  fontSize: fontStyles.bodyMd.fontSize,
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: 0,
+  margin: 0,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+})
+
+export const scheduleActionHint = style({
+  margin: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
 })
 
 export const scheduleActionButtons = style({
   display: 'flex',
-  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: '8px',
+})
+
+export const scheduleActionButtonGroup = style({
+  display: 'flex',
+  alignItems: 'center',
   gap: '8px',
 })
 

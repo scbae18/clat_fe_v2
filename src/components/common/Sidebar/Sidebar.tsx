@@ -27,22 +27,30 @@ import {
   sidebarBottomScrollStyle,
   scheduleStackStyle,
   scheduleCardStyle,
-  scheduleTimeStyle,
+  scheduleHeadStyle,
   scheduleBadgeStyle,
+  scheduleCountStyle,
+  scheduleBodyStyle,
+  scheduleTimeStyle,
+  scheduleMetaStyle,
   scheduleClassStyle,
   scheduleDateStyle,
-  scheduleMoreStyle,
   scheduleLineButton,
+  scheduleListPopover,
+  scheduleListHeader,
   scheduleListHeading,
+  scheduleListCount,
+  scheduleCloseButton,
   scheduleListStack,
   scheduleListItem,
+  scheduleListClock,
+  scheduleListText,
   scheduleListTime,
-  scheduleListBadge,
+  scheduleListMetaRow,
   scheduleListName,
   scheduleListMeta,
-  scheduleActionPopover,
-  scheduleActionStack,
-  scheduleDetailStyle,
+  scheduleListPeople,
+  scheduleListChevron,
   userCardStyle,
   userCardActiveStyle,
   userAvatarStyle,
@@ -63,6 +71,8 @@ import LogoIcon from '@/assets/logo/logo-symbol.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
+import ClockIcon from '@/assets/icons/icon-clock.svg'
+import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 
 const NAV_ITEMS = [
   { href: '/home', label: '\uD648', icon: HomeIcon },
@@ -96,7 +106,6 @@ function lessonDayLabel(lessonDate: string): string {
 interface ScheduleCard {
   key: string
   scheduled_at: string
-  badge: string
   title: string
   subtitle: string
   student_count: number
@@ -114,7 +123,6 @@ function lessonCard(item: LessonSendScheduleCard): ScheduleCard {
   return {
     key: `lesson-${item.lesson_record_id}`,
     scheduled_at: item.scheduled_at,
-    badge: '알림톡 발송 예약',
     title: item.class_name,
     subtitle: lessonDayLabel(item.lesson_date),
     student_count: item.student_count,
@@ -130,7 +138,6 @@ function broadcastCard(item: BroadcastSchedule): ScheduleCard {
   return {
     key: `broadcast-${item.id}`,
     scheduled_at: item.scheduled_at,
-    badge: '전체 공지 예약',
     title: BROADCAST_NOTICE_LABEL[item.notice_type],
     subtitle: `${Number(clock.month)}월 ${Number(clock.day)}일 발송`,
     student_count: item.student_count,
@@ -144,7 +151,6 @@ function broadcastCard(item: BroadcastSchedule): ScheduleCard {
 
 function ScheduleEntry({
   item,
-  extraCount,
   totalCount,
   collapsed,
   open,
@@ -153,7 +159,6 @@ function ScheduleEntry({
   onClick,
 }: {
   item: ScheduleCard
-  extraCount: number
   totalCount: number
   collapsed: boolean
   open: boolean
@@ -165,7 +170,9 @@ function ScheduleEntry({
   const clock = seoulClock(item.scheduled_at)
   const time = `${clock.hour}:${clock.minute}`
   const summary =
-    totalCount > 1 ? `예약 ${totalCount}건, 가장 가까운 시각 ${time}` : `${item.badge} ${time}`
+    totalCount > 1
+      ? `알림톡 발송 예약 ${totalCount}건, 가장 가까운 시각 ${time}`
+      : `알림톡 발송 예약 ${time}, ${item.title} ${item.subtitle}`
 
   return (
     <div ref={slotRef} className={scheduleStackStyle[mode]}>
@@ -179,8 +186,11 @@ function ScheduleEntry({
           aria-label={summary}
           onClick={(event) => onClick(event.currentTarget)}
         >
-          <span className={scheduleTimeStyle}>{time}</span>
-          <span>예약 {totalCount}</span>
+          <span className={scheduleHeadStyle}>
+            <ClockIcon width={16} height={16} />
+            <span className={scheduleBadgeStyle}>알림톡 발송 예약</span>
+            {totalCount > 1 ? <span className={scheduleCountStyle}>{totalCount}건</span> : null}
+          </span>
         </button>
       ) : (
         <button
@@ -193,13 +203,24 @@ function ScheduleEntry({
           aria-label={summary}
           onClick={(event) => onClick(event.currentTarget)}
         >
-          <span className={scheduleTimeStyle}>{time}</span>
-          <span className={scheduleDetailStyle[mode]}>
-            <span className={scheduleBadgeStyle}>{item.badge}</span>
-            <span className={scheduleClassStyle}>{item.title}</span>
-            <span className={scheduleDateStyle}>{item.subtitle}</span>
-            {extraCount > 0 && <span className={scheduleMoreStyle}>외 {extraCount}건</span>}
-          </span>
+          {collapsed ? (
+            <span className={scheduleTimeStyle}>{time}</span>
+          ) : (
+            <>
+              <span className={scheduleHeadStyle}>
+                <ClockIcon width={16} height={16} />
+                <span className={scheduleBadgeStyle}>알림톡 발송 예약</span>
+                {totalCount > 1 ? <span className={scheduleCountStyle}>{totalCount}건</span> : null}
+              </span>
+              <span className={scheduleBodyStyle}>
+                <span className={scheduleTimeStyle}>{time}</span>
+                <span className={scheduleMetaStyle}>
+                  <span className={scheduleClassStyle}>{item.title}</span>
+                  <span className={scheduleDateStyle}>{item.subtitle}</span>
+                </span>
+              </span>
+            </>
+          )}
         </button>
       )}
     </div>
@@ -238,15 +259,18 @@ function ScheduleListPopover({
       if (!panel || !anchorEl) return
       const rect = anchorEl.getBoundingClientRect()
       const height = panel.offsetHeight
+      const width = panel.offsetWidth
       const gap = 10
       let top = rect.top
       if (top + height > window.innerHeight - 8) {
         top = Math.max(8, window.innerHeight - height - 8)
       }
-      const arrow = Math.min(Math.max(rect.top + rect.height / 2 - top, 18), Math.max(18, height - 18))
-      panel.style.setProperty('--schedule-popover-x', `${rect.right + gap}px`)
+      let left = rect.right + gap
+      if (left + width > window.innerWidth - 8) {
+        left = Math.max(8, rect.left - gap - width)
+      }
+      panel.style.setProperty('--schedule-popover-x', `${left}px`)
       panel.style.setProperty('--schedule-popover-y', `${top}px`)
-      panel.style.setProperty('--schedule-popover-arrow', `${arrow}px`)
     }
 
     place()
@@ -287,35 +311,47 @@ function ScheduleListPopover({
   return createPortal(
     <div
       ref={panelRef}
-      className={scheduleActionPopover}
+      className={scheduleListPopover}
       role="dialog"
       data-schedule-layer=""
-      aria-label="예약 내역"
+      aria-label="예약된 알림톡"
     >
-      <div className={scheduleActionStack}>
-        <p className={scheduleListHeading}>예약 내역</p>
-        <div className={scheduleListStack}>
-          {items.map((item) => {
-            const clock = seoulClock(item.scheduled_at)
-            const time = `${clock.hour}:${clock.minute}`
-            const open = openKey === item.key
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className={scheduleListItem}
-                data-open={open ? 'true' : undefined}
-                aria-expanded={open}
-                onClick={(event) => onSelect(item, event.currentTarget)}
-              >
-                <span className={scheduleListTime}>{time}</span>
-                <span className={scheduleListBadge}>{item.badge}</span>
-                <span className={scheduleListName}>{item.title}</span>
-                <span className={scheduleListMeta}>{item.subtitle}</span>
-              </button>
-            )
-          })}
-        </div>
+      <div className={scheduleListHeader}>
+        <p className={scheduleListHeading}>예약된 알림톡</p>
+        <span className={scheduleListCount}>{items.length}</span>
+        <button type="button" className={scheduleCloseButton} aria-label="닫기" onClick={onClose}>
+          <CloseIcon width={24} height={24} />
+        </button>
+      </div>
+      <div className={scheduleListStack}>
+        {items.map((item) => {
+          const clock = seoulClock(item.scheduled_at)
+          const time = `${clock.hour}:${clock.minute}`
+          const open = openKey === item.key
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className={scheduleListItem}
+              data-open={open ? 'true' : undefined}
+              aria-expanded={open}
+              onClick={(event) => onSelect(item, event.currentTarget)}
+            >
+              <span className={scheduleListClock}>
+                <ClockIcon width={16} height={16} />
+              </span>
+              <span className={scheduleListText}>
+                <span className={scheduleListTime}>{time} 발송 예약</span>
+                <span className={scheduleListMetaRow}>
+                  <span className={scheduleListName}>{item.title}</span>
+                  <span className={scheduleListMeta}>{item.subtitle}</span>
+                  <span className={scheduleListPeople}>({item.student_count}명)</span>
+                </span>
+              </span>
+              <ChevronRightIcon className={scheduleListChevron} width={16} height={16} />
+            </button>
+          )
+        })}
       </div>
     </div>,
     document.body,
@@ -368,7 +404,6 @@ export default function Sidebar() {
     ...(broadcastSchedulesQuery.data ?? []).map(broadcastCard),
   ].sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at) || a.key.localeCompare(b.key))
   const nearest = schedules[0]
-  const extraCount = Math.max(0, schedules.length - 1)
   const showLine = !collapsed && scheduleFit === 'line'
   const scheduleKey = schedules.map((item) => item.key).join('|')
 
@@ -525,7 +560,6 @@ export default function Sidebar() {
         {nearest && (
           <ScheduleEntry
             item={nearest}
-            extraCount={extraCount}
             totalCount={schedules.length}
             collapsed={collapsed}
             open={summaryOpen}

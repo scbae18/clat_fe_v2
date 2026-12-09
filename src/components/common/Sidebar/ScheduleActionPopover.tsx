@@ -5,19 +5,36 @@ import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import Button from '@/components/common/Button/Button'
 import ConfirmModal from '@/components/common/ConfirmModal'
-import Text from '@/components/common/Text/Text'
 import { apiErrorMessage } from '@/lib/api/http'
 import { invalidateLessonLists, queryKeys } from '@/lib/queryKeys'
 import { lessonService } from '@/services/lesson'
 import { alimtalkService, type BroadcastChannel, type BroadcastScheduleStudent } from '@/services/alimtalk'
 import { useToastStore } from '@/stores/toastStore'
 import { useQueryClient } from '@tanstack/react-query'
+import CalendarIcon from '@/assets/icons/icon-calendar.svg'
+import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
+import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 import {
+  scheduleActionButtonGroup,
   scheduleActionButtons,
+  scheduleActionClass,
+  scheduleActionDate,
+  scheduleActionPicker,
+  scheduleActionSubject,
   scheduleActionField,
+  scheduleActionHeader,
+  scheduleActionHint,
   scheduleActionInput,
+  scheduleActionInputText,
+  scheduleActionInputWrap,
+  scheduleActionLabel,
+  scheduleActionLink,
+  scheduleActionMeta,
   scheduleActionPopover,
   scheduleActionStack,
+  scheduleActionTitle,
+  scheduleActionTitleBlock,
+  scheduleCloseButton,
   schedulePreview,
   schedulePreviewBody,
   schedulePreviewChannel,
@@ -30,7 +47,6 @@ import {
 export interface ScheduleActionTarget {
   key: string
   scheduled_at: string
-  badge: string
   title: string
   subtitle: string
   student_count: number
@@ -58,6 +74,18 @@ function seoulDatetimeLocal(date: Date): string {
     parts.find((part) => part.type === type)?.value ?? ''
   const hour = read('hour') === '24' ? '00' : read('hour')
   return `${read('year')}-${read('month')}-${read('day')}T${hour}:${read('minute')}`
+}
+
+function formatScheduleInput(value: string): string {
+  const [date, time] = value.split('T')
+  if (!date || !time) return value
+  const [year, month, day] = date.split('-').map(Number)
+  const [hour, minute] = time.split(':').map(Number)
+  if (![year, month, day, hour, minute].every((part) => Number.isFinite(part))) return value
+  const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(year, month - 1, day).getDay()]
+  const period = hour < 12 ? '오전' : '오후'
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12
+  return `${year}. ${month}. ${day} (${weekday}) ${period} ${hour12}:${String(minute).padStart(2, '0')}`
 }
 
 function clockLabel(iso: string): string {
@@ -94,15 +122,18 @@ export default function ScheduleActionPopover({ target, anchorEl, onClose, onTim
       if (!panel || !anchorEl) return
       const rect = anchorEl.getBoundingClientRect()
       const height = panel.offsetHeight
+      const width = panel.offsetWidth
       const gap = 10
       let top = rect.top
       if (top + height > window.innerHeight - 8) {
         top = Math.max(8, window.innerHeight - height - 8)
       }
-      const arrow = Math.min(Math.max(rect.top + rect.height / 2 - top, 18), Math.max(18, height - 18))
-      panel.style.setProperty('--schedule-popover-x', `${rect.right + gap}px`)
+      let left = rect.right + gap
+      if (left + width > window.innerWidth - 8) {
+        left = Math.max(8, rect.left - gap - width)
+      }
+      panel.style.setProperty('--schedule-popover-x', `${left}px`)
       panel.style.setProperty('--schedule-popover-y', `${top}px`)
-      panel.style.setProperty('--schedule-popover-arrow', `${arrow}px`)
     }
 
     place()
@@ -148,7 +179,7 @@ export default function ScheduleActionPopover({ target, anchorEl, onClose, onTim
       className={scheduleActionPopover}
       role="dialog"
       data-schedule-layer=""
-      aria-label={target.badge}
+      aria-label="알림톡 발송 예약"
     >
       <ScheduleActionForm
         key={target.key}
@@ -208,6 +239,7 @@ function ScheduleActionForm({
 }) {
   const queryClient = useQueryClient()
   const router = useRouter()
+  const timeInputRef = useRef<HTMLInputElement>(null)
   const addToast = useToastStore((s) => s.addToast)
   const [timeValue, setTimeValue] = useState(() => seoulDatetimeLocal(new Date(target.scheduled_at)))
   const [busy, setBusy] = useState<'time' | 'send' | 'cancel' | null>(null)
@@ -299,71 +331,96 @@ function ScheduleActionForm({
 
   return (
     <div className={scheduleActionStack}>
-      <div>
-        <Text variant="titleSm" as="h2">
-          {target.badge}
-        </Text>
-        <Text variant="bodyMd" color="gray500" as="p">
-          {target.title} · {target.subtitle} · {target.student_count}명
-        </Text>
+      <div className={scheduleActionHeader}>
+        <div className={scheduleActionTitleBlock}>
+          <h2 className={scheduleActionTitle}>알림톡 발송 예약</h2>
+          <div className={scheduleActionMeta}>
+            <span className={target.kind === 'lesson' ? scheduleActionClass : scheduleActionSubject}>{target.title}</span>
+            <span className={scheduleActionDate}>{target.subtitle}</span>
+            <span className={scheduleActionDate}>({target.student_count}명)</span>
+          </div>
+          {target.kind === 'broadcast' ? (
+            <button
+              type="button"
+              className={scheduleActionLink}
+              disabled={busy != null}
+              onClick={() => setShowContent((open) => !open)}
+            >
+              {showContent ? '내용 닫기' : '내용 확인하기'}
+              <ChevronRightIcon width={16} height={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={scheduleActionLink}
+              disabled={busy != null || target.lesson_record_id == null}
+              onClick={() => {
+                if (target.lesson_record_id == null) return
+                onClose()
+                router.push(`/lesson/${target.lesson_record_id}`)
+              }}
+            >
+              이 수업으로 이동
+              <ChevronRightIcon width={16} height={16} />
+            </button>
+          )}
+        </div>
+        <button type="button" className={scheduleCloseButton} aria-label="닫기" onClick={onClose}>
+          <CloseIcon width={24} height={24} />
+        </button>
       </div>
-      {target.kind === 'broadcast' ? (
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          fullWidth
-          disabled={busy != null}
-          onClick={() => setShowContent((open) => !open)}
-        >
-          {showContent ? '내용 닫기' : '내용 확인하기'}
-        </Button>
-      ) : (
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          fullWidth
-          disabled={busy != null || target.lesson_record_id == null}
-          onClick={() => {
-            if (target.lesson_record_id == null) return
-            onClose()
-            router.push(`/lesson/${target.lesson_record_id}`)
-          }}
-        >
-          수업으로 이동
-        </Button>
-      )}
       {showContent && target.kind === 'broadcast' ? <ScheduleContent target={target} /> : null}
-      <label className={scheduleActionField}>
-        <Text variant="bodyMd" color="gray700" as="span">
-          보낼 시각 (한국 시간)
-        </Text>
-        <input
-          type="datetime-local"
-          className={scheduleActionInput}
-          min={seoulDatetimeLocal(new Date())}
-          value={timeValue}
-          disabled={busy != null}
-          onChange={(event) => setTimeValue(event.target.value)}
-        />
-      </label>
+      <div className={scheduleActionField}>
+        <span className={scheduleActionLabel}>보낼 시각 (한국 시간)</span>
+        <div className={scheduleActionPicker}>
+          <button
+            type="button"
+            className={scheduleActionInputWrap}
+            disabled={busy != null}
+            onClick={() => {
+              const input = timeInputRef.current
+              if (!input || input.disabled) return
+              try {
+                input.showPicker()
+              } catch {
+                input.focus()
+              }
+            }}
+          >
+            <span className={scheduleActionInputText}>{formatScheduleInput(timeValue)}</span>
+            <CalendarIcon width={16} height={16} />
+          </button>
+          <input
+            ref={timeInputRef}
+            type="datetime-local"
+            className={scheduleActionInput}
+            aria-label="보낼 시각 (한국 시간)"
+            tabIndex={-1}
+            min={seoulDatetimeLocal(new Date())}
+            value={timeValue}
+            disabled={busy != null}
+            onChange={(event) => setTimeValue(event.target.value)}
+          />
+        </div>
+        <p className={scheduleActionHint}>바꾼 시각에 맞춰 {target.student_count}명에게 알림톡이 발송돼요.</p>
+      </div>
       <div className={scheduleActionButtons}>
+        <div className={scheduleActionButtonGroup}>
+          <Button type="button" variant="deleteClass" size="sm" disabled={busy != null} onClick={() => setConfirm('cancel')}>
+            {busy === 'cancel' ? '취소하는 중…' : '예약 취소'}
+          </Button>
+          <Button type="button" variant="endClass" size="sm" disabled={busy != null} onClick={() => setConfirm('send')}>
+            지금 보내기
+          </Button>
+        </div>
         <Button
           type="button"
-          variant="outlined"
+          variant="primary"
           size="sm"
-          fullWidth
           disabled={busy != null || !timeChanged}
           onClick={() => void saveTime()}
         >
           {busy === 'time' ? '저장 중…' : '시간 저장'}
-        </Button>
-        <Button type="button" variant="primary" size="sm" fullWidth disabled={busy != null} onClick={() => setConfirm('send')}>
-          지금 보내기
-        </Button>
-        <Button type="button" variant="danger" size="sm" fullWidth disabled={busy != null} onClick={() => setConfirm('cancel')}>
-          예약 취소
         </Button>
       </div>
       <ConfirmModal
