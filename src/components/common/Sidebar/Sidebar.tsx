@@ -62,7 +62,6 @@ import { isEnforcedBilling } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import ScheduleActionPopover, { type ScheduleActionTarget } from './ScheduleActionPopover'
-import SidebarUsage from '@/components/billing/SidebarUsage'
 import HomeIcon from '@/assets/icons/icon-home.svg'
 import EditIcon from '@/assets/icons/icon-edit.svg'
 import UsersIcon from '@/assets/icons/icon-users.svg'
@@ -577,7 +576,6 @@ export default function Sidebar() {
             onClick={openSummary}
           />
         )}
-        <SidebarUsage collapsed={collapsed} />
         <Link
           href="/me"
           title={collapsed ? '\uB0B4 \uC815\uBCF4' : undefined}
