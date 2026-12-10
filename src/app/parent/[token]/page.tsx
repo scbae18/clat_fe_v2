@@ -15,28 +15,21 @@ import {
   type ParentNoticeItem,
   type ParentNoticeType,
 } from '@/services/parentDashboard'
-import ParentDashboardView from '../_components/ParentDashboardView'
+import ParentDashboardView, { shiftDate } from '../_components/ParentDashboardView'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import * as styles from './parentDashboard.css'
-
-function shiftDay(dateStr: string, days: number) {
-  const date = new Date(dateStr)
-  if (Number.isNaN(date.getTime())) return dateStr
-  date.setDate(date.getDate() - days)
-  return format(date, 'yyyy-MM-dd')
-}
 
 function tutorialPastLessons(className: string, lessonDate: string): ParentLessonListItem[] {
   return [
     {
       lesson_id: -2,
-      lesson_date: shiftDay(lessonDate, 14),
+      lesson_date: shiftDate(lessonDate, 14),
       class_name: className,
       template_name: '튜토리얼 틀',
     },
     {
       lesson_id: -1,
-      lesson_date: shiftDay(lessonDate, 7),
+      lesson_date: shiftDate(lessonDate, 7),
       class_name: className,
       template_name: '튜토리얼 틀',
     },
@@ -47,14 +40,14 @@ function tutorialNotices(lessonDate: string, className: string): ParentNoticeIte
   return [
     {
       batch_id: -1,
-      sent_at: shiftDay(lessonDate, 3),
+      sent_at: shiftDate(lessonDate, 3),
       body: '준비물 안내예요. 교재를 챙겨 주세요.',
       notice_type: 'PREP',
       class_names: [className],
     },
     {
       batch_id: -2,
-      sent_at: shiftDay(lessonDate, 10),
+      sent_at: shiftDate(lessonDate, 10),
       body: '다음 주 휴강 안내예요. 수업은 그다음 주에 만나요.',
       notice_type: 'SCHEDULE',
       class_names: [className],

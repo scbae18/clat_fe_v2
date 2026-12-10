@@ -31,7 +31,7 @@ function scoreNameAndValue(name: string, value: string) {
   return { name: `${name} (${note})`, value: score }
 }
 
-function shiftDate(dateStr: string, days: number) {
+export function shiftDate(dateStr: string, days: number) {
   const d = new Date(dateStr)
   if (Number.isNaN(d.getTime())) return dateStr
   d.setDate(d.getDate() - days)
