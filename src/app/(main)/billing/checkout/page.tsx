@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
+import { BILLING_PLAN_KEY, beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import Button from '@/components/common/Button'
 import BusinessInfo from '@/components/legal/BusinessInfo'
 import Text from '@/components/common/Text'
@@ -13,8 +13,6 @@ import { billingService } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
 import useToast from '@/hooks/useToast'
 import * as styles from '../billing.css'
-
-const PLAN_KEY = 'clat.billing.plan'
 
 function CheckoutForm() {
   const params = useSearchParams()
@@ -64,7 +62,7 @@ function CheckoutForm() {
     }
     setBusy(true)
     try {
-      sessionStorage.setItem(PLAN_KEY, plan.code)
+      sessionStorage.setItem(BILLING_PLAN_KEY, plan.code)
       if (!me.card) {
         await beginBillingCard({
           customerKey: me.customer_key,
@@ -77,7 +75,7 @@ function CheckoutForm() {
         return
       }
       await withBillingProgress('결제하는 중…', () => billingService.subscribe(plan.code))
-      sessionStorage.removeItem(PLAN_KEY)
+      sessionStorage.removeItem(BILLING_PLAN_KEY)
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
       router.replace('/billing')
     } catch (err) {
