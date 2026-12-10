@@ -2,7 +2,6 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { colors } from '@/styles/tokens/colors'
 import * as styles from '../admin.css'
 
 export function AdminHeader({
@@ -70,17 +69,6 @@ export function StatCard({
   )
 }
 
-export function PctBar({ pct, color }: { pct: number; color?: string }) {
-  return (
-    <div className={styles.track}>
-      <div
-        className={styles.trackFill}
-        style={{ '--pct': pct, '--bar': color ?? colors.primary500 } as CSSProperties}
-      />
-    </div>
-  )
-}
-
 export function PctBarSm({ pct }: { pct: number }) {
   return (
     <div className={styles.trackSm}>
@@ -113,31 +101,6 @@ export function AdminPager({
       <button type="button" className={styles.ghostBtn} disabled={page >= last} onClick={() => onPage(page + 1)}>
         다음
       </button>
-    </div>
-  )
-}
-
-const RING = 2 * Math.PI * 15.9
-
-export function UsageRing({ pct, color }: { pct: number; color: string }) {
-  const clamped = Math.max(0, Math.min(100, pct))
-  return (
-    <div className={styles.ringWrap}>
-      <svg width={80} height={80} viewBox="0 0 36 36" className={styles.ringSvg}>
-        <circle cx="18" cy="18" r="15.9" fill="none" stroke={colors.gray50} strokeWidth="3" />
-        <circle
-          cx="18"
-          cy="18"
-          r="15.9"
-          fill="none"
-          stroke={color}
-          strokeWidth="3"
-          strokeDasharray={`${(clamped / 100) * RING} ${RING}`}
-          strokeLinecap="round"
-          transform="rotate(-90 18 18)"
-        />
-      </svg>
-      <div className={styles.ringCenter}>{clamped}%</div>
     </div>
   )
 }

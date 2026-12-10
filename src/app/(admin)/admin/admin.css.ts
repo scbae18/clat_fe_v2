@@ -939,21 +939,6 @@ export const dropText = style({
   lineHeight: 1.5,
 })
 
-export const track = style({
-  width: '100%',
-  backgroundColor: vars.color.gray[50],
-  borderRadius: '999px',
-  height: '10px',
-  overflow: 'hidden',
-})
-
-export const trackFill = style({
-  height: '10px',
-  borderRadius: '999px',
-  width: 'calc(var(--pct, 0) * 1%)',
-  backgroundColor: `var(--bar, ${colors.primary500})`,
-})
-
 export const trackFillSm = style({
   height: '8px',
   borderRadius: '999px',
@@ -1043,29 +1028,6 @@ export const feedRow = style({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '12px',
-})
-
-export const ringWrap = style({
-  position: 'relative',
-  width: '80px',
-  height: '80px',
-  margin: '0 auto 8px',
-})
-
-export const ringSvg = style({
-  width: '80px',
-  height: '80px',
-})
-
-export const ringCenter = style({
-  position: 'absolute',
-  inset: 0,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  fontSize: '18px',
-  fontWeight: 700,
-  color: vars.color.gray[900],
 })
 
 export const formToggle = style({
