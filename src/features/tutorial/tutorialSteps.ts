@@ -1,9 +1,6 @@
 import type { TutorialState } from './tutorialApi'
 import type { TutorialAction } from './tutorialEvents'
 
-/** 마지막 단계 번호. 0부터 센다. */
-export const TOTAL_STEPS = 7
-
 export const STEP_TITLES: Record<number, string> = {
   0: '학생 반 등록하기',
   1: '수업 템플릿 만들기',
