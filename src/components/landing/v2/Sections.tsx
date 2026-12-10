@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { business } from '@/content/legal/business'
 import { benefits, quotes } from './content'
 import * as s from './landing.css'
 
@@ -239,6 +240,21 @@ export function Footer() {
         <img className={s.footerLogo} src="/images/landing/logo.png" alt="클랫" width={79} height={26} />
         <p className={s.footerTag}>학원 강사를 위한 수업 관리 서비스</p>
         <p className={s.footerCopy}>© clat. All rights reserved.</p>
+        <address className={s.footerBiz}>
+          <p>
+            상호 {business.name} · 대표 {business.representative}
+          </p>
+          <p>{business.address}</p>
+          <p>
+            <a href={`tel:${business.phoneTel}`}>{business.phone}</a>
+            {' · '}
+            <a href={`mailto:${business.email}`}>{business.email}</a>
+          </p>
+          <p>사업자등록번호 {business.registrationNumber}</p>
+          <p>호스팅 {business.hosting}</p>
+          <p>개인정보 보호책임자 {business.privacyOfficer}</p>
+          <p>통신판매업 신고번호 {business.mailOrderNumber}</p>
+        </address>
       </div>
       <nav className={s.footerLinks} aria-label="하단 메뉴">
         <Link href="/terms">이용약관</Link>
