@@ -659,6 +659,12 @@ export const benefitRow = style({
   gap: 24,
   width: '100%',
   paddingInline: 20,
+  '@media': {
+    '(max-width: 1040px)': {
+      flexDirection: 'column',
+      alignItems: 'center',
+    },
+  },
 })
 
 export const ghostTicket = style({
@@ -691,6 +697,12 @@ export const benefitCard = style({
   selectors: {
     '&:hover': { transform: 'translateY(-8px)' },
   },
+  '@media': {
+    '(max-width: 1040px)': {
+      width: 'min(360px, 100%)',
+      height: 'auto',
+    },
+  },
 })
 
 export const benefitCardCenter = style({
@@ -698,6 +710,12 @@ export const benefitCardCenter = style({
   height: 388,
   border: '1.5px solid rgba(59, 81, 204, 0.25)',
   boxShadow: '0 16px 40px rgba(28, 33, 77, 0.12)',
+  '@media': {
+    '(max-width: 1040px)': {
+      width: 'min(360px, 100%)',
+      height: 'auto',
+    },
+  },
 })
 
 export const benefitIcon = style({
@@ -802,20 +820,32 @@ export const whyStage = style({
   height: 480,
   overflow: 'hidden',
   '@media': {
-    '(max-width: 1440px)': { height: 'calc(480px * 100vw / 1440)' },
+    '(max-width: 1440px)': { height: 'calc(480 * 100vw / 1440)' },
+    '(max-width: 760px)': { height: 'auto', overflow: 'visible', paddingInline: 20 },
   },
 })
 
 export const whyCanvas = style({
   width: 1440,
   height: 480,
-  margin: '0 auto',
-  position: 'relative',
+  position: 'absolute',
+  left: '50%',
+  marginLeft: -720,
+  top: 0,
   overflow: 'hidden',
   '@media': {
     '(max-width: 1440px)': {
-      transform: 'scale(calc(100vw / 1440))',
+      transform: 'scale(calc(100vw / 1440px))',
       transformOrigin: 'top center',
+    },
+    '(max-width: 760px)': {
+      position: 'relative',
+      left: 0,
+      marginLeft: 0,
+      width: '100%',
+      height: 'auto',
+      transform: 'none',
+      overflow: 'visible',
     },
   },
 })
@@ -829,6 +859,9 @@ export const peek = style({
   background: '#e9ecf7',
   opacity: 0.4,
   overflow: 'hidden',
+  '@media': {
+    '(max-width: 760px)': { display: 'none' },
+  },
 })
 
 export const peekLeft = style({ left: -810 })
@@ -849,12 +882,27 @@ export const whyCard = style({
   height: 480,
   borderRadius: 32,
   overflow: 'hidden',
+  '@media': {
+    '(max-width: 760px)': {
+      position: 'relative',
+      left: 0,
+      width: '100%',
+      height: 'auto',
+      borderRadius: 20,
+    },
+  },
 })
 
 export const whyImg = style({
   width: 980,
   height: 480,
   display: 'block',
+  '@media': {
+    '(max-width: 760px)': {
+      width: '100%',
+      height: 'auto',
+    },
+  },
 })
 
 export const arrow = style({
@@ -876,10 +924,26 @@ export const arrow = style({
   selectors: {
     '&:hover': { transform: 'scale(1.06)' },
   },
+  '@media': {
+    '(max-width: 760px)': {
+      top: '50%',
+      marginTop: -24,
+    },
+  },
 })
 
-export const arrowLeft = style({ left: 172 })
-export const arrowRight = style({ left: 1220 })
+export const arrowLeft = style({
+  left: 172,
+  '@media': {
+    '(max-width: 760px)': { left: 8 },
+  },
+})
+export const arrowRight = style({
+  left: 1220,
+  '@media': {
+    '(max-width: 760px)': { left: 'auto', right: 8 },
+  },
+})
 
 export const caption = style({
   marginTop: 32,
@@ -976,6 +1040,7 @@ export const laptop = style({
   top: 23,
   width: 706,
   transform: 'translateX(-50%)',
+  zIndex: 1,
   '@media': {
     '(max-width: 980px)': { position: 'relative', left: 0, top: 0, transform: 'none', width: '100%' },
   },
@@ -1027,6 +1092,7 @@ export const featureCol = style({
   flexDirection: 'column',
   gap: 20,
   width: 320,
+  zIndex: 2,
   '@media': {
     '(max-width: 980px)': { position: 'relative', top: 0, width: '100%' },
   },
