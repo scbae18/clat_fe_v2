@@ -11,6 +11,7 @@ import {
   BILLING_INTENT_KEY,
   BILLING_PLAN_KEY,
   BILLING_POPUP_KEY,
+  billingProgressMessage,
   readCardIntent,
   takeBillingReturn,
   type CardIntent,
@@ -27,13 +28,6 @@ type CardFinish =
   | { ok: false; message: string }
 
 const finishes = new Map<string, Promise<CardFinish>>()
-
-function openingMessage(intent: CardIntent): string {
-  if (intent === 'past_due') return '카드를 바꾸고 밀린 결제를 하는 중…'
-  if (intent === 'subscribe') return '카드를 등록하고 결제하는 중…'
-  if (intent === 'add') return '카드를 등록하는 중…'
-  return '카드를 바꾸는 중…'
-}
 
 function finishCard(authKey: string, customerKey: string): Promise<CardFinish> {
   const existing = finishes.get(authKey)
@@ -97,7 +91,7 @@ function CardSuccess() {
     if (!finishes.has(authKey)) {
       const planCode = sessionStorage.getItem(PLAN_KEY)
       const intent = readCardIntent(sessionStorage.getItem(INTENT_KEY), planCode)
-      setMessage(openingMessage(intent))
+      setMessage(billingProgressMessage(intent))
     }
     let cancelled = false
     void finishCard(authKey, customerKey).then(async (result) => {
