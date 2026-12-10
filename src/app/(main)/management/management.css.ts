@@ -100,8 +100,16 @@ export const addClassButtonStyle = style({
 export const studentToolbarActionsStyle = style({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'flex-end',
+  flexWrap: 'wrap',
   gap: '12px',
   flexShrink: 0,
+  maxWidth: '100%',
+  '@media': {
+    [media.phone]: {
+      width: '100%',
+    },
+  },
 })
 
 export const excelAddButtonStyle = style({

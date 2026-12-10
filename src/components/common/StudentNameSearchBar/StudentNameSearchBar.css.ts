@@ -8,6 +8,7 @@ export const toolbarStyle = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
+  flexWrap: 'wrap',
   gap: '16px',
   marginBottom: '16px',
   '@media': {
@@ -135,14 +136,17 @@ export const searchClearButtonStyle = style({
 export const endClusterStyle = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '16px',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  gap: '12px 16px',
   marginLeft: 'auto',
-  flexShrink: 0,
+  maxWidth: '100%',
   '@media': {
     [media.phone]: {
       width: '100%',
       marginLeft: 0,
-      justifyContent: 'space-between',
+      flexDirection: 'column',
+      alignItems: 'stretch',
     },
   },
 })
