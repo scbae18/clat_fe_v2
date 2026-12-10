@@ -1,6 +1,7 @@
 import { keyframes, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 import { zIndex } from '@/styles/tokens/zIndex'
 import {
   attendanceBarGapVar,
@@ -43,6 +44,11 @@ export const dockStyle = style({
   position: 'fixed',
   right: '16px',
   bottom: lift,
+  '@media': {
+    [media.phone]: {
+      right: 'max(16px, env(safe-area-inset-right, 0px))',
+    },
+  },
   zIndex: zIndex.chatbot,
   display: 'flex',
   flexDirection: 'column',
@@ -63,6 +69,12 @@ export const panelStyle = style({
   boxShadow: '0 18px 48px rgba(54, 55, 68, 0.16)',
   overflow: 'hidden',
   transformOrigin: 'bottom right',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
   animation: `${riseIn} 0.22s ease`,
   ...reduced,
 })
@@ -129,13 +141,25 @@ export const resetStyle = style({
   fontWeight: fontStyles.titleSm.fontWeight,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary50, color: colors.primary700 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary50, color: colors.primary700 },
     '&:disabled': { cursor: 'not-allowed', color: colors.gray300 },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
 export const closeStyle = style({
   width: '32px',
   height: '32px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   border: 'none',
   borderRadius: '10px',
   backgroundColor: colors.white,
@@ -147,6 +171,7 @@ export const closeStyle = style({
   flexShrink: 0,
   selectors: {
     '&:hover': { backgroundColor: colors.primary50, color: colors.primary600 },
+    '&:active': { backgroundColor: colors.primary50, color: colors.primary600 },
   },
 })
 
@@ -194,8 +219,17 @@ export const chipStyle = style({
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,
   textAlign: 'left',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   selectors: {
     '&:hover:not(:disabled)': {
+      borderColor: colors.primary300,
+      color: colors.primary700,
+    },
+    '&:active:not(:disabled)': {
       borderColor: colors.primary300,
       color: colors.primary700,
     },
@@ -288,6 +322,11 @@ export const ratingRowStyle = style({
 
 export const ratingButtonStyle = style({
   minHeight: '32px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   padding: '0 12px',
   borderRadius: '999px',
   border: `1px solid ${colors.gray200}`,
@@ -299,6 +338,7 @@ export const ratingButtonStyle = style({
   cursor: 'pointer',
   selectors: {
     '&:hover:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
+    '&:active:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
     '&:disabled': { cursor: 'default' },
   },
 })
@@ -337,6 +377,11 @@ export const linkStyle = style({
   display: 'flex',
   alignItems: 'center',
   minHeight: '40px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   padding: '0 14px',
   borderRadius: '999px',
   border: `1px solid ${colors.gray200}`,
@@ -348,6 +393,7 @@ export const linkStyle = style({
   fontWeight: fontStyles.bodyMd.fontWeight,
   selectors: {
     '&:hover': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
+    '&:active': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
   },
 })
 
@@ -404,6 +450,13 @@ export const inputStyle = style({
   fontFamily: 'Pretendard, sans-serif',
   fontSize: fontStyles.bodyMd.fontSize,
   lineHeight: '150%',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   color: colors.gray900,
   backgroundColor: colors.white,
   selectors: {
@@ -422,6 +475,12 @@ export const sendStyle = style({
   cursor: 'pointer',
   width: '40px',
   height: '40px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   padding: 0,
   borderRadius: '999px',
   display: 'inline-flex',
@@ -435,6 +494,7 @@ export const sendStyle = style({
   flexShrink: 0,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary600 },
     '&:disabled': {
       cursor: 'not-allowed',
       backgroundColor: colors.primary200,
@@ -465,6 +525,20 @@ export const launcherStyle = style({
     '&:hover': {
       backgroundColor: colors.primary600,
       transform: 'translateY(-2px)',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&:hover': {
+          backgroundColor: colors.primary500,
+          transform: 'none',
+        },
+        '&:active': {
+          backgroundColor: colors.primary600,
+          transform: 'none',
+        },
+      },
     },
   },
   ...reduced,

@@ -8,6 +8,12 @@ const rowBorder = `1px solid ${colors.gray75}`
 
 export const pageRoot = style({
   width: '100%',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const pageTitle = style({
@@ -349,6 +355,12 @@ const pillBase = {
       cursor: 'not-allowed',
     },
   },
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
 } as const
 
 export const primaryPill = style({
@@ -381,6 +393,12 @@ export const iconPill = style({
   cursor: 'pointer',
   padding: 0,
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
 })
 
 export const infoChip = style({
@@ -489,6 +507,13 @@ export const chevronLink = style({
   justifyContent: 'center',
   color: colors.gray500,
   textDecoration: 'none',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      flexShrink: 0,
+    },
+  },
 })
 
 export const noticeRow = style({
@@ -585,6 +610,12 @@ export const iconButton = style({
   background: 'none',
   cursor: 'pointer',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
 })
 
 export const editActions = style({
@@ -615,6 +646,14 @@ export const input = style({
       color: colors.gray300,
     },
   },
+  '@media': {
+    [media.phone]: {
+      height: '48px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const sectionDesc = style({
@@ -624,6 +663,12 @@ export const sectionDesc = style({
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   color: colors.gray500,
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const fieldLabel = style({
@@ -714,10 +759,18 @@ export const cardMenuItem = style({
     '&:hover': {
       backgroundColor: colors.gray50,
     },
+    '&:active': {
+      backgroundColor: colors.gray50,
+    },
     '&:disabled': {
       color: colors.gray300,
       cursor: 'not-allowed',
       backgroundColor: 'transparent',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
     },
   },
 })
@@ -741,6 +794,12 @@ export const planModal = style({
   flexDirection: 'column',
   gap: '24px',
   maxWidth: '100%',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const planModalHead = style({
@@ -777,6 +836,11 @@ const cycleBtn = {
   letterSpacing: '-0.01em',
   cursor: 'pointer',
   whiteSpace: 'nowrap',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 } as const
 
 export const cycleOn = style({
@@ -837,6 +901,12 @@ export const planModalClose = style({
   background: 'transparent',
   cursor: 'pointer',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
 })
 
 export const planCardRow = style({
@@ -967,6 +1037,12 @@ const planActionBase = {
   cursor: 'pointer',
   ':disabled': {
     cursor: 'default',
+  },
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
   },
 } as const
 
@@ -1126,6 +1202,13 @@ export const planHelpLink = style({
   ':hover': {
     textDecoration: 'underline',
   },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const planFootNote = style({
@@ -1213,6 +1296,14 @@ export const changePlanLink = style({
   lineHeight: 1.4,
   letterSpacing: '-0.01em',
   color: colors.primary500,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+      padding: '0 4px',
+    },
+  },
 })
 
 export const cycleChoices = style({

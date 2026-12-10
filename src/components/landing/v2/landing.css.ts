@@ -1,5 +1,6 @@
-import { keyframes, style, styleVariants } from '@vanilla-extract/css'
+import { globalStyle, keyframes, style, styleVariants } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
+import { media } from '@/styles/tokens/breakpoints'
 
 const ink = '#1c1d26'
 const muted = '#5b5c6e'
@@ -31,6 +32,12 @@ export const page = style({
   color: ink,
   fontFamily: "'Noto Sans KR', Pretendard, sans-serif",
   overflowX: 'clip',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const header = style({
@@ -44,6 +51,17 @@ export const header = style({
   paddingInline: pad,
   background: '#f2f4ff',
   transition: 'box-shadow 200ms ease, background 200ms ease',
+  '@media': {
+    [media.phone]: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      rowGap: 8,
+      minHeight: 0,
+      paddingTop: 'max(12px, env(safe-area-inset-top, 0px))',
+      paddingBottom: 12,
+    },
+  },
 })
 
 export const headerScrolled = style({
@@ -78,6 +96,14 @@ export const navLink = style({
   transition: 'color 160ms ease',
   selectors: {
     '&:hover': { color: ink },
+    '&:active': { color: ink },
+  },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: 44,
+    },
   },
 })
 
@@ -86,6 +112,11 @@ export const headerActions = style({
   display: 'flex',
   gap: 8,
   alignItems: 'center',
+  '@media': {
+    [media.phone]: {
+      marginLeft: 'auto',
+    },
+  },
 })
 
 export const loginBtn = style({
@@ -104,6 +135,15 @@ export const loginBtn = style({
   selectors: {
     '&:hover': { transform: 'translateY(-1px)' },
   },
+  '@media': {
+    [media.phone]: {
+      height: 44,
+      selectors: {
+        '&:hover': { transform: 'none' },
+        '&:active': { transform: 'none' },
+      },
+    },
+  },
 })
 
 export const startBtn = style({
@@ -121,6 +161,15 @@ export const startBtn = style({
   selectors: {
     '&:hover': { transform: 'translateY(-1px)' },
   },
+  '@media': {
+    [media.phone]: {
+      height: 44,
+      selectors: {
+        '&:hover': { transform: 'none' },
+        '&:active': { transform: 'none' },
+      },
+    },
+  },
 })
 
 export const menuBtn = style({
@@ -133,6 +182,7 @@ export const menuBtn = style({
   marginRight: 8,
   '@media': {
     '(max-width: 980px)': { display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
+    [media.phone]: { width: 44, height: 44 },
   },
 })
 
@@ -162,6 +212,7 @@ export const mobileNav = style({
       background: '#f2f4ff',
       borderBottom: '1px solid #e4e6ec',
     },
+    [media.phone]: { width: '100%', flexBasis: '100%' },
   },
 })
 
@@ -228,6 +279,14 @@ export const primaryCta = style({
   selectors: {
     '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 10px 24px rgba(59, 81, 204, 0.28)' },
   },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&:hover': { transform: 'none', boxShadow: 'none' },
+        '&:active': { transform: 'none' },
+      },
+    },
+  },
 })
 
 export const ghostCta = style({
@@ -244,6 +303,14 @@ export const ghostCta = style({
   transition: 'transform 180ms ease',
   selectors: {
     '&:hover': { transform: 'translateY(-2px)' },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&:hover': { transform: 'none' },
+        '&:active': { transform: 'none' },
+      },
+    },
   },
 })
 
@@ -718,6 +785,9 @@ export const tab = style({
   padding: '10px 20px',
   whiteSpace: 'nowrap',
   transition: 'background 180ms ease, color 180ms ease, border-color 180ms ease',
+  '@media': {
+    [media.phone]: { minHeight: 44 },
+  },
 })
 
 export const tabOn = style({
@@ -1123,6 +1193,9 @@ export const toggleBtn = style({
   letterSpacing: '-0.075px',
   color: muted,
   lineHeight: 1.5,
+  '@media': {
+    [media.phone]: { minHeight: 44 },
+  },
 })
 
 export const toggleOn = style({
@@ -1238,6 +1311,9 @@ export const planCta = style({
   justifyContent: 'center',
   fontSize: 14,
   fontWeight: 600,
+  '@media': {
+    [media.phone]: { height: 44 },
+  },
   letterSpacing: '-0.14px',
   lineHeight: 1.4,
   textDecoration: 'none',
@@ -1526,6 +1602,7 @@ export const faqQ = style({
   color: ink,
   '@media': {
     '(max-width: 720px)': { fontSize: 18 },
+    [media.phone]: { minHeight: 44 },
   },
 })
 
@@ -1631,6 +1708,9 @@ export const footer = style({
   alignItems: 'flex-start',
   '@media': {
     '(max-width: 800px)': { flexDirection: 'column' },
+    [media.phone]: {
+      paddingBottom: 'max(56px, calc(32px + env(safe-area-inset-bottom, 0px)))',
+    },
   },
 })
 
@@ -1670,3 +1750,13 @@ export const footerLinks = style({
 })
 
 export const footerStrong = style({ fontWeight: 700 })
+
+globalStyle(`${footerLinks} a`, {
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
+})

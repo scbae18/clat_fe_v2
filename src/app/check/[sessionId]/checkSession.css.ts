@@ -1,11 +1,19 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
+import { media } from '@/styles/tokens/breakpoints'
 
 /** iPhone 13/14 artboard width from Figma */
 export const phoneMaxWidth = '390px'
 
 export const page = style({
   minHeight: '100vh',
+  '@media': {
+    [media.phone]: {
+      minHeight: '100dvh',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
   backgroundColor: colors.background,
   display: 'flex',
   flexDirection: 'column',
@@ -73,6 +81,7 @@ export const studentName = style({
 
 /** Timer +4 digit boxes: Figma 276px wide, gap 28 between timer and row */
 export const timerDigitsBlock = style({
+  position: 'relative',
   width: '100%',
   maxWidth: '276px',
   marginTop: '36px',
@@ -129,15 +138,15 @@ export const digitBoxFilled = style({
 
 export const hiddenNumericInput = style({
   position: 'absolute',
-  width: '1px',
-  height: '1px',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  margin: 0,
   padding: 0,
-  margin: '-1px',
-  overflow: 'hidden',
-  clip: 'rect(0,0,0,0)',
-  whiteSpace: 'nowrap',
   border: 0,
   opacity: 0,
+  fontSize: '16px',
+  cursor: 'pointer',
 })
 
 export const confirmBtn = style({

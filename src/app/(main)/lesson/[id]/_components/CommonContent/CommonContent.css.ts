@@ -89,6 +89,13 @@ export const inputStyle = style({
   overflowWrap: 'break-word',
   lineHeight: '20px',
   boxSizing: 'border-box',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   selectors: {
     '&::placeholder': {
       color: colors.gray300,
@@ -102,6 +109,11 @@ export const inputStyle = style({
 export const addRowButtonStyle = style({
   marginTop: '8px',
   padding: '6px 8px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   border: 'none',
   background: 'transparent',
   color: colors.gray300,
@@ -130,8 +142,8 @@ export const removeItemButtonStyle = style({
   '@media': {
     [media.phone]: {
       opacity: 1,
-      width: '32px',
-      height: '32px',
+      width: '44px',
+      height: '44px',
     },
   },
   selectors: {
@@ -153,6 +165,11 @@ export const nameInputInlineStyle = style({
   background: 'transparent',
   fontSize: fontStyles.titleSm.fontSize,
   fontWeight: fontStyles.titleSm.fontWeight,
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+    },
+  },
   color: colors.gray900,
   letterSpacing: '-0.03em',
   selectors: {

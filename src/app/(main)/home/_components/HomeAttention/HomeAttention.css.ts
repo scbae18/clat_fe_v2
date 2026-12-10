@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const card = style({
   background: colors.white,
@@ -87,6 +88,14 @@ const arrow = style({
   opacity: 0,
   pointerEvents: 'none',
   transition: 'opacity 120ms ease',
+  '@media': {
+    [media.phone]: {
+      opacity: 1,
+      pointerEvents: 'auto',
+      width: '44px',
+      height: '44px',
+    },
+  },
   selectors: {
     [`${card}:hover &, ${card}:focus-within &`]: {
       opacity: 1,
@@ -95,9 +104,31 @@ const arrow = style({
   },
 })
 
-export const prev = style([arrow, { left: '-8px', paddingRight: '3px' }])
+export const prev = style([
+  arrow,
+  {
+    left: '-8px',
+    paddingRight: '3px',
+    '@media': {
+      [media.phone]: {
+        left: '4px',
+      },
+    },
+  },
+])
 
-export const next = style([arrow, { right: '-8px', paddingLeft: '3px' }])
+export const next = style([
+  arrow,
+  {
+    right: '-8px',
+    paddingLeft: '3px',
+    '@media': {
+      [media.phone]: {
+        right: '4px',
+      },
+    },
+  },
+])
 
 export const pager = style({
   display: 'flex',
@@ -113,6 +144,33 @@ export const pagerDot = style({
   borderRadius: '100px',
   background: colors.gray200,
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '44px',
+      height: '44px',
+      background: 'transparent',
+      selectors: {
+        '&::after': {
+          content: '""',
+          width: '5px',
+          height: '5px',
+          borderRadius: '100px',
+          background: colors.gray200,
+        },
+        '&[data-active="true"]': {
+          width: '44px',
+          background: 'transparent',
+        },
+        '&[data-active="true"]::after': {
+          width: '15px',
+          background: colors.primary500,
+        },
+      },
+    },
+  },
   selectors: {
     '&[data-active="true"]': {
       width: '15px',

@@ -15,6 +15,16 @@ export const formStyle = style({
   gap: '20px',
 })
 
+globalStyle(`${formStyle} input`, {
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
+})
+
 export const nameRowStyle = style({
   display: 'flex',
   gap: '20px',
@@ -91,6 +101,13 @@ export const dayButtonRecipe = recipe({
     letterSpacing: '-0.01em',
     lineHeight: '140%',
     boxSizing: 'border-box',
+    '@media': {
+      [media.phone]: {
+        width: '44px',
+        minHeight: '44px',
+        padding: 0,
+      },
+    },
     textAlign: 'center',
   },
   variants: {
@@ -166,6 +183,18 @@ export const searchInputStyle = style({
       color: colors.gray500,
       fontSize: '12px',
       fontWeight: 500,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+      selectors: {
+        '&::placeholder': {
+          fontSize: '16px',
+        },
+      },
     },
   },
 })
@@ -255,6 +284,11 @@ export const actionsStyle = style({
   display: 'flex',
   gap: '8px',
   width: '100%',
+  '@media': {
+    [media.phone]: {
+      flexDirection: 'column',
+    },
+  },
 })
 
 const actionButton = {
@@ -271,6 +305,13 @@ const actionButton = {
   fontWeight: '700',
   letterSpacing: '-0.01em',
   lineHeight: '140%',
+  '@media': {
+    [media.phone]: {
+      width: '100%',
+      maxWidth: 'none',
+      flex: '1 1 auto',
+    },
+  },
 } as const
 
 export const cancelButtonStyle = style({

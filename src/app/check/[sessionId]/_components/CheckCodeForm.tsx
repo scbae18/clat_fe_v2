@@ -33,17 +33,6 @@ export function CheckCodeForm({
 
   return (
     <div className={styles.page}>
-      <input
-        ref={inputRef}
-        className={styles.hiddenNumericInput}
-        type="text"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={4}
-        value={code}
-        onChange={(e) => onCodeInput(e.target.value)}
-        aria-label="출결 코드 4자리"
-      />
       <div className={styles.contentColumn}>
         {className ? (
           <div className={styles.chip}>{className}</div>
@@ -59,6 +48,17 @@ export function CheckCodeForm({
         {loadErr ? <p className={styles.loadErrText}>{loadErr}</p> : null}
 
         <div className={styles.timerDigitsBlock} onClick={() => inputRef.current?.focus()}>
+          <input
+            ref={inputRef}
+            className={styles.hiddenNumericInput}
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={4}
+            value={code}
+            onChange={(e) => onCodeInput(e.target.value)}
+            aria-label="출결 코드 4자리"
+          />
           <div className={styles.timerLine}>
             <span className={styles.timerLabel}>남은 시간 </span>
             <span className={styles.timerValue}>{formatRemaining(remain)}</span>

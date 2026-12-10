@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const fieldWrap = style({
   position: 'relative',
@@ -24,6 +25,13 @@ export const field = style({
   overflow: 'auto',
   whiteSpace: 'pre-wrap',
   overflowWrap: 'anywhere',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   selectors: {
     '&:focus': {
       outline: `2px solid ${colors.primary200}`,

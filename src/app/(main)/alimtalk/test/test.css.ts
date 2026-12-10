@@ -206,6 +206,13 @@ export const noticeArea = style({
   lineHeight: 1.5,
   letterSpacing: '-0.03em',
   color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   selectors: {
     '&:focus': {
       outline: 'none',

@@ -5,6 +5,12 @@ import { media } from '@/styles/tokens/breakpoints'
 
 export const pageRoot = style({
   maxWidth: '1200px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const sectionDisabled = style({
@@ -107,7 +113,7 @@ export const chip = style({
   flexShrink: 0,
   '@media': {
     [media.phone]: {
-      minHeight: '36px',
+      minHeight: '44px',
       padding: '8px 12px',
     },
   },
@@ -176,6 +182,13 @@ export const textarea = style({
   lineHeight: '140%',
   boxSizing: 'border-box',
   resize: 'vertical',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   selectors: {
     '&:focus': {
       outline: `2px solid ${colors.primary200}`,
@@ -187,6 +200,15 @@ export const textarea = style({
 export const analyzeRow = style({
   display: 'flex',
   justifyContent: 'flex-end',
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '& > *': {
+          width: '100%',
+        },
+      },
+    },
+  },
 })
 
 export const sampleBox = style({
@@ -241,6 +263,17 @@ export const toggle = style({
   cursor: 'pointer',
   padding: 0,
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          inset: '-12px -4px',
+        },
+      },
+    },
+  },
 })
 
 export const toggleOn = style({
@@ -285,6 +318,16 @@ export const saveButton = style({
       borderRadius: '6px',
       padding: '8px 12px',
       color: colors.white,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          height: '44px',
+          minHeight: '44px',
+        },
+      },
     },
   },
 })

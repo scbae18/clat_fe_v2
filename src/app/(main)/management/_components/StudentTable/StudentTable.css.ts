@@ -253,13 +253,16 @@ export const deleteButtonStyle = style({
   flexShrink: 0,
   '@media': {
     [media.phone]: {
-      width: '32px',
-      height: '32px',
+      width: '44px',
+      height: '44px',
       justifyContent: 'center',
     },
   },
   selectors: {
     '&:hover': {
+      color: colors.gray500,
+    },
+    '&:active': {
       color: colors.gray500,
     },
   },

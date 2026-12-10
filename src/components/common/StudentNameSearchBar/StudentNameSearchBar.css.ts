@@ -83,6 +83,13 @@ export const searchInputStyle = style({
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   selectors: {
     '&::placeholder': {
       color: colors.gray500,
@@ -111,6 +118,16 @@ export const searchClearButtonStyle = style({
     '&:hover': {
       color: colors.gray500,
       backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      color: colors.gray500,
+      backgroundColor: colors.gray50,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
     },
   },
 })

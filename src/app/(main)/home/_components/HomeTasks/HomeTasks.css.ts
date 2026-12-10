@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const chips = style({
   display: 'flex',
@@ -22,6 +23,11 @@ export const chip = style({
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const glyph = style({

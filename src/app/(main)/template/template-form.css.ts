@@ -5,6 +5,12 @@ import { media } from '@/styles/tokens/breakpoints'
 export const editorPageStyle = style({
   width: '100%',
   maxWidth: '1200px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const pageStyle = style({
@@ -108,6 +114,16 @@ export const saveButtonStyle = style({
       color: colors.white,
     },
   },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          height: '44px',
+          minHeight: '44px',
+        },
+      },
+    },
+  },
 })
 
 export const formBackButtonStyle = style({
@@ -117,6 +133,13 @@ export const formBackButtonStyle = style({
   color: colors.gray500,
   display: 'flex',
   alignItems: 'center',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      justifyContent: 'center',
+    },
+  },
   selectors: {
     '&:hover': {
       color: colors.gray700,

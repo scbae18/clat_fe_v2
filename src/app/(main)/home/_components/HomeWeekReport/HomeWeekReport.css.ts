@@ -55,6 +55,11 @@ export const filter = style({
   color: colors.gray700,
   borderRadius: '999px',
   padding: '5px 12px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   fontSize: '12px',

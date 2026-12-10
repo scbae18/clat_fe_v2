@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const formBody = style({
   display: 'flex',
@@ -15,6 +16,11 @@ export const check = style({
   gap: '8px',
   ...fontStyles.bodyMd,
   color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const actions = style({

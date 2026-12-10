@@ -72,6 +72,33 @@ export const dot = style({
   padding: 0,
   background: colors.gray200,
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '44px',
+      height: '44px',
+      background: 'transparent',
+      selectors: {
+        '&::after': {
+          content: '""',
+          width: '6px',
+          height: '6px',
+          borderRadius: '3px',
+          background: colors.gray200,
+        },
+        '&[data-active="true"]': {
+          width: '44px',
+          background: 'transparent',
+        },
+        '&[data-active="true"]::after': {
+          width: '20px',
+          background: colors.gray500,
+        },
+      },
+    },
+  },
   transition: 'width 220ms ease, background-color 220ms ease',
   '@media': {
     '(prefers-reduced-motion: reduce)': {

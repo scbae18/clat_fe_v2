@@ -60,9 +60,19 @@ export const itemLabelVariants = styleVariants({
   inactive: [labelBase, { color: colors.gray300 }],
 })
 
+const itemInputPhone = {
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
+} as const
+
 export const itemInputVariants = styleVariants({
-  active: [labelBase, { color: colors.primary500, background: 'none', border: 'none', outline: 'none', padding: 0, width: '100%' }],
-  inactive: [labelBase, { color: colors.gray300, background: 'none', border: 'none', outline: 'none', padding: 0, width: '100%' }],
+  active: [labelBase, { color: colors.primary500, background: 'none', border: 'none', outline: 'none', padding: 0, width: '100%' }, itemInputPhone],
+  inactive: [labelBase, { color: colors.gray300, background: 'none', border: 'none', outline: 'none', padding: 0, width: '100%' }, itemInputPhone],
 })
 
 export const deleteButtonStyle = style({
@@ -73,6 +83,14 @@ export const deleteButtonStyle = style({
   display: 'flex',
   alignItems: 'center',
   color: colors.gray300,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+  },
 })
 
 export const addButtonStyle = style({
@@ -105,6 +123,14 @@ const checkButtonBase = {
   display: 'flex',
   alignItems: 'center',
   transition: 'color 0.2s',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+  },
 } as const
 
 export const checkButtonVariants = styleVariants({

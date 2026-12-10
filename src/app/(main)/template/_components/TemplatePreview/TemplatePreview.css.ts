@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { media } from '@/styles/tokens/breakpoints'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 
@@ -21,6 +22,12 @@ export const tabButtonStyle = style({
   alignItems: 'center',
   gap: '8px',
   padding: 0,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+      justifyContent: 'flex-end',
+    },
+  },
   border: 'none',
   background: 'none',
   cursor: 'pointer',

@@ -12,6 +12,8 @@ export const pageStyle = style({
   '@media': {
     [media.phone]: {
       gap: '20px',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
     },
     [figmaWide]: {
       width: 'calc(100% + 96px)',

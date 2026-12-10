@@ -2,6 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const modalContentStyle = style({
   display: 'flex',
@@ -23,6 +24,12 @@ export const actionsStyle = style({
 export const chipButtonRecipe = recipe({
   base: {
     height: '40px',
+    '@media': {
+      [media.phone]: {
+        height: '44px',
+        minHeight: '44px',
+      },
+    },
     padding: '0 16px',
     borderRadius: '8px',
     cursor: 'pointer',
@@ -65,6 +72,11 @@ export const templateCompareStyle = style({
   display: 'flex',
   alignItems: 'flex-start',
   gap: '12px',
+  '@media': {
+    [media.phone]: {
+      flexDirection: 'column',
+    },
+  },
 })
 
 export const templateColStyle = style({

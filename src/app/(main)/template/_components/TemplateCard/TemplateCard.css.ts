@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css'
+import { media } from '@/styles/tokens/breakpoints'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { interactiveCardStyleRule } from '@/styles/tokens/card'
@@ -23,6 +24,13 @@ export const iconButtonStyle = style({
   border: 'none',
   cursor: 'pointer',
   padding: '4px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      padding: 0,
+    },
+  },
   color: colors.gray300,
   display: 'flex',
   alignItems: 'center',

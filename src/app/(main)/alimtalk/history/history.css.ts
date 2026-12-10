@@ -22,7 +22,7 @@ export const chip = style({
   cursor: 'pointer',
   '@media': {
     [media.phone]: {
-      minHeight: '36px',
+      minHeight: '44px',
     },
   },
   display: 'inline-flex',
@@ -302,7 +302,7 @@ export const innerChip = style({
   cursor: 'pointer',
   '@media': {
     [media.phone]: {
-      minHeight: '36px',
+      minHeight: '44px',
       height: 'auto',
     },
   },
@@ -374,7 +374,7 @@ export const copyBtn = style({
   alignSelf: 'flex-start',
   '@media': {
     [media.phone]: {
-      minHeight: '36px',
+      minHeight: '44px',
     },
   },
 })
@@ -399,7 +399,7 @@ export const resendBtn = style({
   alignSelf: 'flex-start',
   '@media': {
     [media.phone]: {
-      minHeight: '36px',
+      minHeight: '44px',
     },
   },
   selectors: {
@@ -470,7 +470,7 @@ export const moreBtn = style({
   padding: '8px',
   '@media': {
     [media.phone]: {
-      minHeight: '36px',
+      minHeight: '44px',
     },
   },
 })
@@ -523,6 +523,11 @@ export const nameBtn = style({
   border: 'none',
   background: 'none',
   padding: 0,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   cursor: 'pointer',
   fontFamily: 'Pretendard, sans-serif',
   fontSize: '14px',
@@ -563,6 +568,11 @@ export const loadMoreBtn = style({
   border: `1px solid ${colors.gray50}`,
   borderRadius: '8px',
   padding: '10px 20px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   cursor: 'pointer',
   selectors: {
     '&:disabled': {

@@ -8,6 +8,12 @@ const tracking = '-0.03em'
 export const pageRoot = style({
   width: '100%',
   maxWidth: '1100px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const pageTitle = style({
@@ -285,6 +291,13 @@ export const detailToggle = style({
   lineHeight: '140%',
   letterSpacing: tracking,
   color: colors.primary500,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const payAmountLabel = style({
@@ -490,6 +503,17 @@ export const benefitBox = style({
   gap: '12px',
 })
 
+export const agreeTouch = style({
+  '@media': {
+    [media.phone]: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px',
+      minHeight: '44px',
+    },
+  },
+})
+
 export const agreeLink = style({
   color: colors.primary600,
   textDecoration: 'underline',
@@ -505,4 +529,9 @@ export const agreeRow = style({
   lineHeight: '140%',
   letterSpacing: tracking,
   color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })

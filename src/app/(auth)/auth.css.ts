@@ -20,7 +20,12 @@ export const mainStyle = style({
   padding: '42px 48px 36px 64px',
   '@media': {
     [media.phone]: {
-      padding: '24px 20px 20px',
+      paddingTop: 'calc(24px + env(safe-area-inset-top, 0px))',
+      paddingRight: 'max(20px, env(safe-area-inset-right, 0px))',
+      paddingBottom: 'calc(20px + env(safe-area-inset-bottom, 0px))',
+      paddingLeft: 'max(20px, env(safe-area-inset-left, 0px))',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
     },
   },
 })
@@ -62,6 +67,12 @@ export const formColumnStyle = style({
   flexDirection: 'column',
   alignItems: 'center',
   gap: '14px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '28px',
+      marginBottom: '8px',
+    },
+  },
 })
 
 export const panelStyle = style({
@@ -151,6 +162,17 @@ export const legalStyle = style({
   lineHeight: 1.4,
   letterSpacing: '-0.01em',
   color: colors.gray500,
+})
+
+globalStyle(`${legalStyle} a`, {
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+      padding: '0 4px',
+    },
+  },
 })
 
 export const headingStyle = style({
@@ -289,6 +311,14 @@ globalStyle(`${fieldStyle} input`, {
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray900,
+  '@media': {
+    [media.phone]: {
+      height: '48px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const labelStyle = style({
@@ -364,11 +394,25 @@ export const footerLineStyle = style({
   lineHeight: 1.4,
   letterSpacing: '-0.01em',
   color: colors.gray500,
+  '@media': {
+    [media.phone]: {
+      alignItems: 'center',
+      flexWrap: 'wrap',
+    },
+  },
 })
 
 export const footerActionStyle = style({
   color: colors.primary500,
   fontWeight: 700,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+      padding: '0 4px',
+    },
+  },
 })
 
 export const noticeStyle = style({
@@ -425,6 +469,12 @@ export const consentRowStyle = style({
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: '-0.01em',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+      padding: '6px 0',
+    },
+  },
 })
 
 export const consentCheckStyle = style({
@@ -452,4 +502,12 @@ export const consentCheckStyle = style({
 export const consentLinkStyle = style({
   color: colors.primary500,
   fontWeight: 700,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+      padding: '0 2px',
+    },
+  },
 })

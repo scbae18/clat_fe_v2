@@ -10,6 +10,11 @@ const tracking = '-0.03em'
 export const shell = style({
   minHeight: '100vh',
   backgroundColor: colors.background,
+  '@media': {
+    [media.phone]: {
+      minHeight: '100dvh',
+    },
+  },
 })
 
 export const sidebar = style({
@@ -59,6 +64,7 @@ export const brandLink = style({
   '@media': {
     [media.phone]: {
       gap: '8px',
+      minHeight: '44px',
     },
   },
 })
@@ -153,7 +159,7 @@ const navLinkBase = style({
   '@media': {
     [media.phone]: {
       flexShrink: 0,
-      height: '36px',
+      height: '44px',
       gap: '6px',
       padding: '0 12px',
       fontSize: fontStyles.bodyMd.fontSize,
@@ -241,6 +247,7 @@ export const mobileAppLink = style({
       display: 'inline-flex',
       alignItems: 'center',
       flexShrink: 0,
+      minHeight: '44px',
       padding: '6px 10px',
       borderRadius: '8px',
       border: '1px solid rgba(255, 255, 255, 0.14)',
@@ -275,6 +282,8 @@ export const mainInner = style({
     [media.phone]: {
       padding: '16px',
       minHeight: 0,
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
     },
   },
 })
@@ -630,6 +639,9 @@ export const td = style({
     'tr:hover &': {
       backgroundColor: 'rgba(241, 244, 253, 0.4)',
     },
+    'tr:active &': {
+      backgroundColor: 'rgba(241, 244, 253, 0.4)',
+    },
   },
   '@media': {
     [media.phone]: {
@@ -652,6 +664,12 @@ export const nameLink = style({
   color: vars.color.gray[900],
   selectors: {
     '&:hover': { color: vars.color.primary[500] },
+    '&:active': { color: vars.color.primary[500] },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -750,7 +768,13 @@ export const ghostBtn = style({
   cursor: 'pointer',
   selectors: {
     '&:hover': { backgroundColor: vars.color.gray[100] },
+    '&:active': { backgroundColor: vars.color.gray[100] },
     '&:disabled': { opacity: 0.4, cursor: 'not-allowed' },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -768,7 +792,13 @@ export const dangerBtn = style({
   cursor: 'pointer',
   selectors: {
     '&:hover': { backgroundColor: vars.color.semantic.error[200] },
+    '&:active': { backgroundColor: vars.color.semantic.error[200] },
     '&:disabled': { opacity: 0.4, cursor: 'not-allowed' },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -784,6 +814,10 @@ export const filterChip = styleVariants({
     cursor: 'pointer',
     selectors: {
       '&:hover': { backgroundColor: vars.color.gray[50] },
+      '&:active': { backgroundColor: vars.color.gray[50] },
+    },
+    '@media': {
+      [media.phone]: { minHeight: '44px' },
     },
   },
   active: {
@@ -796,6 +830,9 @@ export const filterChip = styleVariants({
     color: colors.white,
     cursor: 'pointer',
     boxShadow: '0 1px 2px rgba(54, 55, 68, 0.05)',
+    '@media': {
+      [media.phone]: { minHeight: '44px' },
+    },
   },
 })
 
@@ -843,6 +880,12 @@ export const backLink = style({
   color: vars.color.gray[500],
   selectors: {
     '&:hover': { color: vars.color.gray[900] },
+    '&:active': { color: vars.color.gray[900] },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -1115,6 +1158,12 @@ export const field = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '6px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const fieldSpaced = style([
@@ -1141,6 +1190,14 @@ export const select = style({
   lineHeight: '140%',
   letterSpacing: tracking,
   color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const formBody = style({
@@ -1511,6 +1568,11 @@ export const noticeRecipientRow = style({
   alignItems: 'center',
   padding: '10px 4px',
   borderBottom: `1px solid ${vars.color.gray[75]}`,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const noticeRecipientMeta = style({
@@ -1547,4 +1609,24 @@ export const noticeCheckbox = style({
   height: '16px',
   accentColor: vars.color.primary[500],
 })
+
+const phoneControl = {
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
+} as const
+
+globalStyle(
+  `${mainInner} input:not([type="checkbox"]):not([type="radio"]), ${mainInner} textarea`,
+  phoneControl,
+)
+
+globalStyle(
+  `${field} input:not([type="checkbox"]):not([type="radio"]), ${field} textarea`,
+  phoneControl,
+)
 

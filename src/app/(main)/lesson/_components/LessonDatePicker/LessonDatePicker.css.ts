@@ -122,6 +122,11 @@ export const day = recipe({
     background: 'transparent',
     borderRadius: '8px',
     minHeight: '40px',
+    '@media': {
+      [media.phone]: {
+        minHeight: '44px',
+      },
+    },
     padding: 0,
     cursor: 'pointer',
     color: colors.gray900,

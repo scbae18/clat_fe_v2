@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
@@ -33,6 +33,13 @@ export const addParentButtonStyle = style({
       color: colors.primary500,
     },
   },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const parentSendHintStyle = style({
@@ -52,6 +59,16 @@ export const createFormStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '20px',
+})
+
+globalStyle(`${createFormStyle} input`, {
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const createFieldStyle = style({
@@ -149,6 +166,11 @@ export const createChipRecipe = recipe({
     letterSpacing: '-0.01em',
     lineHeight: '140%',
     boxSizing: 'border-box',
+    '@media': {
+      [media.phone]: {
+        minHeight: '44px',
+      },
+    },
     maxWidth: '100%',
     overflow: 'hidden',
     textOverflow: 'ellipsis',

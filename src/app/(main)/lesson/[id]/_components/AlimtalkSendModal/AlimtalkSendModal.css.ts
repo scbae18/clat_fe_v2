@@ -171,6 +171,13 @@ export const closeButton = style({
   color: colors.gray500,
   display: 'flex',
   alignItems: 'center',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      justifyContent: 'center',
+    },
+  },
 })
 
 export const channelRow = style({
@@ -178,12 +185,24 @@ export const channelRow = style({
   gap: '4px',
   height: '40px',
   marginTop: '15px',
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const channelCheck = style({
   flex: 1,
   minWidth: 0,
   height: '40px',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -234,6 +253,11 @@ export const selectAll = style({
   gap: '7px',
   cursor: 'pointer',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const listMessage = style({
@@ -588,6 +612,12 @@ export const scheduleDateButton = style({
   fontWeight: fontStyles.bodyMd.fontWeight,
   letterSpacing: '-0.03em',
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
   selectors: {
     '&:focus-visible': {
       outline: `2px solid ${colors.primary500}`,
@@ -788,6 +818,11 @@ export const tabButton = style({
   borderBottom: '2px solid transparent',
   color: colors.gray500,
   whiteSpace: 'nowrap',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   selectors: {
     '&:hover': {
       color: colors.gray700,
@@ -900,6 +935,11 @@ export const checkToggle = style({
   lineHeight: 1.4,
   letterSpacing: '-0.03em',
   whiteSpace: 'nowrap',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
     outlineOffset: '2px',
@@ -927,6 +967,11 @@ export const checkList = style({
 export const checkItem = style({
   width: '100%',
   minHeight: '33px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   border: 'none',
   backgroundColor: colors.primary50,
   borderRadius: '4px',

@@ -12,6 +12,12 @@ const chartEnter = keyframes({
 export const pageRoot = style({
   width: '100%',
   maxWidth: '1200px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const headerRow = style({
@@ -23,6 +29,7 @@ export const headerRow = style({
     [media.phone]: {
       marginBottom: '20px',
       minWidth: 0,
+      flexWrap: 'wrap',
     },
   },
 })
@@ -40,6 +47,12 @@ export const backButton = style({
   borderRadius: '8px',
   ':hover': {
     background: colors.gray50,
+  },
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
   },
 })
 
@@ -64,6 +77,12 @@ export const headerActions = style({
   alignItems: 'center',
   gap: '12px',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
+    },
+  },
 })
 
 export const replayButton = style({
@@ -83,6 +102,11 @@ export const replayButton = style({
   cursor: 'pointer',
   ':hover': {
     background: colors.gray50,
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -107,6 +131,11 @@ export const parentViewButton = style({
   ':disabled': {
     cursor: 'default',
     color: colors.gray500,
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -198,6 +227,12 @@ export const profileEditButton = style({
     borderColor: colors.gray200,
     color: colors.gray900,
   },
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const infoGrid = style({
@@ -254,10 +289,23 @@ export const parentPhoneLine = style({
 export const statsRow = style({
   display: 'flex',
   gap: '8px',
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+    },
+  },
 })
 
 export const statMini = style({
   width: '144px',
+  '@media': {
+    [media.phone]: {
+      flex: '1 1 calc(33.33% - 8px)',
+      width: 'auto',
+      minWidth: 0,
+      boxSizing: 'border-box',
+    },
+  },
   background: colors.gray50,
   borderRadius: '12px',
   padding: '16px',
@@ -372,6 +420,13 @@ export const bulkModeButton = style({
       cursor: 'not-allowed',
     },
   },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const bulkHint = style({
@@ -403,6 +458,13 @@ export const bulkConfirmButton = style({
       cursor: 'not-allowed',
     },
   },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const incompleteCount = style({
@@ -422,6 +484,11 @@ export const incompleteRow = style({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const incompleteRowSelected = style({
@@ -450,6 +517,11 @@ export const incompleteOpen = style({
   textAlign: 'left',
   ':disabled': {
     cursor: 'default',
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
   },
 })
 
@@ -619,6 +691,11 @@ export const periodChip = style({
   letterSpacing: '-0.03em',
   background: colors.white,
   color: colors.gray500,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const periodChipActive = style({
@@ -849,10 +926,20 @@ export const lessonHistoryTable = style({
   borderCollapse: 'collapse',
   fontSize: '14px',
   tableLayout: 'fixed',
+  '@media': {
+    [media.phone]: {
+      tableLayout: 'auto',
+    },
+  },
 })
 
 export const lessonColDate = style({
   width: '128px',
+  '@media': {
+    [media.phone]: {
+      width: 'auto',
+    },
+  },
 })
 
 export const lessonColClass = style({
@@ -861,6 +948,11 @@ export const lessonColClass = style({
 
 export const lessonColAttendance = style({
   width: '112px',
+  '@media': {
+    [media.phone]: {
+      width: 'auto',
+    },
+  },
 })
 
 export const emptyState = style({
@@ -921,6 +1013,13 @@ export const memoTextarea = style({
   ':focus': {
     borderColor: colors.primary300,
   },
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const alimTableWrap = style({
@@ -932,6 +1031,9 @@ export const alimRow = style({
   cursor: 'pointer',
   selectors: {
     '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
       backgroundColor: colors.gray50,
     },
   },

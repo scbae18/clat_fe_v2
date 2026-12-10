@@ -6,6 +6,12 @@ import { media } from '@/styles/tokens/breakpoints'
 export const pageStyle = style({
   display: 'flex',
   flexDirection: 'column',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const pageTitleStyle = style({

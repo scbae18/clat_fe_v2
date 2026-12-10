@@ -110,6 +110,17 @@ export const searchInput = style({
       fontWeight: 500,
     },
   },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          fontSize: '16px',
+          scrollMarginTop: '16px',
+          scrollMarginBottom: '35vh',
+        },
+      },
+    },
+  },
 })
 
 export const reserveButton = style({
@@ -264,6 +275,11 @@ export const sectionHeader = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '12px',
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+    },
+  },
 })
 
 export const sectionBlock = style({
@@ -349,6 +365,11 @@ export const filterChip = style({
   border: 'none',
   borderRadius: '999px',
   padding: '6px 12px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   cursor: 'pointer',
   display: 'inline-flex',
   alignItems: 'center',
@@ -405,6 +426,13 @@ export const textAction = style({
   lineHeight: 1.4,
   letterSpacing: tracking,
   color: colors.primary500,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
   selectors: {
     '&:disabled': {
       color: colors.gray300,
@@ -424,6 +452,13 @@ export const textActionMuted = style({
   lineHeight: 1.4,
   letterSpacing: tracking,
   color: colors.gray700,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const studentList = style({
@@ -627,6 +662,17 @@ export const bodyTextarea = style({
     },
     '&&:focus': {
       borderColor: 'transparent',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          fontSize: '16px',
+          scrollMarginTop: '16px',
+          scrollMarginBottom: '35vh',
+        },
+      },
     },
   },
 })

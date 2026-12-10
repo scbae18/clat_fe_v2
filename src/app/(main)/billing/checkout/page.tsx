@@ -130,7 +130,7 @@ function CheckoutForm() {
           <h2 className={styles.sectionTitle}>사업자 정보</h2>
           <BusinessInfo tone="light" />
         </div>
-        <label className={styles.sectionDesc}>
+        <label className={`${styles.sectionDesc} ${styles.agreeTouch}`}>
           <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} /> 위 내용을 확인했고 결제에 동의합니다.
         </label>
         <Button variant="primary" size="md" disabled={busy || !agreed} onClick={() => void pay()}>

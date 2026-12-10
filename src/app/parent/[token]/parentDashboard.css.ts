@@ -1,9 +1,17 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const page = style({
   minHeight: '100vh',
+  '@media': {
+    [media.phone]: {
+      minHeight: '100dvh',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
   backgroundColor: colors.background,
   display: 'flex',
   justifyContent: 'center',
@@ -15,6 +23,14 @@ export const frame = style({
   width: '390px',
   maxWidth: '100%',
   padding: '88px 24px 40px',
+  '@media': {
+    [media.phone]: {
+      paddingTop: 'max(16px, env(safe-area-inset-top))',
+      paddingRight: 'max(16px, env(safe-area-inset-right))',
+      paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
+      paddingLeft: 'max(16px, env(safe-area-inset-left))',
+    },
+  },
   boxSizing: 'border-box',
   position: 'relative',
   isolation: 'isolate',
@@ -173,6 +189,13 @@ export const feedbackTextarea = style([
     resize: 'vertical',
     fontFamily: 'inherit',
     outline: 'none',
+    '@media': {
+      [media.phone]: {
+        fontSize: '16px',
+        scrollMarginTop: '16px',
+        scrollMarginBottom: '35vh',
+      },
+    },
   },
 ])
 
@@ -194,6 +217,13 @@ export const textAction = style({
   background: 'none',
   cursor: 'pointer',
   padding: 0,
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 600,
   color: colors.primary500,
@@ -241,6 +271,13 @@ export const memoField = style({
   fontFamily: 'inherit',
   resize: 'vertical',
   outline: 'none',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const memoActions = style({
@@ -272,6 +309,11 @@ export const moreButton = style({
   background: 'none',
   cursor: 'pointer',
   padding: '4px 0 0',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   fontSize: fontStyles.headingSm.fontSize,
   fontWeight: fontStyles.bodyLg.fontWeight,
   color: colors.primary500,
@@ -453,6 +495,11 @@ export const recentCard = style({
 
 export const stateBox = style({
   marginTop: '140px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '48px',
+    },
+  },
   textAlign: 'center',
   color: colors.gray600,
   fontSize: fontStyles.bodyMd.fontSize,
@@ -519,6 +566,11 @@ export const tabButton = style({
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   padding: '10px 0',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   cursor: 'pointer',
   fontFamily: 'inherit',
 })
@@ -539,6 +591,11 @@ export const searchField = style({
   border: `1px solid ${colors.gray100}`,
   borderRadius: '8px',
   padding: '8px 16px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const searchInput = style({
@@ -553,6 +610,13 @@ export const searchInput = style({
   fontFamily: 'inherit',
   lineHeight: '140%',
   letterSpacing: '-0.03em',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   '::placeholder': {
     color: colors.gray500,
   },
@@ -564,6 +628,12 @@ export const calendarButton = style({
   justifyContent: 'center',
   width: '16px',
   height: '16px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   padding: 0,
   border: 'none',
   background: 'none',
@@ -592,6 +662,11 @@ export const lessonCard = style({
   borderRadius: '12px',
   background: colors.white,
   padding: '10px 14px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   cursor: 'pointer',
   color: colors.gray900,
   marginBottom: '8px',
@@ -625,6 +700,12 @@ export const backButton = style({
   justifyContent: 'center',
   width: '32px',
   height: '32px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   margin: '0 0 8px',
   padding: 0,
   border: 'none',

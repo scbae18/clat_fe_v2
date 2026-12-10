@@ -134,8 +134,8 @@ export const cellButtonRecipe = recipe({
     border: 'none',
     '@media': {
       [media.phone]: {
-        height: '36px',
-        minHeight: '36px',
+        height: '44px',
+        minHeight: '44px',
       },
     },
   },
@@ -270,8 +270,8 @@ export const removeStudentButtonStyle = style({
       marginLeft: 'auto',
       transform: 'none',
       flexShrink: 0,
-      width: '32px',
-      height: '32px',
+      width: '44px',
+      height: '44px',
       justifyContent: 'center',
       opacity: 1,
       pointerEvents: 'auto',
@@ -332,6 +332,12 @@ export const attendanceExtraChipStyle = style({
   alignItems: 'center',
   gap: '4px',
   height: '24px',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
   padding: '0 6px 0 8px',
   borderRadius: '4px',
   backgroundColor: colors.primary50,
@@ -349,6 +355,12 @@ export const attendanceExtraChipRemoveStyle = style({
   width: '14px',
   height: '14px',
   padding: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   border: 'none',
   borderRadius: '4px',
   background: 'transparent',
@@ -375,6 +387,14 @@ export const attendanceExtraInputStyle = style({
   letterSpacing: '-0.03em',
   outline: 'none',
   boxSizing: 'border-box',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   selectors: {
     '&::placeholder': {
       color: colors.gray300,
@@ -615,6 +635,14 @@ export const scoreInputStyle = style({
   width: '100%',
   minWidth: '48px',
   height: '24px',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   padding: '0 4px',
   margin: 0,
   border: 'none',
@@ -641,6 +669,14 @@ export const cellTextInputStyle = style({
   width: '100%',
   minWidth: '48px',
   height: '24px',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   padding: 0,
   margin: 0,
   border: 'none',
@@ -677,6 +713,14 @@ export const textCellAreaStyle = style({
   display: 'block',
   width: '100%',
   minHeight: '24px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   padding: 0,
   margin: 0,
   border: 'none',
@@ -811,8 +855,8 @@ export const itemControlButtonStyle = style({
   '@media': {
     [media.phone]: {
       opacity: 1,
-      width: '32px',
-      height: '32px',
+      width: '44px',
+      height: '44px',
     },
   },
   selectors: {
@@ -830,6 +874,13 @@ export const addColumnCellStyle = style({
   width: '40px',
   maxWidth: '40px',
   minWidth: '40px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      maxWidth: '44px',
+      minWidth: '44px',
+    },
+  },
   padding: 0,
   textAlign: 'center',
   verticalAlign: 'middle',
@@ -1013,6 +1064,12 @@ export const moreButtonStyle = style({
   color: colors.gray500,
   cursor: 'pointer',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   selectors: {
     '&:hover, &[aria-expanded="true"]': {
       backgroundColor: colors.gray100,
@@ -1066,6 +1123,12 @@ export const moreMenuItemStyle = style({
   gap: '8px',
   width: '100%',
   height: '36px',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
   padding: '0 10px',
   border: 'none',
   borderRadius: '8px',
@@ -1113,6 +1176,12 @@ export const addColumnButtonStyle = style({
     '&:hover': {
       color: colors.primary500,
       backgroundColor: colors.primary50,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
     },
   },
 })

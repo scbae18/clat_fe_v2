@@ -12,6 +12,12 @@ export const sectionRecipe = recipe({
     gap: '16px',
     borderRadius: '14px',
     padding: '24px 30px',
+    '@media': {
+      [media.phone]: {
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
+      },
+    },
   },
   variants: {
     variant: {
@@ -72,6 +78,12 @@ const actionButtonBase = {
   lineHeight: '140%',
   whiteSpace: 'nowrap',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
 } as const
 
 export const endButtonStyle = style({

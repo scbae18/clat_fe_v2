@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
@@ -21,6 +21,8 @@ export const page = style({
       padding: '16px 16px 0',
       maxWidth: 'none',
       minHeight: 'auto',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
     },
   },
 })
@@ -179,6 +181,13 @@ export const seeAll = style({
   letterSpacing: track,
   cursor: 'pointer',
   textDecoration: 'none',
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const noticeItem = style({
@@ -193,6 +202,11 @@ export const noticeItem = style({
   background: 'transparent',
   textAlign: 'left',
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const noticeStatic = style({
@@ -259,6 +273,11 @@ export const updateHit = style({
   textAlign: 'left',
   cursor: 'pointer',
   color: 'inherit',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const updateCopy = style({
@@ -419,8 +438,14 @@ export const guideButton = style({
   lineHeight: 1.4,
   letterSpacing: track,
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary600 },
     '&:disabled': {
       backgroundColor: colors.gray300,
       color: colors.gray100,
@@ -446,6 +471,11 @@ export const manualRow = style({
     },
     '&:disabled': {
       cursor: 'not-allowed',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
     },
   },
 })
@@ -486,6 +516,11 @@ export const faqHit = style({
   padding: 0,
   textAlign: 'left',
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const qMark = style({
@@ -568,6 +603,11 @@ export const kakaoLink = style({
   lineHeight: 1.4,
   letterSpacing: track,
   textDecoration: 'none',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const requestCard = style({
@@ -600,6 +640,11 @@ export const feedbackButton = style({
   lineHeight: 1.4,
   letterSpacing: track,
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const empty = style({
@@ -622,12 +667,33 @@ export const backLink = style({
   lineHeight: 1.4,
   letterSpacing: track,
   textDecoration: 'none',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const modalForm = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
+})
+
+globalStyle(`${modalForm} textarea`, {
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const modalActions = style({

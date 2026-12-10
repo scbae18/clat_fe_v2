@@ -8,6 +8,12 @@ const previewPanelBg = '#C9DBEA'
 
 export const pageRoot = style({
   maxWidth: '1200px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const pageTitle = style({
@@ -261,6 +267,11 @@ export const insertChip = style({
       backgroundColor: colors.primary50,
     },
   },
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const saveButton = style({
@@ -277,6 +288,16 @@ export const saveButton = style({
     },
     '&&:not(:disabled)': {
       color: colors.white,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          height: '44px',
+          minHeight: '44px',
+        },
+      },
     },
   },
 })
@@ -392,12 +413,25 @@ export const previewBubbleRow = style({
   alignItems: 'flex-end',
   gap: '8px',
   minWidth: 0,
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+    },
+  },
 })
 
 export const previewMessage = style({
   flex: '1 1 360px',
   width: 'min(360px, 100%)',
   maxWidth: '360px',
+  '@media': {
+    [media.phone]: {
+      flex: '1 1 auto',
+      width: '100%',
+      maxWidth: '100%',
+      minWidth: 0,
+    },
+  },
   backgroundColor: colors.white,
   borderRadius: '20px',
   overflow: 'hidden',
@@ -542,6 +576,12 @@ export const previewBubble = style({
   marginLeft: '44px',
   maxWidth: '388px',
   minHeight: '200px',
+  '@media': {
+    [media.phone]: {
+      marginLeft: 0,
+      maxWidth: '100%',
+    },
+  },
   boxSizing: 'border-box',
 })
 

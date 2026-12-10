@@ -1,11 +1,18 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const pageStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '60px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const headerRowStyle = style({
@@ -28,6 +35,12 @@ export const headerActionsStyle = style({
   alignItems: 'center',
   gap: '17px',
   marginLeft: 'auto',
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+      justifyContent: 'flex-end',
+    },
+  },
 })
 
 const headerButtonBase = {
@@ -47,6 +60,12 @@ const headerButtonBase = {
   lineHeight: '140%',
   whiteSpace: 'nowrap',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
 } as const
 
 export const editButtonStyle = style({
@@ -114,6 +133,13 @@ const textActionBase = {
   fontWeight: fontStyles.titleSm.fontWeight,
   letterSpacing: '-0.03em',
   lineHeight: '140%',
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 } as const
 
 export const selectAllButtonStyle = style({

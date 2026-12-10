@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
 
@@ -15,6 +15,10 @@ export const containerStyle = style({
   '@media': {
     [media.phone]: {
       alignItems: 'flex-start',
+      paddingLeft: 'max(0px, env(safe-area-inset-left, 0px))',
+      paddingRight: 'max(0px, env(safe-area-inset-right, 0px))',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
     },
   },
 })
@@ -48,6 +52,16 @@ export const formStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
+})
+
+globalStyle(`${formStyle} input`, {
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const submitButtonStyle = style({

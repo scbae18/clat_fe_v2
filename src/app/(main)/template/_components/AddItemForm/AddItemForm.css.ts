@@ -2,6 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { recipe } from '@vanilla-extract/recipes'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const formStyle = style({
   display: 'flex',
@@ -21,6 +22,17 @@ export const panelInputStyle = style({
       color: colors.gray900,
       fontWeight: 500,
       letterSpacing: '-0.01em',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          fontSize: '16px',
+          scrollMarginTop: '16px',
+          scrollMarginBottom: '35vh',
+        },
+      },
     },
   },
 })
@@ -304,6 +316,13 @@ export const tagRemoveButtonStyle = style({
   cursor: 'pointer',
   padding: 0,
   color: colors.primary500,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      justifyContent: 'center',
+    },
+  },
 })
 
 export const tagInputStyle = style({
@@ -314,6 +333,13 @@ export const tagInputStyle = style({
   background: 'none',
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
   color: colors.gray900,
   letterSpacing: '-0.03em',
   '::placeholder': {

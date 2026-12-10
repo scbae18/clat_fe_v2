@@ -20,11 +20,20 @@ export const topbarStyle = style({
   padding: '14px 20px',
   backgroundColor: colors.white,
   borderBottom: `1px solid ${colors.gray75}`,
+  '@media': {
+    [media.phone]: {
+      paddingTop: 'max(14px, env(safe-area-inset-top, 0px))',
+    },
+  },
 })
 
 export const logoLinkStyle = style({
   display: 'flex',
   flexShrink: 0,
+  alignItems: 'center',
+  '@media': {
+    [media.phone]: { minHeight: '44px' },
+  },
 })
 
 export const logoStyle = style({
@@ -58,12 +67,25 @@ export const navLinkStyle = style({
       fontWeight: 600,
     },
   },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const innerStyle = style({
   maxWidth: '840px',
   margin: '0 auto',
   padding: '28px 20px 72px',
+  '@media': {
+    [media.phone]: {
+      paddingBottom: 'max(72px, calc(48px + env(safe-area-inset-bottom, 0px)))',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const sheetStyle = style({
@@ -130,6 +152,14 @@ export const tocLinkStyle = style({
   wordBreak: 'keep-all',
   selectors: {
     '&:hover': { color: colors.primary500 },
+    '&:active': { color: colors.primary500 },
+  },
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
   },
 })
 

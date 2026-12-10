@@ -15,6 +15,8 @@ export const pageStyle = style({
     [media.phone]: {
       gap: '32px',
       paddingBottom: '24px',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
     },
   },
 })
@@ -123,6 +125,11 @@ export const autoSaveHintStyle = style({
   color: colors.gray500,
   letterSpacing: '-0.03em',
   whiteSpace: 'nowrap',
+  '@media': {
+    [media.phone]: {
+      whiteSpace: 'normal',
+    },
+  },
 })
 
 export const footerStyle = style({
@@ -224,6 +231,12 @@ export const skeletonRowStyle = style({
 export const templateChipRecipe = recipe({
   base: {
     height: '40px',
+    '@media': {
+      [media.phone]: {
+        height: '44px',
+        minHeight: '44px',
+      },
+    },
     padding: '0 16px',
     borderRadius: '8px',
     cursor: 'pointer',
@@ -280,7 +293,8 @@ export const templateChipButtonStyle = style({
       gridColumn: '1 / -1',
       width: '100%',
       maxWidth: '100%',
-      minHeight: '36px',
+      height: '44px',
+      minHeight: '44px',
     },
   },
 })

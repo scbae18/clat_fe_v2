@@ -75,6 +75,14 @@ export const dragHandleStyle = style({
   cursor: 'grab',
   flexShrink: 0,
   color: colors.gray200,
+  '@media': {
+    [media.phone]: {
+      minWidth: '44px',
+      minHeight: '44px',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  },
   selectors: {
     '&:active': {
       cursor: 'grabbing',
@@ -136,6 +144,11 @@ export const recipientButtonStyle = style({
   letterSpacing: '-0.03em',
   lineHeight: '140%',
   whiteSpace: 'nowrap',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   backgroundColor: colors.gray50,
   color: colors.gray500,
   transition: 'background-color 0.2s, color 0.2s',
@@ -198,6 +211,16 @@ export const compactRecipientStyle = style({
       backgroundColor: colors.primary50,
       borderColor: colors.primary100,
       color: colors.primary300,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          height: '44px',
+          minHeight: '44px',
+        },
+      },
     },
   },
 })
@@ -263,6 +286,16 @@ export const dialogRecipientStyle = style({
     },
     '&&[data-pressed="true"][data-static="true"]:hover': {
       backgroundColor: colors.primary50,
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          height: '44px',
+          minHeight: '44px',
+        },
+      },
     },
   },
 })

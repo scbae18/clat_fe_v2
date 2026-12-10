@@ -75,6 +75,12 @@ export const nav = style({
 export const navIcon = style({
   width: '24px',
   height: '24px',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
   padding: 0,
   border: 'none',
   background: 'transparent',
@@ -95,6 +101,11 @@ export const todayButton = style({
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray500,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const addButton = style({
@@ -107,6 +118,11 @@ export const addButton = style({
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.primary500,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
 })
 
 export const weekdays = style({
@@ -133,6 +149,11 @@ export const day = recipe({
     background: 'transparent',
     borderRadius: '8px',
     minHeight: '32px',
+    '@media': {
+      [media.phone]: {
+        minHeight: '44px',
+      },
+    },
     padding: '4px 0',
     cursor: 'pointer',
     display: 'flex',
@@ -161,6 +182,14 @@ export const day = recipe({
         width: '36px',
         height: '36px',
         minHeight: '36px',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '44px',
+            height: '44px',
+            minHeight: '44px',
+          },
+        },
         margin: '0 auto',
         borderRadius: '20px',
         backgroundColor: colors.primary500,
@@ -330,6 +359,14 @@ export const navChevron = style({
   border: 'none',
   background: 'transparent',
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  },
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
     outlineOffset: '2px',
@@ -361,6 +398,12 @@ export const todayChip = style({
   fontWeight: 500,
   letterSpacing: '-0.01em',
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const taskBlock = style({
@@ -510,6 +553,11 @@ export const dateText = style({
 export const dateInput = style({
   position: 'relative',
   height: '46px',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+    },
+  },
   padding: '12px 40px 12px 14px',
   border: `1px solid ${colors.gray80}`,
   color: 'transparent',
@@ -549,6 +597,13 @@ export const bodyInput = style({
   color: colors.gray900,
   fontWeight: 500,
   resize: 'none',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const searchInput = style({
@@ -559,6 +614,18 @@ export const searchInput = style({
   fontSize: '12px',
   fontWeight: 500,
   letterSpacing: '-0.01em',
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+      selectors: {
+        '&::placeholder': {
+          fontSize: '16px',
+        },
+      },
+    },
+  },
   selectors: {
     '&::placeholder': {
       color: colors.gray500,
@@ -582,6 +649,11 @@ export const studentButton = style({
   alignItems: 'center',
   gap: '12px',
   padding: '8px',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   borderRadius: '6px',
   border: 'none',
   background: 'transparent',
@@ -670,6 +742,13 @@ export const textAction = style({
   lineHeight: '1.4',
   letterSpacing: '-0.01em',
   cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      display: 'inline-flex',
+      alignItems: 'center',
+      minHeight: '44px',
+    },
+  },
 })
 
 export const cancelAction = style({
@@ -709,6 +788,11 @@ export const targetTab = style({
   lineHeight: '1.4',
   letterSpacing: '-0.01em',
   color: colors.gray500,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
     outlineOffset: '2px',

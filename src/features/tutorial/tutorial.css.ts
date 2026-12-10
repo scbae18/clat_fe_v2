@@ -25,6 +25,12 @@ export const tooltip = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  '@media': {
+    [media.phone]: {
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
 })
 
 export const plainText = style({
@@ -45,6 +51,13 @@ export const fallback = style({
   left: '16px',
   right: '16px',
   bottom: '96px',
+  '@media': {
+    [media.phone]: {
+      bottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
+      wordBreak: 'keep-all',
+      overflowWrap: 'break-word',
+    },
+  },
   zIndex: zIndex.tour + 1,
   margin: '0 auto',
   maxWidth: '360px',
@@ -84,6 +97,11 @@ export const homeActions = style({
   display: 'flex',
   gap: '8px',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+    },
+  },
 })
 
 export const dialogBody = style({

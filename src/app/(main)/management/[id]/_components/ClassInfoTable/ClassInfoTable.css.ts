@@ -53,6 +53,12 @@ export const thStyle = style({
 export const tdStyle = style([
   {
     height: '40px',
+    '@media': {
+      [media.phone]: {
+        height: 'auto',
+        minHeight: '44px',
+      },
+    },
     padding: '0 16px',
     backgroundColor: colors.white,
     color: colors.gray700,
@@ -109,6 +115,15 @@ export const tdEditStyle = style({
   height: '40px',
   padding: '0 12px',
   overflow: 'hidden',
+  '@media': {
+    [media.phone]: {
+      height: 'auto',
+      minHeight: '52px',
+      paddingTop: '6px',
+      paddingBottom: '6px',
+      overflow: 'visible',
+    },
+  },
   verticalAlign: 'middle',
   backgroundColor: colors.white,
   borderRight: `1px solid ${colors.gray100}`,
@@ -149,6 +164,12 @@ export const pencilButtonStyle = style({
   color: colors.gray500,
   cursor: 'pointer',
   flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
 })
 
 export const tdEditMenuStyle = style([
@@ -177,6 +198,14 @@ export const cellInputStyle = style({
       color: colors.gray300,
     },
   },
+  '@media': {
+    [media.phone]: {
+      height: '44px',
+      fontSize: '16px',
+      scrollMarginTop: '16px',
+      scrollMarginBottom: '35vh',
+    },
+  },
 })
 
 export const templateTriggerStyle = style({
@@ -188,6 +217,16 @@ export const templateTriggerStyle = style({
       gap: '8px',
       borderColor: colors.primary500,
       borderRadius: '6px',
+    },
+  },
+  '@media': {
+    [media.phone]: {
+      selectors: {
+        '&&': {
+          height: '44px',
+          fontSize: '16px',
+        },
+      },
     },
   },
 })
@@ -205,6 +244,12 @@ export const dayGroupStyle = style({
   flexWrap: 'nowrap',
   alignItems: 'center',
   gap: '4px',
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+      gap: '8px',
+    },
+  },
 })
 
 export const dayButtonRecipe = recipe({
@@ -213,6 +258,12 @@ export const dayButtonRecipe = recipe({
     width: '28px',
     height: '24px',
     borderRadius: '8px',
+    '@media': {
+      [media.phone]: {
+        width: '44px',
+        height: '44px',
+      },
+    },
     cursor: 'pointer',
     fontSize: fontStyles.bodyMd.fontSize,
     fontWeight: fontStyles.bodyMd.fontWeight,
