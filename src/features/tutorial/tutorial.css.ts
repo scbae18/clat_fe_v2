@@ -70,40 +70,6 @@ export const fallback = style({
   gap: '8px',
 })
 
-export const homeCard = style({
-  background: colors.white,
-  border: `1px solid ${colors.gray75}`,
-  borderRadius: '12px',
-  padding: '16px 20px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '16px',
-  '@media': {
-    [media.phone]: {
-      flexDirection: 'column',
-      alignItems: 'stretch',
-    },
-  },
-})
-
-export const homeCopy = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
-})
-
-export const homeActions = style({
-  display: 'flex',
-  gap: '8px',
-  flexShrink: 0,
-  '@media': {
-    [media.phone]: {
-      flexWrap: 'wrap',
-    },
-  },
-})
-
 export const dialogBody = style({
   display: 'flex',
   flexDirection: 'column',
