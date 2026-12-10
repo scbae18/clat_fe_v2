@@ -835,40 +835,6 @@ export const tabButtonActive = style({
   borderBottomColor: colors.primary500,
 })
 
-export const dashboardFrame = style({
-  width: '100%',
-  maxWidth: '390px',
-  margin: '0 auto',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '12px',
-})
-
-export const dashboardHeader = style({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: '8px',
-  textAlign: 'center',
-})
-
-export const dashboardCard = style({
-  backgroundColor: colors.white,
-  border: `1px solid ${colors.gray50}`,
-  borderRadius: '16px',
-  padding: '20px',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '12px',
-})
-
-export const dashboardCardHead = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '8px',
-})
-
 export const checkDock = style({
   position: 'relative',
   width: '242px',
@@ -997,11 +963,6 @@ export const summaryRow = style({
   justifyContent: 'space-between',
   alignItems: 'baseline',
   gap: '12px',
-})
-
-export const feedbackBody = style({
-  whiteSpace: 'pre-wrap',
-  wordBreak: 'break-word',
 })
 
 export const staleBanner = style({
