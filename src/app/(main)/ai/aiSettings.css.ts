@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
@@ -200,13 +200,12 @@ export const textarea = style({
 export const analyzeRow = style({
   display: 'flex',
   justifyContent: 'flex-end',
+})
+
+globalStyle(`${analyzeRow} > *`, {
   '@media': {
     [media.phone]: {
-      selectors: {
-        '& > *': {
-          width: '100%',
-        },
-      },
+      width: '100%',
     },
   },
 })

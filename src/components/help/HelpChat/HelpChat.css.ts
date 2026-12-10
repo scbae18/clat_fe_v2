@@ -74,9 +74,11 @@ export const panelStyle = style({
       wordBreak: 'keep-all',
       overflowWrap: 'break-word',
     },
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+    },
   },
   animation: `${riseIn} 0.22s ease`,
-  ...reduced,
 })
 
 export const headerStyle = style({
@@ -540,8 +542,10 @@ export const launcherStyle = style({
         },
       },
     },
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+    },
   },
-  ...reduced,
 })
 
 export const launcherOpenStyle = style({

@@ -98,13 +98,11 @@ export const dot = style({
         },
       },
     },
-  },
-  transition: 'width 220ms ease, background-color 220ms ease',
-  '@media': {
     '(prefers-reduced-motion: reduce)': {
       transition: 'none',
     },
   },
+  transition: 'width 220ms ease, background-color 220ms ease',
   selectors: {
     '&[data-active="true"]': {
       width: '20px',
