@@ -1738,6 +1738,20 @@ export const footerCopy = style({
   color: '#94929f',
 })
 
+export const footerBiz = style({
+  marginTop: 18,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  maxWidth: 460,
+  fontStyle: 'normal',
+  fontSize: 13,
+  fontWeight: 400,
+  lineHeight: 1.6,
+  letterSpacing: '-0.065px',
+  color: '#94929f',
+})
+
 export const footerLinks = style({
   display: 'flex',
   gap: 28,
@@ -1759,4 +1773,10 @@ globalStyle(`${footerLinks} a`, {
       minHeight: '44px',
     },
   },
+})
+
+globalStyle(`${footerBiz} a`, {
+  color: 'inherit',
+  textDecoration: 'underline',
+  textUnderlineOffset: '2px',
 })
