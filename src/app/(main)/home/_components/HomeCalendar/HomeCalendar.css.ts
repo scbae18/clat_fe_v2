@@ -521,11 +521,6 @@ export const form = style({
   minWidth: 0,
 })
 
-export const modalTitle = style({
-  margin: 0,
-  letterSpacing: '-0.01em',
-})
-
 export const field = style({
   display: 'flex',
   flexDirection: 'column',
