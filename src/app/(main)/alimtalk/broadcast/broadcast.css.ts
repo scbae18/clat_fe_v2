@@ -212,8 +212,7 @@ export const previewArriveType = style({
       fontFamily: pretendard,
       fontSize: '14px',
       fontWeight: 400,
-      lineHeight: 1.5,
-      letterSpacing: tracking,
+      lineHeight: 1.4,
       color: colors.gray900,
     },
   },
@@ -224,9 +223,8 @@ export const previewMessageType = style({
     '&&': {
       fontFamily: pretendard,
       fontSize: '14px',
-      fontWeight: 400,
+      fontWeight: 500,
       lineHeight: 1.5,
-      letterSpacing: tracking,
       color: colors.gray900,
     },
   },
@@ -235,7 +233,7 @@ export const previewMessageType = style({
 export const previewFilledType = style({
   selectors: {
     '&&': {
-      fontWeight: 400,
+      fontWeight: 700,
       color: colors.primary500,
     },
   },
