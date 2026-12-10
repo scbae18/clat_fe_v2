@@ -417,17 +417,6 @@ export const todoTags = style({
   flexShrink: 0,
 })
 
-export const tagLate = style({
-  backgroundColor: colors.error50,
-  color: colors.error500,
-  borderRadius: '6px',
-  padding: '4px 8px',
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 600,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-})
-
 export const timeline = style({
   position: 'relative',
   paddingLeft: '12px',

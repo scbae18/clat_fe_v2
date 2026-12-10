@@ -37,12 +37,6 @@ export function formatLong(value: string | Date): string {
   return format(d, 'yyyy년 M월 d일 (E) HH:mm 기준', { locale: ko })
 }
 
-export function formatToday(value: string | Date): string {
-  const d = asDate(value)
-  if (Number.isNaN(d.getTime())) return '-'
-  return format(d, 'M월 d일 (E)', { locale: ko })
-}
-
 export function fromNow(value: string | Date | null): string {
   if (!value) return '기록 없음'
   const d = asDate(value)

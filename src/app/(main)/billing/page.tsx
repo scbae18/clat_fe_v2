@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
+import { BILLING_PLAN_KEY, beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Input from '@/components/common/Input'
@@ -209,7 +209,7 @@ export default function BillingPage() {
         return
       }
       const result = await withBillingProgress('결제하는 중…', () => billingService.subscribe(plan.code))
-      sessionStorage.removeItem('clat.billing.plan')
+      sessionStorage.removeItem(BILLING_PLAN_KEY)
       success(
         result.enforced && result.billing?.no_charge_until
           ? `${plan.name} 요금제를 시작했어요. 혜택 기간이 끝난 뒤 결제돼요.`

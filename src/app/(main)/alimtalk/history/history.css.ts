@@ -165,17 +165,6 @@ export const badgePending = style({
   letterSpacing: '-0.03em',
 })
 
-export const badgeManual = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  padding: '2px 8px',
-  borderRadius: '6px',
-  backgroundColor: colors.warning50,
-  color: colors.warning500,
-  fontSize: '14px',
-  fontWeight: 600,
-})
-
 export const badgeTypeLesson = style({
   display: 'inline-flex',
   padding: '2px 8px',
@@ -326,12 +315,6 @@ export const innerTable = style({
   width: '100%',
   borderCollapse: 'collapse',
   minWidth: '720px',
-})
-
-export const phoneStack = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '6px',
 })
 
 export const phoneLine = style({

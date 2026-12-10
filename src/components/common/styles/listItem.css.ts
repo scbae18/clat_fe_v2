@@ -15,12 +15,3 @@ export const listItemRowStyle = style({
     },
   },
 })
-
-export const listItemRowSelectedStyle = style({
-  backgroundColor: colors.primary50,
-  selectors: {
-    '&:hover': {
-      backgroundColor: colors.primary100,
-    },
-  },
-})

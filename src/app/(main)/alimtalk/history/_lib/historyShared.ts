@@ -1,5 +1,4 @@
 import type { AlimtalkBatchMessage } from '@/services/alimtalk'
-import { colors } from '@/styles/tokens/colors'
 import { format } from 'date-fns'
 import { ko } from 'date-fns/locale'
 
@@ -116,34 +115,12 @@ export function messageStatusLabel(message: {
   return statusLabel(message.status)
 }
 
-export function messageStatusStyle(message: {
-  status: 'SUCCESS' | 'FAIL' | 'PENDING'
-  kakao_unavailable?: boolean
-}): {
-  color: string
-  backgroundColor: string
-} {
-  if (message.kakao_unavailable) {
-    return { color: colors.warning500, backgroundColor: colors.warning50 }
-  }
-  return statusPillStyle(message.status)
-}
-
 export function needsManualTextOnly(messages: Array<{
   status: 'SUCCESS' | 'FAIL' | 'PENDING'
   kakao_unavailable?: boolean
 }>): boolean {
   const fails = messages.filter((message) => message.status === 'FAIL')
   return fails.length > 0 && fails.every((message) => message.kakao_unavailable)
-}
-
-export function statusPillStyle(status: 'SUCCESS' | 'FAIL' | 'PENDING'): {
-  color: string
-  backgroundColor: string
-} {
-  if (status === 'SUCCESS') return { color: colors.success500, backgroundColor: colors.success50 }
-  if (status === 'PENDING') return { color: colors.gray500, backgroundColor: colors.gray50 }
-  return { color: colors.error500, backgroundColor: colors.error50 }
 }
 
 export function formatSent(iso: string) {

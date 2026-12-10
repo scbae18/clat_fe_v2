@@ -295,6 +295,4 @@ export const auth = {
   },
 }
 
-export const authService = auth
-
 export { setTokens, clearTokens }

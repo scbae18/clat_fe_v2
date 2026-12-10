@@ -67,17 +67,6 @@ export const modeHelp = style({
   color: colors.gray600,
 })
 
-export const fieldTitle = style({
-  margin: '0 0 10px',
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: 700,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-  color: colors.gray900,
-  whiteSpace: 'nowrap',
-  flexShrink: 0,
-})
-
 export const fieldTitleInline = style({
   margin: 0,
   fontSize: fontStyles.bodyMd.fontSize,
@@ -87,10 +76,6 @@ export const fieldTitleInline = style({
   color: colors.gray900,
   whiteSpace: 'nowrap',
   flexShrink: 0,
-})
-
-export const fieldRow = style({
-  marginBottom: 0,
 })
 
 export const chipRow = style({

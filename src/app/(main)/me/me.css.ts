@@ -247,49 +247,6 @@ export const rowHint = style({
   color: colors.gray600,
 })
 
-export const codeBelow = style({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-end',
-  gap: '8px',
-  marginTop: '-6px',
-  paddingBottom: '8px',
-})
-
-export const codeToggle = style({
-  alignSelf: 'flex-end',
-  margin: 0,
-  padding: 0,
-  border: 'none',
-  background: 'transparent',
-  color: colors.gray600,
-  fontFamily: 'Pretendard, sans-serif',
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: 500,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
-  cursor: 'pointer',
-  selectors: {
-    '&:disabled': {
-      opacity: 0.45,
-      cursor: 'not-allowed',
-    },
-  },
-})
-
-export const codeForm = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '8px',
-  width: '280px',
-  maxWidth: '100%',
-})
-
-export const codeInput = style({
-  flex: 1,
-  minWidth: 0,
-})
-
 export const pastDueActions = style({
   display: 'flex',
   flexWrap: 'wrap',
