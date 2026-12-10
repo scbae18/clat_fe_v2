@@ -511,7 +511,6 @@ export const statValue = style({
 })
 
 export const statValueSuccess = style([statValue, { color: vars.color.semantic.success[500] }])
-export const statValueWarning = style([statValue, { color: vars.color.semantic.warning[500] }])
 export const statValueError = style([statValue, { color: vars.color.semantic.error[600] }])
 
 export const statHint = style({
@@ -577,12 +576,6 @@ export const cardTitle = style({
   fontSize: '16px',
   fontWeight: 600,
   color: vars.color.gray[900],
-})
-
-export const cardTitleMuted = style({
-  fontSize: '16px',
-  fontWeight: 600,
-  color: vars.color.gray[500],
 })
 
 export const tableWrap = style({
@@ -932,37 +925,10 @@ export const funnelHead = style({
   },
 })
 
-export const funnelStepHead = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  marginBottom: '6px',
-  '@media': {
-    [media.phone]: {
-      flexWrap: 'wrap',
-      gap: '8px',
-    },
-  },
-})
-
 export const funnelLeft = style({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-})
-
-export const funnelNum = style({
-  width: '20px',
-  height: '20px',
-  borderRadius: '999px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  color: colors.white,
-  fontSize: '12px',
-  fontWeight: 700,
-  flexShrink: 0,
-  backgroundColor: `var(--step, ${colors.primary500})`,
 })
 
 export const dropText = style({
@@ -1079,21 +1045,6 @@ export const feedRow = style({
   gap: '12px',
 })
 
-export const usageGrid = style({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-  gap: '16px',
-  '@media': {
-    '(min-width: 1024px)': {
-      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-    },
-  },
-})
-
-export const usageCell = style({
-  textAlign: 'center',
-})
-
 export const ringWrap = style({
   position: 'relative',
   width: '80px',
@@ -1179,27 +1130,6 @@ export const fieldLabel = style({
   color: vars.color.gray[700],
 })
 
-export const select = style({
-  width: '100%',
-  padding: '10px 16px',
-  borderRadius: '8px',
-  border: `1px solid ${colors.gray100}`,
-  backgroundColor: colors.white,
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: tracking,
-  color: colors.gray700,
-  '@media': {
-    [media.phone]: {
-      minHeight: '44px',
-      fontSize: '16px',
-      scrollMarginTop: '16px',
-      scrollMarginBottom: '35vh',
-    },
-  },
-})
-
 export const formBody = style({
   borderTop: `1px solid ${vars.color.gray[75]}`,
   padding: '20px 24px 24px',
@@ -1239,12 +1169,6 @@ export const dangerZone = style({
   padding: '24px',
 })
 
-export const chipWrap = style({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '8px',
-})
-
 export const healthCard = styleVariants({
   ok: {
     borderRadius: '12px',
@@ -1279,13 +1203,6 @@ export const healthTitle = styleVariants({
   info: { fontWeight: 600, color: vars.color.primary[600] },
 })
 
-export const healthCount = styleVariants({
-  ok: { fontSize: '24px', fontWeight: 700, color: vars.color.semantic.success[500] },
-  warn: { fontSize: '24px', fontWeight: 700, color: vars.color.semantic.warning[500] },
-  error: { fontSize: '24px', fontWeight: 700, color: vars.color.semantic.error[600] },
-  info: { fontSize: '24px', fontWeight: 700, color: vars.color.primary[600] },
-})
-
 export const preview = style({
   fontSize: '12px',
   fontWeight: 500,
@@ -1299,30 +1216,10 @@ export const preview = style({
   wordBreak: 'break-word',
 })
 
-export const mono = style({
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-  fontSize: '12px',
-  color: vars.color.gray[600],
-})
-
-export const strike = style({
-  color: vars.color.gray[500],
-  textDecoration: 'line-through',
-})
-
 export const divideList = style({})
 
 globalStyle(`${divideList} > *:not(:first-child)`, {
   borderTop: `1px solid ${vars.color.gray[75]}`,
-})
-
-export const padRow = style({
-  padding: '16px 24px',
-  '@media': {
-    [media.phone]: {
-      padding: '12px 16px',
-    },
-  },
 })
 
 export const confirmList = style({
@@ -1352,25 +1249,6 @@ export const modalActions = style({
 })
 
 export const flex1 = style({ flex: 1 })
-
-export const rateOk = style({ fontWeight: 600, color: vars.color.semantic.success[500] })
-export const rateWarn = style({ fontWeight: 600, color: vars.color.semantic.warning[500] })
-export const rateBad = style({ fontWeight: 600, color: vars.color.semantic.error[500] })
-
-export const chartNote = style({
-  fontSize: '12px',
-  color: vars.color.gray[500],
-  marginTop: '-12px',
-  marginBottom: '16px',
-})
-
-export const okBanner = style({
-  borderRadius: '16px',
-  border: `1px solid ${vars.color.semantic.success[200]}`,
-  backgroundColor: vars.color.semantic.success[50],
-  padding: '32px',
-  textAlign: 'center',
-})
 
 export const noticeFormStack = style({
   display: 'flex',
