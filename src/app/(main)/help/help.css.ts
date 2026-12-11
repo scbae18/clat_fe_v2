@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css'
+import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
@@ -672,33 +672,4 @@ export const backLink = style({
       minHeight: '44px',
     },
   },
-})
-
-export const modalForm = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '16px',
-  '@media': {
-    [media.phone]: {
-      wordBreak: 'keep-all',
-      overflowWrap: 'break-word',
-    },
-  },
-})
-
-globalStyle(`${modalForm} textarea`, {
-  '@media': {
-    [media.phone]: {
-      fontSize: '16px',
-      scrollMarginTop: '16px',
-      scrollMarginBottom: '35vh',
-    },
-  },
-})
-
-export const modalActions = style({
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: '8px',
-  marginTop: '16px',
 })

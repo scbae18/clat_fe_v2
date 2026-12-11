@@ -15,12 +15,15 @@ export const popoverStyle = style({
   left: 'var(--suggestion-x, -9999px)',
   top: 'var(--suggestion-y, 0px)',
   zIndex: zIndex.tooltip,
-  width: 'min(360px, calc(100vw - 48px))',
-  padding: '14px',
-  borderRadius: '14px',
-  border: `1px solid ${colors.gray100}`,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  width: 'min(386px, calc(100vw - 48px))',
+  padding: '22px',
+  borderRadius: '16px',
+  border: `1px solid ${colors.gray75}`,
   backgroundColor: colors.white,
-  boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14)',
+  boxShadow: '0 12px 25px rgba(26, 31, 64, 0.08)',
   selectors: {
     '&::before': {
       content: '""',
@@ -30,8 +33,8 @@ export const popoverStyle = style({
       width: '12px',
       height: '12px',
       backgroundColor: colors.white,
-      borderLeft: `1px solid ${colors.gray100}`,
-      borderTop: `1px solid ${colors.gray100}`,
+      borderLeft: `1px solid ${colors.gray75}`,
+      borderTop: `1px solid ${colors.gray75}`,
       transform: 'rotate(45deg)',
     },
     '&[data-placement="above"]::before': {
@@ -39,32 +42,32 @@ export const popoverStyle = style({
       bottom: '-6px',
       borderLeft: 'none',
       borderTop: 'none',
-      borderRight: `1px solid ${colors.gray100}`,
-      borderBottom: `1px solid ${colors.gray100}`,
+      borderRight: `1px solid ${colors.gray75}`,
+      borderBottom: `1px solid ${colors.gray75}`,
     },
   },
 })
 
 export const popoverHeaderStyle = style({
-  marginBottom: '12px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
 })
 
 export const popoverHeaderTitleStyle = style({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '6px',
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  color: colors.primary600,
-  letterSpacing: '-0.03em',
+  fontSize: fontStyles.headingSm.fontSize,
+  fontWeight: fontStyles.display.fontWeight,
+  lineHeight: 1.4,
+  color: colors.primary500,
+  letterSpacing: '-0.01em',
 })
 
 export const popoverHeaderHintStyle = style({
-  marginTop: '4px',
-  fontSize: fontStyles.labelSm.fontSize,
+  fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,
+  lineHeight: 1.4,
   color: colors.gray500,
-  letterSpacing: '-0.02em',
+  letterSpacing: '-0.01em',
 })
 
 export const optionListStyle = style({
@@ -77,9 +80,10 @@ export const optionCardStyle = style({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'stretch',
+  gap: '12px',
   width: '100%',
-  padding: '10px 12px',
-  borderRadius: '10px',
+  padding: '16px 20px',
+  borderRadius: '12px',
   border: `1px solid ${colors.gray100}`,
   backgroundColor: colors.white,
   cursor: 'pointer',
@@ -98,71 +102,66 @@ export const optionCardStyle = style({
   },
 })
 
-export const optionCardTopStyle = style({
+export const optionBodyStyle = style({
   display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  gap: '8px',
-  marginBottom: '6px',
+  flexDirection: 'column',
+  gap: '4px',
+  width: '100%',
 })
 
-export const optionBadgeGroupStyle = style({
+export const optionCardTopStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  width: '100%',
+})
+
+export const optionKindRowStyle = style({
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '4px',
+  gap: '6px',
+  minWidth: 0,
 })
 
-export const optionBadgeStyle = style({
+export const optionKindLabelStyle = style({
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.display.fontWeight,
+  lineHeight: 1.4,
+  color: colors.primary500,
+  letterSpacing: '-0.01em',
+})
+
+export const optionAiAssistantBadgeStyle = style({
   display: 'inline-flex',
   alignItems: 'center',
+  gap: '3px',
   padding: '2px 8px',
   borderRadius: '999px',
   fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
-  letterSpacing: '-0.03em',
+  fontWeight: fontStyles.display.fontWeight,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.primary700,
+  backgroundColor: colors.primary100,
 })
-
-export const optionBadgeLastClassStyle = style([
-  optionBadgeStyle,
-  {
-    color: colors.gray700,
-    backgroundColor: colors.gray50,
-  },
-])
-
-export const optionBadgeAiStyle = style([
-  optionBadgeStyle,
-  {
-    color: colors.primary600,
-    backgroundColor: colors.primary50,
-  },
-])
-
-export const optionAiAssistantBadgeStyle = style([
-  optionBadgeStyle,
-  {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '3px',
-    color: colors.primary700,
-    backgroundColor: colors.primary100,
-  },
-])
 
 export const optionMetaStyle = style({
   flexShrink: 0,
   fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  lineHeight: 1.4,
   color: colors.gray500,
-  letterSpacing: '-0.02em',
+  letterSpacing: '-0.01em',
 })
 
 export const optionPreviewStyle = style({
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,
+  lineHeight: 1.4,
   color: colors.gray900,
-  lineHeight: 1.5,
+  letterSpacing: '-0.01em',
   whiteSpace: 'pre-wrap',
   wordBreak: 'break-word',
   display: '-webkit-box',
@@ -172,11 +171,11 @@ export const optionPreviewStyle = style({
 })
 
 export const optionSubPreviewStyle = style({
-  marginTop: '6px',
   fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  lineHeight: 1.4,
   color: colors.gray500,
-  lineHeight: 1.45,
+  letterSpacing: '-0.01em',
   whiteSpace: 'pre-wrap',
   wordBreak: 'break-word',
   display: '-webkit-box',
@@ -189,10 +188,10 @@ export const optionFooterStyle = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'flex-end',
-  gap: '4px',
-  marginTop: '8px',
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
+  gap: '2px',
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.display.fontWeight,
+  lineHeight: 1.4,
   color: colors.primary500,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
 })

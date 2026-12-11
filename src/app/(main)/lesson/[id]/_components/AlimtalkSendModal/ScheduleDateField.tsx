@@ -41,13 +41,19 @@ function monthCells(anchor: Date): Date[] {
 
 interface ScheduleDateFieldProps {
   value: string
-  minDate: string
+  /** 이 날보다 앞은 고를 수 없다. 없으면 지난 날도 고른다. */
+  minDate?: string
   onChange: (value: string) => void
+  buttonClassName?: string
 }
 
-export default function ScheduleDateField({ value, minDate, onChange }: ScheduleDateFieldProps) {
+export default function ScheduleDateField({ value, minDate, onChange, buttonClassName }: ScheduleDateFieldProps) {
   const selectedDate = parseDateKey(value)
-  const earliest = parseDateKey(minDate)
+  const today = useMemo(() => {
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  }, [])
+  const earliest = minDate ? parseDateKey(minDate) : today
   const [open, setOpen] = useState(false)
   const [visibleMonth, setVisibleMonth] = useState(() => monthStart(selectedDate))
   const [mounted, setMounted] = useState(false)
@@ -104,7 +110,7 @@ export default function ScheduleDateField({ value, minDate, onChange }: Schedule
   const cells = useMemo(() => monthCells(visibleMonth), [visibleMonth])
 
   const choose = (date: Date) => {
-    if (dateKey(date) < minDate) return
+    if (minDate != null && dateKey(date) < minDate) return
     onChange(dateKey(date))
     setOpen(false)
   }
@@ -123,7 +129,7 @@ export default function ScheduleDateField({ value, minDate, onChange }: Schedule
       <button
         ref={triggerRef}
         type="button"
-        className={styles.scheduleDateButton}
+        className={[styles.scheduleDateButton, buttonClassName].filter(Boolean).join(' ')}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${format(selectedDate, 'yyyy년 M월 d일')} 날짜 선택`}
@@ -192,7 +198,7 @@ export default function ScheduleDateField({ value, minDate, onChange }: Schedule
               <div className={calendar.grid}>
                 {cells.map((date) => {
                   const key = dateKey(date)
-                  const disabled = key < minDate
+                  const disabled = minDate != null && key < minDate
                   const selected = isSameDay(date, selectedDate)
                   const isToday = isSameDay(date, earliest)
                   return (

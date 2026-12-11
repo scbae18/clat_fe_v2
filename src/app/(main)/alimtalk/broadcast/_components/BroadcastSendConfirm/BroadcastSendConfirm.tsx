@@ -25,6 +25,8 @@ interface BroadcastSendConfirmProps {
   onClose: () => void
   onConfirm: () => void
   noticeLabel: string
+  /** 값이 있으면 예약 확인. 없으면 즉시 발송 확인. */
+  scheduledAtLabel?: string
   students: BroadcastRecipient[]
   parents: BroadcastRecipient[]
 }
@@ -53,12 +55,13 @@ function nameLine(rows: BroadcastRecipient[], tail?: string): string {
   return tail ? `${body} ${tail}` : body
 }
 
-function audienceSentence(studentCount: number, parentCount: number): string {
+function audienceSentence(studentCount: number, parentCount: number, scheduling: boolean): string {
+  const action = scheduling ? '예약합니다' : '보냅니다'
   if (studentCount > 0 && parentCount > 0) {
-    return `학생 ${studentCount}명과 학부모 ${parentCount}명에게 알림톡을 보냅니다.`
+    return `학생 ${studentCount}명과 학부모 ${parentCount}명에게 알림톡을 ${action}.`
   }
-  if (studentCount > 0) return `학생 ${studentCount}명에게 알림톡을 보냅니다.`
-  return `학부모 ${parentCount}명에게 알림톡을 보냅니다.`
+  if (studentCount > 0) return `학생 ${studentCount}명에게 알림톡을 ${action}.`
+  return `학부모 ${parentCount}명에게 알림톡을 ${action}.`
 }
 
 export default function BroadcastSendConfirm({
@@ -66,6 +69,7 @@ export default function BroadcastSendConfirm({
   onClose,
   onConfirm,
   noticeLabel,
+  scheduledAtLabel,
   students,
   parents,
 }: BroadcastSendConfirmProps) {
@@ -87,7 +91,8 @@ export default function BroadcastSendConfirm({
   }, [isOpen, students.length])
 
   const total = students.length + parents.length
-  const sendLabel = `${total}명에게 보내기`
+  const scheduling = scheduledAtLabel != null && scheduledAtLabel.length > 0
+  const sendLabel = scheduling ? `${total}명에게 예약하기` : `${total}명에게 보내기`
   const rows = audience === 'student' ? students : parents
   const visibleRows = useMemo(
     () => rows.filter((row) => hangulIncludes(row.name, query.trim())),
@@ -118,10 +123,18 @@ export default function BroadcastSendConfirm({
           <>
             <div className={styles.summaryStack}>
               <h2 id="broadcast-send-confirm-title" className={styles.title}>
-                알림톡을 보낼까요?
+                {scheduling ? '알림톡을 예약할까요?' : '알림톡을 보낼까요?'}
               </h2>
-              <p className={styles.subtitle}>{audienceSentence(students.length, parents.length)}</p>
+              <p className={styles.subtitle}>
+                {audienceSentence(students.length, parents.length, scheduling)}
+              </p>
               <div className={styles.summaryBox}>
+                {scheduledAtLabel ? (
+                  <div className={styles.summaryRow}>
+                    <span className={styles.summaryLabel}>예약 시각</span>
+                    <span className={styles.summaryValue}>{scheduledAtLabel}</span>
+                  </div>
+                ) : null}
                 <div className={styles.summaryRow}>
                   <span className={styles.summaryLabel}>공지 종류</span>
                   <span className={styles.summaryValue}>{noticeLabel}</span>

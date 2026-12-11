@@ -47,7 +47,7 @@ export const eventPane = style({
       borderTop: 'none',
       borderLeft: '1px solid #EDEDF2',
       paddingTop: '11px',
-      paddingLeft: '22px',
+      paddingLeft: '10px',
     },
   },
 })
@@ -65,10 +65,20 @@ export const headingReset = style({
   whiteSpace: 'nowrap',
 })
 
+export const monthTitle = style({
+  fontWeight: 700,
+  letterSpacing: '-0.18px',
+})
+
+export const paneTitle = style({
+  fontWeight: 700,
+  letterSpacing: '-0.14px',
+})
+
 export const nav = style({
   display: 'flex',
   alignItems: 'center',
-  gap: '4px',
+  gap: '10px',
   flexShrink: 0,
 })
 
@@ -148,13 +158,13 @@ export const day = recipe({
     border: 'none',
     background: 'transparent',
     borderRadius: '8px',
-    minHeight: '32px',
+    minHeight: '38px',
     '@media': {
       [media.phone]: {
         minHeight: '44px',
       },
     },
-    padding: '4px 0',
+    padding: '6px 0',
     cursor: 'pointer',
     display: 'flex',
     flexDirection: 'column',
@@ -191,7 +201,7 @@ export const day = recipe({
           },
         },
         margin: '0 auto',
-        borderRadius: '20px',
+        borderRadius: '6px',
         backgroundColor: colors.primary500,
         color: colors.white,
         fontWeight: 600,
@@ -219,18 +229,38 @@ export const day = recipe({
   ],
 })
 
-export const dot = style({
-  width: '4px',
+export const dayDots = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '2px',
   height: '4px',
-  borderRadius: '999px',
-  background: colors.primary500,
 })
 
-export const dotOn = style({
-  width: '4px',
-  height: '4px',
-  borderRadius: '999px',
-  background: colors.white,
+export const dot = recipe({
+  base: {
+    width: '4px',
+    height: '4px',
+    borderRadius: '999px',
+    flexShrink: 0,
+  },
+  variants: {
+    tone: {
+      lesson: { background: colors.primary500 },
+      consult: { background: colors.success500 },
+      notice: { background: colors.warning500 },
+      exam: { background: colors.error500 },
+      other: { background: colors.gray600 },
+    },
+    selected: {
+      true: { boxShadow: `0 0 0 1px ${colors.white}` },
+      false: {},
+    },
+  },
+  defaultVariants: {
+    tone: 'lesson',
+    selected: false,
+  },
 })
 
 export const dotSpacer = style({
@@ -238,12 +268,22 @@ export const dotSpacer = style({
   height: '4px',
 })
 
+export const dayBlank = style({
+  minHeight: '38px',
+})
+
 export const dayHead = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '8px',
-  padding: '8px 12px 0',
+  minHeight: '25px',
+})
+
+export const upcoming = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '13px',
 })
 
 export const list = style({
@@ -251,9 +291,55 @@ export const list = style({
   flexDirection: 'column',
   gap: '8px',
   margin: 0,
-  padding: '0 12px 12px',
+  padding: 0,
   listStyle: 'none',
 })
+
+export const eventMain = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+})
+
+export const eventDate = style({
+  flexShrink: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.primary500,
+})
+
+export const eventDateDone = style([
+  eventDate,
+  {
+    color: colors.gray500,
+    textDecoration: 'line-through',
+  },
+])
+
+export const eventBody = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray700,
+})
+
+export const eventBodyDone = style([
+  eventBody,
+  {
+    color: colors.gray500,
+    textDecoration: 'line-through',
+  },
+])
 
 export const item = style({
   display: 'flex',
@@ -307,12 +393,69 @@ export const struck = style({
 
 export const note = style({
   margin: 0,
-  padding: '0 12px 12px',
 })
 
 export const dialog = style({
   display: 'flex',
   flexDirection: 'column',
+  gap: '24px',
+})
+
+export const targetBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+})
+
+export const targetSummary = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px',
+})
+
+export const targetNames = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray600,
+})
+
+export const targetPicker = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+})
+
+export const formActions = style({
+  display: 'flex',
+  gap: '8px',
+})
+
+export const formButton = style({
+  height: '46px',
+  padding: '12px 20px',
+  border: 'none',
+  borderRadius: '8px',
+  backgroundColor: colors.gray50,
+  color: colors.gray700,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '16px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.16px',
+  cursor: 'pointer',
+  selectors: {
+    '&:disabled': {
+      opacity: 0.5,
+      cursor: 'not-allowed',
+    },
+    '&:focus-visible': {
+      outline: `2px solid ${colors.primary500}`,
+      outlineOffset: '2px',
+    },
+  },
 })
 
 export const dialogHeader = style({
@@ -527,51 +670,68 @@ export const field = style({
   gap: '10px',
 })
 
-export const dateField = style({
-  position: 'relative',
+export const dateLabelRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
 })
 
-export const dateText = style({
-  position: 'absolute',
-  zIndex: 1,
-  left: '14px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  color: colors.gray900,
-  fontSize: '14px',
-  fontWeight: 500,
-  lineHeight: '1.4',
-  letterSpacing: '-0.01em',
-  pointerEvents: 'none',
+export const swatches = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
 })
 
-export const dateInput = style({
-  position: 'relative',
+export const swatch = recipe({
+  base: {
+    width: '22px',
+    height: '22px',
+    padding: 0,
+    borderRadius: '50%',
+    border: '1.5px solid transparent',
+    background: 'transparent',
+    display: 'grid',
+    placeItems: 'center',
+    cursor: 'pointer',
+    flexShrink: 0,
+    '::before': {
+      content: '""',
+      width: '14px',
+      height: '14px',
+      borderRadius: '50%',
+    },
+  },
+  variants: {
+    tone: {
+      lesson: { '::before': { background: colors.primary500 } },
+      consult: { '::before': { background: colors.success500 } },
+      notice: { '::before': { background: colors.warning500 } },
+      exam: { '::before': { background: colors.error500 } },
+      other: { '::before': { background: colors.gray600 } },
+    },
+    selected: {
+      true: {},
+      false: {},
+    },
+  },
+  compoundVariants: [
+    { variants: { tone: 'lesson', selected: true }, style: { borderColor: colors.primary500 } },
+    { variants: { tone: 'consult', selected: true }, style: { borderColor: colors.success500 } },
+    { variants: { tone: 'notice', selected: true }, style: { borderColor: colors.warning500 } },
+    { variants: { tone: 'exam', selected: true }, style: { borderColor: colors.error500 } },
+    { variants: { tone: 'other', selected: true }, style: { borderColor: colors.gray600 } },
+  ],
+  defaultVariants: {
+    tone: 'lesson',
+    selected: false,
+  },
+})
+
+export const formDateButton = style({
+  width: '100%',
   height: '46px',
-  '@media': {
-    [media.phone]: {
-      fontSize: '16px',
-    },
-  },
-  padding: '12px 40px 12px 14px',
-  border: `1px solid ${colors.gray80}`,
-  color: 'transparent',
-  fontWeight: 500,
-  selectors: {
-    '&::-webkit-datetime-edit': {
-      color: 'transparent',
-    },
-    '&::-webkit-calendar-picker-indicator': {
-      position: 'absolute',
-      right: 0,
-      width: '40px',
-      height: '100%',
-      margin: 0,
-      padding: 0,
-      opacity: 0,
-      cursor: 'pointer',
-    },
-  },
+  justifyContent: 'space-between',
 })
 
 export const dateIcon = style({
@@ -585,13 +745,20 @@ export const dateIcon = style({
 })
 
 export const bodyInput = style({
-  height: '229px',
+  height: '96px',
   padding: '12px 14px',
   border: `1px solid ${colors.gray80}`,
+  borderRadius: '8px',
   backgroundColor: colors.white,
   color: colors.gray900,
   fontWeight: 500,
   resize: 'none',
+  selectors: {
+    '&::placeholder': {
+      color: colors.gray500,
+      fontWeight: 500,
+    },
+  },
   '@media': {
     [media.phone]: {
       fontSize: '16px',
@@ -764,8 +931,9 @@ export const saveAction = style({
 
 export const itemActions = style({
   display: 'flex',
+  alignItems: 'center',
   flexShrink: 0,
-  gap: '4px',
+  gap: '12px',
 })
 
 export const targetTabs = style({

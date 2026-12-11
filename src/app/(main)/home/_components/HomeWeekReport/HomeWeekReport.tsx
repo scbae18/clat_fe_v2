@@ -218,6 +218,11 @@ export default function HomeWeekReport() {
   const [attentionOpen, setAttentionOpen] = useState(false)
 
   useEffect(() => {
+    if (classId == null || !report) return
+    if (!report.classes.some((row) => row.id === classId)) setClassId(null)
+  }, [classId, report])
+
+  useEffect(() => {
     let cancelled = false
     setAttentionOpen(false)
     setStatus('loading')
@@ -254,39 +259,62 @@ export default function HomeWeekReport() {
   const attention = summary?.attention ?? []
   const attentionMore = attention.length > 4
   const attentionVisible = attentionOpen ? attention : attention.slice(0, 4)
+  const noLessons = status === 'ready' && (report?.classes.length ?? 0) === 0
 
   return (
     <section className={styles.card} aria-label="주간 리포트">
       <div className={styles.head}>
         <h2 className={styles.title}>{report ? `${report.week_label} 리포트` : '이번 주 리포트'}</h2>
         <div className={styles.filterRow}>
-          <div className={styles.filters} role="tablist" aria-label="반">
-            <button
-              type="button"
-              className={styles.filter}
-              data-active={classId == null ? 'true' : 'false'}
-              onClick={() => setClassId(null)}
-            >
-              전체
-            </button>
-            {(report?.classes ?? []).map((row) => (
+          {noLessons ? null : (
+            <div className={styles.filters} role="tablist" aria-label="반">
               <button
-                key={row.id}
                 type="button"
                 className={styles.filter}
-                data-active={classId === row.id ? 'true' : 'false'}
-                onClick={() => setClassId(row.id)}
+                data-active={classId == null ? 'true' : 'false'}
+                onClick={() => setClassId(null)}
               >
-                {row.name}
+                전체
               </button>
-            ))}
-          </div>
+              {(report?.classes ?? []).map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  className={styles.filter}
+                  data-active={classId === row.id ? 'true' : 'false'}
+                  onClick={() => setClassId(row.id)}
+                >
+                  {row.name}
+                </button>
+              ))}
+            </div>
+          )}
           <p className={styles.asOf}>{report ? asOfLabel(report.as_of) : ''}</p>
         </div>
       </div>
 
       {status === 'error' ? <p className={styles.empty}>리포트를 불러오지 못했어요.</p> : null}
 
+      {noLessons ? (
+        <div className={styles.blank}>
+          <div className={styles.blankMark}>
+            <img
+              className={styles.blankGlyph}
+              src="/home/week-report-empty.svg"
+              alt=""
+              width={63.6923}
+              height={58.2017}
+            />
+          </div>
+          <p className={styles.blankTitle}>아직 이번 주 기록이 없어요</p>
+          <p className={styles.blankBody}>수업을 입력하면 출석률, 과제 완료율, 학습률 추이가 여기에 쌓여요.</p>
+          <Link href="/lesson" className={styles.blankAction}>
+            이번 주 수업 입력하기
+          </Link>
+        </div>
+      ) : null}
+
+      {noLessons ? null : <>
       <div className={styles.kpis}>
         <div className={styles.kpi}>
           <p className={styles.kpiLabel}>{classMode ? '이번 주 수업' : '이번주 수업'}</p>
@@ -546,6 +574,7 @@ export default function HomeWeekReport() {
           )}
         </div>
       </div>
+      </>}
     </section>
   )
 }

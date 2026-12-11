@@ -16,6 +16,7 @@ import clatIcon from '@/assets/images/clat-alimtalk-icon.png'
 import useToast from '@/hooks/useToast'
 import { isAxiosError } from '@/lib/api/http'
 import { hangulIncludes } from '@/lib/hangulSearch'
+import { sortStudentsByNameKo } from '@/lib/sortStudents'
 import { queryKeys } from '@/lib/queryKeys'
 import { useUserStore } from '@/stores/userStore'
 import { classService, type Class } from '@/services/class'
@@ -181,6 +182,7 @@ export default function AlimtalkBroadcastPage() {
   const [cancelId, setCancelId] = useState<number | null>(null)
   const [sending, setSending] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmMode, setConfirmMode] = useState<'send' | 'schedule'>('send')
   const [sendProgress, setSendProgress] = useState<{ sent: number; total: number } | null>(null)
   const [lengthOpen, setLengthOpen] = useState(false)
   const [lengthNames, setLengthNames] = useState<string[]>([])
@@ -278,7 +280,7 @@ export default function AlimtalkBroadcastPage() {
       if (lacksRequiredPhone(student, sendToParent, sendToStudent)) missingPhone.push(student)
       else reachable.push(student)
     }
-    return [...reachable, ...missingPhone]
+    return [...sortStudentsByNameKo(reachable), ...sortStudentsByNameKo(missingPhone)]
   }, [students, search, filterClassId, classStudentIds, sendToParent, sendToStudent])
 
   const selectableFiltered = useMemo(
@@ -388,9 +390,11 @@ export default function AlimtalkBroadcastPage() {
   }, [students, selectedIds, sendToParent, sendToStudent, charCountFor, teacherName, noticeType, noticeBody])
 
   const confirmRecipients = useMemo(() => {
-    const selected = students.filter(
-      (student) =>
-        selectedIds.has(student.id) && isSelectable(student, sendToParent, sendToStudent),
+    const selected = sortStudentsByNameKo(
+      students.filter(
+        (student) =>
+          selectedIds.has(student.id) && isSelectable(student, sendToParent, sendToStudent),
+      ),
     )
     const toRow = (
       student: Student,
@@ -429,6 +433,7 @@ export default function AlimtalkBroadcastPage() {
   const previewName = previewStudent?.name.trim() ?? ''
 
   const confirmSchedule = async () => {
+    setConfirmOpen(false)
     if (scheduling || !channel || selectedIds.size === 0 || !body.trim() || !timeValue) return
     if (overNames.length > 0) {
       setLengthNames(overNames)
@@ -487,6 +492,27 @@ export default function AlimtalkBroadcastPage() {
       setLengthOpen(true)
       return
     }
+    setConfirmMode('send')
+    setConfirmOpen(true)
+  }
+
+  const requestSchedule = () => {
+    if (scheduling || sending) return
+    if (!channel || selectedIds.size === 0) {
+      error('수신자를 선택해 주세요.')
+      return
+    }
+    if (!body.trim()) {
+      error('안내사항을 입력해 주세요.')
+      return
+    }
+    if (!timeValue || timeValue < seoulDatetimeLocal(new Date())) return
+    if (overNames.length > 0) {
+      setLengthNames(overNames)
+      setLengthOpen(true)
+      return
+    }
+    setConfirmMode('schedule')
     setConfirmOpen(true)
   }
 
@@ -890,7 +916,7 @@ export default function AlimtalkBroadcastPage() {
                 <Button
                   variant="outlined"
                   size="md"
-                  onClick={() => void confirmSchedule()}
+                  onClick={requestSchedule}
                   disabled={
                     scheduling ||
                     sending ||
@@ -941,8 +967,16 @@ export default function AlimtalkBroadcastPage() {
       <BroadcastSendConfirm
         isOpen={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        onConfirm={() => void handleSend()}
+        onConfirm={() => {
+          if (confirmMode === 'schedule') void confirmSchedule()
+          else void handleSend()
+        }}
         noticeLabel={BROADCAST_NOTICE_LABEL[noticeType]}
+        scheduledAtLabel={
+          confirmMode === 'schedule' && timeValue
+            ? formatScheduleLabel(`${timeValue}:00+09:00`)
+            : undefined
+        }
         students={confirmRecipients.students}
         parents={confirmRecipients.parents}
       />

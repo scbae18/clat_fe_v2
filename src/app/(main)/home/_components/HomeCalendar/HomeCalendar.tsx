@@ -4,24 +4,22 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import CheckIcon from '@/assets/icons/icon-check.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
-import CalendarGlyph from './icon-calendar.svg'
 import CheckboxOnIcon from './checkbox-on.svg'
-import ChevronGlyph from './icon-chevron.svg'
 import CloseGlyph from './icon-close.svg'
-import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal'
+import ScheduleDateField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleDateField'
 import Input from '@/components/common/Input'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
 import Textarea from '@/components/common/Textarea'
-import { notifyCalendarEventsChanged, sortCalendarEvents } from '@/lib/calendarEvents'
+import { notifyCalendarEventsChanged } from '@/lib/calendarEvents'
 import { hangulIncludes } from '@/lib/hangulSearch'
 import { calendarService } from '@/services/calendar'
 import { studentService } from '@/services/student'
-import type { CalendarEvent } from '@/types/calendar'
+import { CALENDAR_COLORS, type CalendarEvent, type CalendarEventColor } from '@/types/calendar'
 import * as styles from './HomeCalendar.css'
 
-const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
 
 function dateKey(date: Date): string {
@@ -47,25 +45,34 @@ function classLine(student: { classes: Array<{ name: string }> }): string {
   return student.classes.map((cls) => cls.name).filter(Boolean).join(', ')
 }
 
-function eventChips(event: CalendarEvent): string[] {
-  const names = [
-    ...event.classes.map((row) => row.class_name),
-    ...event.students.map((row) => row.student_name),
-  ].filter(Boolean)
-  if (names.length > 0) return names
-  if (event.audience) return [event.audience]
-  return ['일정']
-}
-
 function monthCells(anchor: Date): Date[] {
   const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
-  const startOffset = (first.getDay() + 6) % 7
+  const startOffset = first.getDay()
   const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1 - startOffset)
-  return Array.from({ length: 42 }, (_, index) => {
+  const last = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
+  const total = startOffset + last.getDate() + (6 - last.getDay())
+  return Array.from({ length: total }, (_, index) => {
     const date = new Date(start)
     date.setDate(start.getDate() + index)
     return date
   })
+}
+
+function shortDate(key: string): string {
+  const date = parseKey(key)
+  return `${date.getMonth() + 1}/${date.getDate()} (${WEEKDAY_LABELS[date.getDay()]})`
+}
+
+function selectedDateLabel(key: string): string {
+  const date = parseKey(key)
+  return `${date.getMonth() + 1}월 ${date.getDate()}일`
+}
+
+function targetSummary(names: string[]): string {
+  if (names.length === 0) return '선택한 학생이 없어요'
+  const shown = names.slice(0, 3).join(', ')
+  if (names.length <= 3) return shown
+  return `${shown} 외 ${names.length - 3}명`
 }
 
 export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: (count: number) => void }) {
@@ -79,6 +86,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const [editingId, setEditingId] = useState<number | null>(null)
   const [body, setBody] = useState('')
   const [eventDate, setEventDate] = useState(todayKey)
+  const [color, setColor] = useState<CalendarEventColor>('lesson')
   const [studentIds, setStudentIds] = useState<number[]>([])
   const [classIds, setClassIds] = useState<number[]>([])
   const [students, setStudents] = useState<
@@ -102,8 +110,10 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const deletingRef = useRef(false)
 
   const cells = useMemo(() => monthCells(month), [month])
-  const rangeFrom = dateKey(cells[0])
-  const rangeTo = dateKey(cells[cells.length - 1])
+  const gridFrom = dateKey(cells[0])
+  const gridTo = dateKey(cells[cells.length - 1])
+  const rangeFrom = gridFrom < todayKey ? gridFrom : todayKey
+  const rangeTo = gridTo > todayKey ? gridTo : todayKey
 
   useEffect(() => {
     let cancelled = false
@@ -131,18 +141,20 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     onTodayOpenCount(events.filter((event) => event.event_date === todayKey && !event.done).length)
   }, [events, eventsReady, onTodayOpenCount, rangeFrom, rangeTo, todayKey])
 
-  const marked = useMemo(() => {
-    const dates = new Set<string>()
-    for (const event of events) dates.add(event.event_date)
-    return dates
+  const dotsByDate = useMemo(() => {
+    const map = new Map<string, Set<CalendarEventColor>>()
+    for (const event of events) {
+      const tone = event.color ?? 'lesson'
+      const tones = map.get(event.event_date) ?? new Set<CalendarEventColor>()
+      tones.add(tone)
+      map.set(event.event_date, tones)
+    }
+    return map
   }, [events])
 
-  const selectedEvents = sortCalendarEvents(events.filter((event) => event.event_date === selectedKey))
-  const dayEvents = sortCalendarEvents(events.filter((event) => event.event_date === eventDate))
-  const openDayEvents = dayEvents.filter((event) => !event.done)
-  const doneDayEvents = dayEvents.filter((event) => event.done)
-  const selectedDate = parseKey(selectedKey)
-  const formDate = /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? parseKey(eventDate) : selectedDate
+  const selectedEvents = events
+    .filter((event) => event.event_date === selectedKey)
+    .sort((a, b) => a.id - b.id)
 
   const shiftMonth = (delta: number) => {
     const next = new Date(month.getFullYear(), month.getMonth() + delta, 1)
@@ -156,12 +168,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     setEventDate(key)
     setSelectedKey(key)
     setMonth(new Date(next.getFullYear(), next.getMonth(), 1))
-  }
-
-  const shiftFormDay = (delta: number) => {
-    const next = parseKey(/^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? eventDate : selectedKey)
-    next.setDate(next.getDate() + delta)
-    showFormDate(dateKey(next))
   }
 
   const reload = async () => {
@@ -191,6 +197,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
           body: text,
           student_ids: studentIds,
           class_ids: classIds,
+          color,
         })
       } else {
         await calendarService.create({
@@ -198,6 +205,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
           body: text,
           student_ids: studentIds,
           class_ids: classIds,
+          color,
         })
       }
       const nextDate = eventDate
@@ -241,9 +249,10 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     }
   }
 
-  const openAdd = async () => {
+  const openAdd = async (date = todayKey) => {
     setEditingId(null)
-    setEventDate(selectedKey)
+    setEventDate(date)
+    setColor('lesson')
     setBody('')
     setStudentIds([])
     setClassIds([])
@@ -257,6 +266,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const openEdit = async (event: CalendarEvent) => {
     setEditingId(event.id)
     setEventDate(event.event_date)
+    setColor(event.color ?? 'lesson')
     setBody(event.body)
     setStudentIds(event.students.map((student) => student.student_id))
     setClassIds((event.classes ?? []).map((row) => row.class_id))
@@ -329,6 +339,9 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const visibleClasses = classGroups.filter(
     (group) => studentQueryTrimmed === '' || hangulIncludes(group.name, studentQueryTrimmed),
   )
+  const selectedNames = studentIds
+    .map((id) => students.find((student) => student.id === id)?.name)
+    .filter((name): name is string => Boolean(name))
 
   const toggleStudent = (id: number) => {
     const removing = studentIds.includes(id)
@@ -363,7 +376,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     <section className={styles.card} aria-label="캘린더">
       <div className={styles.monthPane}>
       <div className={styles.header}>
-        <Text variant="headingSm" as="h2" className={styles.headingReset}>
+        <Text variant="headingSm" as="h2" className={`${styles.headingReset} ${styles.monthTitle}`}>
           {month.getFullYear()}년 {month.getMonth() + 1}월
         </Text>
         <div className={styles.nav}>
@@ -397,21 +410,35 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       <div className={styles.grid}>
         {cells.map((date) => {
           const key = dateKey(date)
+          if (date.getMonth() !== month.getMonth()) {
+            return <span key={key} className={styles.dayBlank} />
+          }
           return (
             <button
               key={key}
               type="button"
               className={styles.day({
-                outside: date.getMonth() !== month.getMonth(),
+                outside: false,
                 selected: key === selectedKey,
                 today: key === todayKey,
                 sunday: date.getDay() === 0,
               })}
               onClick={() => setSelectedKey(key)}
+              onDoubleClick={() => {
+                setSelectedKey(key)
+                void openAdd(key)
+              }}
             >
               <span>{date.getDate()}</span>
-              {marked.has(key) ? (
-                <span className={key === selectedKey ? styles.dotOn : styles.dot} />
+              {dotsByDate.get(key)?.size ? (
+                <span className={styles.dayDots}>
+                  {CALENDAR_COLORS.filter((item) => dotsByDate.get(key)?.has(item.id)).map((item) => (
+                    <span
+                      key={item.id}
+                      className={styles.dot({ tone: item.id, selected: key === selectedKey })}
+                    />
+                  ))}
+                </span>
               ) : (
                 <span className={styles.dotSpacer} />
               )}
@@ -421,67 +448,50 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       </div>
       </div>
       <div className={styles.eventPane}>
-      <div className={styles.dayHead}>
-        <Text variant="titleSm" as="h3" className={styles.headingReset}>
-          {selectedDate.getMonth() + 1}월 {selectedDate.getDate()}일
-        </Text>
-        <button type="button" className={styles.addButton} onClick={() => void openAdd()}>
-          + 일정 추가
-        </button>
-      </div>
-      {selectedEvents.length === 0 ? (
-        <Text variant="bodyMd" color="gray500" as="p" className={styles.note}>
-          이 날 적은 일정이 없어요.
-        </Text>
-      ) : null}
-      {selectedEvents.length > 0 ? (
-        <ul className={styles.list}>
-          {selectedEvents.map((event) => (
-            <li key={event.id} className={styles.item}>
-              <button
-                type="button"
-                className={styles.checkButton}
-                aria-pressed={event.done}
-                aria-label={event.done ? `${event.body} 체크 해제` : `${event.body} 체크`}
-                onClick={() => void toggleDone(event)}
-              >
-                <CheckIcon width={16} height={16} className={event.done ? styles.checkOn : styles.checkIconOff} />
-              </button>
-              <button type="button" className={styles.itemBodyButton} onClick={() => void toggleDone(event)}>
-                <Text
-                  variant="bodyMd"
-                  color={event.done ? 'gray500' : 'gray900'}
-                  className={event.done ? styles.struck : undefined}
+        <div className={styles.dayHead}>
+          <Text variant="titleSm" as="h3" className={`${styles.headingReset} ${styles.paneTitle}`}>
+            {selectedDateLabel(selectedKey)}
+          </Text>
+          <button type="button" className={styles.addButton} onClick={() => void openAdd(selectedKey)}>
+            + 일정 추가
+          </button>
+        </div>
+        {selectedEvents.length > 0 ? (
+          <ul className={styles.list}>
+            {selectedEvents.map((event) => (
+              <li key={event.id} className={styles.item}>
+                <button
+                  type="button"
+                  className={styles.checkButton}
+                  aria-pressed={event.done}
+                  aria-label={event.done ? `${event.body} 체크 해제` : `${event.body} 체크`}
+                  onClick={() => void toggleDone(event)}
                 >
-                  {event.body}
-                </Text>
-                {event.audience ? (
-                  <Text
-                    variant="labelSm"
-                    color={event.done ? 'gray500' : 'gray600'}
-                    className={event.done ? styles.struck : undefined}
-                  >
-                    {event.audience}
-                  </Text>
-                ) : null}
-              </button>
-              <span className={styles.itemActions}>
-                <button type="button" className={styles.editButton} onClick={() => void openEdit(event)}>
-                  수정
+                  <CheckIcon width={16} height={16} className={event.done ? styles.checkOn : styles.checkIconOff} />
                 </button>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setDeleteId(event.id)}>
-                  지우기
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {error ? (
-        <Text variant="labelSm" color="error500" as="p" className={styles.note}>
-          {error}
-        </Text>
-      ) : null}
+                <div className={styles.eventMain}>
+                  <span className={event.done ? styles.eventDateDone : styles.eventDate}>
+                    {shortDate(event.event_date)}
+                  </span>
+                  <span className={event.done ? styles.eventBodyDone : styles.eventBody}>{event.body}</span>
+                </div>
+                <span className={styles.itemActions}>
+                  <button type="button" className={styles.editButton} onClick={() => void openEdit(event)}>
+                    수정
+                  </button>
+                  <button type="button" className={styles.editButton} onClick={() => setDeleteId(event.id)}>
+                    지우기
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {error ? (
+          <Text variant="labelSm" color="error500" as="p" className={styles.note}>
+            {error}
+          </Text>
+        ) : null}
       </div>
       <ConfirmModal
         isOpen={deleteId != null}
@@ -494,235 +504,178 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
         confirmLabel="지우기"
         confirmVariant="danger"
       />
-      <Modal
-        isOpen={addOpen}
-        onClose={closeForm}
-        size="day"
-        footer={
-          <div className={styles.dialogFooter}>
-            <button type="button" className={`${styles.textAction} ${styles.cancelAction}`} onClick={closeForm}>
-              취소
-            </button>
-            <button
-              type="button"
-              className={`${styles.textAction} ${styles.saveAction}`}
-              disabled={saving || body.trim() === '' || eventDate === ''}
-              onClick={() => void saveEvent()}
-            >
-              저장하기
-            </button>
-          </div>
-        }
-      >
+      <Modal isOpen={addOpen} onClose={closeForm} size="panel">
         <div className={styles.dialog}>
-          <div className={styles.dialogHeader}>
-            <div className={styles.dialogTitleRow}>
-              <Text variant="headingLg" as="h2" className={`${styles.headingReset} ${styles.dialogTitle}`}>
-                {editingId != null ? '일정 수정' : '일정 추가'}
-              </Text>
-              <button type="button" className={styles.closeButton} aria-label="닫기" onClick={closeForm}>
-                <CloseGlyph width={24} height={24} />
-              </button>
-            </div>
-            <div className={styles.dateNav}>
-              <button type="button" className={styles.navChevron} aria-label="이전 날" onClick={() => shiftFormDay(-1)}>
-                <ChevronGlyph width={18} height={18} className={styles.navChevronBack} />
-              </button>
-              <p className={styles.dateLabel}>
-                {formDate.getMonth() + 1}월 {formDate.getDate()}일 ({WEEKDAY_LABELS[formDate.getDay()]})
-              </p>
-              <button type="button" className={styles.navChevron} aria-label="다음 날" onClick={() => shiftFormDay(1)}>
-                <ChevronGlyph width={18} height={18} />
-              </button>
-              <button type="button" className={styles.todayChip} onClick={() => showFormDate(todayKey)}>
-                오늘
-              </button>
-            </div>
+          <div className={styles.dialogTitleRow}>
+            <Text variant="headingLg" as="h2" className={`${styles.headingReset} ${styles.dialogTitle}`}>
+              {editingId != null ? '일정 수정' : '일정 추가'}
+            </Text>
+            <button type="button" className={styles.closeButton} aria-label="닫기" onClick={closeForm}>
+              <CloseGlyph width={24} height={24} />
+            </button>
           </div>
-          <div className={styles.taskBlock}>
-            <p className={styles.taskGroupTitle}>
-              남은 일 <span className={styles.taskCount}>{openDayEvents.length}</span>
-            </p>
-            {openDayEvents.map((event, index) => (
-              <button
-                key={event.id}
-                type="button"
-                className={`${styles.taskItem}${index === openDayEvents.length - 1 ? ` ${styles.taskItemLast}` : ''}`}
-                onClick={() => void toggleDone(event)}
-              >
-                <span className={styles.checkOff} />
-                <span className={styles.taskText}>
-                  <span className={styles.taskChips}>
-                    {eventChips(event).map((label, chipIndex) => (
-                      <span key={`${label}-${chipIndex}`} className={styles.taskChip}>
-                        {label}
-                      </span>
-                    ))}
-                  </span>
-                  <span className={styles.taskBody}>{event.body}</span>
-                </span>
-              </button>
-            ))}
-            <p className={styles.taskGroupTitle}>
-              완료 <span className={styles.taskCount}>{doneDayEvents.length}</span>
-            </p>
-            {doneDayEvents.map((event, index) => (
-              <button
-                key={event.id}
-                type="button"
-                className={`${styles.taskItem}${index === doneDayEvents.length - 1 ? ` ${styles.taskItemLast}` : ''}`}
-                onClick={() => void toggleDone(event)}
-              >
-                <CheckboxOnIcon width={16} height={16} />
-                <span className={styles.taskText}>
-                  <span className={styles.taskChips}>
-                    {eventChips(event).map((label, chipIndex) => (
-                      <span key={`${label}-${chipIndex}`} className={styles.taskChip} data-done="true">
-                        {label}
-                      </span>
-                    ))}
-                  </span>
-                  <span className={styles.taskBody} data-done="true">
-                    {event.body}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className={styles.composer}>
-            <div className={styles.composerPanel}>
-              <div className={styles.form}>
-                <label className={styles.field}>
-                  <Text variant="bodyLg">날짜</Text>
-                  <div className={styles.dateField}>
-                    <span className={styles.dateText}>{eventDate}</span>
-                    <Input
-                      type="date"
-                      className={styles.dateInput}
-                      value={eventDate}
-                      onChange={(event) => showFormDate(event.target.value)}
-                    />
-                    <CalendarGlyph width={16} height={16} className={styles.dateIcon} aria-hidden />
-                  </div>
-                </label>
-                <div className={styles.targetTabs} role="tablist" aria-label="학생 또는 반">
+          <div className={styles.field}>
+            <div className={styles.dateLabelRow}>
+              <Text variant="bodyLg">날짜</Text>
+              <div className={styles.swatches} role="radiogroup" aria-label="일정 색">
+                {CALENDAR_COLORS.map((item) => (
                   <button
+                    key={item.id}
                     type="button"
-                    role="tab"
-                    aria-selected={targetMode === 'student'}
-                    className={`${styles.targetTab}${targetMode === 'student' ? ` ${styles.targetTabActive}` : ''}`}
-                    onClick={() => showTarget('student')}
-                  >
-                    학생
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={targetMode === 'class'}
-                    className={`${styles.targetTab}${targetMode === 'class' ? ` ${styles.targetTabActive}` : ''}`}
-                    onClick={() => showTarget('class')}
-                  >
-                    반
-                  </button>
-                </div>
-                {studentStatus === 'ready' ? (
-                  <Input
-                    className={styles.searchInput}
-                    value={studentQuery}
-                    placeholder={targetMode === 'student' ? '학생 이름 또는 전화번호 검색' : '반 이름 검색'}
-                    onChange={(event) => setStudentQuery(event.target.value)}
+                    role="radio"
+                    aria-checked={color === item.id}
+                    aria-label={item.label}
+                    className={styles.swatch({ tone: item.id, selected: color === item.id })}
+                    onClick={() => setColor(item.id)}
                   />
-                ) : null}
-                <div className={styles.students}>
-                  {studentStatus !== 'ready' ? (
+                ))}
+              </div>
+            </div>
+            <ScheduleDateField
+              value={eventDate}
+              buttonClassName={styles.formDateButton}
+              onChange={showFormDate}
+            />
+          </div>
+          <label className={styles.field}>
+            <Text variant="bodyLg">내용</Text>
+            <Textarea
+              maxLength={500}
+              className={styles.bodyInput}
+              placeholder="예) 고1 보강 수업 10:00"
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+            />
+          </label>
+          <div className={styles.targetBlock}>
+            <div className={styles.targetSummary}>
+              <Text variant="bodyLg">대상</Text>
+              <p className={styles.targetNames}>{targetSummary(selectedNames)}</p>
+            </div>
+            <div className={styles.targetPicker}>
+              <div className={styles.targetTabs} role="tablist" aria-label="학생 또는 반">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={targetMode === 'student'}
+                  className={`${styles.targetTab}${targetMode === 'student' ? ` ${styles.targetTabActive}` : ''}`}
+                  onClick={() => showTarget('student')}
+                >
+                  학생
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={targetMode === 'class'}
+                  className={`${styles.targetTab}${targetMode === 'class' ? ` ${styles.targetTabActive}` : ''}`}
+                  onClick={() => showTarget('class')}
+                >
+                  반
+                </button>
+              </div>
+              {studentStatus === 'ready' ? (
+                <Input
+                  className={styles.searchInput}
+                  value={studentQuery}
+                  placeholder={targetMode === 'student' ? '학생 이름 또는 전화번호 검색' : '반 이름 검색'}
+                  onChange={(event) => setStudentQuery(event.target.value)}
+                />
+              ) : null}
+              <div className={styles.students}>
+                {studentStatus !== 'ready' ? (
+                  <Text variant="bodyMd" color="gray500">
+                    {studentStatus === 'error' ? '목록을 불러오지 못했어요.' : '불러오는 중'}
+                  </Text>
+                ) : targetMode === 'class' ? (
+                  classGroups.length === 0 ? (
                     <Text variant="bodyMd" color="gray500">
-                      {studentStatus === 'error' ? '목록을 불러오지 못했어요.' : '불러오는 중'}
+                      등록된 반이 없어요.
                     </Text>
-                  ) : targetMode === 'class' ? (
-                    classGroups.length === 0 ? (
-                      <Text variant="bodyMd" color="gray500">
-                        등록된 반이 없어요.
-                      </Text>
-                    ) : visibleClasses.length === 0 ? (
-                      <Text variant="bodyMd" color="gray500">
-                        검색 결과가 없어요
-                      </Text>
-                    ) : (
-                      visibleClasses.map((group) => {
-                        const selected = classIds.includes(group.id)
-                        return (
-                          <button
-                            key={group.id}
-                            type="button"
-                            className={styles.studentButton}
-                            aria-pressed={selected}
-                            onClick={() => toggleClass(group.id, group.studentIds)}
-                          >
-                            {selected ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
-                            <Text variant="titleSm" className={styles.studentName}>
-                              {group.name}
-                            </Text>
-                            <Text variant="bodyMd" color="gray500">
-                              {group.studentIds.length}명
-                            </Text>
-                          </button>
-                        )
-                      })
-                    )
-                  ) : students.length === 0 ? (
-                    <Text variant="bodyMd" color="gray500">
-                      등록된 학생이 없어요.
-                    </Text>
-                  ) : visibleStudents.length === 0 ? (
+                  ) : visibleClasses.length === 0 ? (
                     <Text variant="bodyMd" color="gray500">
                       검색 결과가 없어요
                     </Text>
                   ) : (
-                    visibleStudents.map((student) => {
-                      const selected = studentIds.includes(student.id)
-                      const school = schoolLine(student)
-                      const classes = classLine(student)
+                    visibleClasses.map((group) => {
+                      const selected = classIds.includes(group.id)
                       return (
                         <button
-                          key={student.id}
+                          key={group.id}
                           type="button"
                           className={styles.studentButton}
                           aria-pressed={selected}
-                          onClick={() => toggleStudent(student.id)}
+                          onClick={() => toggleClass(group.id, group.studentIds)}
                         >
                           {selected ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
                           <Text variant="titleSm" className={styles.studentName}>
-                            {student.name}
+                            {group.name}
                           </Text>
-                          {school || classes ? (
-                            <span className={styles.studentMeta}>
-                              <Text variant="bodyMd" color="gray500" className={styles.studentSchool}>
-                                {school}
-                              </Text>
-                              {classes ? <span className={styles.studentClass}>{classes}</span> : null}
-                            </span>
-                          ) : null}
+                          <span className={styles.studentMeta}>
+                            <span className={styles.studentClass}>{group.studentIds.length}명</span>
+                          </span>
                         </button>
                       )
                     })
-                  )}
-                </div>
+                  )
+                ) : students.length === 0 ? (
+                  <Text variant="bodyMd" color="gray500">
+                    등록된 학생이 없어요.
+                  </Text>
+                ) : visibleStudents.length === 0 ? (
+                  <Text variant="bodyMd" color="gray500">
+                    검색 결과가 없어요
+                  </Text>
+                ) : (
+                  visibleStudents.map((student) => {
+                    const selected = studentIds.includes(student.id)
+                    const school = schoolLine(student)
+                    const classes = classLine(student)
+                    return (
+                      <button
+                        key={student.id}
+                        type="button"
+                        className={styles.studentButton}
+                        aria-pressed={selected}
+                        onClick={() => toggleStudent(student.id)}
+                      >
+                        {selected ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
+                        <Text variant="titleSm" className={styles.studentName}>
+                          {student.name}
+                        </Text>
+                        <span className={styles.studentMeta}>
+                          {school ? (
+                            <Text variant="bodyMd" color="gray500" className={styles.studentSchool}>
+                              {school}
+                            </Text>
+                          ) : (
+                            <span />
+                          )}
+                          {classes ? <span className={styles.studentClass}>{classes}</span> : null}
+                        </span>
+                      </button>
+                    )
+                  })
+                )}
               </div>
-              <label className={styles.field}>
-                <Text variant="bodyLg">내용</Text>
-                <Textarea
-                  maxLength={500}
-                  className={styles.bodyInput}
-                  value={body}
-                  onChange={(event) => setBody(event.target.value)}
-                />
-              </label>
             </div>
-            {formError ? (
-              <Text variant="bodyMd" color="error500">
-                {formError}
-              </Text>
-            ) : null}
+          </div>
+          {formError ? (
+            <Text variant="bodyMd" color="error500">
+              {formError}
+            </Text>
+          ) : null}
+          <div className={styles.formActions}>
+            <button type="button" className={styles.formButton} onClick={closeForm}>
+              취소
+            </button>
+            <button
+              type="button"
+              className={styles.formButton}
+              disabled={saving || body.trim() === '' || eventDate === ''}
+              onClick={() => void saveEvent()}
+            >
+              저장
+            </button>
           </div>
         </div>
       </Modal>

@@ -4,14 +4,9 @@ import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
-import Button from '@/components/common/Button'
-import Modal from '@/components/common/Modal'
-import Text from '@/components/common/Text'
-import Textarea from '@/components/common/Textarea'
+import FeedbackModal from '@/components/help/FeedbackModal/FeedbackModal'
 import ChevronDown from '@/assets/icons/icon-chevron-down.svg'
 import ChevronRight from '@/assets/icons/icon-chevron-right.svg'
-import useToast from '@/hooks/useToast'
-import { isAxiosError } from '@/lib/api/http'
 import { resolveNoticeImageUrl, type UpdateNotice } from '@/lib/whatsNew'
 import { updateNotices } from '@/services/updateNotices'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
@@ -30,14 +25,6 @@ function monthDay(value: string): string {
   const date = parseISO(value)
   if (Number.isNaN(date.getTime())) return ''
   return format(date, 'MM.dd')
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-  if (isAxiosError(error)) {
-    const data = error.response?.data as { error?: { message?: string } } | undefined
-    return data?.error?.message ?? fallback
-  }
-  return fallback
 }
 
 function UpdateImage({ src, alt }: { src: string; alt: string }) {
@@ -154,7 +141,6 @@ export default function HelpCenter() {
   const tab = readTab(params.get('tab'))
   const openRaw = Number(params.get('open'))
   const openId = Number.isInteger(openRaw) && openRaw > 0 ? openRaw : null
-  const toast = useToast()
   const tour = useTutorial()
   const [faqId, setFaqId] = useState<string | null>(params.get('open') || FAQ_ITEMS[0]?.id || null)
 
@@ -163,8 +149,6 @@ export default function HelpCenter() {
     if (tab === 'faq' && next) setFaqId(next)
   }, [params, tab])
   const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const [feedback, setFeedback] = useState('')
-  const [sending, setSending] = useState(false)
 
   const noticesQuery = useQuery({
     queryKey: ['help', 'notices'],
@@ -181,25 +165,6 @@ export default function HelpCenter() {
 
   const goTab = (next: HelpTab) => {
     router.push(next === 'all' ? '/help' : `/help?tab=${next}`)
-  }
-
-  const submitFeedback = async () => {
-    const body = feedback.trim()
-    if (!body) {
-      toast.error('의견을 입력해 주세요.')
-      return
-    }
-    setSending(true)
-    try {
-      await helpCenter.sendFeedback(body)
-      setFeedback('')
-      setFeedbackOpen(false)
-      toast.success('의견을 보냈어요.')
-    } catch (error) {
-      toast.error(errorMessage(error, '의견을 보내지 못했어요.'))
-    } finally {
-      setSending(false)
-    }
   }
 
   return (
@@ -373,41 +338,7 @@ export default function HelpCenter() {
         </div>
       </div>
 
-      <Modal
-        isOpen={feedbackOpen}
-        onClose={() => setFeedbackOpen(false)}
-        size="md"
-        footer={
-          <div className={styles.modalActions}>
-            <Button type="button" variant="ghost" size="md" onClick={() => setFeedbackOpen(false)}>
-              취소
-            </Button>
-            <Button type="submit" form="help-feedback" variant="primary" size="md" disabled={sending}>
-              보내기
-            </Button>
-          </div>
-        }
-      >
-        <form
-          id="help-feedback"
-          className={styles.modalForm}
-          onSubmit={(event) => {
-            event.preventDefault()
-            void submitFeedback()
-          }}
-        >
-          <Text as="h2" variant="headingSm">
-            의견 보내기
-          </Text>
-          <Textarea
-            value={feedback}
-            onChange={(event) => setFeedback(event.target.value)}
-            maxLength={1000}
-            rows={6}
-            placeholder="필요한 기능이나 불편한 점을 적어 주세요."
-          />
-        </form>
-      </Modal>
+      <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   )
 }

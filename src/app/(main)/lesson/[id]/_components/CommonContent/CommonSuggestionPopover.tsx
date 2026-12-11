@@ -14,10 +14,10 @@ import {
   popoverHeaderHintStyle,
   optionListStyle,
   optionCardStyle,
+  optionBodyStyle,
   optionCardTopStyle,
-  optionBadgeGroupStyle,
-  optionBadgeLastClassStyle,
-  optionBadgeAiStyle,
+  optionKindRowStyle,
+  optionKindLabelStyle,
   optionAiAssistantBadgeStyle,
   optionMetaStyle,
   optionPreviewStyle,
@@ -45,8 +45,7 @@ interface CommonSuggestionPopoverProps {
 
 interface SuggestionOption {
   id: string
-  badge: string
-  badgeVariant: 'lastClass' | 'ai'
+  kindLabel?: string
   showAiAssistant?: boolean
   meta?: string
   preview: string
@@ -57,7 +56,7 @@ interface SuggestionOption {
 
 function ChevronRightIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M9 6l6 6-6 6"
         stroke="currentColor"
@@ -92,8 +91,7 @@ function buildOptions(
     suggestion.mode !== 'none' && suggestionValue
       ? {
           id: 'analysis',
-          badge: isLiteral ? '내용 추천' : '자주 쓰는 형식',
-          badgeVariant: 'ai',
+          kindLabel: isLiteral ? '내용 추천' : '자주 쓰는 형식',
           showAiAssistant: true,
           meta: suggestion.source_label,
           preview: isLiteral
@@ -114,8 +112,6 @@ function buildOptions(
   if (lastClassValue) {
     options.push({
       id: 'last-class',
-      badge: '지난번 입력',
-      badgeVariant: 'lastClass',
       meta: suggestion.last_class_source_label,
       preview: lastClassValue,
       applyLabel: '지난번 내용 넣기',
@@ -195,10 +191,7 @@ export default function CommonSuggestionPopover({
       }}
     >
       <header className={popoverHeaderStyle}>
-        <p className={popoverHeaderTitleStyle}>
-          <SparkleIcon size={15} />
-          <span>빠른 입력</span>
-        </p>
+        <p className={popoverHeaderTitleStyle}>✦ 빠른 입력</p>
         <p className={popoverHeaderHintStyle}>원하는 항목을 누르면 바로 채워집니다</p>
       </header>
 
@@ -211,32 +204,30 @@ export default function CommonSuggestionPopover({
             className={optionCardStyle}
             onClick={option.onApply}
           >
-            <div className={optionCardTopStyle}>
-              <div className={optionBadgeGroupStyle}>
-                <span
-                  className={
-                    option.badgeVariant === 'ai'
-                      ? optionBadgeAiStyle
-                      : optionBadgeLastClassStyle
-                  }
-                >
-                  {option.badge}
-                </span>
-                {option.showAiAssistant ? (
-                  <span className={optionAiAssistantBadgeStyle}>
-                    <SparkleIcon size={12} />
-                    AI 조교
-                  </span>
-                ) : null}
-              </div>
-              {option.meta ? (
-                <span className={optionMetaStyle}>{option.meta}</span>
+            <div className={optionBodyStyle}>
+              {option.kindLabel || option.meta ? (
+                <div className={optionCardTopStyle}>
+                  {option.kindLabel ? (
+                    <div className={optionKindRowStyle}>
+                      <span className={optionKindLabelStyle}>{option.kindLabel}</span>
+                      {option.showAiAssistant ? (
+                        <span className={optionAiAssistantBadgeStyle}>
+                          <SparkleIcon size={12} />
+                          AI 조교
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {option.meta ? (
+                    <span className={optionMetaStyle}>{option.meta}</span>
+                  ) : null}
+                </div>
+              ) : null}
+              <p className={optionPreviewStyle}>{option.preview}</p>
+              {option.subPreview ? (
+                <p className={optionSubPreviewStyle}>{option.subPreview}</p>
               ) : null}
             </div>
-            <p className={optionPreviewStyle}>{option.preview}</p>
-            {option.subPreview ? (
-              <p className={optionSubPreviewStyle}>{option.subPreview}</p>
-            ) : null}
             <div className={optionFooterStyle}>
               <span>{option.applyLabel}</span>
               <ChevronRightIcon />

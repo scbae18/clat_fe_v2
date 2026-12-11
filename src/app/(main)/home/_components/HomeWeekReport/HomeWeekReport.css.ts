@@ -85,6 +85,7 @@ export const asOf = style({
   letterSpacing: '-0.12px',
   color: colors.gray500,
   margin: 0,
+  marginLeft: 'auto',
   flexShrink: 0,
   whiteSpace: 'nowrap',
 })
@@ -556,4 +557,65 @@ export const summaryMore = style({
   letterSpacing: '-0.12px',
   color: colors.primary500,
   cursor: 'pointer',
+})
+
+export const blank = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '12px',
+  borderRadius: '16px',
+  background: '#F6F7FA',
+  overflow: 'hidden',
+})
+
+export const blankMark = style({
+  position: 'relative',
+  width: '72px',
+  height: '72px',
+  flexShrink: 0,
+})
+
+export const blankGlyph = style({
+  position: 'absolute',
+  left: '4.15px',
+  top: '6.9px',
+  width: '63.6923px',
+  height: '58.2017px',
+})
+
+export const blankTitle = style({
+  ...fontStyles.headingMd,
+  margin: 0,
+  lineHeight: 1.4,
+  letterSpacing: '-0.2px',
+  color: colors.gray900,
+  textAlign: 'center',
+})
+
+export const blankBody = style({
+  ...fontStyles.bodyMd,
+  margin: 0,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray700,
+  textAlign: 'center',
+})
+
+export const blankAction = style({
+  ...fontStyles.titleSm,
+  boxSizing: 'border-box',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: '36px',
+  padding: '8px 12px',
+  borderRadius: '6px',
+  border: `1.5px solid ${colors.primary500}`,
+  background: colors.white,
+  color: colors.primary500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  textDecoration: 'none',
+  whiteSpace: 'nowrap',
 })
