@@ -51,18 +51,35 @@ function isPendingAbsent(row: { status: AttendanceCheckStatus; checked_at: strin
   return row.status === 'ABSENT' && !row.checked_at && !row.is_manual
 }
 
+/** 아직 코드를 안 넣은 학생. 표의 지각·결석은 버튼에, 조퇴 같은 추가 출결은 글자로 보여 준다. 미리 적은 출석은 비워 둔다. */
+function keptLessonMark(row: {
+  status: AttendanceCheckStatus
+  checked_at: string | null
+  is_manual: boolean
+  lesson_value?: string | null
+}): AttendanceCheckStatus | 'extra' | null {
+  if (!isPendingAbsent(row)) return null
+  const value = (row.lesson_value ?? '').trim()
+  if (value === '지각') return 'LATE'
+  if (value === '결석') return 'ABSENT'
+  if (value && value !== '출석') return 'extra'
+  return null
+}
+
 function AttendanceStatusButtons({
   status,
   pending,
+  kept,
   disabled,
   onChange,
 }: {
   status: AttendanceCheckStatus
   pending?: boolean
+  kept?: AttendanceCheckStatus | null
   disabled?: boolean
   onChange: (next: AttendanceCheckStatus) => void
 }) {
-  const shown = pending ? null : status
+  const shown = pending ? kept ?? null : status
   return (
     <div className={cellButtonGroupStyle}>
       <button
@@ -215,7 +232,9 @@ export default function AttendanceDetailModal({
             </div>
 
             <div className={gridStyle} data-tour="attendance-detail-students">
-              {detailSession.filteredStudents.map((row) => (
+              {detailSession.filteredStudents.map((row) => {
+                const kept = keptLessonMark(row)
+                return (
                 <div key={row.student_id} className={studentCellStyle}>
                   <span className={studentNameStyle} title={row.student_name}>
                     {row.student_name}
@@ -233,15 +252,20 @@ export default function AttendanceDetailModal({
                     >
                       링크
                     </button>
+                    {kept === 'extra' ? (
+                      <span className={timeTextStyle}>{row.lesson_value?.trim()}</span>
+                    ) : null}
                     <AttendanceStatusButtons
                       status={row.status}
                       pending={isPendingAbsent(row)}
+                      kept={kept === 'LATE' || kept === 'ABSENT' ? kept : null}
                       disabled={detailSession.patching === row.student_id}
                       onChange={(next) => void detailSession.onStatusChange(row.student_id, next)}
                     />
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </>
         )}

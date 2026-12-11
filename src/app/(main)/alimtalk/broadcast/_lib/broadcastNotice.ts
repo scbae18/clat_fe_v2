@@ -36,7 +36,15 @@ export const BROADCAST_CHAR_LIMIT = 1000
 /** 안내사항 칸 한도. 문자 전체 1,000자보다 낮게 잡아 인사·이름·종류 문구가 들어갈 자리를 남긴다. */
 export const BROADCAST_BODY_CHAR_LIMIT = 800
 
-/** 서버 `renderBroadcastMessage`와 같은 본문. 버튼은 세지 않는다. */
+/** 서버 `broadcastTemplateNames`와 같다. 학원명이 없으면 강사명을 학원명 칸에 넣는다. */
+function broadcastTemplateNames(academyName: string, teacherName: string) {
+  const academy = academyName.trim()
+  const teacher = teacherName.trim()
+  if (academy) return { academyName: academy, teacherName: teacher }
+  return { academyName: teacher, teacherName: '' }
+}
+
+/** 서버 `renderBroadcastMessage`와 같은 본문. 학원명이 없으면 `입니다` 앞 공백이 남는다. */
 export function renderBroadcastMessage(
   academyName: string,
   teacherName: string,
@@ -44,9 +52,9 @@ export function renderBroadcastMessage(
   noticeType: BroadcastNoticeType,
   body: string,
 ): string {
+  const names = broadcastTemplateNames(academyName, teacherName)
   const middle = BROADCAST_NOTICE_MIDDLE[noticeType]
-  const who = [academyName.trim(), teacherName.trim()].filter(Boolean).join(' ')
-  return `안녕하세요. ${who}입니다.\n${studentName} 학생의 ${middle}입니다.\n\n${body}`
+  return `안녕하세요. ${names.academyName} ${names.teacherName}입니다.\n${studentName} 학생의 ${middle}입니다.\n\n${body}`
 }
 
 export function broadcastCharCount(text: string): number {

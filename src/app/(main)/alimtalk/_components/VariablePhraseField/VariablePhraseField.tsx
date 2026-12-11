@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { phraseNeedsTrailSpace } from '@/lib/fillMessagePhrase'
 import * as styles from './VariablePhraseField.css'
 
 const TOKEN_LABEL: Record<string, string> = {
@@ -113,6 +114,41 @@ function edgeChar(node: Node | null, edge: 'start' | 'end'): string {
   return ''
 }
 
+function textFromNode(node: Node, limit: number): string {
+  if (limit <= 0) return ''
+  if (node.nodeType === Node.TEXT_NODE) {
+    return (node.textContent ?? '').replace(/\u200b/g, '').slice(0, limit)
+  }
+  if (!(node instanceof HTMLElement)) return ''
+  if (node.dataset.token) return '{'
+  if (node.tagName === 'BR') return '\n'
+  let out = ''
+  for (const child of Array.from(node.childNodes)) {
+    out += textFromNode(child, limit - out.length)
+    if (out.length >= limit) break
+  }
+  return out.slice(0, limit)
+}
+
+function textAfter(range: Range, limit: number): string {
+  const { startContainer, startOffset } = range
+  if (startContainer.nodeType === Node.TEXT_NODE) {
+    const raw = (startContainer.textContent ?? '').slice(startOffset).replace(/\u200b/g, '')
+    let out = raw.slice(0, limit)
+    let sibling = startContainer.nextSibling
+    while (sibling && out.length < limit) {
+      out += textFromNode(sibling, limit - out.length)
+      sibling = sibling.nextSibling
+    }
+    return out.slice(0, limit)
+  }
+  let out = ''
+  for (let index = startOffset; index < startContainer.childNodes.length && out.length < limit; index += 1) {
+    out += textFromNode(startContainer.childNodes[index], limit - out.length)
+  }
+  return out.slice(0, limit)
+}
+
 function neighborChar(range: Range, side: 'before' | 'after'): string {
   const { startContainer, startOffset } = range
   if (startContainer.nodeType === Node.TEXT_NODE) {
@@ -214,7 +250,7 @@ const VariablePhraseField = forwardRef<VariablePhraseFieldHandle, VariablePhrase
             nodes.push(document.createTextNode(' '))
           }
           nodes.push(createChip(token))
-          if (neighborChar(afterRange, 'after') && !/\s/.test(neighborChar(afterRange, 'after'))) {
+          if (phraseNeedsTrailSpace(textAfter(afterRange, 8))) {
             nodes.push(document.createTextNode(' '))
           }
         } else {

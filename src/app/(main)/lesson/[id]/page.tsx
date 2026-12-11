@@ -150,7 +150,6 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
     try {
       await lessonService.updateLesson(lessonId, {
         template_id: templateId,
-        status: 'SAVED',
       })
       refetch()
     } catch {

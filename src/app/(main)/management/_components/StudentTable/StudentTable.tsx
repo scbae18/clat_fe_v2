@@ -108,7 +108,10 @@ export default function StudentTable({
             const phoneLabel = student.phone.trim() ? student.phone : '-'
             const parentPhones = listParentPhones(student)
             const parentPhoneLabel = parentPhones.length > 0 ? parentPhones.join('\n') : '-'
-            const hasNoRecord = student.total_tracked_items === 0
+            const trackedItems = student.total_tracked_items ?? 0
+            const hasLessonRecord = student.has_lesson_record === true
+            const hasNoRecord = trackedItems === 0 && !hasLessonRecord
+            const hasNoComplete = trackedItems === 0 && hasLessonRecord
             const isLocked = Boolean(student.locked)
             const isSelected = selectionMode && !isLocked && selectedIds.includes(student.id)
             const canClickRow = !isLocked && (selectionMode || Boolean(onRowClick))
@@ -183,6 +186,8 @@ export default function StudentTable({
                   <div className={completionCellStyle}>
                     {hasNoRecord ? (
                       <span className={noRecordTextStyle}>기록 없음</span>
+                    ) : hasNoComplete ? (
+                      <span className={noRecordTextStyle}>—</span>
                     ) : (
                       <>
                         <div className={progressTrackStyle}>

@@ -26,6 +26,17 @@ type Source = {
   isCommon: boolean
 }
 
+function optionLabels(item: TemplateItemDetail): string[] {
+  const raw = (item.options ?? []) as Array<string | { label?: string }>
+  return raw.map((option) => (typeof option === 'string' ? option : option.label ?? ''))
+}
+
+function selectChoiceFits(value: string, labels: string[]): boolean {
+  const choice = splitColumnNote(value).value.trim()
+  if (!choice) return true
+  return labels.some((label) => label.trim() === choice)
+}
+
 function studentCellFilled(
   itemType: string,
   value: string,
@@ -85,6 +96,68 @@ function collectDroppedSources(args: {
   return dropped
 }
 
+/** 새 템플릿에 남는 선택형 중, 선택지에 없는 값이 있는 항목. */
+function lostSelectNames(args: {
+  current: TemplateItemDetail[]
+  next: TemplateItemDetail[]
+  items: LessonItemDetail[]
+  commonValues: Record<string, string>
+  students: LessonStudent[]
+}): string[] {
+  const currentItems = [...args.current].sort((a, b) => a.sort_order - b.sort_order)
+  const adhocItems = args.items
+    .filter((item) => (item.source ?? 'template') === 'adhoc')
+    .sort((a, b) => a.sort_order - b.sort_order)
+  const sources: Source[] = [
+    ...currentItems.map((item) => ({
+      source: 'template' as const,
+      id: item.id,
+      name: item.name,
+      itemType: item.item_type,
+      isCommon: item.is_common,
+    })),
+    ...adhocItems.map((item) => ({
+      source: 'adhoc' as const,
+      id: item.id,
+      name: item.name,
+      itemType: item.item_type,
+      isCommon: item.is_common,
+    })),
+  ]
+
+  const queues = new Map<string, TemplateItemDetail[]>()
+  for (const item of [...args.next].sort((a, b) => a.sort_order - b.sort_order)) {
+    const key = templateSwitchKey({
+      name: item.name,
+      itemType: item.item_type,
+      isCommon: item.is_common,
+    })
+    const queue = queues.get(key)
+    if (queue) queue.push(item)
+    else queues.set(key, [item])
+  }
+
+  const names: string[] = []
+  for (const source of sources) {
+    const target = queues.get(templateSwitchKey(source))?.shift()
+    if (!target || source.itemType !== 'SELECT') continue
+    const labels = optionLabels(target)
+    if (source.isCommon) {
+      const raw = args.commonValues[itemRef(source.source, source.id)] ?? ''
+      if (!selectChoiceFits(raw, labels)) names.push(source.name.trim())
+      continue
+    }
+    const lost = args.students.some((student) => {
+      const cell = student.items.find(
+        (row) => row.source === source.source && row.item_id === source.id,
+      )
+      return cell ? !selectChoiceFits(cell.value, labels) : false
+    })
+    if (lost) names.push(source.name.trim())
+  }
+  return names.filter((name, index) => name !== '' && names.indexOf(name) === index)
+}
+
 /** 현재 템플릿 칩 중 새 템플릿에 남지 않는 항목. 출결 칩은 없다. */
 export function droppedCurrentTemplateIds(args: {
   current: TemplateItemDetail[]
@@ -104,10 +177,15 @@ export function droppedTemplateNotice(args: {
   students: LessonStudent[]
 }): { title: string; detail: string | null } | null {
   const dropped = collectDroppedSources(args)
+  const lost = lostSelectNames(args)
+  const choiceLine =
+    lost.length > 0 ? `${lost.map((name) => `[${name}]`).join(', ')} 항목의 선택 내용이 빠져요.` : null
 
   const names = dropped.map((item) => item.name.trim()).filter((name) => name !== '')
   const uniqueNames = names.filter((name, index) => names.indexOf(name) === index)
-  if (uniqueNames.length === 0) return null
+  if (uniqueNames.length === 0) {
+    return choiceLine ? { title: choiceLine, detail: null } : null
+  }
 
   const people = new Set<number>()
   let written = false
@@ -135,9 +213,9 @@ export function droppedTemplateNotice(args: {
   }
 
   const title = `${uniqueNames.map((name) => `[${name}]`).join(', ')} 항목이 빠져요`
-  if (people.size > 0) {
-    return { title, detail: `이 항목에 입력한 내용(${people.size}명)도 함께 사라져요.` }
-  }
-  if (written) return { title, detail: '이 항목에 입력한 내용도 함께 사라져요.' }
-  return { title, detail: null }
+  const parts: string[] = []
+  if (people.size > 0) parts.push(`이 항목에 입력한 내용(${people.size}명)도 함께 사라져요.`)
+  else if (written) parts.push('이 항목에 입력한 내용도 함께 사라져요.')
+  if (choiceLine) parts.push(choiceLine)
+  return { title, detail: parts.length > 0 ? parts.join(' ') : null }
 }

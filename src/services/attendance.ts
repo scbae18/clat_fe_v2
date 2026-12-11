@@ -34,6 +34,8 @@ export interface AttendanceSessionStudentRow {
   is_manual: boolean
   /** Optional: from GET session when BE provides it */
   check_url?: string | null
+  /** 수업 표에 이미 적힌 출결. 코드를 넣기 전에는 이 값을 보여 준다. */
+  lesson_value?: string | null
 }
 
 export interface AttendanceSessionDetail {

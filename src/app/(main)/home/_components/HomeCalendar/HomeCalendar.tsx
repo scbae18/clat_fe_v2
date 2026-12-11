@@ -20,7 +20,6 @@ import { studentService } from '@/services/student'
 import { CALENDAR_COLORS, type CalendarEvent, type CalendarEventColor } from '@/types/calendar'
 import * as styles from './HomeCalendar.css'
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
 const MONTH_WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
 const VIEWS = [
@@ -52,19 +51,6 @@ function schoolLine(student: { school_name: string; grade: string }): string {
 
 function classLine(student: { classes: Array<{ name: string }> }): string {
   return student.classes.map((cls) => cls.name).filter(Boolean).join(', ')
-}
-
-function monthCells(anchor: Date): Date[] {
-  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
-  const startOffset = first.getDay()
-  const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1 - startOffset)
-  const last = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
-  const total = startOffset + last.getDate() + (6 - last.getDay())
-  return Array.from({ length: total }, (_, index) => {
-    const date = new Date(start)
-    date.setDate(start.getDate() + index)
-    return date
-  })
 }
 
 function mondayCells(anchor: Date): Date[] {
@@ -175,7 +161,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const popoverRef = useRef<HTMLDivElement>(null)
   const [formReturn, setFormReturn] = useState<'pane' | 'detail' | null>(null)
 
-  const cells = useMemo(() => monthCells(month), [month])
+  const cells = useMemo(() => mondayCells(month), [month])
   const detailMonthCells = useMemo(() => mondayCells(cursor), [cursor])
   const weekDays = useMemo(() => {
     const start = startOfWeek(cursor)
@@ -296,8 +282,16 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const rangeLabel = () => {
     if (view === 'month') return `${cursor.getFullYear()}년 ${cursor.getMonth() + 1}월`
     if (view === 'week') {
+      const start = weekDays[0]
       const end = weekDays[6]
-      return `${cursor.getFullYear()}년 ${weekDays[0].getMonth() + 1}월 ${weekDays[0].getDate()}일-${end.getDate()}일`
+      const startText = `${start.getFullYear()}년 ${start.getMonth() + 1}월 ${start.getDate()}일`
+      const endText =
+        end.getFullYear() !== start.getFullYear()
+          ? `${end.getFullYear()}년 ${end.getMonth() + 1}월 ${end.getDate()}일`
+          : end.getMonth() !== start.getMonth()
+            ? `${end.getMonth() + 1}월 ${end.getDate()}일`
+            : `${end.getDate()}일`
+      return `${startText}–${endText}`
     }
     return `${longDate(cursor)} (${WEEKDAY_LABELS[cursor.getDay()]})`
   }
@@ -595,7 +589,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
         </div>
       </div>
       <div className={styles.weekdays}>
-        {WEEKDAYS.map((label) => (
+        {MONTH_WEEKDAYS.map((label) => (
           <span key={label} className={styles.weekday}>
             <Text variant="labelSm" color="gray500">
               {label}
