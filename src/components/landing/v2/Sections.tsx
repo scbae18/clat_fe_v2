@@ -238,7 +238,7 @@ export function Footer() {
     <footer className={s.footer}>
       <div>
         <img className={s.footerLogo} src="/images/landing/logo.png" alt="클랫" width={79} height={26} />
-        <p className={s.footerTag}>학원 강사를 위한 수업 관리 서비스</p>
+        <p className={s.footerTag}>클랫은 학원 강사·원장용 수업 기록·학부모 알림톡 웹 서비스다.</p>
         <p className={s.footerCopy}>© clat. All rights reserved.</p>
         <address className={s.footerBiz}>
           <p>

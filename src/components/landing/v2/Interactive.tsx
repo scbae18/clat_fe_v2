@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { faqs, INSTAGRAM_URL, KAKAO_URL, plans, reviewsRowA, reviewsRowB, whySlides, yearlyPerMonth, yearlyTotal } from './content'
+import { INSTAGRAM_URL, KAKAO_URL, plans, reviewsRowA, reviewsRowB, whySlides, yearlyPerMonth, yearlyTotal } from './content'
+import { faqGroups } from './faq'
 import * as s from './landing.css'
 
 export function Why() {
@@ -181,17 +182,15 @@ export function Reviews() {
 }
 
 export function Faq() {
-  const [open, setOpen] = useState(0)
+  const [active, setActive] = useState(faqGroups[0].id)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+
   return (
     <section className={s.faq} id="faq">
       <div className={s.faqSide}>
         <p className={s.eyebrow}>FAQ</p>
         <h2 className={s.faqTitle}>자주 묻는 질문</h2>
-        <p className={s.faqLead}>
-          궁금한 점이 있으신가요?
-          <br />
-          인스타그램 혹은 카카오톡 채널로 물어보세요.
-        </p>
+        <p className={s.faqLead}>클랫은 학원 강사·원장용 수업 기록·학부모 알림톡 웹 서비스다.</p>
         <div className={s.channels}>
           <a className={s.kakaoBtn} href={KAKAO_URL} target="_blank" rel="noreferrer">
             <img src="/images/landing/icon-kakao.svg" alt="" width={20} height={20} />
@@ -204,18 +203,87 @@ export function Faq() {
         </div>
       </div>
       <div className={s.faqList}>
-        {faqs.map((item, index) => {
-          const expanded = open === index
-          return (
-            <div key={item.q} className={s.faqItem}>
-              <button type="button" className={s.faqQ} aria-expanded={expanded} onClick={() => setOpen(expanded ? -1 : index)}>
-                {item.q}
-                <span className={s.faqSign}>{expanded ? '−' : '+'}</span>
+        <div className={s.faqTabs} role="tablist" aria-label="질문 유형">
+          {faqGroups.map((group) => {
+            const selected = active === group.id
+            return (
+              <button
+                key={group.id}
+                type="button"
+                role="tab"
+                id={`faq-tab-${group.id}`}
+                className={selected ? `${s.faqTab} ${s.faqTabOn}` : s.faqTab}
+                aria-selected={selected}
+                aria-controls={`faq-panel-${group.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => {
+                  setActive(group.id)
+                  setOpenKey(null)
+                }}
+              >
+                {group.label}
               </button>
-              {expanded ? <p className={s.faqA}>{item.a}</p> : null}
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
+        {faqGroups.map((group) => (
+          <div
+            key={group.id}
+            role="tabpanel"
+            id={`faq-panel-${group.id}`}
+            aria-labelledby={`faq-tab-${group.id}`}
+            hidden={active !== group.id}
+          >
+            {group.items.map((item, index) => {
+              const itemKey = `${group.id}:${index}`
+              const expanded = openKey === itemKey
+              const answerId = `faq-answer-${group.id}-${index}`
+              return (
+                <div key={item.q} className={s.faqItem}>
+                  <button
+                    type="button"
+                    className={s.faqQ}
+                    aria-expanded={expanded}
+                    aria-controls={answerId}
+                    onClick={() => setOpenKey(expanded ? null : itemKey)}
+                  >
+                    {item.q}
+                    <span className={s.faqSign}>{expanded ? '−' : '+'}</span>
+                  </button>
+                  <div id={answerId} className={s.faqAnswer} hidden={!expanded}>
+                    <p className={s.faqA}>{item.a}</p>
+                    {item.table ? (
+                      <div className={s.faqTableWrap}>
+                        <table className={s.faqTable}>
+                          <thead>
+                            <tr>
+                              {item.table.headers.map((header) => (
+                                <th key={header} className={s.faqTh} scope="col">
+                                  {header}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {item.table.rows.map((row) => (
+                              <tr key={row[0]}>
+                                {row.map((cell, cellIndex) => (
+                                  <td key={`${row[0]}-${cellIndex}`} className={s.faqTd}>
+                                    {cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        ))}
       </div>
     </section>
   )

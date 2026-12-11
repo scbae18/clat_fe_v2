@@ -1646,6 +1646,36 @@ export const instaBtn = style({
 
 export const faqList = style({ flex: 1, minWidth: 0, width: '100%' })
 
+export const faqTabs = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: 8,
+  marginBottom: 8,
+})
+
+export const faqTab = style({
+  minHeight: 40,
+  paddingInline: 14,
+  borderRadius: 99,
+  border: `1px solid ${line}`,
+  background: colors.white,
+  color: ink,
+  font: 'inherit',
+  fontSize: 14,
+  fontWeight: 700,
+  letterSpacing: '-0.04px',
+  cursor: 'pointer',
+  '@media': {
+    [media.phone]: { minHeight: 44 },
+  },
+})
+
+export const faqTabOn = style({
+  background: colors.primary500,
+  borderColor: colors.primary500,
+  color: colors.white,
+})
+
 export const faqItem = style({
   borderTop: '1px solid rgba(0,0,0,0.12)',
   paddingBlock: 28,
@@ -1679,13 +1709,46 @@ export const faqSign = style({
   flexShrink: 0,
 })
 
-export const faqA = style({
+export const faqAnswer = style({
   marginTop: 12,
+})
+
+export const faqA = style({
   fontSize: 17,
   fontWeight: 500,
   lineHeight: 1.55,
   letterSpacing: '-0.085px',
   color: '#5e5e5e',
+})
+
+export const faqTableWrap = style({
+  marginTop: 16,
+  overflowX: 'auto',
+})
+
+export const faqTable = style({
+  width: '100%',
+  minWidth: 520,
+  borderCollapse: 'collapse',
+  fontSize: 14,
+  lineHeight: 1.45,
+  color: '#5e5e5e',
+})
+
+export const faqTh = style({
+  textAlign: 'left',
+  fontWeight: 700,
+  padding: '8px 10px',
+  borderBottom: `1px solid ${line}`,
+  color: ink,
+  whiteSpace: 'nowrap',
+})
+
+export const faqTd = style({
+  padding: '8px 10px',
+  borderBottom: '1px solid rgba(0,0,0,0.08)',
+  verticalAlign: 'top',
+  whiteSpace: 'nowrap',
 })
 
 export const split = style({

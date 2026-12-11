@@ -21,7 +21,9 @@ function isPublicAppRoute(pathname: string): boolean {
     pathname.startsWith('/check') ||
     pathname.startsWith('/terms') ||
     pathname.startsWith('/privacy') ||
-    pathname.startsWith('/refund')
+    pathname.startsWith('/refund') ||
+    pathname === '/opengraph-image' ||
+    pathname.startsWith('/opengraph-image/')
   )
 }
 
