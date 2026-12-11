@@ -90,7 +90,36 @@ export default function TemplateSelectModal({
     .map((t) => ({ label: t.name, value: String(t.id) }))
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size={currentTemplateId ? 'md' : 'sm'}>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size={currentTemplateId ? 'md' : 'sm'}
+      footer={
+        <div className={actionsStyle}>
+          {templates.length === 0 && !currentTemplateId ? (
+            <Button variant="primary" size="form" fullWidth onClick={() => router.push('/template/new')}>
+              템플릿 만들러 가기
+            </Button>
+          ) : (
+            <>
+              <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
+                취소
+              </Button>
+              <Button
+                variant="primary"
+                size="form"
+                fullWidth
+                onClick={handleConfirm}
+                disabled={!selectedId || isLoading}
+                data-tour="lesson-create"
+              >
+                {confirmLabel}
+              </Button>
+            </>
+          )}
+        </div>
+      }
+    >
       <div className={modalContentStyle} data-tour="lesson-template-modal">
         <Text variant="headingMd">{title}</Text>
 
@@ -184,30 +213,6 @@ export default function TemplateSelectModal({
             )}
           </>
         )}
-
-        <div className={actionsStyle}>
-          {templates.length === 0 && !currentTemplateId ? (
-            <Button variant="primary" size="form" fullWidth onClick={() => router.push('/template/new')}>
-              템플릿 만들러 가기
-            </Button>
-          ) : (
-            <>
-              <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
-                취소
-              </Button>
-              <Button
-                variant="primary"
-                size="form"
-                fullWidth
-                onClick={handleConfirm}
-                disabled={!selectedId || isLoading}
-                data-tour="lesson-create"
-              >
-                {confirmLabel}
-              </Button>
-            </>
-          )}
-        </div>
       </div>
     </Modal>
   )

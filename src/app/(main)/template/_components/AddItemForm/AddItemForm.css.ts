@@ -37,10 +37,26 @@ export const panelInputStyle = style({
   },
 })
 
+export const panelFieldsStyle = style({
+  display: 'contents',
+})
+
+export const modalShellStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+  minHeight: 0,
+  maxHeight: '100%',
+})
+
 export const modalFormStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '24px',
+  flex: '1 1 auto',
+  minHeight: 0,
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
 })
 
 export const fieldStyle = style({
@@ -273,6 +289,7 @@ export const modalSubmitStyle = style({
 export const actionsStyle = style({
   display: 'flex',
   gap: '8px',
+  flexShrink: 0,
 })
 
 export const labelStyle = style({

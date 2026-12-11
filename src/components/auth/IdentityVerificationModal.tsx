@@ -13,7 +13,7 @@ import { formatPhoneInput, normalizeKoreanMobile } from '@/lib/phone'
 import { useCodeTimer } from '@/hooks/useCodeTimer'
 import { SIGNUP_APPROVAL_PHONE } from './PendingApprovalModal'
 import SignupConsent, { signupConsentReady } from './SignupConsent'
-import { phoneBlockStyle, phoneChangeButtonStyle, phoneHelpStyle, stackStyle } from './IdentityVerificationModal.css'
+import { footerStackStyle, phoneBlockStyle, phoneChangeButtonStyle, phoneHelpStyle, stackStyle } from './IdentityVerificationModal.css'
 
 export default function IdentityVerificationModal() {
   const user = useUserStore((s) => s.user)
@@ -76,7 +76,33 @@ export default function IdentityVerificationModal() {
   }
 
   return (
-    <Modal isOpen={open} onClose={() => undefined} size="sm">
+    <Modal
+      isOpen={open}
+      onClose={() => undefined}
+      size="sm"
+      footer={
+        <div className={footerStackStyle}>
+          <Button variant="primary" size="md" shape="capsule" fullWidth type="button" disabled={code.length !== 6 || !consentReady || isLoading} onClick={confirm}>
+            전화번호 인증
+          </Button>
+          {error && <Text variant="bodyMd" color="error500">{error}</Text>}
+          <Button
+            variant="ghost"
+            size="md"
+            shape="capsule"
+            fullWidth
+            type="button"
+            disabled={isLoggingOut}
+            onClick={() => {
+              setIsLoggingOut(true)
+              void logout()
+            }}
+          >
+            로그아웃
+          </Button>
+        </div>
+      }
+    >
       <div className={stackStyle}>
         <Text variant="headingMd" color="gray700">전화번호를 인증해 주세요</Text>
         <Text variant="bodyMd" color="gray500">
@@ -131,24 +157,6 @@ export default function IdentityVerificationModal() {
           age={agreeAge}
           onAge={setAgreeAge}
         />
-        <Button variant="primary" size="md" shape="capsule" fullWidth type="button" disabled={code.length !== 6 || !consentReady || isLoading} onClick={confirm}>
-          전화번호 인증
-        </Button>
-        {error && <Text variant="bodyMd" color="error500">{error}</Text>}
-        <Button
-          variant="ghost"
-          size="md"
-          shape="capsule"
-          fullWidth
-          type="button"
-          disabled={isLoggingOut}
-          onClick={() => {
-            setIsLoggingOut(true)
-            void logout()
-          }}
-        >
-          로그아웃
-        </Button>
       </div>
     </Modal>
   )

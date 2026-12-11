@@ -54,7 +54,26 @@ export default function AddStudentFormModal({
   const isEdit = mode === 'edit'
 
   return (
-    <Modal isOpen={isOpen} onClose={form.handleClose} size="panel">
+    <Modal
+      isOpen={isOpen}
+      onClose={form.handleClose}
+      size="panel"
+      footer={
+        <div className={createActionsStyle}>
+          <button type="button" className={createCancelButtonStyle} onClick={form.handleClose}>
+            취소
+          </button>
+          <button
+            type="button"
+            className={createConfirmRecipe({ enabled: form.canSubmit })}
+            disabled={!form.canSubmit}
+            onClick={() => void form.handleConfirm()}
+          >
+            {form.submitting ? '저장 중…' : isEdit ? '저장' : '추가'}
+          </button>
+        </div>
+      }
+    >
       <div className={createFormStyle}>
         <Text variant="headingMd" as="h2" className={createTitleStyle}>
           {isEdit ? '학생 정보 수정' : '학생 추가'}
@@ -145,19 +164,6 @@ export default function AddStudentFormModal({
               </button>
             ))}
           </div>
-        </div>
-        <div className={createActionsStyle}>
-          <button type="button" className={createCancelButtonStyle} onClick={form.handleClose}>
-            취소
-          </button>
-          <button
-            type="button"
-            className={createConfirmRecipe({ enabled: form.canSubmit })}
-            disabled={!form.canSubmit}
-            onClick={() => void form.handleConfirm()}
-          >
-            {form.submitting ? '저장 중…' : isEdit ? '저장' : '추가'}
-          </button>
         </div>
       </div>
     </Modal>

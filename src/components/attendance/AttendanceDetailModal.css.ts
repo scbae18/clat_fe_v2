@@ -197,7 +197,6 @@ export const gridStyle = style({
   flex: '1 1 auto',
   minHeight: 0,
   overscrollBehavior: 'contain',
-  marginBottom: '24px',
 })
 
 export const studentCellStyle = style({
@@ -283,8 +282,7 @@ export const selectNativeStyle = style({
 export const endBtnStyle = style({
   width: '100%',
   flexShrink: 0,
-  position: 'sticky',
-  bottom: 0,
+  marginTop: '24px',
   border: 'none',
   borderRadius: '12px',
   padding: '16px 12px',

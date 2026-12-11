@@ -494,7 +494,26 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
         confirmLabel="지우기"
         confirmVariant="danger"
       />
-      <Modal isOpen={addOpen} onClose={closeForm} size="day">
+      <Modal
+        isOpen={addOpen}
+        onClose={closeForm}
+        size="day"
+        footer={
+          <div className={styles.dialogFooter}>
+            <button type="button" className={`${styles.textAction} ${styles.cancelAction}`} onClick={closeForm}>
+              취소
+            </button>
+            <button
+              type="button"
+              className={`${styles.textAction} ${styles.saveAction}`}
+              disabled={saving || body.trim() === '' || eventDate === ''}
+              onClick={() => void saveEvent()}
+            >
+              저장하기
+            </button>
+          </div>
+        }
+      >
         <div className={styles.dialog}>
           <div className={styles.dialogHeader}>
             <div className={styles.dialogTitleRow}>
@@ -704,19 +723,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
                 {formError}
               </Text>
             ) : null}
-            <div className={styles.actions}>
-              <button type="button" className={`${styles.textAction} ${styles.cancelAction}`} onClick={closeForm}>
-                취소
-              </button>
-              <button
-                type="button"
-                className={`${styles.textAction} ${styles.saveAction}`}
-                disabled={saving || body.trim() === '' || eventDate === ''}
-                onClick={() => void saveEvent()}
-              >
-                저장하기
-              </button>
-            </div>
           </div>
         </div>
       </Modal>

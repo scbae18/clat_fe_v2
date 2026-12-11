@@ -53,7 +53,32 @@ export default function AddLessonModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="panel">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="panel"
+      footer={
+        <div className={actionsStyle}>
+          <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
+            취소
+          </Button>
+          <Button
+            variant="primary"
+            size="form"
+            fullWidth
+            disabled={selectedId === null}
+            onClick={() => {
+              if (selectedId !== null) {
+                onConfirm(selectedId)
+                handleClose()
+              }
+            }}
+          >
+            추가
+          </Button>
+        </div>
+      }
+    >
       <div className={headerStyle}>
         <Text variant="headingLg">다른 수업 추가</Text>
         <Text variant="bodyMd" color="gray500">
@@ -80,26 +105,6 @@ export default function AddLessonModal({
             </button>
           )
         })}
-      </div>
-
-      <div className={actionsStyle}>
-        <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
-          취소
-        </Button>
-        <Button
-          variant="primary"
-          size="form"
-          fullWidth
-          disabled={selectedId === null}
-          onClick={() => {
-            if (selectedId !== null) {
-              onConfirm(selectedId)
-              handleClose()
-            }
-          }}
-        >
-          추가
-        </Button>
       </div>
     </Modal>
   )

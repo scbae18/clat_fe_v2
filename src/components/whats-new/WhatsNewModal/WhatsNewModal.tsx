@@ -67,13 +67,19 @@ export default function WhatsNewModal({
   if (!content) return null
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      footer={
+        <div className={styles.actions}>
+          <Button variant="primary" size="md" fullWidth onClick={onClose}>
+            {confirmLabel}
+          </Button>
+        </div>
+      }
+    >
       <WhatsNewContent {...content} />
-      <div className={styles.actions}>
-        <Button variant="primary" size="md" fullWidth onClick={onClose}>
-          {confirmLabel}
-        </Button>
-      </div>
     </Modal>
   )
 }

@@ -721,10 +721,12 @@ export const checkOff = style({
   backgroundColor: colors.white,
 })
 
-export const actions = style({
+export const dialogFooter = style({
   display: 'flex',
   justifyContent: 'flex-end',
   gap: '20px',
+  padding: '0 28px calc(16px + env(safe-area-inset-bottom, 0px))',
+  backgroundColor: colors.white,
 })
 
 export const textAction = style({

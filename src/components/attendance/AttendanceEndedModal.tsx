@@ -55,7 +55,26 @@ export default function AttendanceEndedModal({
   const pathname = usePathname()
   const lessonPath = `/lesson/${lessonRecordId}`
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      footer={
+        <Button
+          type="button"
+          variant="primary"
+          size="lg"
+          fullWidth
+          data-tour="attendance-ended-lesson"
+          onClick={() => {
+            onClose()
+            if (pathname !== lessonPath) router.push(lessonPath)
+          }}
+        >
+          수업 입력하기
+        </Button>
+      }
+    >
       <div className={rootStyle}>
         <CheckIcon />
         <h2 className={titleStyle}>{'\uCD9C\uACB0\uC774 \uC885\uB8CC\uB410\uC5B4\uC694'}</h2>
@@ -80,20 +99,6 @@ export default function AttendanceEndedModal({
             </div>
           </div>
         </div>
-
-        <Button
-          type="button"
-          variant="primary"
-          size="lg"
-          fullWidth
-          data-tour="attendance-ended-lesson"
-          onClick={() => {
-            onClose()
-            if (pathname !== lessonPath) router.push(lessonPath)
-          }}
-        >
-          수업 입력하기
-        </Button>
       </div>
     </Modal>
   )

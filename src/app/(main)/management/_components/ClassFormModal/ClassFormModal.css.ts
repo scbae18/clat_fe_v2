@@ -284,6 +284,7 @@ export const actionsStyle = style({
   display: 'flex',
   gap: '8px',
   width: '100%',
+  marginTop: '20px',
   '@media': {
     [media.phone]: {
       flexDirection: 'column',

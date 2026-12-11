@@ -700,4 +700,5 @@ export const modalActions = style({
   display: 'flex',
   justifyContent: 'flex-end',
   gap: '8px',
+  marginTop: '16px',
 })

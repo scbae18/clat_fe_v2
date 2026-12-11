@@ -109,6 +109,7 @@ export const splitRowStyle = style({
 export const createActionsStyle = style({
   display: 'flex',
   gap: '8px',
+  marginTop: '20px',
 })
 
 const createActionButton = {

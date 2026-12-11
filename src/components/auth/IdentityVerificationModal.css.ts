@@ -8,6 +8,13 @@ export const stackStyle = style({
   gap: '12px',
 })
 
+export const footerStackStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  marginTop: '12px',
+})
+
 export const phoneBlockStyle = style({
   display: 'flex',
   flexDirection: 'column',

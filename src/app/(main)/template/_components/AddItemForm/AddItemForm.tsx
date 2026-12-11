@@ -14,6 +14,8 @@ import {
   formStyle,
   panelInputStyle,
   modalFormStyle,
+  modalShellStyle,
+  panelFieldsStyle,
   fieldStyle,
   modalFieldStyle,
   labelStyle,
@@ -113,7 +115,8 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
   }
 
   return (
-    <div className={isModal ? modalFormStyle : formStyle} data-tour="template-individual-form">
+    <div className={isModal ? modalShellStyle : formStyle} data-tour="template-individual-form">
+      <div className={isModal ? modalFormStyle : panelFieldsStyle}>
       {isModal ? (
         <Text variant="headingMd" as="h2">
           항목 추가
@@ -232,6 +235,7 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
             </ul>
           </div>
         )}
+      </div>
       </div>
 
       <div className={actionsStyle}>

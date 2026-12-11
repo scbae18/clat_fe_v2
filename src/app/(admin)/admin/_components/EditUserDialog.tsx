@@ -105,7 +105,28 @@ export default function EditUserDialog({ userId, name, email, phone, onSaved }: 
         <Pencil size={14} />
         정보 수정
       </button>
-      <Modal isOpen={open} onClose={close} size="sm">
+      <Modal
+        isOpen={open}
+        onClose={close}
+        size="sm"
+        footer={
+          <div className={styles.modalActions}>
+            <Button type="button" variant="secondary" className={styles.flex1} disabled={loading} onClick={close}>
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              className={styles.flex1}
+              disabled={loading || unchanged}
+              leftIcon={loading ? <Loader2 size={16} /> : <Pencil size={16} />}
+              onClick={() => void handleSave()}
+            >
+              {loading ? '저장 중…' : '저장'}
+            </Button>
+          </div>
+        }
+      >
         <Text variant="headingSm" as="h2">
           사용자 정보 수정
         </Text>
@@ -137,21 +158,6 @@ export default function EditUserDialog({ userId, name, email, phone, onSaved }: 
           />
         </label>
         {error ? <p className={styles.dropText}>{error}</p> : null}
-        <div className={styles.modalActions}>
-          <Button type="button" variant="secondary" className={styles.flex1} disabled={loading} onClick={close}>
-            취소
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            className={styles.flex1}
-            disabled={loading || unchanged}
-            leftIcon={loading ? <Loader2 size={16} /> : <Pencil size={16} />}
-            onClick={() => void handleSave()}
-          >
-            {loading ? '저장 중…' : '저장'}
-          </Button>
-        </div>
       </Modal>
     </>
   )

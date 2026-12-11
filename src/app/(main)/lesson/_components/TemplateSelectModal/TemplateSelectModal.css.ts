@@ -19,6 +19,7 @@ export const chipGroupStyle = style({
 export const actionsStyle = style({
   display: 'flex',
   gap: '8px',
+  marginTop: '24px',
 })
 
 export const chipButtonRecipe = recipe({

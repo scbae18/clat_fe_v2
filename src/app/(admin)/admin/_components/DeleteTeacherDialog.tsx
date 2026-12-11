@@ -82,7 +82,28 @@ export default function DeleteTeacherDialog({
           계정 영구 삭제
         </Button>
       )}
-      <Modal isOpen={open} onClose={() => !loading && setOpen(false)} size="sm">
+      <Modal
+        isOpen={open}
+        onClose={() => !loading && setOpen(false)}
+        size="sm"
+        footer={
+          <div className={styles.modalActions}>
+            <Button type="button" variant="secondary" className={styles.flex1} disabled={loading} onClick={() => setOpen(false)}>
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              className={styles.flex1}
+              disabled={loading || !canSubmit}
+              leftIcon={loading ? <Loader2 size={16} /> : <Trash2 size={16} />}
+              onClick={handleDelete}
+            >
+              {loading ? '삭제 중…' : '영구 삭제'}
+            </Button>
+          </div>
+        }
+      >
         <Text variant="headingSm" as="h2">
           계정을 완전히 삭제할까요?
         </Text>
@@ -108,21 +129,6 @@ export default function DeleteTeacherDialog({
           />
         </label>
         {error ? <p className={styles.dropText}>{error}</p> : null}
-        <div className={styles.modalActions}>
-          <Button type="button" variant="secondary" className={styles.flex1} disabled={loading} onClick={() => setOpen(false)}>
-            취소
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            className={styles.flex1}
-            disabled={loading || !canSubmit}
-            leftIcon={loading ? <Loader2 size={16} /> : <Trash2 size={16} />}
-            onClick={handleDelete}
-          >
-            {loading ? '삭제 중…' : '영구 삭제'}
-          </Button>
-        </div>
       </Modal>
     </>
   )

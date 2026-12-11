@@ -71,7 +71,26 @@ export default function EnrollStudentsModal({
   })
 
   return (
-    <Modal isOpen={isOpen} onClose={enroll.handleClose} size="panel">
+    <Modal
+      isOpen={isOpen}
+      onClose={enroll.handleClose}
+      size="panel"
+      footer={
+        <div className={classActionsStyle}>
+          <button type="button" className={classCancelButtonStyle} onClick={enroll.handleClose}>
+            취소
+          </button>
+          <button
+            type="button"
+            className={classConfirmButtonStyle}
+            disabled={!enroll.canSubmit}
+            onClick={enroll.handleConfirm}
+          >
+            {enroll.selectedIds.length}명 추가
+          </button>
+        </div>
+      }
+    >
       <div className={classTitleGroupStyle}>
         <Text variant="headingLg">{className ? `${className}에 학생 추가` : '학생 추가'}</Text>
         <Text variant="bodyMd" color="gray500" className={classSubtitleStyle}>
@@ -111,19 +130,6 @@ export default function EnrollStudentsModal({
             )
           })
         )}
-      </div>
-      <div className={classActionsStyle}>
-        <button type="button" className={classCancelButtonStyle} onClick={enroll.handleClose}>
-          취소
-        </button>
-        <button
-          type="button"
-          className={classConfirmButtonStyle}
-          disabled={!enroll.canSubmit}
-          onClick={enroll.handleConfirm}
-        >
-          {enroll.selectedIds.length}명 추가
-        </button>
       </div>
     </Modal>
   )

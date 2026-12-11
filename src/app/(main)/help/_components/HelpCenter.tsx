@@ -373,8 +373,23 @@ export default function HelpCenter() {
         </div>
       </div>
 
-      <Modal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} size="md">
+      <Modal
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        size="md"
+        footer={
+          <div className={styles.modalActions}>
+            <Button type="button" variant="ghost" size="md" onClick={() => setFeedbackOpen(false)}>
+              취소
+            </Button>
+            <Button type="submit" form="help-feedback" variant="primary" size="md" disabled={sending}>
+              보내기
+            </Button>
+          </div>
+        }
+      >
         <form
+          id="help-feedback"
           className={styles.modalForm}
           onSubmit={(event) => {
             event.preventDefault()
@@ -391,14 +406,6 @@ export default function HelpCenter() {
             rows={6}
             placeholder="필요한 기능이나 불편한 점을 적어 주세요."
           />
-          <div className={styles.modalActions}>
-            <Button type="button" variant="ghost" size="md" onClick={() => setFeedbackOpen(false)}>
-              취소
-            </Button>
-            <Button type="submit" variant="primary" size="md" disabled={sending}>
-              보내기
-            </Button>
-          </div>
         </form>
       </Modal>
     </div>

@@ -79,7 +79,33 @@ export default function AttendanceStartModal({
     preset === 'direct' ? Math.max(1, Math.floor(Number(directVal)) || 1) : preset
 
   return (
-    <Modal isOpen={isOpen} onClose={resetAndClose} size="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={resetAndClose}
+      size="md"
+      footer={
+        <div className={actionsRowStyle}>
+          <button
+            type="button"
+            className={`${actionHalfStyle} ${cancelBtnStyle}`}
+            onClick={resetAndClose}
+            disabled={submitting}
+          >
+            {MSG.cancel}
+          </button>
+          <button
+            type="button"
+            className={`${actionHalfStyle} ${primaryBtnStyle}`}
+            onClick={() => void start(effectiveMinutes)}
+            disabled={submitting}
+            data-tour="attendance-start"
+          >
+            {MSG.startBtn} · {effectiveMinutes}
+            {MSG.min}
+          </button>
+        </div>
+      }
+    >
       <div className={rootStyle}>
         <TimerIllustration className={timerIconWrapStyle} />
 
@@ -126,27 +152,6 @@ export default function AttendanceStartModal({
             <li>{MSG.li1}</li>
             <li>{MSG.li2}</li>
           </ul>
-        </div>
-
-        <div className={actionsRowStyle}>
-          <button
-            type="button"
-            className={`${actionHalfStyle} ${cancelBtnStyle}`}
-            onClick={resetAndClose}
-            disabled={submitting}
-          >
-            {MSG.cancel}
-          </button>
-          <button
-            type="button"
-            className={`${actionHalfStyle} ${primaryBtnStyle}`}
-            onClick={() => void start(effectiveMinutes)}
-            disabled={submitting}
-            data-tour="attendance-start"
-          >
-            {MSG.startBtn} · {effectiveMinutes}
-            {MSG.min}
-          </button>
         </div>
       </div>
     </Modal>

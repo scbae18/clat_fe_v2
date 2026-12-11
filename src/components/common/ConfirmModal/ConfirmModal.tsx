@@ -36,7 +36,22 @@ export default function ConfirmModal({
   size = 'sm',
 }: ConfirmModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size={size} tour={tour}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size={size}
+      tour={tour}
+      footer={
+        <div className={actionsStyle}>
+          <Button variant="ghost" size={buttonSize} fullWidth onClick={onCancel ?? onClose}>
+            {cancelLabel}
+          </Button>
+          <Button variant={confirmVariant} size={buttonSize} fullWidth onClick={onConfirm} data-tour={confirmTour}>
+            {confirmLabel}
+          </Button>
+        </div>
+      }
+    >
       <div className={contentStyle}>
         <Text variant="headingMd" as="h2" className={titleStyle}>
           {title}
@@ -47,14 +62,6 @@ export default function ConfirmModal({
               {desc}
             </Text>
           ))}
-      </div>
-      <div className={actionsStyle}>
-        <Button variant="ghost" size={buttonSize} fullWidth onClick={onCancel ?? onClose}>
-          {cancelLabel}
-        </Button>
-        <Button variant={confirmVariant} size={buttonSize} fullWidth onClick={onConfirm} data-tour={confirmTour}>
-          {confirmLabel}
-        </Button>
       </div>
     </Modal>
   )

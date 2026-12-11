@@ -13,15 +13,11 @@ export const overlayStyle = style({
   backgroundColor: 'rgba(0, 0, 0, 0.2)',
   backdropFilter: 'blur(4px)',
   display: 'flex',
+  flexDirection: 'column',
   alignItems: 'center',
-  justifyContent: 'center',
+  overflowY: 'auto',
   zIndex: zIndex.modal,
   overscrollBehavior: 'none',
-  '@media': {
-    [media.phone]: {
-      alignItems: 'flex-end',
-    },
-  },
 })
 
 export const modalRecipe = recipe({
@@ -30,13 +26,16 @@ export const modalRecipe = recipe({
     position: 'relative',
     display: 'flex',
     flexDirection: 'column',
+    minHeight: 0,
+    marginTop: 'auto',
+    marginBottom: 'auto',
     maxHeight: '90dvh',
-    overflowX: 'hidden',
-    overflowY: 'auto',
+    overflow: 'hidden',
     overscrollBehavior: 'contain',
     '@media': {
       [media.phone]: {
         maxHeight: '92dvh',
+        marginBottom: 0,
       },
     },
   },
@@ -179,18 +178,14 @@ export const modalRecipe = recipe({
   },
 })
 
-export const overflowVisibleStyle = style({
-  selectors: {
-    '&&': {
-      overflow: 'visible',
-    },
-  },
-})
-
-/** Modal body: scrolls when content exceeds viewport; keeps footer/actions reachable */
+/** Scrolls when content exceeds the viewport. Action rows belong in `modalFooterStyle`. */
 export const modalBodyStyle = style({
   flex: '1 1 auto',
   minHeight: 0,
   overflowY: 'auto',
   overscrollBehavior: 'contain',
+})
+
+export const modalFooterStyle = style({
+  flexShrink: 0,
 })

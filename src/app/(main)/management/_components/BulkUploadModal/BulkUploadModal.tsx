@@ -52,7 +52,32 @@ export default function BulkUploadModal({ isOpen, onClose, onConfirm }: BulkUplo
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="md"
+      footer={
+        <div className={actionsStyle}>
+          <Button variant="ghost" size="lg" fullWidth onClick={handleClose}>
+            취소
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            disabled={!file}
+            onClick={() => {
+              if (file) {
+                onConfirm(file)
+                handleClose()
+              }
+            }}
+          >
+            업로드
+          </Button>
+        </div>
+      }
+    >
       <div style={{ marginBottom: '36px' }}>
         <Text variant="headingLg" as="h2">
           일괄 등록
@@ -152,25 +177,6 @@ export default function BulkUploadModal({ isOpen, onClose, onConfirm }: BulkUplo
             </div>
           )}
         </div>
-      </div>
-      <div className={actionsStyle}>
-        <Button variant="ghost" size="lg" fullWidth onClick={handleClose}>
-          취소
-        </Button>
-        <Button
-          variant="primary"
-          size="lg"
-          fullWidth
-          disabled={!file}
-          onClick={() => {
-            if (file) {
-              onConfirm(file)
-              handleClose()
-            }
-          }}
-        >
-          업로드
-        </Button>
       </div>
     </Modal>
   )

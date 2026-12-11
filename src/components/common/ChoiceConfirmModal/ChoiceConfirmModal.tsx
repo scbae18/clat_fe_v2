@@ -39,7 +39,26 @@ export default function ChoiceConfirmModal({
   const confirmClass = confirmTone === 'danger' ? confirmDangerStyle : confirmPrimaryStyle
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="sm">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="sm"
+      footer={
+        <div className={actionsStyle}>
+          <button type="button" className={cancelBtnStyle} onClick={onClose}>
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            className={confirmClass}
+            disabled={confirmDisabled}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      }
+    >
       <div className={bodyStyle}>
         <h2 className={titleStyle}>{title}</h2>
         {descriptions && descriptions.length > 0 && (
@@ -51,19 +70,6 @@ export default function ChoiceConfirmModal({
             ))}
           </div>
         )}
-      </div>
-      <div className={actionsStyle}>
-        <button type="button" className={cancelBtnStyle} onClick={onClose}>
-          {cancelLabel}
-        </button>
-        <button
-          type="button"
-          className={confirmClass}
-          disabled={confirmDisabled}
-          onClick={onConfirm}
-        >
-          {confirmLabel}
-        </button>
       </div>
     </Modal>
   )

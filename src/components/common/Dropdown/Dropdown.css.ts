@@ -3,6 +3,7 @@ import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { truncateRules } from '@/styles/tokens/textOverflow'
 import { media } from '@/styles/tokens/breakpoints'
+import { zIndex } from '@/styles/tokens/zIndex'
 
 const itemTypography = {
   fontSize: fontStyles.titleSm.fontSize,
@@ -106,15 +107,15 @@ export const triggerToggleSelectedStyle = style({
 })
 
 export const menuStyle = style({
-  position: 'absolute',
-  top: 'calc(100% + 8px)',
-  left: 0,
+  position: 'fixed',
   backgroundColor: colors.white,
   border: `1px solid ${colors.gray200}`,
   borderRadius: '8px',
-  zIndex: 100,
-  minWidth: '100%',
-  overflow: 'hidden',
+  zIndex: zIndex.modal + 20,
+  minWidth: 0,
+  overflowX: 'hidden',
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
   padding: '8px 0',
 })
 

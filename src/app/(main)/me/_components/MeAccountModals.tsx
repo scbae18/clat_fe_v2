@@ -99,7 +99,33 @@ export function MeAccountModals({
 
   return (
     <>
-      <Modal isOpen={emailModalOpen} onClose={onCloseEmailModal} size="sm">
+      <Modal
+        isOpen={emailModalOpen}
+        onClose={onCloseEmailModal}
+        size="sm"
+        footer={
+          <div className={styles.modalActions}>
+            <Button
+              variant="ghost"
+              size="md"
+              fullWidth
+              onClick={onCloseEmailModal}
+              disabled={emailSaving}
+            >
+              {MSG.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              fullWidth
+              onClick={onSaveEmail}
+              disabled={emailSaving || !nextEmail.trim() || (hasPassword ? !emailPass : emailPass.length !== 6)}
+            >
+              {emailSaving ? '변경 중…' : MSG.changeEmail}
+            </Button>
+          </div>
+        }
+      >
         <Text variant="headingMd" as="h2">
           {MSG.emailModalTitle}
         </Text>
@@ -136,29 +162,35 @@ export function MeAccountModals({
           ) : null}
           {emailError ? <p className={styles.errorText}>{emailError}</p> : null}
         </div>
-        <div className={styles.modalActions}>
-          <Button
-            variant="ghost"
-            size="md"
-            fullWidth
-            onClick={onCloseEmailModal}
-            disabled={emailSaving}
-          >
-            {MSG.cancel}
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            fullWidth
-            onClick={onSaveEmail}
-            disabled={emailSaving || !nextEmail.trim() || (hasPassword ? !emailPass : emailPass.length !== 6)}
-          >
-            {emailSaving ? '변경 중…' : MSG.changeEmail}
-          </Button>
-        </div>
       </Modal>
 
-      <Modal isOpen={passModalOpen} onClose={onClosePassModal} size="sm">
+      <Modal
+        isOpen={passModalOpen}
+        onClose={onClosePassModal}
+        size="sm"
+        footer={
+          <div className={styles.modalActions}>
+            <Button
+              variant="ghost"
+              size="md"
+              fullWidth
+              onClick={onClosePassModal}
+              disabled={passSaving}
+            >
+              {MSG.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              fullWidth
+              onClick={onChangePassword}
+              disabled={!passValid}
+            >
+              {passSaving ? '변경 중…' : MSG.changePassword}
+            </Button>
+          </div>
+        }
+      >
         <Text variant="headingMd" as="h2">
           {MSG.passModalTitle}
         </Text>
@@ -200,26 +232,6 @@ export function MeAccountModals({
           </div>
           {passError ? <p className={styles.errorText}>{passError}</p> : null}
         </div>
-        <div className={styles.modalActions}>
-          <Button
-            variant="ghost"
-            size="md"
-            fullWidth
-            onClick={onClosePassModal}
-            disabled={passSaving}
-          >
-            {MSG.cancel}
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            fullWidth
-            onClick={onChangePassword}
-            disabled={!passValid}
-          >
-            {passSaving ? '변경 중…' : MSG.changePassword}
-          </Button>
-        </div>
       </Modal>
 
       <ConfirmModal
@@ -232,7 +244,33 @@ export function MeAccountModals({
         confirmVariant="danger"
       />
 
-      <Modal isOpen={withdrawStep === 'password'} onClose={onCloseWithdraw} size="sm">
+      <Modal
+        isOpen={withdrawStep === 'password'}
+        onClose={onCloseWithdraw}
+        size="sm"
+        footer={
+          <div className={styles.modalActions}>
+            <Button
+              variant="ghost"
+              size="md"
+              fullWidth
+              onClick={onCloseWithdraw}
+              disabled={withdrawSubmitting}
+            >
+              {MSG.cancel}
+            </Button>
+            <Button
+              variant="danger"
+              size="md"
+              fullWidth
+              onClick={onWithdraw}
+              disabled={withdrawSubmitting || (hasPassword ? !withdrawPass : withdrawPass.length !== 6)}
+            >
+              {withdrawSubmitting ? '처리 중…' : MSG.withdrawAction}
+            </Button>
+          </div>
+        }
+      >
         <Text variant="headingMd" as="h2">
           {MSG.withdrawStep2Title}
         </Text>
@@ -257,26 +295,6 @@ export function MeAccountModals({
             </Button>
           ) : null}
           {withdrawError ? <p className={styles.errorText}>{withdrawError}</p> : null}
-        </div>
-        <div className={styles.modalActions}>
-          <Button
-            variant="ghost"
-            size="md"
-            fullWidth
-            onClick={onCloseWithdraw}
-            disabled={withdrawSubmitting}
-          >
-            {MSG.cancel}
-          </Button>
-          <Button
-            variant="danger"
-            size="md"
-            fullWidth
-            onClick={onWithdraw}
-            disabled={withdrawSubmitting || (hasPassword ? !withdrawPass : withdrawPass.length !== 6)}
-          >
-            {withdrawSubmitting ? '처리 중…' : MSG.withdrawAction}
-          </Button>
         </div>
       </Modal>
     </>

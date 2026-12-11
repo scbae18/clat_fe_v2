@@ -173,7 +173,26 @@ export default function ClassFormModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="panel" allowOverflow>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="panel"
+      footer={
+        <div className={actionsStyle}>
+          <button type="button" className={cancelButtonStyle} onClick={handleClose}>
+            취소
+          </button>
+          <button
+            type="button"
+            className={confirmButtonRecipe({ enabled: canSubmit })}
+            disabled={!canSubmit}
+            onClick={handleConfirm}
+          >
+            {mode === 'add' ? '추가' : '저장'}
+          </button>
+        </div>
+      }
+    >
       <div className={formStyle}>
         <Text variant="headingLg" as="h2" className={titleStyle}>
           {mode === 'add' ? '반 추가' : '반 정보 수정'}
@@ -302,19 +321,6 @@ export default function ClassFormModal({
           </div>
           </>
         ) : null}
-        <div className={actionsStyle}>
-          <button type="button" className={cancelButtonStyle} onClick={handleClose}>
-            취소
-          </button>
-          <button
-            type="button"
-            className={confirmButtonRecipe({ enabled: canSubmit })}
-            disabled={!canSubmit}
-            onClick={handleConfirm}
-          >
-            {mode === 'add' ? '추가' : '저장'}
-          </button>
-        </div>
       </div>
     </Modal>
   )

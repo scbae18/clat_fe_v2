@@ -139,7 +139,18 @@ export default function AttendanceDetailModal({
   const titleText = `${className} 출결 현황`
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      footer={
+        detailSession.detail ? (
+          <button type="button" className={endBtnStyle} onClick={onRequestEnd} data-tour="attendance-detail-end">
+            출결 종료하기
+          </button>
+        ) : null
+      }
+    >
       <div className={rootStyle} data-tour="attendance-detail">
         <TimerIllustration className={timerIconWrapStyle} />
         <h2 className={titleStyle}>{titleText}</h2>
@@ -224,10 +235,6 @@ export default function AttendanceDetailModal({
                 </div>
               ))}
             </div>
-
-            <button type="button" className={endBtnStyle} onClick={onRequestEnd} data-tour="attendance-detail-end">
-              출결 종료하기
-            </button>
           </>
         )}
       </div>

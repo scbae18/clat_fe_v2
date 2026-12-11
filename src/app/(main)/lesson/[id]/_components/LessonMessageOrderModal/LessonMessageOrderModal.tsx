@@ -90,7 +90,35 @@ export default function LessonMessageOrderModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="narrow">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="narrow"
+      footer={
+        <div className={footerStyle}>
+          <Button
+            variant="ghost"
+            size="md"
+            fullWidth
+            className={cancelButtonStyle}
+            onClick={onClose}
+            disabled={saving}
+          >
+            취소
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            fullWidth
+            className={saveButtonStyle}
+            onClick={() => void handleSave()}
+            disabled={saving}
+          >
+            {saving ? '저장 중…' : '저장'}
+          </Button>
+        </div>
+      }
+    >
       <div className={headerStyle}>
         <Text variant="headingSm" as="h2">
           문자 설정
@@ -124,29 +152,6 @@ export default function LessonMessageOrderModal({
         audienceEditable
         hideHeader
       />
-
-      <div className={footerStyle}>
-        <Button
-          variant="ghost"
-          size="md"
-          fullWidth
-          className={cancelButtonStyle}
-          onClick={onClose}
-          disabled={saving}
-        >
-          취소
-        </Button>
-        <Button
-          variant="primary"
-          size="md"
-          fullWidth
-          className={saveButtonStyle}
-          onClick={() => void handleSave()}
-          disabled={saving}
-        >
-          {saving ? '저장 중…' : '저장'}
-        </Button>
-      </div>
     </Modal>
   )
 }

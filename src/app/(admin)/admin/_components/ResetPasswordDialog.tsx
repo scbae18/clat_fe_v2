@@ -88,7 +88,39 @@ export default function ResetPasswordDialog({ userId, email, name }: Props) {
         <KeyRound size={14} />
         비밀번호 다시 정하기
       </button>
-      <Modal isOpen={open} onClose={close} size="sm">
+      <Modal
+        isOpen={open}
+        onClose={close}
+        size="sm"
+        footer={
+          saved ? (
+            <div className={styles.modalActions}>
+              <Button type="button" variant="secondary" className={styles.flex1} onClick={() => void handleCopy()}>
+                복사
+              </Button>
+              <Button type="button" variant="primary" className={styles.flex1} onClick={close}>
+                닫기
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.modalActions}>
+              <Button type="button" variant="secondary" className={styles.flex1} disabled={loading} onClick={close}>
+                취소
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                className={styles.flex1}
+                disabled={loading || password.length === 0 || confirm.length === 0}
+                leftIcon={loading ? <Loader2 size={16} /> : <KeyRound size={16} />}
+                onClick={() => void handleSave()}
+              >
+                {loading ? '저장 중…' : '비밀번호 저장'}
+              </Button>
+            </div>
+          )
+        }
+      >
         <Text variant="headingSm" as="h2">
           새 비밀번호를 정할까요?
         </Text>
@@ -103,14 +135,6 @@ export default function ResetPasswordDialog({ userId, email, name }: Props) {
               <span className={styles.fieldLabel}>선생님에게 알려 줄 비밀번호</span>
               <Input readOnly value={saved} autoComplete="off" />
             </label>
-            <div className={styles.modalActions}>
-              <Button type="button" variant="secondary" className={styles.flex1} onClick={() => void handleCopy()}>
-                복사
-              </Button>
-              <Button type="button" variant="primary" className={styles.flex1} onClick={close}>
-                닫기
-              </Button>
-            </div>
           </>
         ) : (
           <>
@@ -133,21 +157,6 @@ export default function ResetPasswordDialog({ userId, email, name }: Props) {
               />
             </label>
             {error ? <p className={styles.dropText}>{error}</p> : null}
-            <div className={styles.modalActions}>
-              <Button type="button" variant="secondary" className={styles.flex1} disabled={loading} onClick={close}>
-                취소
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                className={styles.flex1}
-                disabled={loading || password.length === 0 || confirm.length === 0}
-                leftIcon={loading ? <Loader2 size={16} /> : <KeyRound size={16} />}
-                onClick={() => void handleSave()}
-              >
-                {loading ? '저장 중…' : '비밀번호 저장'}
-              </Button>
-            </div>
           </>
         )}
       </Modal>
