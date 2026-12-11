@@ -68,6 +68,45 @@ export const requiredMarkStyle = style({
   color: colors.error500,
 })
 
+export const suggestListStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+  margin: 0,
+  padding: '4px',
+  listStyle: 'none',
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.gray100}`,
+  borderRadius: '8px',
+  maxHeight: '160px',
+  overflowY: 'auto',
+})
+
+export const suggestOptionStyle = style({
+  width: '100%',
+  border: 'none',
+  background: 'none',
+  textAlign: 'left',
+  cursor: 'pointer',
+  borderRadius: '6px',
+  padding: '8px 10px',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  color: colors.gray900,
+  letterSpacing: '-0.03em',
+  lineHeight: '140%',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.primary50,
+    },
+    '&[data-active="true"]': {
+      backgroundColor: colors.primary50,
+      color: colors.primary500,
+    },
+  },
+})
+
 export const fieldInputStyle = style({
   height: '44px',
   boxSizing: 'border-box',

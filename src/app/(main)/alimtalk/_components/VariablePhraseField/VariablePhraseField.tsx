@@ -98,6 +98,40 @@ function placeCaretAtEnd(root: HTMLElement) {
   sel.addRange(range)
 }
 
+function edgeChar(node: Node | null, edge: 'start' | 'end'): string {
+  let current = node
+  while (current) {
+    if (current.nodeType === Node.TEXT_NODE) {
+      const text = (current.textContent ?? '').replace(/\u200b/g, '')
+      if (text) return edge === 'end' ? text[text.length - 1] : text[0]
+    } else if (current instanceof HTMLElement) {
+      if (current.dataset.token) return '}'
+      if (current.tagName === 'BR') return '\n'
+    }
+    current = edge === 'end' ? current.previousSibling : current.nextSibling
+  }
+  return ''
+}
+
+function neighborChar(range: Range, side: 'before' | 'after'): string {
+  const { startContainer, startOffset } = range
+  if (startContainer.nodeType === Node.TEXT_NODE) {
+    const raw = startContainer.textContent ?? ''
+    const slice = side === 'before' ? raw.slice(0, startOffset) : raw.slice(startOffset)
+    const text = slice.replace(/\u200b/g, '')
+    if (text) return side === 'before' ? text[text.length - 1] : text[0]
+    return edgeChar(
+      side === 'before' ? startContainer.previousSibling : startContainer.nextSibling,
+      side === 'before' ? 'end' : 'start',
+    )
+  }
+  const child =
+    side === 'before'
+      ? startContainer.childNodes[startOffset - 1] ?? null
+      : startContainer.childNodes[startOffset] ?? null
+  return edgeChar(child, side === 'before' ? 'end' : 'start')
+}
+
 function insertNodesAtCaret(nodes: Node[]) {
   const sel = window.getSelection()
   if (!sel || sel.rangeCount === 0) return
@@ -168,7 +202,25 @@ const VariablePhraseField = forwardRef<VariablePhraseFieldHandle, VariablePhrase
         if (!root) return
         root.focus()
         if (!selectionInside(root)) placeCaretAtEnd(root)
-        insertNodesAtCaret([createChip(token)])
+        const sel = window.getSelection()
+        const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null
+        const nodes: Node[] = []
+        if (range) {
+          const beforeRange = range.cloneRange()
+          beforeRange.collapse(true)
+          const afterRange = range.cloneRange()
+          afterRange.collapse(false)
+          if (neighborChar(beforeRange, 'before') && !/\s/.test(neighborChar(beforeRange, 'before'))) {
+            nodes.push(document.createTextNode(' '))
+          }
+          nodes.push(createChip(token))
+          if (neighborChar(afterRange, 'after') && !/\s/.test(neighborChar(afterRange, 'after'))) {
+            nodes.push(document.createTextNode(' '))
+          }
+        } else {
+          nodes.push(createChip(token))
+        }
+        insertNodesAtCaret(nodes)
         emit()
       },
     }))

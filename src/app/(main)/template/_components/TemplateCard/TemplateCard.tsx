@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import Text from '@/components/common/Text'
 import Chip from '@/components/common/Chip'
+import { compareClassName } from '@/lib/compareClassName'
 
 import TrashIcon from '@/assets/icons/icon-lesson-trash.svg'
 import {
@@ -31,6 +32,7 @@ export default function TemplateCard({
   onDelete,
 }: TemplateCardProps) {
   const router = useRouter()
+  const classNames = [...classList].sort(compareClassName)
 
   return (
     <div className={cardStyle} onClick={() => router.push(`/template/${id}/edit`)}>
@@ -52,7 +54,7 @@ export default function TemplateCard({
         사용 중인 반 <span className={countHighlightStyle}>{classCount}</span>
       </p>
       <div className={chipGroupStyle}>
-        {classList.map((name) => (
+        {classNames.map((name) => (
           <Chip key={name} variant="default" label={name} />
         ))}
       </div>

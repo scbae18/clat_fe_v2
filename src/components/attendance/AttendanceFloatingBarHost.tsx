@@ -1,19 +1,57 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import AttendanceFloatingBar from './AttendanceFloatingBar'
 import AttendanceDetailModal from './AttendanceDetailModal'
 import AttendanceEndedModal from './AttendanceEndedModal'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import { useAttendanceFloatingBar } from '@/hooks/attendance/useAttendanceFloatingBar'
+import { attendanceBarGapVar } from '@/styles/layoutVars.css'
+import { breakpoint } from '@/styles/tokens/breakpoints'
 import { slotInnerStyle, slotStyle } from './AttendanceFloatingBarHost.css'
+
+function syncAttendanceClearance(slot: HTMLElement | null) {
+  const shell = document.querySelector<HTMLElement>('[data-attendance-bar]')
+  if (!shell) return
+  if (!slot) {
+    shell.style.removeProperty(attendanceBarGapVar)
+    return
+  }
+  const phone = window.matchMedia(`(max-width: ${breakpoint.phoneMax}px)`).matches
+  const bottomOffset = phone ? 12 : 32
+  const height = slot.getBoundingClientRect().height
+  shell.style.setProperty(
+    attendanceBarGapVar,
+    `${Math.ceil(height + bottomOffset + 12)}px`,
+  )
+}
 
 export default function AttendanceFloatingBarHost() {
   const bar = useAttendanceFloatingBar()
+  const slotRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const slot = slotRef.current
+    if (!bar.active || !slot) {
+      syncAttendanceClearance(null)
+      return
+    }
+    const apply = () => syncAttendanceClearance(slot)
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(slot)
+    window.addEventListener('resize', apply)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', apply)
+      syncAttendanceClearance(null)
+    }
+  }, [bar.active])
 
   return (
     <>
       {bar.active ? (
-        <div className={slotStyle}>
+        <div className={slotStyle} ref={slotRef}>
           <div className={slotInnerStyle}>
             <AttendanceFloatingBar
               classLabel={bar.active.className}

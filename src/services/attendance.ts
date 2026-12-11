@@ -129,8 +129,18 @@ export const attendanceService = {
     }
   },
 
-  async endSession(sessionId: number): Promise<void> {
-    await axiosInstance.post(`/attendance/sessions/${sessionId}/end`)
+  async endSession(sessionId: number): Promise<{
+    present_count: number
+    late_count: number
+    absent_count: number
+  }> {
+    const { data } = await axiosInstance.post(`/attendance/sessions/${sessionId}/end`)
+    const raw = unwrapApiData(data)
+    return {
+      present_count: Number(raw.present_count ?? raw.presentCount ?? 0),
+      late_count: Number(raw.late_count ?? raw.lateCount ?? 0),
+      absent_count: Number(raw.absent_count ?? raw.absentCount ?? 0),
+    }
   },
 
   async patchStudentStatus(

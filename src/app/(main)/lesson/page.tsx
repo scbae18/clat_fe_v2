@@ -29,6 +29,7 @@ import {
 } from './lesson.css'
 import { useLessonList } from '@/hooks/lesson/useLessonList'
 import { formatCompletionRatePercent } from '@/lib/completionRate'
+import { formatParentMessageDate } from '@/lib/formatLessonDate'
 
 const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일']
 type DateStatus = 'done' | 'inProgress' | 'none'
@@ -232,8 +233,12 @@ function LessonPageContent() {
           if (!list.isDeleting) list.setDeleteTarget(null)
         }}
         onConfirm={() => void list.handleDeleteConfirm()}
-        title="수업 데이터를 삭제할까요?"
-        descriptions={list.deleteTarget ? ['삭제하면 작성한 내용이 사라져요.'] : undefined}
+        title={
+          list.deleteTarget
+            ? `${formatParentMessageDate(list.selectedDateKey)} ${list.deleteTarget.class_name} 수업을 삭제할까요?`
+            : '수업을 삭제할까요?'
+        }
+        descriptions={['작성한 내용이 모두 사라져요.']}
         confirmLabel="삭제"
         confirmVariant="danger"
       />

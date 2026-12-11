@@ -16,7 +16,8 @@ const fadeSlideOut = keyframes({
 
 export const containerStyle = style({
   position: 'fixed',
-  top: '32px',
+  // 본문 패딩 48px + 헤더 버튼 줄 아래. 토스트 모양은 그대로 둔다.
+  top: '112px',
   right: '32px',
   zIndex: zIndex.toast,
   display: 'flex',
@@ -30,6 +31,15 @@ export const containerStyle = style({
       right: '16px',
       left: '16px',
       alignItems: 'stretch',
+    },
+  },
+})
+
+/** 수업 상세는 휴대폰에서 저장·출결 버튼이 제목 아래로 내려간다. */
+export const lessonHeaderClearanceStyle = style({
+  '@media': {
+    [media.phone]: {
+      top: 'calc(56px + env(safe-area-inset-top, 0px) + 280px)',
     },
   },
 })

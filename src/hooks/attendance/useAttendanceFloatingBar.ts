@@ -138,14 +138,13 @@ export function useAttendanceFloatingBar() {
   const handleEnd = async () => {
     if (!active) return
     try {
-      const d = await attendanceService.getSession(active.sessionId).catch(() => null)
-      await attendanceService.endSession(active.sessionId)
+      const ended = await attendanceService.endSession(active.sessionId)
       reportTutorialAction('attendance-ended')
       setEndedSummary({
         lessonRecordId: active.lessonRecordId,
-        present: d?.present_count ?? snapshot?.present ?? 0,
-        late: d?.late_count ?? snapshot?.late ?? 0,
-        absent: d?.absent_count ?? snapshot?.absent ?? 0,
+        present: ended.present_count,
+        late: ended.late_count,
+        absent: ended.absent_count,
       })
       clearAndNotifyEnd(active.lessonRecordId)
       addToast({ variant: 'success', message: '출결이 종료됐어요.' })

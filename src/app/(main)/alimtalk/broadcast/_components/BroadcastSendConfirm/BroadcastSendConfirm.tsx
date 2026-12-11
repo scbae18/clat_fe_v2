@@ -24,9 +24,13 @@ interface BroadcastSendConfirmProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: () => void
-  noticeLabel: string
+  /** 없으면 공지 종류 행을 보여 주지 않는다. */
+  noticeLabel?: string
   /** 값이 있으면 예약 확인. 없으면 즉시 발송 확인. */
   scheduledAtLabel?: string
+  /** 제목 아래 빨간색 안내. 미확인 건수 등. */
+  caution?: string
+  confirmTour?: string
   students: BroadcastRecipient[]
   parents: BroadcastRecipient[]
 }
@@ -70,6 +74,8 @@ export default function BroadcastSendConfirm({
   onConfirm,
   noticeLabel,
   scheduledAtLabel,
+  caution,
+  confirmTour,
   students,
   parents,
 }: BroadcastSendConfirmProps) {
@@ -126,9 +132,12 @@ export default function BroadcastSendConfirm({
                 <h2 id="broadcast-send-confirm-title" className={styles.title}>
                   {scheduling ? '알림톡을 예약할까요?' : '알림톡을 보낼까요?'}
                 </h2>
-                <p className={styles.subtitle}>
-                  {audienceSentence(students.length, parents.length, scheduling)}
-                </p>
+                <div className={styles.lead}>
+                  <p className={styles.subtitle}>
+                    {audienceSentence(students.length, parents.length, scheduling)}
+                  </p>
+                  {caution ? <p className={styles.caution}>{caution}</p> : null}
+                </div>
                 <div className={styles.summaryBox}>
                   {scheduledAtLabel ? (
                     <div className={styles.summaryRow}>
@@ -136,10 +145,12 @@ export default function BroadcastSendConfirm({
                       <span className={styles.summaryValue}>{scheduledAtLabel}</span>
                     </div>
                   ) : null}
-                  <div className={styles.summaryRow}>
-                    <span className={styles.summaryLabel}>공지 종류</span>
-                    <span className={styles.summaryValue}>{noticeLabel}</span>
-                  </div>
+                  {noticeLabel ? (
+                    <div className={styles.summaryRow}>
+                      <span className={styles.summaryLabel}>공지 종류</span>
+                      <span className={styles.summaryValue}>{noticeLabel}</span>
+                    </div>
+                  ) : null}
                   {showStudent ? (
                     <div className={styles.summaryRow}>
                       <span className={styles.summaryLabel}>학생</span>
@@ -164,7 +175,12 @@ export default function BroadcastSendConfirm({
                 </div>
               </div>
             </div>
-            <Actions sendLabel={sendLabel} onClose={onClose} onConfirm={onConfirm} />
+            <Actions
+              sendLabel={sendLabel}
+              onClose={onClose}
+              onConfirm={onConfirm}
+              confirmTour={confirmTour}
+            />
           </>
         ) : (
           <>
@@ -243,7 +259,12 @@ export default function BroadcastSendConfirm({
                 )}
               </div>
             </div>
-            <Actions sendLabel={sendLabel} onClose={onClose} onConfirm={onConfirm} />
+            <Actions
+              sendLabel={sendLabel}
+              onClose={onClose}
+              onConfirm={onConfirm}
+              confirmTour={confirmTour}
+            />
           </>
         )}
       </div>
@@ -256,10 +277,12 @@ function Actions({
   sendLabel,
   onClose,
   onConfirm,
+  confirmTour,
 }: {
   sendLabel: string
   onClose: () => void
   onConfirm: () => void
+  confirmTour?: string
 }) {
   return (
     <div className={styles.actions}>
@@ -275,6 +298,7 @@ function Actions({
           fullWidth
           className={styles.sendButton}
           onClick={onConfirm}
+          data-tour={confirmTour}
         >
           {sendLabel}
         </Button>

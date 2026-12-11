@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import Text from '@/components/common/Text'
 import Input from '@/components/common/Input'
 import useToggleArray from '@/hooks/useToggleArray'
 import Modal from '@/components/common/Modal'
 import Dropdown from '@/components/common/Dropdown'
+import { compareClassName } from '@/lib/compareClassName'
 import { hangulIncludes } from '@/lib/hangulSearch'
+import { classService } from '@/services/class'
 import { studentService } from '@/services/student'
 import { templateService, type Template } from '@/services/template'
 import type { Student } from '@/types/student'
@@ -21,6 +23,8 @@ import {
   labelStyle,
   requiredMarkStyle,
   fieldInputStyle,
+  suggestListStyle,
+  suggestOptionStyle,
   dayGroupStyle,
   dayButtonRecipe,
   templateWrapStyle,
@@ -85,6 +89,9 @@ export default function ClassFormModal({
   defaultValues,
 }: ClassFormModalProps) {
   const [academyName, setAcademyName] = useState('')
+  const [savedAcademies, setSavedAcademies] = useState<string[]>([])
+  const [academyFocused, setAcademyFocused] = useState(false)
+  const [academyActive, setAcademyActive] = useState(0)
   const [name, setName] = useState('')
   const [templateId, setTemplateId] = useState<number | null>(null)
   const [templates, setTemplates] = useState<Template[]>([])
@@ -129,8 +136,71 @@ export default function ClassFormModal({
     }
   }, [isOpen, defaultValues, mode, setSelectedDays])
 
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    classService
+      .getClasses()
+      .then((res) => {
+        if (cancelled) return
+        const names = new Set<string>()
+        for (const cls of res.data) {
+          const saved = cls.academy_name.trim()
+          if (saved) names.add(saved)
+        }
+        setSavedAcademies([...names].sort(compareClassName))
+      })
+      .catch(() => {
+        if (!cancelled) setSavedAcademies([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen])
+
+  const academySuggestions = useMemo(() => {
+    const query = academyName.trim()
+    if (!query) return []
+    return savedAcademies.filter((saved) => saved !== query && hangulIncludes(saved, query))
+  }, [academyName, savedAcademies])
+
+  const showAcademySuggestions = academyFocused && academySuggestions.length > 0
+
+  const pickAcademy = (value: string) => {
+    setAcademyName(value)
+    setAcademyFocused(false)
+    setAcademyActive(0)
+  }
+
+  const handleAcademyKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!showAcademySuggestions) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setAcademyActive((current) => (current + 1) % academySuggestions.length)
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setAcademyActive((current) => (current - 1 + academySuggestions.length) % academySuggestions.length)
+      return
+    }
+    if (event.key === 'Enter') {
+      const picked = academySuggestions[academyActive]
+      if (!picked) return
+      event.preventDefault()
+      pickAcademy(picked)
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      setAcademyFocused(false)
+    }
+  }
+
   const handleClose = () => {
     setAcademyName('')
+    setAcademyFocused(false)
+    setAcademyActive(0)
     setName('')
     setTemplateId(null)
     setStudentQuery('')
@@ -206,9 +276,46 @@ export default function ClassFormModal({
               variant="default"
               className={fieldInputStyle}
               value={academyName}
-              onChange={(e) => setAcademyName(e.target.value)}
+              onChange={(e) => {
+                setAcademyName(e.target.value)
+                setAcademyActive(0)
+                setAcademyFocused(true)
+              }}
+              onFocus={() => setAcademyFocused(true)}
+              onBlur={() => setAcademyFocused(false)}
+              onKeyDown={handleAcademyKeyDown}
               placeholder="예) OO학원"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={showAcademySuggestions}
+              aria-controls="academy-name-suggestions"
+              aria-activedescendant={
+                showAcademySuggestions ? `academy-name-option-${academyActive}` : undefined
+              }
             />
+            {showAcademySuggestions ? (
+              <ul id="academy-name-suggestions" className={suggestListStyle} role="listbox">
+                {academySuggestions.map((saved, index) => (
+                  <li key={saved} role="presentation">
+                    <button
+                      id={`academy-name-option-${index}`}
+                      type="button"
+                      role="option"
+                      aria-selected={index === academyActive}
+                      data-active={index === academyActive ? 'true' : 'false'}
+                      className={suggestOptionStyle}
+                      onMouseEnter={() => setAcademyActive(index)}
+                      onMouseDown={(event) => {
+                        event.preventDefault()
+                        pickAcademy(saved)
+                      }}
+                    >
+                      {saved}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           <div className={`${fieldStyle} ${nameFieldStyle}`}>
             <span className={labelStyle}>

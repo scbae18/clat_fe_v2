@@ -16,6 +16,7 @@ import EnrollStudentsModal from '@/components/student/EnrollStudentsModal/Enroll
 import ConfirmModal from '@/components/common/ConfirmModal'
 import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import { classService, type ClassDetail } from '@/services/class'
+import { objectParticle } from '@/lib/objectParticle'
 import { templateService, type Template } from '@/services/template'
 import { useToastStore } from '@/stores/toastStore'
 import type { Student } from '@/types/student'
@@ -42,12 +43,6 @@ interface ClassDraft {
   academyName: string
   dayOfWeek: number[]
   defaultTemplateId: number | null
-}
-
-function objectParticle(name: string) {
-  const code = name.charCodeAt(name.length - 1)
-  const hasBatchim = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0
-  return hasBatchim ? '을' : '를'
 }
 
 function draftFromClass(detail: ClassDetail): ClassDraft {
@@ -438,8 +433,8 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         size="confirm"
         buttonSize="form"
         title={`${classDetail.name}${objectParticle(classDetail.name)} 삭제할까요?`}
-        descriptions={['학생 명단과 수업 기록이 모두 지워지고', '되돌릴 수 없어요.']}
-        confirmLabel="삭제"
+        descriptions={['학생 배정이 풀리고, 지금까지의 수업 기록은 그대로 남아요.']}
+        confirmLabel="지우기"
         confirmVariant="danger"
       />
     </div>

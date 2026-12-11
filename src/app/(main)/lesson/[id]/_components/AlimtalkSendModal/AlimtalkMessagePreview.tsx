@@ -75,6 +75,7 @@ function KakaoPreview({
 interface AlimtalkMessagePreviewProps {
   focused: LessonPreviewRow | undefined
   frameHeader: string
+  studentFrameHeader: string
   sendToParent: boolean
   sendToStudent: boolean
 }
@@ -82,6 +83,7 @@ interface AlimtalkMessagePreviewProps {
 export default function AlimtalkMessagePreview({
   focused,
   frameHeader,
+  studentFrameHeader,
   sendToParent,
   sendToStudent,
 }: AlimtalkMessagePreviewProps) {
@@ -111,7 +113,7 @@ export default function AlimtalkMessagePreview({
       {sendToStudent ? (
         <KakaoPreview
           audience="학생용"
-          header={frameHeader}
+          header={studentFrameHeader}
           body={focused.message || ''}
           missingMessage={studentReady ? null : '학생 연락처가 없어 이 채널로는 발송되지 않아요.'}
           clock={clock}

@@ -47,21 +47,28 @@ const LABEL: Record<AttendanceCheckStatus, string> = {
   ABSENT: '결석',
 }
 
+function isPendingAbsent(row: { status: AttendanceCheckStatus; checked_at: string | null; is_manual: boolean }) {
+  return row.status === 'ABSENT' && !row.checked_at && !row.is_manual
+}
+
 function AttendanceStatusButtons({
   status,
+  pending,
   disabled,
   onChange,
 }: {
   status: AttendanceCheckStatus
+  pending?: boolean
   disabled?: boolean
   onChange: (next: AttendanceCheckStatus) => void
 }) {
+  const shown = pending ? null : status
   return (
     <div className={cellButtonGroupStyle}>
       <button
         type="button"
         disabled={disabled}
-        className={cellButtonRecipe({ variant: status === 'PRESENT' ? 'attend' : 'default' })}
+        className={cellButtonRecipe({ variant: shown === 'PRESENT' ? 'attend' : 'default' })}
         onClick={() => onChange('PRESENT')}
       >
         {LABEL.PRESENT}
@@ -69,7 +76,7 @@ function AttendanceStatusButtons({
       <button
         type="button"
         disabled={disabled}
-        className={cellButtonRecipe({ variant: status === 'LATE' ? 'late' : 'default' })}
+        className={cellButtonRecipe({ variant: shown === 'LATE' ? 'late' : 'default' })}
         onClick={() => onChange('LATE')}
       >
         {LABEL.LATE}
@@ -77,7 +84,7 @@ function AttendanceStatusButtons({
       <button
         type="button"
         disabled={disabled}
-        className={cellButtonRecipe({ variant: status === 'ABSENT' ? 'absent' : 'default' })}
+        className={cellButtonRecipe({ variant: shown === 'ABSENT' ? 'absent' : 'default' })}
         onClick={() => onChange('ABSENT')}
       >
         {LABEL.ABSENT}
@@ -228,6 +235,7 @@ export default function AttendanceDetailModal({
                     </button>
                     <AttendanceStatusButtons
                       status={row.status}
+                      pending={isPendingAbsent(row)}
                       disabled={detailSession.patching === row.student_id}
                       onChange={(next) => void detailSession.onStatusChange(row.student_id, next)}
                     />

@@ -64,7 +64,7 @@ export function useAttendanceDetailSession({
     const list = detail?.students ?? []
     if (filter === 'all') return list
     if (filter === 'present') return list.filter((s) => s.status === 'PRESENT' || s.status === 'LATE')
-    return list.filter((s) => s.status === 'ABSENT')
+    return list.filter((s) => s.status === 'ABSENT' && (Boolean(s.checked_at) || s.is_manual))
   }, [detail?.students, filter])
 
   const attendChipCount = detail ? detail.present_count + detail.late_count : 0

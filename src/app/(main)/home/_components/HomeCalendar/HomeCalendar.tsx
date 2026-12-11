@@ -13,6 +13,7 @@ import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
 import Textarea from '@/components/common/Textarea'
 import { notifyCalendarEventsChanged } from '@/lib/calendarEvents'
+import { compareClassName } from '@/lib/compareClassName'
 import { hangulIncludes } from '@/lib/hangulSearch'
 import { calendarService } from '@/services/calendar'
 import { studentService } from '@/services/student'
@@ -464,7 +465,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
         groups.set(cls.id, group)
       }
     }
-    return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+    return [...groups.values()].sort((a, b) => compareClassName(a.name, b.name))
   }, [students])
 
   const visibleClasses = classGroups.filter(

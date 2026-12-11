@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
 import useToggleArray from '@/hooks/useToggleArray'
+import { compareClassName } from '@/lib/compareClassName'
 import { classService, type Class } from '@/services/class'
 import { bulkResultMessage, studentService } from '@/services/student'
 import { formatPhoneInput } from '@/lib/phone'
@@ -72,7 +73,9 @@ export function useStudentFormModal({
     classService
       .getClasses({ status: 'active' })
       .then((res) => {
-        if (!cancelled) setClasses(res.data)
+        if (!cancelled) {
+          setClasses([...res.data].sort((a, b) => compareClassName(a.name, b.name)))
+        }
       })
       .catch((err) => console.error('반 목록 조회 실패', err))
     return () => {

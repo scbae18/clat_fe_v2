@@ -570,6 +570,7 @@ export const footer = style({
   paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
   borderTop: `1px solid ${colors.gray100}`,
   display: 'flex',
+  alignItems: 'center',
   justifyContent: 'flex-end',
   gap: '12px',
   flexShrink: 0,
@@ -579,6 +580,21 @@ export const footer = style({
       paddingLeft: '16px',
       paddingRight: '16px',
       flexWrap: 'wrap',
+    },
+  },
+})
+
+export const resendNotice = style({
+  marginRight: 'auto',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  lineHeight: 1.4,
+  letterSpacing: '-0.01em',
+  color: colors.error500,
+  '@media': {
+    [media.phone]: {
+      flexBasis: '100%',
     },
   },
 })

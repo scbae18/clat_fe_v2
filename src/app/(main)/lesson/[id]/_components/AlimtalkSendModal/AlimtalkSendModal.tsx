@@ -33,10 +33,14 @@ import { useToastStore } from '@/stores/toastStore'
 import { useUserStore } from '@/stores/userStore'
 import { kakaoUnavailableToastMessage, pollBatchUntilSettled } from '@/services/alimtalk'
 import { fillLessonAlimtalkFrameHeader } from '@/lib/lessonAlimtalkFrame'
+import { formatParentMessageDate } from '@/lib/formatLessonDate'
 import { useRegisterModal } from '@/components/common/Modal/useRegisterModal'
 import { listParentPhones } from '@/lib/parentPhones'
 import ScheduleDateField from './ScheduleDateField'
 import ScheduleTimeField from './ScheduleTimeField'
+import BroadcastSendConfirm, {
+  type BroadcastRecipient,
+} from '@/app/(main)/alimtalk/broadcast/_components/BroadcastSendConfirm/BroadcastSendConfirm'
 import * as styles from './AlimtalkSendModal.css'
 
 function maskPhone(phone: string): string {
@@ -168,11 +172,40 @@ function linesFromTooLongError(error: unknown): string[] | null {
   })
 }
 
-function channelAudienceLabel(sendToParent: boolean, sendToStudent: boolean) {
-  if (sendToParent && sendToStudent) return '학생·학부모 번호'
-  if (sendToParent) return '학부모 번호'
-  if (sendToStudent) return '학생 번호'
-  return '수신 대상'
+function sendRecipients(
+  previewRows: LessonPreviewRow[],
+  selectedIds: Set<number>,
+  sendToParent: boolean,
+  sendToStudent: boolean,
+  className: string,
+) {
+  const students: BroadcastRecipient[] = []
+  const parents: BroadcastRecipient[] = []
+  for (const row of previewRows) {
+    if (!selectedIds.has(row.student_id)) continue
+    if (sendToStudent && hasPhone(row.phone)) {
+      students.push({
+        id: `${row.student_id}-student`,
+        studentId: row.student_id,
+        name: row.student_name,
+        className,
+        phone: row.phone,
+      })
+    }
+    if (!sendToParent) continue
+    listParentPhones(row)
+      .filter((phone) => hasPhone(phone))
+      .forEach((phone, index) => {
+        parents.push({
+          id: `${row.student_id}-parent-${index}`,
+          studentId: row.student_id,
+          name: row.student_name,
+          className,
+          phone,
+        })
+      })
+  }
+  return { students, parents }
 }
 
 function audienceHint(sendToParent: boolean, sendToStudent: boolean) {
@@ -188,10 +221,6 @@ function aiChip(item?: Pick<ParentPreviewStatusItem, 'status' | 'stale'>) {
   if (item.status === 'ready') return { variant: 'done' as const, label: '완료' }
   if (item.status === 'failed') return { variant: 'ended' as const, label: '실패' }
   return { variant: 'inProgress' as const, label: '작성 중' }
-}
-
-function isAiReady(item?: Pick<ParentPreviewStatusItem, 'status' | 'stale'>) {
-  return Boolean(item && item.status === 'ready' && !item.stale)
 }
 
 function seoulWallClock(date: Date) {
@@ -474,10 +503,24 @@ export default function AlimtalkSendModal({
 
   const sendChannel = resolveSendChannel(sendToParent, sendToStudent)
   const charIssues = charOverIssues(rows, selected, sendToParent, sendToStudent)
+  const alreadySent = sendChecks.find((issue) => issue.code === 'ALREADY_SENT')
   const visibleChecks = [
     ...charIssues,
-    ...sendChecks.filter((issue) => issue.student_id == null || selected.has(issue.student_id)),
+    ...sendChecks.filter(
+      (issue) =>
+        issue.code !== 'ALREADY_SENT' &&
+        (issue.student_id == null || selected.has(issue.student_id)),
+    ),
   ]
+  const recipients = sendRecipients(
+    rows,
+    selected,
+    sendToParent,
+    sendToStudent,
+    lesson.class_name,
+  )
+  const messageCount = recipients.students.length + recipients.parents.length
+  const sendCountLabel = `${selected.size}명 · ${messageCount}건`
 
   useEffect(() => {
     if (!isOpen || !sendChannel) {
@@ -509,9 +552,6 @@ export default function AlimtalkSendModal({
   const allSelected =
     selectableRows.length > 0 &&
     selectableRows.every((r) => selected.has(r.student_id))
-  const selectedAiReadyCount = Array.from(selected).filter((id) =>
-    isAiReady(aiStatusById[id]),
-  ).length
 
   const toggleAll = () => {
     if (allSelected) {
@@ -535,12 +575,23 @@ export default function AlimtalkSendModal({
   }
 
   const focused = rows.find((r) => r.student_id === focusId)
-  const frameHeader = focused
-    ? fillLessonAlimtalkFrameHeader({
+  const headerVars = focused
+    ? {
         academyName: lesson.academy_name?.trim() || '학원명',
         teacherName,
         studentName: focused.student_name,
-        lessonDate: lesson.lesson_date,
+      }
+    : null
+  const parentFrameHeader = headerVars
+    ? fillLessonAlimtalkFrameHeader({
+        ...headerVars,
+        lessonDate: formatParentMessageDate(lesson.lesson_date),
+      })
+    : ''
+  const studentFrameHeader = headerVars
+    ? fillLessonAlimtalkFrameHeader({
+        ...headerVars,
+        lessonDate: formatParentMessageDate(lesson.lesson_date),
       })
     : ''
 
@@ -799,7 +850,7 @@ export default function AlimtalkSendModal({
               onClick={messageOrderModal.open}
               disabled={sending}
             >
-              {'\uBB38\uC790 \uC21C\uC11C'}
+              문자 설정
             </Button>
             <button
               type="button"
@@ -995,7 +1046,8 @@ export default function AlimtalkSendModal({
                 <div className={styles.previewSizer} aria-hidden>
                   <AlimtalkMessagePreview
                     focused={focused}
-                    frameHeader={frameHeader}
+                    frameHeader={parentFrameHeader}
+                    studentFrameHeader={studentFrameHeader}
                     sendToParent={sendToParent}
                     sendToStudent={sendToStudent}
                   />
@@ -1037,7 +1089,8 @@ export default function AlimtalkSendModal({
               ) : (
                 <AlimtalkMessagePreview
                   focused={focused}
-                  frameHeader={frameHeader}
+                  frameHeader={parentFrameHeader}
+                  studentFrameHeader={studentFrameHeader}
                   sendToParent={sendToParent}
                   sendToStudent={sendToStudent}
                 />
@@ -1094,6 +1147,11 @@ export default function AlimtalkSendModal({
         )}
 
         <div className={styles.footer}>
+          {alreadySent ? (
+            <p className={styles.resendNotice}>
+              {alreadySent.text || '이미 보낸 수업이에요. 다시 보내면 통수가 또 들어요.'}
+            </p>
+          ) : null}
           <Button variant="ghost" size="md" onClick={handleClose} disabled={sending || scheduling}>
             {'\uCDE8\uC18C'}
           </Button>
@@ -1127,7 +1185,11 @@ export default function AlimtalkSendModal({
             disabled={sending || loading || selected.size === 0 || !sendChannel}
             data-tour="alimtalk-send-open"
           >
-            {sending ? '\uBCF4\uB0B4\uB294 \uC911\u2026' : `${selected.size}명에게 알림톡 보내기`}
+            {sending
+              ? '보내는 중…'
+              : alreadySent
+                ? `${sendCountLabel} 다시 보내기`
+                : `${sendCountLabel} 보내기`}
           </Button>
         </div>
 
@@ -1152,28 +1214,18 @@ export default function AlimtalkSendModal({
         )}
       </div>
 
-      <ConfirmModal
+      <BroadcastSendConfirm
         isOpen={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => void handleSend()}
-        title={'\uC54C\uB9BC\uD1A1\uC744 \uBCF4\uB0B4\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?'}
-        descriptions={[
-          `${selected.size}명의 ${channelAudienceLabel(sendToParent, sendToStudent)}로 알림톡이 발송됩니다.`,
-          ...(feedbackMode === 'AUTO'
-            ? [
-                selectedAiReadyCount > 0
-                  ? `미리 만든 피드백 ${selectedAiReadyCount}명은 바로 보여요. 나머지는 보낸 뒤 만들어져요.`
-                  : '학부모 피드백은 보낸 뒤 대시보드에 만들어져요.',
-              ]
-            : []),
-          ...(visibleChecks.length > 0
-            ? [`확인하지 않은 내용 ${visibleChecks.length}건이 있어요`]
-            : []),
-        ]}
-        confirmLabel={'\uBC1C\uC1A1'}
-        cancelLabel={'\uCDE8\uC18C'}
-        buttonSize="form"
+        caution={
+          visibleChecks.length > 0
+            ? `확인하지 않은 내용 ${visibleChecks.length}건이 있어요.`
+            : undefined
+        }
         confirmTour="alimtalk-send"
+        students={recipients.students}
+        parents={recipients.parents}
       />
 
       <Modal isOpen={lengthOpen} onClose={() => setLengthOpen(false)} size="sm">

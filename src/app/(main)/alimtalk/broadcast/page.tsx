@@ -15,6 +15,7 @@ import SearchIcon from '@/assets/icons/icon-search.svg'
 import clatIcon from '@/assets/images/clat-alimtalk-icon.png'
 import useToast from '@/hooks/useToast'
 import { isAxiosError } from '@/lib/api/http'
+import { compareClassName } from '@/lib/compareClassName'
 import { hangulIncludes } from '@/lib/hangulSearch'
 import { sortStudentsByNameKo } from '@/lib/sortStudents'
 import { queryKeys } from '@/lib/queryKeys'
@@ -546,6 +547,8 @@ export default function AlimtalkBroadcastPage() {
       } else {
         success(`발송 완료 · ${res.success_count}건`)
       }
+      setSelectedIds(new Set())
+      setBody('')
       const kakaoNotice = kakaoUnavailableToastMessage(res)
       if (kakaoNotice) warning(kakaoNotice, 8000)
     } catch (err) {
@@ -633,7 +636,9 @@ export default function AlimtalkBroadcastPage() {
               >
                 전체
               </button>
-              {classes.map((c) => (
+              {[...classes]
+                .sort((a, b) => compareClassName(a.name, b.name))
+                .map((c) => (
                 <button
                   key={c.id}
                   type="button"
@@ -825,10 +830,14 @@ export default function AlimtalkBroadcastPage() {
                     <div className={baseStyles.previewBody}>
                       <p className={`${baseStyles.previewPhrase} ${styles.previewMessageType}`}>
                         {'안녕하세요. '}
-                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
-                          {previewAcademy || '{학원명}'}
-                        </span>
-                        {' '}
+                        {previewStudent && !previewAcademy ? null : (
+                          <>
+                            <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
+                              {previewAcademy || '{학원명}'}
+                            </span>
+                            {' '}
+                          </>
+                        )}
                         <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
                           {teacherName.trim() || '{강사명}'}
                         </span>

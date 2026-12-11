@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Text from '@/components/common/Text'
 import clatIcon from '@/assets/images/clat-alimtalk-icon.png'
+import { fillMessagePhrase } from '@/lib/fillMessagePhrase'
 import LessonSectionHeading from '@/app/(main)/lesson/[id]/_components/LessonSectionHeading/LessonSectionHeading'
 import {
   tableWrapStyle as commonWrapStyle,
@@ -96,7 +97,7 @@ function plainLabel(label: string) {
 }
 
 const PREVIEW_STUDENT_NAME = '홍길동'
-const PREVIEW_DATE = '11월 25일'
+const PREVIEW_DATE = '11월 25일(수)'
 
 function pickPreviewClass(classes: Class[]) {
   return classes.find((item) => !item.ended_at) ?? classes[0] ?? null
@@ -508,7 +509,7 @@ function LessonPreview({
 }
 
 function fillPreviewText(text: string, samples: Record<string, string>) {
-  return text.replace(/\{[^}]+\}/g, (token) => samples[token] ?? token.slice(1, -1))
+  return fillMessagePhrase(text, samples).replace(/\{[^}]+\}/g, (token) => samples[token] ?? token.slice(1, -1))
 }
 
 function AlimtalkPreview({

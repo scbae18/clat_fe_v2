@@ -15,6 +15,7 @@ import {
   LESSON_ALIMTALK_FRAME_FOOTER,
   fillLessonAlimtalkFrameHeader,
 } from '@/lib/lessonAlimtalkFrame'
+import { spaceAroundPhraseTokens } from '@/lib/fillMessagePhrase'
 import VariablePhraseField, {
   VARIABLE_INSERTS,
   type VariablePhraseFieldHandle,
@@ -31,14 +32,14 @@ const LESSON_SAMPLE = [
 ].join('\n')
 
 const PREVIEW_STUDENT_NAME = '홍길동'
-const PREVIEW_DATE = '11월 25일'
+const PREVIEW_DATE = '11월 25일(수)'
 
 function pickPreviewClass(classes: Class[]) {
   return classes.find((item) => !item.ended_at) ?? classes[0] ?? null
 }
 
 function PreviewPhrase({ text, samples }: { text: string; samples: Record<string, string> }) {
-  const parts = text.split(/(\{[^}]+\})/g)
+  const parts = spaceAroundPhraseTokens(text).split(/(\{[^}]+\})/g)
   return (
     <p className={styles.previewPhrase}>
       {parts.map((part, index) =>

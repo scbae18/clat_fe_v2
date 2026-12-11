@@ -15,6 +15,7 @@ import {
   type TooltipContentProps,
   type XAxisTickContentProps,
 } from 'recharts'
+import { compareClassName } from '@/lib/compareClassName'
 import { colors } from '@/styles/tokens/colors'
 import { homeService } from '@/services/home'
 import type { WeekReport } from '@/types/home'
@@ -276,7 +277,9 @@ export default function HomeWeekReport() {
               >
                 전체
               </button>
-              {(report?.classes ?? []).map((row) => (
+              {[...(report?.classes ?? [])]
+                .sort((a, b) => compareClassName(a.name, b.name))
+                .map((row) => (
                 <button
                   key={row.id}
                   type="button"

@@ -103,7 +103,7 @@ export function useLessonAttendanceOnDetail({
   const attendanceButtonLabel = attendanceInProgress
     ? '출결 진행 중'
     : attendanceLocked
-      ? '출결 시작 불가 (이미 진행됨)'
+      ? '출결 완료'
       : '출결 시작하기'
 
   const attendanceButtonVariant = 'secondary' as const

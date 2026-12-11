@@ -87,6 +87,12 @@ export const titleStart = style({
   minWidth: 0,
 })
 
+export const lead = style({
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+})
+
 export const subtitle = style({
   margin: 0,
   fontSize: fontStyles.bodyMd.fontSize,
@@ -94,6 +100,16 @@ export const subtitle = style({
   lineHeight: 1.4,
   letterSpacing: tracking,
   color: colors.gray500,
+  textAlign: 'center',
+})
+
+export const caution = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.error500,
   textAlign: 'center',
 })
 

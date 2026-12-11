@@ -9,6 +9,7 @@ import ConfirmModal from '@/components/common/ConfirmModal'
 import PlusCircleIcon from '@/assets/icons/icon-plus-circle.svg'
 import { gridStyle } from './template.css'
 import { templateService, type Template } from '@/services/template'
+import { objectParticle } from '@/lib/objectParticle'
 import { LessonToolsHeader } from '@/app/(main)/tools/_components/LessonToolsHeader'
 
 type DeleteTarget = {
@@ -81,11 +82,15 @@ export default function TemplatePage() {
             isOpen={!!deleteTarget}
             onClose={() => setDeleteTarget(null)}
             onConfirm={handleDelete}
-            title={`'${deleteTarget?.title ?? ''}'을 삭제할까요?`}
-            descriptions={[
-              `현재 ${deleteTarget?.classCount ?? 0}개의 반에서 사용하고 있어요.`,
-              `삭제 후에는 복구할 수 없어요.`,
-            ]}
+            title={`‘${deleteTarget?.title ?? ''}’${objectParticle(deleteTarget?.title ?? '')} 삭제할까요?`}
+            descriptions={
+              (deleteTarget?.classCount ?? 0) > 0
+                ? [
+                    `사용 중인 반이 ${deleteTarget?.classCount ?? 0}개 있어요.`,
+                    '삭제 후에는 복구할 수 없어요.',
+                  ]
+                : ['삭제 후에는 복구할 수 없어요.']
+            }
             confirmLabel="삭제"
             confirmVariant="danger"
           />

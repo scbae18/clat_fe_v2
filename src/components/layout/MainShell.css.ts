@@ -53,7 +53,7 @@ export const shellStyle = style({
     },
     '&[data-attendance-bar="true"]': {
       vars: {
-        [attendanceBarGapVar]: '96px',
+        [attendanceBarGapVar]: '200px',
       },
     },
   },

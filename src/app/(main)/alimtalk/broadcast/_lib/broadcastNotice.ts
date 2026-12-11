@@ -45,7 +45,8 @@ export function renderBroadcastMessage(
   body: string,
 ): string {
   const middle = BROADCAST_NOTICE_MIDDLE[noticeType]
-  return `안녕하세요. ${academyName} ${teacherName}입니다.\n${studentName} 학생의 ${middle}입니다.\n\n${body}`
+  const who = [academyName.trim(), teacherName.trim()].filter(Boolean).join(' ')
+  return `안녕하세요. ${who}입니다.\n${studentName} 학생의 ${middle}입니다.\n\n${body}`
 }
 
 export function broadcastCharCount(text: string): number {

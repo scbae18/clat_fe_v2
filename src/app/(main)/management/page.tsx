@@ -433,8 +433,22 @@ function ManagementContent() {
             isOpen={bulkDeletePending}
             onClose={() => setBulkDeletePending(false)}
             onConfirm={handleBulkDeleteStudents}
-            title={`선택한 ${selectedStudentIds.length}명의 학생을 삭제할까요?`}
-            descriptions={['삭제 후에는 복구할 수 없어요.']}
+            title={
+              selectedStudentIds.length === 1
+                ? `‘${students.find((student) => student.id === selectedStudentIds[0])?.name ?? '학생'}’ 학생을 삭제할까요?`
+                : `선택한 ${selectedStudentIds.length}명의 학생을 삭제할까요?`
+            }
+            descriptions={
+              selectedStudentIds.length > 1
+                ? [
+                    students
+                      .filter((student) => selectedStudentIds.includes(student.id))
+                      .map((student) => student.name)
+                      .join(', '),
+                    '삭제 후에는 복구할 수 없어요.',
+                  ]
+                : ['삭제 후에는 복구할 수 없어요.']
+            }
             confirmLabel="삭제"
             confirmVariant="danger"
           />
