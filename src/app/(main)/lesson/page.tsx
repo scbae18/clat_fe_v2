@@ -173,7 +173,7 @@ function LessonPageContent() {
       <div className={sectionTitleStyle}>
         <Text variant="headingMd">{selectedLabel}</Text>
       </div>
-      <LessonDayEvents date={dateKey(selectedDate)} />
+      <LessonDayEvents key={dateKey(selectedDate)} date={dateKey(selectedDate)} />
       <div className={lessonGridStyle}>
         {list.lessons.map((lesson) => {
           const recordId = lesson.lesson_record_id ?? lesson.id ?? null

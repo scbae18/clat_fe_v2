@@ -8,7 +8,7 @@ import ConfirmModal from '@/components/common/ConfirmModal'
 import { isEnforcedBilling, planMessageRemaining } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import { useLogout } from '@/hooks/useLogout'
-import { isLessonToolsPath, MORE_LINKS } from '@/lib/mobileNav'
+import { isAlimtalkNavPath, isLessonToolsPath, MORE_LINKS } from '@/lib/mobileNav'
 import ClipboardToolsIcon from '@/assets/icons/icon-clipboard-tools.svg'
 import AlimtalkIcon from '@/assets/icons/icon-alimtalk.svg'
 import HelpIcon from '@/assets/icons/icon-help.svg'
@@ -84,7 +84,7 @@ export default function MoreSheet({ open, onClose }: MoreSheetProps) {
             href === '/template'
               ? isLessonToolsPath(pathname)
               : href.startsWith('/alimtalk')
-                ? pathname.startsWith('/alimtalk')
+                ? isAlimtalkNavPath(pathname)
                 : pathname === href || pathname.startsWith(`${href}/`)
           return (
             <Link

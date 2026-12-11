@@ -13,12 +13,21 @@ export const MORE_LINKS = [
   { href: '/me', label: '내 정보' },
 ] as const
 
+export function isAlimtalkTestPath(pathname: string): boolean {
+  return pathname.startsWith('/alimtalk/test')
+}
+
 export function isLessonToolsPath(pathname: string): boolean {
   return (
     pathname.startsWith('/template') ||
     pathname.startsWith('/ai') ||
-    pathname.startsWith('/tools')
+    pathname.startsWith('/tools') ||
+    isAlimtalkTestPath(pathname)
   )
+}
+
+export function isAlimtalkNavPath(pathname: string): boolean {
+  return pathname.startsWith('/alimtalk') && !isAlimtalkTestPath(pathname)
 }
 
 export function isLessonDetailPath(pathname: string): boolean {

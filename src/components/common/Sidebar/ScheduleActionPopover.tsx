@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
-import Button from '@/components/common/Button/Button'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import { apiErrorMessage } from '@/lib/api/http'
 import { invalidateLessonLists, queryKeys } from '@/lib/queryKeys'
@@ -11,12 +10,13 @@ import { lessonService } from '@/services/lesson'
 import { alimtalkService, type BroadcastChannel, type BroadcastScheduleStudent } from '@/services/alimtalk'
 import { useToastStore } from '@/stores/toastStore'
 import { useQueryClient } from '@tanstack/react-query'
-import CalendarIcon from '@/assets/icons/icon-calendar.svg'
-import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
+import ScheduleCalendarIcon from '@/assets/icons/icon-schedule-calendar.svg'
+import ScheduleChevronLinkIcon from '@/assets/icons/icon-schedule-chevron-link.svg'
 import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 import {
-  scheduleActionButtonGroup,
   scheduleActionButtons,
+  scheduleActionCalendar,
+  scheduleActionCaret,
   scheduleActionClass,
   scheduleActionDate,
   scheduleActionPicker,
@@ -31,10 +31,15 @@ import {
   scheduleActionLink,
   scheduleActionMeta,
   scheduleActionPopover,
+  scheduleActionSpacer,
   scheduleActionStack,
+  scheduleActionSub,
   scheduleActionTitle,
   scheduleActionTitleBlock,
+  scheduleCancelButton,
   scheduleCloseButton,
+  scheduleSaveButton,
+  scheduleSendButton,
   schedulePreview,
   schedulePreviewBody,
   schedulePreviewChannel,
@@ -123,17 +128,24 @@ export default function ScheduleActionPopover({ target, anchorEl, onClose, onTim
       const rect = anchorEl.getBoundingClientRect()
       const height = panel.offsetHeight
       const width = panel.offsetWidth
-      const gap = 10
+      const aside = anchorEl.closest('aside')
+      const host = aside ? aside.getBoundingClientRect() : rect
+      const gap = 12
       let top = rect.top
       if (top + height > window.innerHeight - 8) {
         top = Math.max(8, window.innerHeight - height - 8)
       }
-      let left = rect.right + gap
+      let left = host.right + gap
+      let caret: 'left' | 'right' = 'left'
       if (left + width > window.innerWidth - 8) {
-        left = Math.max(8, rect.left - gap - width)
+        left = Math.max(8, host.left - gap - width)
+        caret = 'right'
       }
+      const caretY = Math.min(Math.max(rect.top + rect.height / 2 - top, 28), Math.max(28, height - 28))
+      panel.dataset.caret = caret
       panel.style.setProperty('--schedule-popover-x', `${left}px`)
       panel.style.setProperty('--schedule-popover-y', `${top}px`)
+      panel.style.setProperty('--schedule-caret-y', `${caretY}px`)
     }
 
     place()
@@ -179,8 +191,10 @@ export default function ScheduleActionPopover({ target, anchorEl, onClose, onTim
       className={scheduleActionPopover}
       role="dialog"
       data-schedule-layer=""
+      data-caret="left"
       aria-label="알림톡 발송 예약"
     >
+      <span className={scheduleActionCaret} aria-hidden="true" />
       <ScheduleActionForm
         key={target.key}
         target={target}
@@ -334,36 +348,38 @@ function ScheduleActionForm({
       <div className={scheduleActionHeader}>
         <div className={scheduleActionTitleBlock}>
           <h2 className={scheduleActionTitle}>알림톡 발송 예약</h2>
-          <div className={scheduleActionMeta}>
-            <span className={target.kind === 'lesson' ? scheduleActionClass : scheduleActionSubject}>{target.title}</span>
-            <span className={scheduleActionDate}>{target.subtitle}</span>
-            <span className={scheduleActionDate}>({target.student_count}명)</span>
+          <div className={scheduleActionSub}>
+            <div className={scheduleActionMeta}>
+              <span className={target.kind === 'lesson' ? scheduleActionClass : scheduleActionSubject}>{target.title}</span>
+              <span className={scheduleActionDate}>{target.subtitle}</span>
+              <span className={scheduleActionDate}>({target.student_count}명)</span>
+            </div>
+            {target.kind === 'broadcast' ? (
+              <button
+                type="button"
+                className={scheduleActionLink}
+                disabled={busy != null}
+                onClick={() => setShowContent((open) => !open)}
+              >
+                {showContent ? '내용 닫기' : '내용 확인하기'}
+                <ScheduleChevronLinkIcon width={16} height={16} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={scheduleActionLink}
+                disabled={busy != null || target.lesson_record_id == null}
+                onClick={() => {
+                  if (target.lesson_record_id == null) return
+                  onClose()
+                  router.push(`/lesson/${target.lesson_record_id}`)
+                }}
+              >
+                이 수업으로 이동
+                <ScheduleChevronLinkIcon width={16} height={16} />
+              </button>
+            )}
           </div>
-          {target.kind === 'broadcast' ? (
-            <button
-              type="button"
-              className={scheduleActionLink}
-              disabled={busy != null}
-              onClick={() => setShowContent((open) => !open)}
-            >
-              {showContent ? '내용 닫기' : '내용 확인하기'}
-              <ChevronRightIcon width={16} height={16} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={scheduleActionLink}
-              disabled={busy != null || target.lesson_record_id == null}
-              onClick={() => {
-                if (target.lesson_record_id == null) return
-                onClose()
-                router.push(`/lesson/${target.lesson_record_id}`)
-              }}
-            >
-              이 수업으로 이동
-              <ChevronRightIcon width={16} height={16} />
-            </button>
-          )}
         </div>
         <button type="button" className={scheduleCloseButton} aria-label="닫기" onClick={onClose}>
           <CloseIcon width={24} height={24} />
@@ -388,7 +404,7 @@ function ScheduleActionForm({
             }}
           >
             <span className={scheduleActionInputText}>{formatScheduleInput(timeValue)}</span>
-            <CalendarIcon width={16} height={16} />
+            <ScheduleCalendarIcon className={scheduleActionCalendar} width={16} height={16} />
           </button>
           <input
             ref={timeInputRef}
@@ -405,23 +421,21 @@ function ScheduleActionForm({
         <p className={scheduleActionHint}>바꾼 시각에 맞춰 {target.student_count}명에게 알림톡이 발송돼요.</p>
       </div>
       <div className={scheduleActionButtons}>
-        <div className={scheduleActionButtonGroup}>
-          <Button type="button" variant="deleteClass" size="sm" disabled={busy != null} onClick={() => setConfirm('cancel')}>
-            {busy === 'cancel' ? '취소하는 중…' : '예약 취소'}
-          </Button>
-          <Button type="button" variant="endClass" size="sm" disabled={busy != null} onClick={() => setConfirm('send')}>
-            지금 보내기
-          </Button>
-        </div>
-        <Button
+        <button type="button" className={scheduleCancelButton} disabled={busy != null} onClick={() => setConfirm('cancel')}>
+          {busy === 'cancel' ? '취소하는 중…' : '예약 취소'}
+        </button>
+        <button type="button" className={scheduleSendButton} disabled={busy != null} onClick={() => setConfirm('send')}>
+          지금 보내기
+        </button>
+        <span className={scheduleActionSpacer} />
+        <button
           type="button"
-          variant="primary"
-          size="sm"
+          className={scheduleSaveButton}
           disabled={busy != null || !timeChanged}
           onClick={() => void saveTime()}
         >
           {busy === 'time' ? '저장 중…' : '시간 저장'}
-        </Button>
+        </button>
       </div>
       <ConfirmModal
         isOpen={confirm === 'send'}

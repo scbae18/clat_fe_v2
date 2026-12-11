@@ -16,12 +16,19 @@ interface TutorialLayerProps {
   onReopen: () => void
 }
 
-export function TutorialLayer({ beat, stepLabel, onNext, onSkip, onClose, onReopen }: TutorialLayerProps) {
+export function TutorialLayer({
+  beat,
+  stepLabel,
+  onNext,
+  onSkip,
+  onClose,
+  onReopen,
+}: TutorialLayerProps) {
   const [rect, setRect] = useState<DOMRect | null>(null)
   const gateOpen = useSyncExternalStore(
     subscribeTutorialGate,
     () => (beat.gate ? isTutorialGateOpen(beat.gate) : true),
-    () => !beat.gate,
+    () => !beat.gate
   )
   const waiting = Boolean(beat.gate) && !gateOpen
 
@@ -87,7 +94,8 @@ export function TutorialLayer({ beat, stepLabel, onNext, onSkip, onClose, onReop
   )
 
   const placeAbove = rect ? rect.bottom + 190 > window.innerHeight && rect.top > 200 : false
-  const tooltipTop = rect ? (placeAbove ? Math.max(16, rect.top - 170) : rect.bottom + 12) : 0
+  const rawTop = rect ? (placeAbove ? rect.top - 170 : rect.bottom + 12) : 0
+  const tooltipTop = rect ? Math.max(16, Math.min(rawTop, window.innerHeight - 120)) : 0
   const tooltipLeft = rect ? Math.min(Math.max(16, rect.left), window.innerWidth - 336) : 16
 
   if (!rect) {
@@ -108,13 +116,22 @@ export function TutorialLayer({ beat, stepLabel, onNext, onSkip, onClose, onReop
     <>
       <div
         className={styles.spotlight}
-        style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12 }}
+        style={{
+          top: rect.top - 6,
+          left: rect.left - 6,
+          width: rect.width + 12,
+          height: rect.height + 12,
+        }}
       />
       <div
         className={styles.tooltip}
         role="dialog"
         aria-label={beat.title}
-        style={{ top: tooltipTop, left: tooltipLeft }}
+        style={{
+          top: tooltipTop,
+          left: tooltipLeft,
+          maxHeight: `calc(100dvh - ${tooltipTop + 16}px)`,
+        }}
       >
         <Text variant="labelSm" color="gray600" as="p" className={styles.plainText}>
           {stepLabel}

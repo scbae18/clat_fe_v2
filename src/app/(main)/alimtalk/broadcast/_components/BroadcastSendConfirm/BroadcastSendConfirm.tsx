@@ -96,7 +96,7 @@ export default function BroadcastSendConfirm({
   const rows = audience === 'student' ? students : parents
   const visibleRows = useMemo(
     () => rows.filter((row) => hangulIncludes(row.name, query.trim())),
-    [rows, query],
+    [rows, query]
   )
 
   if (!isOpen || !mounted) return null
@@ -121,40 +121,46 @@ export default function BroadcastSendConfirm({
       >
         {view === 'summary' ? (
           <>
-            <div className={styles.summaryStack}>
-              <h2 id="broadcast-send-confirm-title" className={styles.title}>
-                {scheduling ? '알림톡을 예약할까요?' : '알림톡을 보낼까요?'}
-              </h2>
-              <p className={styles.subtitle}>
-                {audienceSentence(students.length, parents.length, scheduling)}
-              </p>
-              <div className={styles.summaryBox}>
-                {scheduledAtLabel ? (
+            <div className={styles.scroll}>
+              <div className={styles.summaryStack}>
+                <h2 id="broadcast-send-confirm-title" className={styles.title}>
+                  {scheduling ? '알림톡을 예약할까요?' : '알림톡을 보낼까요?'}
+                </h2>
+                <p className={styles.subtitle}>
+                  {audienceSentence(students.length, parents.length, scheduling)}
+                </p>
+                <div className={styles.summaryBox}>
+                  {scheduledAtLabel ? (
+                    <div className={styles.summaryRow}>
+                      <span className={styles.summaryLabel}>예약 시각</span>
+                      <span className={styles.summaryValue}>{scheduledAtLabel}</span>
+                    </div>
+                  ) : null}
                   <div className={styles.summaryRow}>
-                    <span className={styles.summaryLabel}>예약 시각</span>
-                    <span className={styles.summaryValue}>{scheduledAtLabel}</span>
+                    <span className={styles.summaryLabel}>공지 종류</span>
+                    <span className={styles.summaryValue}>{noticeLabel}</span>
                   </div>
-                ) : null}
-                <div className={styles.summaryRow}>
-                  <span className={styles.summaryLabel}>공지 종류</span>
-                  <span className={styles.summaryValue}>{noticeLabel}</span>
-                </div>
-                {showStudent ? (
-                  <div className={styles.summaryRow}>
-                    <span className={styles.summaryLabel}>학생</span>
-                    <span className={styles.summaryValue}>{nameLine(students)}</span>
+                  {showStudent ? (
+                    <div className={styles.summaryRow}>
+                      <span className={styles.summaryLabel}>학생</span>
+                      <span className={styles.summaryValue}>{nameLine(students)}</span>
+                    </div>
+                  ) : null}
+                  {showParent ? (
+                    <div className={styles.summaryRow}>
+                      <span className={styles.summaryLabel}>학부모</span>
+                      <span className={styles.summaryValue}>{nameLine(parents, '학부모')}</span>
+                    </div>
+                  ) : null}
+                  <div className={styles.rosterLinkWrap}>
+                    <button
+                      type="button"
+                      className={styles.rosterLink}
+                      onClick={() => setView('list')}
+                    >
+                      명단 보기
+                    </button>
                   </div>
-                ) : null}
-                {showParent ? (
-                  <div className={styles.summaryRow}>
-                    <span className={styles.summaryLabel}>학부모</span>
-                    <span className={styles.summaryValue}>{nameLine(parents, '학부모')}</span>
-                  </div>
-                ) : null}
-                <div className={styles.rosterLinkWrap}>
-                  <button type="button" className={styles.rosterLink} onClick={() => setView('list')}>
-                    명단 보기
-                  </button>
                 </div>
               </div>
             </div>
@@ -162,80 +168,87 @@ export default function BroadcastSendConfirm({
           </>
         ) : (
           <>
-            <div className={styles.header}>
-              <button
-                type="button"
-                className={styles.backButton}
-                aria-label="확인으로 돌아가기"
-                onClick={() => setView('summary')}
-              >
-                <ArrowLeftIcon width={24} height={24} />
-              </button>
-              <h2 id="broadcast-send-confirm-title" className={`${styles.title} ${styles.titleStart}`}>
-                {`받는 사람 ${total}명`}
-              </h2>
-            </div>
-            <div className={styles.tabs} role="tablist" aria-label="받는 사람">
-              {showStudent ? (
+            <div className={styles.scroll}>
+              <div className={styles.header}>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={audience === 'student'}
-                  className={styles.tabRecipe({ selected: audience === 'student' })}
-                  onClick={() => {
-                    setAudience('student')
-                    setQuery('')
-                  }}
+                  className={styles.backButton}
+                  aria-label="확인으로 돌아가기"
+                  onClick={() => setView('summary')}
                 >
-                  {`학생 ${students.length}명`}
+                  <ArrowLeftIcon width={24} height={24} />
                 </button>
-              ) : null}
-              {showParent ? (
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={audience === 'parent'}
-                  className={styles.tabRecipe({ selected: audience === 'parent' })}
-                  onClick={() => {
-                    setAudience('parent')
-                    setQuery('')
-                  }}
+                <h2
+                  id="broadcast-send-confirm-title"
+                  className={`${styles.title} ${styles.titleStart}`}
                 >
-                  {`학부모 ${parents.length}명`}
-                </button>
-              ) : null}
-            </div>
-            <label className={styles.search}>
-              <SearchIcon width={16} height={16} aria-hidden />
-              <input
-                className={styles.searchInput}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="이름 검색"
-                aria-label="이름 검색"
-              />
-            </label>
-            <div className={styles.list} role="list">
-              {visibleRows.length === 0 ? (
-                <p className={styles.empty}>검색 결과가 없어요.</p>
-              ) : (
-                visibleRows.map((row) => (
-                  <div key={row.id} className={styles.row} role="listitem">
-                    <div className={styles.nameGroup}>
-                      <span className={styles.name}>{row.name}</span>
-                      {row.className ? <span className={styles.className}>{row.className}</span> : null}
+                  {`받는 사람 ${total}명`}
+                </h2>
+              </div>
+              <div className={styles.tabs} role="tablist" aria-label="받는 사람">
+                {showStudent ? (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={audience === 'student'}
+                    className={styles.tabRecipe({ selected: audience === 'student' })}
+                    onClick={() => {
+                      setAudience('student')
+                      setQuery('')
+                    }}
+                  >
+                    {`학생 ${students.length}명`}
+                  </button>
+                ) : null}
+                {showParent ? (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={audience === 'parent'}
+                    className={styles.tabRecipe({ selected: audience === 'parent' })}
+                    onClick={() => {
+                      setAudience('parent')
+                      setQuery('')
+                    }}
+                  >
+                    {`학부모 ${parents.length}명`}
+                  </button>
+                ) : null}
+              </div>
+              <label className={styles.search}>
+                <SearchIcon width={16} height={16} aria-hidden />
+                <input
+                  className={styles.searchInput}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="이름 검색"
+                  aria-label="이름 검색"
+                />
+              </label>
+              <div className={styles.list} role="list">
+                {visibleRows.length === 0 ? (
+                  <p className={styles.empty}>검색 결과가 없어요.</p>
+                ) : (
+                  visibleRows.map((row) => (
+                    <div key={row.id} className={styles.row} role="listitem">
+                      <div className={styles.nameGroup}>
+                        <span className={styles.name}>{row.name}</span>
+                        {row.className ? (
+                          <span className={styles.className}>{row.className}</span>
+                        ) : null}
+                      </div>
+                      <span className={styles.phone}>{displayPhone(row.phone)}</span>
                     </div>
-                    <span className={styles.phone}>{displayPhone(row.phone)}</span>
-                  </div>
-                ))
-              )}
+                  ))
+                )}
+              </div>
             </div>
             <Actions sendLabel={sendLabel} onClose={onClose} onConfirm={onConfirm} />
           </>
         )}
       </div>
     </div>,
-    document.body,
+    document.body
   )
 }
 
@@ -256,7 +269,13 @@ function Actions({
         </Button>
       </div>
       <div className={styles.actionSlot}>
-        <Button variant="primary" size="form" fullWidth className={styles.sendButton} onClick={onConfirm}>
+        <Button
+          variant="primary"
+          size="form"
+          fullWidth
+          className={styles.sendButton}
+          onClick={onConfirm}
+        >
           {sendLabel}
         </Button>
       </div>

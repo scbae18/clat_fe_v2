@@ -8,7 +8,7 @@ import { useRegisterModal } from './useRegisterModal'
 interface ModalProps {
   isOpen: boolean
   onClose: () => void
-  size?: 'sm' | 'md' | 'lg' | 'form' | 'narrow' | 'panel' | 'confirm' | 'day' | 'plans' | 'prompt'
+  size?: 'sm' | 'md' | 'lg' | 'form' | 'narrow' | 'panel' | 'confirm' | 'day' | 'plans' | 'prompt' | 'schedule'
   children: ReactNode
   /** Stays visible when the body scrolls on a short viewport. */
   footer?: ReactNode

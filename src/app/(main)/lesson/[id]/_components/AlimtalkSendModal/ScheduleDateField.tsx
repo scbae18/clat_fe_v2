@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { format, isSameDay } from 'date-fns'
+import CalendarIcon from '@/assets/icons/icon-calendar.svg'
 import ChevronDownIcon from '@/assets/icons/icon-chevron-down.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
@@ -45,9 +46,18 @@ interface ScheduleDateFieldProps {
   minDate?: string
   onChange: (value: string) => void
   buttonClassName?: string
+  valueFormat?: string
+  icon?: 'chevron' | 'calendar'
 }
 
-export default function ScheduleDateField({ value, minDate, onChange, buttonClassName }: ScheduleDateFieldProps) {
+export default function ScheduleDateField({
+  value,
+  minDate,
+  onChange,
+  buttonClassName,
+  valueFormat = 'yyyy. MM. dd',
+  icon = 'chevron',
+}: ScheduleDateFieldProps) {
   const selectedDate = parseDateKey(value)
   const today = useMemo(() => {
     const now = new Date()
@@ -135,12 +145,16 @@ export default function ScheduleDateField({ value, minDate, onChange, buttonClas
         aria-label={`${format(selectedDate, 'yyyy년 M월 d일')} 날짜 선택`}
         onClick={toggle}
       >
-        {format(selectedDate, 'yyyy. MM. dd')}
-        <ChevronDownIcon
-          width={16}
-          height={16}
-          className={`${calendar.chevron}${open ? ` ${calendar.chevronOpen}` : ''}`}
-        />
+        {format(selectedDate, valueFormat)}
+        {icon === 'calendar' ? (
+          <CalendarIcon width={16} height={16} />
+        ) : (
+          <ChevronDownIcon
+            width={16}
+            height={16}
+            className={`${calendar.chevron}${open ? ` ${calendar.chevronOpen}` : ''}`}
+          />
+        )}
       </button>
       {mounted && open
         ? createPortal(

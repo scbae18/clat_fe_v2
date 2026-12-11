@@ -19,6 +19,8 @@ export const popoverStyle = style({
   flexDirection: 'column',
   gap: '16px',
   width: 'min(386px, calc(100vw - 48px))',
+  maxHeight: 'calc(100dvh - 16px)',
+  overflowY: 'auto',
   padding: '22px',
   borderRadius: '16px',
   border: `1px solid ${colors.gray75}`,

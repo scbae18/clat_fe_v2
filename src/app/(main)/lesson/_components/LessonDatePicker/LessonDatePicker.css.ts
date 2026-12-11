@@ -63,6 +63,8 @@ export const panel = style({
   zIndex: zIndex.tooltip,
   width: '312px',
   maxWidth: 'calc(100vw - 16px)',
+  maxHeight: 'calc(100dvh - 16px)',
+  overflowY: 'auto',
   padding: '8px 8px 12px',
   border: `1px solid ${colors.gray75}`,
   borderRadius: '16px',

@@ -11,7 +11,7 @@ import {
   type AlimtalkTestKind,
   type BroadcastNoticeType,
 } from '@/services/alimtalk'
-import { AlimtalkTabs } from '../_components/AlimtalkTabs'
+import { LessonToolsHeader } from '@/app/(main)/tools/_components/LessonToolsHeader'
 import LessonTestTable, { type LessonTestValue } from './LessonTestTable'
 import {
   BROADCAST_CHAR_LIMIT,
@@ -126,8 +126,7 @@ export default function AlimtalkTestPage() {
 
   return (
     <div className={baseStyles.pageRoot}>
-      <h1 className={baseStyles.pageTitle}>알림톡</h1>
-      <AlimtalkTabs />
+      <LessonToolsHeader />
       {deliveryMode === 'mock' ? (
         <div className={baseStyles.deliveryBanner}>
           지금은 모의 모드라 실제 도착하지 않아요.

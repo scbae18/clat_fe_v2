@@ -32,6 +32,8 @@ const bounceDot = keyframes({
 export const backdrop = style({
   position: 'fixed',
   inset: 0,
+  height: '100dvh',
+  maxHeight: '100dvh',
   backgroundColor: 'rgba(0, 0, 0, 0.4)',
   display: 'flex',
   justifyContent: 'flex-end',
@@ -41,6 +43,8 @@ export const backdrop = style({
 
 export const drawerShell = style({
   height: '100%',
+  maxHeight: '100%',
+  minHeight: 0,
   maxWidth: '100vw',
   minWidth: 0,
   display: 'flex',
@@ -60,6 +64,9 @@ export const drawer = style({
   maxWidth: '100%',
   flexShrink: 1,
   height: '100%',
+  maxHeight: '100%',
+  minHeight: 0,
+  overflowY: 'auto',
   position: 'relative',
   zIndex: 1,
   backgroundColor: colors.gray50,
@@ -585,6 +592,7 @@ export const schedulePick = style({
   borderTop: `1px solid ${colors.gray100}`,
   backgroundColor: colors.white,
   flexWrap: 'wrap',
+  flexShrink: 0,
   '@media': {
     [media.phone]: {
       paddingLeft: '16px',
@@ -643,6 +651,8 @@ export const scheduleCalendar = style({
   zIndex: zIndex.tour,
   width: '312px',
   maxWidth: 'calc(100vw - 16px)',
+  maxHeight: 'calc(100dvh - 16px)',
+  overflowY: 'auto',
   padding: '8px 8px 12px',
   border: `1px solid ${colors.gray75}`,
   borderRadius: '16px',
@@ -657,6 +667,8 @@ export const scheduleTimePanel = style({
   zIndex: zIndex.tour,
   width: '280px',
   maxWidth: 'calc(100vw - 16px)',
+  maxHeight: 'calc(100dvh - 16px)',
+  overflowY: 'auto',
   padding: '8px 8px 12px',
   border: `1px solid ${colors.gray75}`,
   borderRadius: '16px',
@@ -838,7 +850,8 @@ export const tabButtonActive = style({
 export const checkDock = style({
   position: 'relative',
   width: '242px',
-  maxHeight: '70vh',
+  maxHeight: 'calc(100% - 88px)',
+  minHeight: 0,
   marginTop: '72px',
   flexShrink: 0,
   display: 'flex',
@@ -853,7 +866,7 @@ export const checkDock = style({
     [media.phone]: {
       width: 'calc(100% - 16px)',
       maxWidth: 'calc(100% - 16px)',
-      maxHeight: '28vh',
+      maxHeight: 'min(28dvh, 36%)',
       margin: '8px 8px 0',
     },
   },
@@ -901,6 +914,7 @@ export const checkToggle = style({
   lineHeight: 1.4,
   letterSpacing: '-0.03em',
   whiteSpace: 'nowrap',
+  flexShrink: 0,
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -926,6 +940,7 @@ export const checkList = style({
   flexDirection: 'column',
   gap: '5px',
   overflowY: 'auto',
+  flex: '1 1 auto',
   minHeight: 0,
   width: '100%',
 })
@@ -974,4 +989,3 @@ export const staleBanner = style({
   backgroundColor: colors.warning50,
   border: `1px solid ${colors.warning200}`,
 })
-

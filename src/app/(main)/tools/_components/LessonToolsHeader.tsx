@@ -23,6 +23,11 @@ const TABS = [
     label: '인사말',
     match: (pathname: string) => pathname.startsWith('/tools/greeting'),
   },
+  {
+    href: '/alimtalk/test',
+    label: '테스트',
+    match: (pathname: string) => pathname.startsWith('/alimtalk/test'),
+  },
 ] as const
 
 export function LessonToolsHeader({ action }: { action?: ReactNode }) {

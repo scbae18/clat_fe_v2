@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import type { CommonSuggestionItem } from '@/types/commonSuggestion'
-import {
-  getSuggestionApplyValue,
-  overlapsWithAnalysisSuggestion,
-} from '@/types/commonSuggestion'
+import { getSuggestionApplyValue, overlapsWithAnalysisSuggestion } from '@/types/commonSuggestion'
 import {
   popoverStyle,
   popoverHeaderStyle,
@@ -71,7 +68,7 @@ function ChevronRightIcon() {
 function buildOptions(
   suggestion: CommonSuggestionItem,
   onApplyLastClass: (value: string) => void,
-  onApplySuggestion: (value: string) => void,
+  onApplySuggestion: (value: string) => void
 ): SuggestionOption[] {
   const options: SuggestionOption[] = []
 
@@ -94,11 +91,8 @@ function buildOptions(
           kindLabel: isLiteral ? '내용 추천' : '자주 쓰는 형식',
           showAiAssistant: true,
           meta: suggestion.source_label,
-          preview: isLiteral
-            ? suggestion.suggested_value!
-            : patternTemplate ?? suggestionValue,
-          subPreview:
-            isPattern && patternExample ? `예: ${patternExample}` : undefined,
+          preview: isLiteral ? suggestion.suggested_value! : (patternTemplate ?? suggestionValue),
+          subPreview: isPattern && patternExample ? `예: ${patternExample}` : undefined,
           applyLabel: isLiteral ? '추천 내용 넣기' : '형식 넣기',
           onApply: () => onApplySuggestion(suggestionValue),
         }
@@ -153,12 +147,15 @@ export default function CommonSuggestionPopover({
     const below = rect.bottom + gap
     const above = rect.top - height - gap
     const placeAbove = below + height > window.innerHeight - margin && above >= margin
-    const top = placeAbove ? above : below
+    let top = placeAbove ? above : below
+    if (top + height > window.innerHeight - margin)
+      top = Math.max(margin, window.innerHeight - margin - height)
+    if (top < margin) top = margin
     const arrow = Math.min(Math.max(16, rect.left + 20 - left), Math.max(16, width - 28))
     panel.style.setProperty('--suggestion-x', `${left}px`)
     panel.style.setProperty('--suggestion-y', `${top}px`)
     panel.style.setProperty('--suggestion-arrow-x', `${arrow}px`)
-    panel.dataset.placement = placeAbove ? 'above' : 'below'
+    panel.dataset.placement = top + height <= rect.top ? 'above' : 'below'
   }, [anchorRef])
 
   useLayoutEffect(() => {
@@ -218,9 +215,7 @@ export default function CommonSuggestionPopover({
                       ) : null}
                     </div>
                   ) : null}
-                  {option.meta ? (
-                    <span className={optionMetaStyle}>{option.meta}</span>
-                  ) : null}
+                  {option.meta ? <span className={optionMetaStyle}>{option.meta}</span> : null}
                 </div>
               ) : null}
               <p className={optionPreviewStyle}>{option.preview}</p>
@@ -236,6 +231,6 @@ export default function CommonSuggestionPopover({
         ))}
       </div>
     </div>,
-    document.body,
+    document.body
   )
 }

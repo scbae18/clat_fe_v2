@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useUserStore } from '@/stores/userStore'
 import { useUiStore } from '@/stores/uiStore'
 import { useLogout } from '@/hooks/useLogout'
-import { isLessonToolsPath } from '@/lib/mobileNav'
+import { isAlimtalkNavPath, isLessonToolsPath } from '@/lib/mobileNav'
 import { queryKeys } from '@/lib/queryKeys'
 import { lessonService, type LessonSendScheduleCard } from '@/services/lesson'
 import { alimtalkService, type BroadcastChannel, type BroadcastSchedule, type BroadcastScheduleStudent } from '@/services/alimtalk'
@@ -32,6 +32,7 @@ import {
   scheduleCountStyle,
   scheduleBodyStyle,
   scheduleTimeStyle,
+  scheduleTimeRailStyle,
   scheduleMetaStyle,
   scheduleClassStyle,
   scheduleDateStyle,
@@ -72,7 +73,9 @@ import LogoIcon from '@/assets/logo/logo-symbol.svg'
 import LogoutIcon from '@/assets/icons/icon-logout.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
-import ClockIcon from '@/assets/icons/icon-clock.svg'
+import ScheduleClockIcon from '@/assets/icons/icon-schedule-clock.svg'
+import ScheduleListClockIcon from '@/assets/icons/icon-schedule-clock-list.svg'
+import ScheduleChevronIcon from '@/assets/icons/icon-schedule-chevron.svg'
 import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 
 const NAV_ITEMS = [
@@ -188,7 +191,7 @@ function ScheduleEntry({
           onClick={(event) => onClick(event.currentTarget)}
         >
           <span className={scheduleHeadStyle}>
-            <ClockIcon width={16} height={16} />
+            <ScheduleClockIcon width={16} height={16} />
             <span className={scheduleBadgeStyle}>알림톡 발송 예약</span>
             {totalCount > 1 ? <span className={scheduleCountStyle}>{totalCount}건</span> : null}
           </span>
@@ -205,11 +208,11 @@ function ScheduleEntry({
           onClick={(event) => onClick(event.currentTarget)}
         >
           {collapsed ? (
-            <span className={scheduleTimeStyle}>{time}</span>
+            <span className={scheduleTimeRailStyle}>{time}</span>
           ) : (
             <>
               <span className={scheduleHeadStyle}>
-                <ClockIcon width={16} height={16} />
+                <ScheduleClockIcon width={16} height={16} />
                 <span className={scheduleBadgeStyle}>알림톡 발송 예약</span>
                 {totalCount > 1 ? <span className={scheduleCountStyle}>{totalCount}건</span> : null}
               </span>
@@ -339,7 +342,7 @@ function ScheduleListPopover({
               onClick={(event) => onSelect(item, event.currentTarget)}
             >
               <span className={scheduleListClock}>
-                <ClockIcon width={16} height={16} />
+                <ScheduleListClockIcon width={16} height={16} />
               </span>
               <span className={scheduleListText}>
                 <span className={scheduleListTime}>{time} 발송 예약</span>
@@ -349,7 +352,7 @@ function ScheduleListPopover({
                   <span className={scheduleListPeople}>({item.student_count}명)</span>
                 </span>
               </span>
-              <ChevronRightIcon className={scheduleListChevron} width={16} height={16} />
+              <ScheduleChevronIcon className={scheduleListChevron} width={16} height={16} />
             </button>
           )
         })}
@@ -544,7 +547,7 @@ export default function Sidebar() {
             href === '/template'
               ? isLessonToolsPath(pathname)
               : href.startsWith('/alimtalk')
-                ? pathname.startsWith('/alimtalk')
+                ? isAlimtalkNavPath(pathname)
                 : pathname.startsWith(href) ||
                   (href === '/management' && pathname.startsWith('/students'))
           return (

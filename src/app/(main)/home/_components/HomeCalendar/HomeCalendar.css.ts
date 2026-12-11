@@ -41,6 +41,7 @@ export const eventPane = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '13px',
+  position: 'relative',
   '@media': {
     [media.desktop]: {
       flex: '375 1 0',
@@ -361,6 +362,25 @@ export const editButton = style({
   color: colors.gray200,
 })
 
+export const detailButton = style({
+  alignSelf: 'flex-end',
+  marginTop: 'auto',
+  border: 'none',
+  background: 'transparent',
+  padding: 0,
+  cursor: 'pointer',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray900,
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
+})
+
 export const itemBodyButton = style({
   flex: 1,
   minWidth: 0,
@@ -401,6 +421,53 @@ export const dialog = style({
   gap: '24px',
 })
 
+export const dialogDetail = style({
+  minHeight: '628px',
+  gap: '20px',
+})
+
+export const formActionsEnd = style({
+  marginTop: 'auto',
+})
+
+export const formStack = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+})
+
+export const formColumn = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+  minWidth: 0,
+})
+
+export const titleInput = style({
+  height: '46px',
+  padding: '12px 14px',
+  border: `1px solid ${colors.gray80}`,
+  borderRadius: '8px',
+  backgroundColor: colors.white,
+  color: colors.gray900,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+})
+
+export const dialogSplit = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+  gap: '32px',
+  alignItems: 'start',
+  '@media': {
+    [media.phone]: {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+})
+
 export const targetBlock = style({
   display: 'flex',
   flexDirection: 'column',
@@ -430,10 +497,12 @@ export const targetPicker = style({
 
 export const formActions = style({
   display: 'flex',
+  justifyContent: 'flex-end',
   gap: '8px',
 })
 
 export const formButton = style({
+  width: '104px',
   height: '46px',
   padding: '12px 20px',
   border: 'none',
@@ -456,6 +525,11 @@ export const formButton = style({
       outlineOffset: '2px',
     },
   },
+})
+
+export const formSave = style({
+  backgroundColor: colors.primary500,
+  color: colors.white,
 })
 
 export const dialogHeader = style({
@@ -731,7 +805,14 @@ export const swatch = recipe({
 export const formDateButton = style({
   width: '100%',
   height: '46px',
+  padding: '12px 14px',
+  border: `1px solid ${colors.gray80}`,
+  borderRadius: '8px',
   justifyContent: 'space-between',
+  fontSize: '14px',
+  fontWeight: 500,
+  letterSpacing: '-0.14px',
+  color: colors.gray900,
 })
 
 export const dateIcon = style({
@@ -752,6 +833,7 @@ export const bodyInput = style({
   backgroundColor: colors.white,
   color: colors.gray900,
   fontWeight: 500,
+  letterSpacing: '-0.14px',
   resize: 'none',
   selectors: {
     '&::placeholder': {
@@ -767,6 +849,13 @@ export const bodyInput = style({
     },
   },
 })
+
+export const bodyInputTall = style([
+  bodyInput,
+  {
+    height: '260px',
+  },
+])
 
 export const searchInput = style({
   height: '46px',
@@ -801,7 +890,7 @@ export const students = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
-  maxHeight: '204px',
+  maxHeight: '248px',
   overflowY: 'auto',
 })
 
@@ -967,4 +1056,683 @@ export const targetTab = style({
 export const targetTabActive = style({
   fontWeight: 700,
   color: colors.primary500,
+  boxShadow: `inset 0 -1px 0 ${colors.primary500}`,
+})
+
+export const scheduleShell = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+  minHeight: '560px',
+  overflow: 'visible',
+})
+
+export const scheduleHeader = style({
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  minHeight: '32px',
+})
+
+export const scheduleTitle = style({
+  fontWeight: 600,
+  lineHeight: 1.3,
+  letterSpacing: '-0.24px',
+  color: colors.gray900,
+})
+
+export const scheduleClose = style({
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  color: colors.gray500,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+})
+
+export const viewToggle = style({
+  position: 'absolute',
+  left: '50%',
+  top: '2px',
+  transform: 'translateX(-50%)',
+  display: 'flex',
+  gap: '4px',
+  padding: '3px',
+  borderRadius: '999px',
+  background: '#F6F7FB',
+})
+
+export const viewOption = recipe({
+  base: {
+    border: 'none',
+    borderRadius: '999px',
+    padding: '2px 15px',
+    background: 'transparent',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: 500,
+    lineHeight: 1.4,
+    letterSpacing: '-0.12px',
+    color: colors.gray500,
+  },
+  variants: {
+    active: {
+      true: {
+        background: colors.white,
+        color: colors.primary500,
+        fontWeight: 700,
+        boxShadow: '0 18px 44px rgba(28, 42, 140, 0.08)',
+      },
+      false: {},
+    },
+  },
+  defaultVariants: { active: false },
+})
+
+export const scheduleToolbar = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+})
+
+export const scheduleNav = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  minWidth: 0,
+})
+
+export const scheduleNavIcon = style({
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  color: colors.gray900,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  flexShrink: 0,
+})
+
+export const scheduleRange = style({
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.18px',
+  color: colors.gray900,
+  whiteSpace: 'nowrap',
+})
+
+export const scheduleToday = style({
+  height: '29px',
+  padding: '6px 12px',
+  border: `1px solid ${colors.gray100}`,
+  borderRadius: '6px',
+  background: colors.white,
+  cursor: 'pointer',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray700,
+  flexShrink: 0,
+})
+
+export const scheduleAdd = style({
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  borderRadius: '999px',
+  background: colors.primary400,
+  color: colors.white,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  flexShrink: 0,
+})
+
+export const monthBoard = style({
+  border: '1px solid #EDEDF2',
+  borderRadius: '8px',
+  overflow: 'hidden',
+})
+
+export const monthWeekdays = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+  background: colors.gray50,
+})
+
+export const monthWeekday = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '8px 0',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray600,
+})
+
+export const monthWeekdaySunday = style({
+  color: colors.error500,
+})
+
+export const monthWeek = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+})
+
+export const monthCell = recipe({
+  base: {
+    height: '104px',
+    padding: '6px',
+    borderTop: '1px solid #EDEDF2',
+    background: colors.white,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '4px',
+    textAlign: 'left',
+    overflow: 'hidden',
+    selectors: {
+      '&:not(:nth-child(7n + 1))': {
+        borderLeft: '1px solid #EDEDF2',
+      },
+    },
+  },
+  variants: {
+    today: {
+      true: { background: colors.primary50 },
+      false: {},
+    },
+  },
+  defaultVariants: { today: false },
+})
+
+export const monthNum = recipe({
+  base: {
+    width: '24px',
+    height: '24px',
+    borderRadius: '12px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '12px',
+    fontWeight: 700,
+    lineHeight: 1.4,
+    letterSpacing: '-0.12px',
+    color: colors.gray900,
+  },
+  variants: {
+    tone: {
+      default: {},
+      today: { background: colors.primary500, color: colors.white },
+      sunday: { color: colors.error500 },
+      outside: { color: colors.gray300 },
+    },
+  },
+  defaultVariants: { tone: 'default' },
+})
+
+export const monthChip = recipe({
+  base: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    padding: '2px 6px',
+    border: 'none',
+    borderRadius: '4px',
+    mixBlendMode: 'multiply',
+    cursor: 'pointer',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontFamily: 'Pretendard, sans-serif',
+    fontSize: '12px',
+    fontWeight: 500,
+    lineHeight: 1.4,
+    letterSpacing: '-0.12px',
+    textAlign: 'left',
+  },
+  variants: {
+    tone: {
+      lesson: { background: colors.primary100, color: colors.primary500 },
+      consult: { background: colors.success50, color: colors.success500 },
+      notice: { background: colors.warning50, color: colors.warning500 },
+      exam: { background: colors.error50, color: colors.error500 },
+      other: { background: colors.gray50, color: colors.gray600 },
+    },
+    done: {
+      true: { opacity: 0.5 },
+      false: {},
+    },
+  },
+  defaultVariants: { tone: 'lesson', done: false },
+})
+
+export const monthMore = style({
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const weekBoard = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+  border: '1px solid #EDEDF2',
+  borderRadius: '8px',
+  overflow: 'hidden',
+  minHeight: '461px',
+})
+
+export const weekColumn = recipe({
+  base: {
+    minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    background: colors.white,
+    selectors: {
+      '&:not(:first-child)': {
+        borderLeft: '1px solid #EDEDF2',
+      },
+    },
+  },
+  variants: {
+    today: {
+      true: { background: colors.primary50 },
+      false: {},
+    },
+  },
+  defaultVariants: { today: false },
+})
+
+export const weekHead = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  boxSizing: 'border-box',
+  height: '41px',
+  paddingLeft: '10px',
+  borderBottom: '1px solid #EDEDF2',
+})
+
+export const weekDate = style({
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray900,
+})
+
+export const weekDateSunday = style({
+  color: colors.error500,
+})
+
+export const weekWeekday = style({
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const weekTodayNum = style({
+  width: '24px',
+  height: '24px',
+  borderRadius: '12px',
+  background: colors.primary500,
+  color: colors.white,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+})
+
+export const weekItems = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  padding: '8px',
+  minHeight: '420px',
+})
+
+export const weekCard = recipe({
+  base: {
+    width: '100%',
+    padding: '8px 8px 8px 10px',
+    border: 'none',
+    borderLeft: '3px solid transparent',
+    background: 'transparent',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '2px',
+    textAlign: 'left',
+    cursor: 'pointer',
+    fontFamily: 'Pretendard, sans-serif',
+  },
+  variants: {
+    tone: {
+      lesson: { background: colors.primary100, borderLeftColor: colors.primary500, color: colors.primary500 },
+      consult: { background: colors.success50, borderLeftColor: colors.success500, color: colors.success500 },
+      notice: { background: colors.warning50, borderLeftColor: colors.warning500, color: colors.warning500 },
+      exam: { background: colors.error50, borderLeftColor: colors.error500, color: colors.error500 },
+      other: { background: colors.gray50, borderLeftColor: colors.gray600, color: colors.gray600 },
+    },
+    done: {
+      true: { opacity: 0.5 },
+      false: {},
+    },
+    selected: {
+      true: { boxShadow: '0 2px 6px rgba(59, 82, 204, 0.25)' },
+      false: {},
+    },
+  },
+  defaultVariants: { tone: 'lesson', done: false, selected: false },
+})
+
+export const weekCardTitle = style({
+  width: '100%',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  wordBreak: 'break-word',
+})
+
+export const weekCardMeta = style({
+  width: '100%',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray700,
+})
+
+export const dayBoard = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  minHeight: '420px',
+})
+
+export const dayCount = style({
+  margin: 0,
+  paddingBottom: '4px',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray600,
+})
+
+export const dayRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  padding: '14px 16px',
+  borderBottom: '1px solid #EDEDF2',
+  background: colors.white,
+})
+
+export const dayRowDone = style({
+  opacity: 0.3,
+})
+
+export const dayText = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+})
+
+export const dayTitle = recipe({
+  base: {
+    margin: 0,
+    fontSize: '14px',
+    fontWeight: 700,
+    lineHeight: 1.4,
+    letterSpacing: '-0.14px',
+    color: colors.gray900,
+    wordBreak: 'break-word',
+  },
+  variants: {
+    done: {
+      true: { textDecoration: 'line-through' },
+      false: {},
+    },
+  },
+  defaultVariants: { done: false },
+})
+
+export const dayMeta = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const dayActions = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  flexShrink: 0,
+})
+
+export const textLink = style({
+  height: '29px',
+  padding: '6px 4px',
+  border: 'none',
+  borderRadius: '6px',
+  background: 'transparent',
+  cursor: 'pointer',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.primary500,
+})
+
+export const quietButton = style({
+  height: '29px',
+  padding: '6px 12px',
+  border: 'none',
+  borderRadius: '6px',
+  background: colors.gray50,
+  cursor: 'pointer',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray700,
+})
+
+export const popover = recipe({
+  base: {
+    position: 'absolute',
+    zIndex: 2,
+    top: '48px',
+    width: '320px',
+    maxWidth: 'calc(100% - 16px)',
+    padding: '18px',
+    border: '1px solid #EDEDF2',
+    borderRadius: '12px',
+    background: colors.white,
+    boxShadow: '0 12px 25px rgba(26, 31, 64, 0.08)',
+    fontFamily: 'Pretendard, sans-serif',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '14px',
+  },
+  variants: {
+    column: {
+      0: { left: 'calc(100% / 7)' },
+      1: { left: 'calc(100% / 7 * 2)' },
+      2: { left: 'calc(100% / 7 * 3)' },
+      3: { left: 'calc(100% / 7 * 3 - 320px)' },
+      4: { left: 'calc(100% / 7 * 4 - 320px)' },
+      5: { left: 'calc(100% / 7 * 5 - 320px)' },
+      6: { left: 'calc(100% / 7 * 6 - 320px)' },
+    },
+    place: {
+      r0: { top: '35px' },
+      r1: { top: '139px' },
+      r2: { top: '243px' },
+      r3: { top: '347px' },
+      r4: { top: '451px' },
+      r5: { top: '555px' },
+      b0: { top: 'auto', bottom: '0' },
+      b1: { top: 'auto', bottom: '104px' },
+    },
+  },
+  defaultVariants: { column: 0 },
+})
+
+export const popoverTitleRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+})
+
+export const popoverDot = recipe({
+  base: {
+    width: '10px',
+    height: '10px',
+    borderRadius: '999px',
+    flexShrink: 0,
+  },
+  variants: {
+    tone: {
+      lesson: { background: colors.primary500 },
+      consult: { background: colors.success500 },
+      notice: { background: colors.warning500 },
+      exam: { background: colors.error500 },
+      other: { background: colors.gray600 },
+    },
+  },
+  defaultVariants: { tone: 'lesson' },
+})
+
+export const popoverTitle = style({
+  margin: 0,
+  flex: '1 1 auto',
+  minWidth: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.18px',
+  color: colors.gray900,
+  wordBreak: 'break-word',
+})
+
+export const popoverDate = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray600,
+})
+
+export const popoverRule = style({
+  height: '1px',
+  background: '#EDEDF2',
+})
+
+export const popoverRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+})
+
+export const popoverLabel = style({
+  width: '36px',
+  flexShrink: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const popoverValue = style({
+  margin: 0,
+  flex: '1 1 auto',
+  minWidth: 0,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray900,
+  wordBreak: 'break-word',
+})
+
+export const popoverTag = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  height: '23px',
+  padding: '3px 8px',
+  borderRadius: '4px',
+  background: colors.primary50,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.primary500,
+})
+
+export const popoverFooter = style({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: '6px',
+})
+
+export const scheduleStage = style({
+  position: 'relative',
+})
+
+export const scheduleBack = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '8px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  cursor: 'pointer',
+  color: colors.gray900,
+})
+
+export const scheduleContext = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
 })

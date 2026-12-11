@@ -6,18 +6,26 @@ import { media } from '@/styles/tokens/breakpoints'
 
 export const overlayStyle = style({
   position: 'fixed',
-  top: 0,
-  left: 0,
+  inset: 0,
   width: '100%',
-  height: '100%',
+  height: '100dvh',
+  maxHeight: '100dvh',
+  boxSizing: 'border-box',
+  padding: '5dvh 16px',
   backgroundColor: 'rgba(0, 0, 0, 0.2)',
   backdropFilter: 'blur(4px)',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+  justifyContent: 'flex-start',
   overflowY: 'auto',
   zIndex: zIndex.modal,
   overscrollBehavior: 'none',
+  '@media': {
+    [media.phone]: {
+      padding: '8dvh 0 0',
+    },
+  },
 })
 
 export const modalRecipe = recipe({
@@ -26,15 +34,15 @@ export const modalRecipe = recipe({
     position: 'relative',
     display: 'flex',
     flexDirection: 'column',
+    flexShrink: 0,
     minHeight: 0,
     marginTop: 'auto',
     marginBottom: 'auto',
-    maxHeight: '90dvh',
+    maxHeight: 'min(90dvh, 100%)',
     overflow: 'hidden',
     overscrollBehavior: 'contain',
     '@media': {
       [media.phone]: {
-        maxHeight: '92dvh',
         marginBottom: 0,
       },
     },
@@ -167,6 +175,22 @@ export const modalRecipe = recipe({
             maxWidth: '100%',
             padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
             borderRadius: '20px 20px 0 0',
+          },
+        },
+      },
+      schedule: {
+        width: '1040px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '24px',
+        padding: '36px',
+        boxShadow: '0 12px 25px rgba(26, 31, 64, 0.08)',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+            borderRadius: '20px 20px 0 0',
+            boxShadow: 'none',
           },
         },
       },

@@ -428,7 +428,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         title={`${classDetail.name}${objectParticle(classDetail.name)} 종료할까요?`}
         descriptions={['수업 입력 목록에서 빠지고,', '지금까지의 기록은 그대로 남아요.']}
         confirmLabel="종료"
-        confirmVariant="danger"
+        confirmVariant="primary"
       />
 
       <ConfirmModal

@@ -9,21 +9,27 @@ const line = '#EDEDF2'
 
 export const overlay = style({
   position: 'fixed',
-  top: 0,
-  left: 0,
+  inset: 0,
   width: '100%',
-  height: '100%',
+  height: '100dvh',
+  maxHeight: '100dvh',
+  boxSizing: 'border-box',
+  padding: '16px',
+  paddingTop: 'max(16px, env(safe-area-inset-top, 0px))',
+  paddingBottom: 'max(16px, env(safe-area-inset-bottom, 0px))',
   backgroundColor: `color-mix(in srgb, ${colors.gray900} 40%, transparent)`,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
+  justifyContent: 'flex-start',
+  overflowY: 'auto',
   zIndex: zIndex.modal,
   overscrollBehavior: 'none',
 })
 
 export const dialog = style({
   width: '400px',
-  maxWidth: 'calc(100vw - 32px)',
+  maxWidth: '100%',
   marginTop: 'auto',
   marginBottom: 'auto',
   boxSizing: 'border-box',
@@ -32,6 +38,20 @@ export const dialog = style({
   boxShadow: '0 12px 25px rgba(26, 31, 64, 0.08)',
   display: 'flex',
   flexDirection: 'column',
+  flexShrink: 0,
+  minHeight: 0,
+  maxHeight: '100%',
+  overflow: 'hidden',
+})
+
+export const scroll = style({
+  flex: '1 1 auto',
+  minHeight: 0,
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
 })
 
 export const summary = style({
@@ -136,6 +156,7 @@ export const actions = style({
   display: 'flex',
   gap: '8px',
   width: '100%',
+  flexShrink: 0,
 })
 
 export const actionSlot = style({
@@ -237,7 +258,9 @@ export const searchInput = style({
 })
 
 export const list = style({
-  height: '228px',
+  flex: '1 1 auto',
+  minHeight: 0,
+  maxHeight: '228px',
   overflowY: 'auto',
   overscrollBehavior: 'contain',
   display: 'flex',

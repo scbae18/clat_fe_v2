@@ -21,6 +21,14 @@ import * as styles from './HomeCalendar.css'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 const WEEKDAY_LABELS = ['일', '월', '화', '수', '목', '금', '토']
+const MONTH_WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일']
+const VIEWS = [
+  { id: 'day', label: '일' },
+  { id: 'week', label: '주' },
+  { id: 'month', label: '월' },
+] as const
+
+type ScheduleView = (typeof VIEWS)[number]['id']
 
 function dateKey(date: Date): string {
   const y = date.getFullYear()
@@ -58,14 +66,64 @@ function monthCells(anchor: Date): Date[] {
   })
 }
 
+function mondayCells(anchor: Date): Date[] {
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
+  const mondayOffset = (first.getDay() + 6) % 7
+  const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1 - mondayOffset)
+  const last = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)
+  const tail = (7 - last.getDay()) % 7
+  const total = mondayOffset + last.getDate() + tail
+  return Array.from({ length: total }, (_, index) => {
+    const date = new Date(start)
+    date.setDate(start.getDate() + index)
+    return date
+  })
+}
+
+function startOfWeek(date: Date): Date {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const offset = (start.getDay() + 6) % 7
+  start.setDate(start.getDate() - offset)
+  return start
+}
+
+function addDays(date: Date, days: number): Date {
+  const next = new Date(date)
+  next.setDate(next.getDate() + days)
+  return next
+}
+
+function longDate(date: Date): string {
+  return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`
+}
+
+function splitBody(text: string): { title: string; note: string } {
+  const index = text.indexOf('\n')
+  if (index < 0) return { title: text, note: '' }
+  return { title: text.slice(0, index), note: text.slice(index + 1) }
+}
+
+function eventTitle(event: CalendarEvent): string {
+  return splitBody(event.body).title
+}
+
+function eventNote(event: CalendarEvent): string {
+  return splitBody(event.body).note
+}
+
+function eventAudience(event: CalendarEvent): string {
+  if (event.audience.trim()) return event.audience
+  const className = event.classes[0]?.class_name
+  if (className) return className
+  const names = event.students.map((student) => student.student_name).filter(Boolean)
+  if (names.length === 0) return ''
+  if (names.length === 1) return names[0]
+  return `${names[0]} 외 ${names.length - 1}명`
+}
+
 function shortDate(key: string): string {
   const date = parseKey(key)
   return `${date.getMonth() + 1}/${date.getDate()} (${WEEKDAY_LABELS[date.getDay()]})`
-}
-
-function selectedDateLabel(key: string): string {
-  const date = parseKey(key)
-  return `${date.getMonth() + 1}월 ${date.getDate()}일`
 }
 
 function targetSummary(names: string[]): string {
@@ -85,6 +143,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const [addOpen, setAddOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [body, setBody] = useState('')
+  const [note, setNote] = useState('')
   const [eventDate, setEventDate] = useState(todayKey)
   const [color, setColor] = useState<CalendarEventColor>('lesson')
   const [studentIds, setStudentIds] = useState<number[]>([])
@@ -108,12 +167,29 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const [deleteId, setDeleteId] = useState<number | null>(null)
   const [deleting, setDeleting] = useState(false)
   const deletingRef = useRef(false)
+  const [detailOpen, setDetailOpen] = useState(false)
+  const [view, setView] = useState<ScheduleView>('month')
+  const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()))
+  const [popoverId, setPopoverId] = useState<number | null>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const [formReturn, setFormReturn] = useState<'pane' | 'detail' | null>(null)
 
   const cells = useMemo(() => monthCells(month), [month])
+  const detailMonthCells = useMemo(() => mondayCells(cursor), [cursor])
+  const weekDays = useMemo(() => {
+    const start = startOfWeek(cursor)
+    return Array.from({ length: 7 }, (_, index) => addDays(start, index))
+  }, [cursor])
   const gridFrom = dateKey(cells[0])
   const gridTo = dateKey(cells[cells.length - 1])
-  const rangeFrom = gridFrom < todayKey ? gridFrom : todayKey
-  const rangeTo = gridTo > todayKey ? gridTo : todayKey
+  const detailFrom = dateKey(detailMonthCells[0])
+  const detailTo = dateKey(detailMonthCells[detailMonthCells.length - 1])
+  const weekFrom = dateKey(weekDays[0])
+  const weekTo = dateKey(weekDays[6])
+  const visibleFrom = [gridFrom, todayKey, detailOpen ? (view === 'week' ? weekFrom : detailFrom) : gridFrom].sort()[0]
+  const visibleTo = [gridTo, todayKey, detailOpen ? (view === 'week' ? weekTo : detailTo) : gridTo].sort().at(-1) ?? gridTo
+  const rangeFrom = visibleFrom
+  const rangeTo = visibleTo
 
   useEffect(() => {
     let cancelled = false
@@ -140,6 +216,19 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     if (todayKey < rangeFrom || todayKey > rangeTo) return
     onTodayOpenCount(events.filter((event) => event.event_date === todayKey && !event.done).length)
   }, [events, eventsReady, onTodayOpenCount, rangeFrom, rangeTo, todayKey])
+
+  useEffect(() => {
+    if (popoverId == null) return
+    const closeOnOutside = (event: PointerEvent) => {
+      const target = event.target
+      if (!(target instanceof Node)) return
+      if (popoverRef.current?.contains(target)) return
+      if (target instanceof Element && target.closest('[data-calendar-card]')) return
+      setPopoverId(null)
+    }
+    document.addEventListener('pointerdown', closeOnOutside)
+    return () => document.removeEventListener('pointerdown', closeOnOutside)
+  }, [popoverId])
 
   const dotsByDate = useMemo(() => {
     const map = new Map<string, Set<CalendarEventColor>>()
@@ -178,11 +267,45 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const closeForm = () => {
     setAddOpen(false)
     setEditingId(null)
+    if (formReturn === 'detail') setDetailOpen(true)
+    setFormReturn(null)
+  }
+
+  const openDetail = () => {
+    const anchor = parseKey(selectedKey)
+    setCursor(anchor)
+    setView('month')
+    setPopoverId(null)
+    setDetailOpen(true)
+  }
+
+  const shiftCursor = (delta: number) => {
+    setPopoverId(null)
+    if (view === 'month') {
+      setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + delta, 1))
+      return
+    }
+    if (view === 'week') {
+      setCursor(addDays(cursor, delta * 7))
+      return
+    }
+    setCursor(addDays(cursor, delta))
+  }
+
+  const rangeLabel = () => {
+    if (view === 'month') return `${cursor.getFullYear()}년 ${cursor.getMonth() + 1}월`
+    if (view === 'week') {
+      const end = weekDays[6]
+      return `${cursor.getFullYear()}년 ${weekDays[0].getMonth() + 1}월 ${weekDays[0].getDate()}일-${end.getDate()}일`
+    }
+    return `${longDate(cursor)} (${WEEKDAY_LABELS[cursor.getDay()]})`
   }
 
   const saveEvent = async () => {
-    const text = body.trim()
-    if (!text || saving) return
+    const title = body.trim()
+    const detail = formReturn === 'detail' ? note.trim() : ''
+    const text = detail ? `${title}\n${detail}` : title
+    if (!title || saving) return
     if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
       setFormError('날짜를 골라 주세요.')
       return
@@ -210,6 +333,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       }
       const nextDate = eventDate
       setBody('')
+      setNote('')
       setStudentIds([])
       setClassIds([])
       closeForm()
@@ -249,11 +373,14 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     }
   }
 
-  const openAdd = async (date = todayKey) => {
+  const openAdd = async (date = todayKey, source: 'pane' | 'detail' = 'pane') => {
+    setFormReturn(source)
+    if (source === 'detail') setDetailOpen(false)
     setEditingId(null)
     setEventDate(date)
     setColor('lesson')
     setBody('')
+    setNote('')
     setStudentIds([])
     setClassIds([])
     setStudentQuery('')
@@ -263,11 +390,15 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     await loadStudents()
   }
 
-  const openEdit = async (event: CalendarEvent) => {
+  const openEdit = async (event: CalendarEvent, source: 'pane' | 'detail' = 'pane') => {
+    setFormReturn(source)
+    if (source === 'detail') setDetailOpen(false)
     setEditingId(event.id)
     setEventDate(event.event_date)
     setColor(event.color ?? 'lesson')
-    setBody(event.body)
+    const parts = source === 'detail' ? splitBody(event.body) : { title: event.body, note: '' }
+    setBody(parts.title)
+    setNote(parts.note)
     setStudentIds(event.students.map((student) => student.student_id))
     setClassIds((event.classes ?? []).map((row) => row.class_id))
     setStudentQuery('')
@@ -343,6 +474,27 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     .map((id) => students.find((student) => student.id === id)?.name)
     .filter((name): name is string => Boolean(name))
 
+  const eventsOn = (key: string) =>
+    events.filter((event) => event.event_date === key).sort((a, b) => a.id - b.id)
+
+  const cursorKey = dateKey(cursor)
+  const cursorEvents = eventsOn(cursorKey)
+  const popoverEvent = events.find((event) => event.id === popoverId) ?? null
+  const monthPopover = (() => {
+    if (!popoverEvent || view !== 'month') return null
+    const index = detailMonthCells.findIndex((date) => dateKey(date) === popoverEvent.event_date)
+    if (index < 0) return null
+    const column = (index % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6
+    const row = Math.floor(index / 7)
+    const fromBottom = detailMonthCells.length / 7 - 1 - row
+    const place =
+      fromBottom <= 1
+        ? (`b${fromBottom}` as 'b0' | 'b1')
+        : (`r${row}` as 'r0' | 'r1' | 'r2' | 'r3' | 'r4' | 'r5')
+    return { column, place }
+  })()
+  const editingEvent = events.find((event) => event.id === editingId) ?? null
+
   const toggleStudent = (id: number) => {
     const removing = studentIds.includes(id)
     setStudentIds((current) =>
@@ -370,6 +522,49 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       if (!on) return [...new Set([...current, ...memberIds])]
       return current.filter((id) => !memberIds.includes(id) || keptByClass.has(id))
     })
+  }
+
+  const schedulePopover = (column: 0 | 1 | 2 | 3 | 4 | 5 | 6, place?: 'r0' | 'r1' | 'r2' | 'r3' | 'r4' | 'r5' | 'b0' | 'b1') => {
+    if (!popoverEvent) return null
+    return (
+      <div
+        ref={popoverRef}
+        className={styles.popover(place ? { column, place } : { column })}
+        role="dialog"
+        aria-label={eventTitle(popoverEvent)}
+      >
+        <div className={styles.popoverTitleRow}>
+          <span className={styles.popoverDot({ tone: popoverEvent.color ?? 'lesson' })} />
+          <p className={styles.popoverTitle}>{eventTitle(popoverEvent)}</p>
+        </div>
+        <p className={styles.popoverDate}>
+          {parseKey(popoverEvent.event_date).getMonth() + 1}월 {parseKey(popoverEvent.event_date).getDate()}일 (
+          {WEEKDAY_LABELS[parseKey(popoverEvent.event_date).getDay()]})
+        </p>
+        <div className={styles.popoverRule} />
+        <div className={styles.popoverRow}>
+          <span className={styles.popoverLabel}>대상</span>
+          {popoverEvent.classes[0] ? (
+            <span className={styles.popoverTag}>{popoverEvent.classes[0].class_name}</span>
+          ) : (
+            <p className={styles.popoverValue}>{eventAudience(popoverEvent) || '대상 없음'}</p>
+          )}
+        </div>
+        <div className={styles.popoverRow}>
+          <span className={styles.popoverLabel}>내용</span>
+          <p className={styles.popoverValue}>{eventNote(popoverEvent) || eventTitle(popoverEvent)}</p>
+        </div>
+        <div className={styles.popoverRule} />
+        <div className={styles.popoverFooter}>
+          <button type="button" className={styles.textLink} onClick={() => void openEdit(popoverEvent, 'detail')}>
+            수정
+          </button>
+          <button type="button" className={styles.quietButton} onClick={() => setDeleteId(popoverEvent.id)}>
+            지우기
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -450,7 +645,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       <div className={styles.eventPane}>
         <div className={styles.dayHead}>
           <Text variant="titleSm" as="h3" className={`${styles.headingReset} ${styles.paneTitle}`}>
-            {selectedDateLabel(selectedKey)}
+            오늘의 일정
           </Text>
           <button type="button" className={styles.addButton} onClick={() => void openAdd(selectedKey)}>
             + 일정 추가
@@ -492,6 +687,9 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
             {error}
           </Text>
         ) : null}
+        <button type="button" className={styles.detailButton} onClick={openDetail}>
+          자세히
+        </button>
       </div>
       <ConfirmModal
         isOpen={deleteId != null}
@@ -504,16 +702,255 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
         confirmLabel="지우기"
         confirmVariant="danger"
       />
-      <Modal isOpen={addOpen} onClose={closeForm} size="panel">
-        <div className={styles.dialog}>
-          <div className={styles.dialogTitleRow}>
-            <Text variant="headingLg" as="h2" className={`${styles.headingReset} ${styles.dialogTitle}`}>
-              {editingId != null ? '일정 수정' : '일정 추가'}
+      <Modal isOpen={detailOpen} onClose={() => setDetailOpen(false)} size="schedule">
+        <div className={styles.scheduleShell}>
+          <div className={styles.scheduleHeader}>
+            <Text variant="headingLg" as="h2" className={`${styles.headingReset} ${styles.scheduleTitle}`}>
+              일정
             </Text>
-            <button type="button" className={styles.closeButton} aria-label="닫기" onClick={closeForm}>
+            <div className={styles.viewToggle} role="tablist" aria-label="일정 보기">
+              {VIEWS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === item.id}
+                  className={styles.viewOption({ active: view === item.id })}
+                  onClick={() => {
+                    setPopoverId(null)
+                    setView(item.id)
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className={styles.scheduleClose} aria-label="닫기" onClick={() => setDetailOpen(false)}>
               <CloseGlyph width={24} height={24} />
             </button>
           </div>
+          <div className={styles.scheduleToolbar}>
+            <div className={styles.scheduleNav}>
+              <button type="button" className={styles.scheduleNavIcon} aria-label="이전" onClick={() => shiftCursor(-1)}>
+                <ChevronLeftIcon width={24} height={24} />
+              </button>
+              <p className={styles.scheduleRange}>{rangeLabel()}</p>
+              <button type="button" className={styles.scheduleNavIcon} aria-label="다음" onClick={() => shiftCursor(1)}>
+                <ChevronRightIcon width={24} height={24} />
+              </button>
+              <button
+                type="button"
+                className={styles.scheduleToday}
+                onClick={() => {
+                  setPopoverId(null)
+                  setCursor(new Date(today.getFullYear(), today.getMonth(), today.getDate()))
+                }}
+              >
+                오늘
+              </button>
+            </div>
+            <button
+              type="button"
+              className={styles.scheduleAdd}
+              aria-label="일정 추가"
+              onClick={() => void openAdd(view === 'day' ? cursorKey : selectedKey, 'detail')}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                <path
+                  d="M5.338 12V6.662H0V5.328H5.338V0H6.662V5.328H12V6.662H6.662V12H5.338Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </div>
+          {view === 'month' ? (
+            <div className={styles.scheduleStage}>
+            <div className={styles.monthBoard}>
+              <div className={styles.monthWeekdays}>
+                {MONTH_WEEKDAYS.map((label) => (
+                  <span
+                    key={label}
+                    className={`${styles.monthWeekday}${label === '일' ? ` ${styles.monthWeekdaySunday}` : ''}`}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+              {Array.from({ length: detailMonthCells.length / 7 }, (_, weekIndex) => (
+                <div key={weekIndex} className={styles.monthWeek}>
+                  {detailMonthCells.slice(weekIndex * 7, weekIndex * 7 + 7).map((date) => {
+                    const key = dateKey(date)
+                    const outside = date.getMonth() !== cursor.getMonth()
+                    const dayEvents = eventsOn(key)
+                    const shown = dayEvents.slice(0, 2)
+                    const hidden = dayEvents.length - shown.length
+                    return (
+                      <div
+                        key={key}
+                        className={styles.monthCell({ today: key === todayKey })}
+                        onDoubleClick={() => void openAdd(key, 'detail')}
+                      >
+                        <span
+                          className={styles.monthNum({
+                            tone: key === todayKey ? 'today' : outside ? 'outside' : date.getDay() === 0 ? 'sunday' : 'default',
+                          })}
+                        >
+                          {date.getDate()}
+                        </span>
+                        {shown.map((event) => (
+                          <button
+                            key={event.id}
+                            type="button"
+                            data-calendar-card=""
+                            className={styles.monthChip({ tone: event.color ?? 'lesson', done: event.done })}
+                            onClick={() => setPopoverId(event.id)}
+                          >
+                            {eventTitle(event)}
+                          </button>
+                        ))}
+                        {hidden > 0 ? (
+                          <button
+                            type="button"
+                            className={styles.monthMore}
+                            onClick={() => {
+                              setCursor(date)
+                              setView('day')
+                            }}
+                          >
+                            +{hidden}개 더
+                          </button>
+                        ) : null}
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+            {monthPopover ? schedulePopover(monthPopover.column, monthPopover.place) : null}
+            </div>
+          ) : null}
+          {view === 'week' ? (
+            <div className={styles.scheduleStage}>
+              <div className={styles.weekBoard}>
+                {weekDays.map((date) => {
+                  const key = dateKey(date)
+                  const dayEvents = eventsOn(key)
+                  return (
+                    <div key={key} className={styles.weekColumn({ today: key === todayKey })}>
+                      <div className={styles.weekHead}>
+                        {key === todayKey ? (
+                          <span className={styles.weekTodayNum}>{date.getDate()}</span>
+                        ) : (
+                          <span className={`${styles.weekDate}${date.getDay() === 0 ? ` ${styles.weekDateSunday}` : ''}`}>
+                            {date.getDate()}
+                          </span>
+                        )}
+                        <span className={styles.weekWeekday}>{WEEKDAY_LABELS[date.getDay()]}</span>
+                      </div>
+                      <div
+                        className={styles.weekItems}
+                        onDoubleClick={() => void openAdd(key, 'detail')}
+                      >
+                        {dayEvents.map((event) => {
+                          const audience = eventAudience(event)
+                          return (
+                            <button
+                              key={event.id}
+                              type="button"
+                              data-calendar-card=""
+                              className={styles.weekCard({
+                                tone: event.color ?? 'lesson',
+                                done: event.done,
+                                selected: popoverId === event.id,
+                              })}
+                              onClick={() => setPopoverId(event.id)}
+                            >
+                              <span className={styles.weekCardTitle}>{eventTitle(event)}</span>
+                              {audience ? <span className={styles.weekCardMeta}>{audience}</span> : null}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              {popoverEvent
+                ? schedulePopover(
+                    Math.max(
+                      0,
+                      weekDays.findIndex((date) => dateKey(date) === popoverEvent.event_date),
+                    ) as 0 | 1 | 2 | 3 | 4 | 5 | 6,
+                  )
+                : null}
+            </div>
+          ) : null}
+          {view === 'day' ? (
+            <div className={styles.dayBoard}>
+              <p className={styles.dayCount}>
+                일정 {cursorEvents.length}개 · 완료 {cursorEvents.filter((event) => event.done).length}개
+              </p>
+              {cursorEvents.map((event) => {
+                const audience = eventAudience(event)
+                return (
+                  <div key={event.id} className={`${styles.dayRow}${event.done ? ` ${styles.dayRowDone}` : ''}`}>
+                    <button
+                      type="button"
+                      className={styles.checkButton}
+                      aria-pressed={event.done}
+                      aria-label={event.done ? `${event.body} 체크 해제` : `${event.body} 체크`}
+                      onClick={() => void toggleDone(event)}
+                    >
+                      {event.done ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
+                    </button>
+                    <div className={styles.dayText}>
+                      <p className={styles.dayTitle({ done: event.done })}>{eventTitle(event)}</p>
+                      {audience ? <p className={styles.dayMeta}>{audience}</p> : null}
+                    </div>
+                    <div className={styles.dayActions}>
+                      <button type="button" className={styles.textLink} onClick={() => void openEdit(event, 'detail')}>
+                        수정
+                      </button>
+                      <button type="button" className={styles.quietButton} onClick={() => setDeleteId(event.id)}>
+                        지우기
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          ) : null}
+        </div>
+      </Modal>
+      <Modal isOpen={addOpen} onClose={closeForm} size={formReturn === 'detail' ? 'schedule' : 'panel'}>
+        <div className={formReturn === 'detail' ? `${styles.dialog} ${styles.dialogDetail}` : styles.dialog}>
+          <div className={styles.dialogTitleRow}>
+            {formReturn === 'detail' ? (
+              <button type="button" className={styles.scheduleBack} onClick={closeForm}>
+                <ChevronLeftIcon width={24} height={24} />
+                <Text variant="headingLg" as="span" className={`${styles.headingReset} ${styles.dialogTitle}`}>
+                  {editingId != null ? '일정 수정' : '일정 추가'}
+                </Text>
+              </button>
+            ) : (
+              <Text variant="headingLg" as="h2" className={`${styles.headingReset} ${styles.dialogTitle}`}>
+                {editingId != null ? '일정 수정' : '일정 추가'}
+              </Text>
+            )}
+            {formReturn === 'detail' ? null : (
+              <button type="button" className={styles.closeButton} aria-label="닫기" onClick={closeForm}>
+                <CloseGlyph width={24} height={24} />
+              </button>
+            )}
+          </div>
+          {formReturn === 'detail' && editingEvent ? (
+            <p className={styles.scheduleContext}>
+              {parseKey(editingEvent.event_date).getMonth() + 1}월 {parseKey(editingEvent.event_date).getDate()}일 (
+              {WEEKDAY_LABELS[parseKey(editingEvent.event_date).getDay()]})  {eventTitle(editingEvent)}
+            </p>
+          ) : null}
+          <div className={formReturn === 'detail' ? styles.dialogSplit : styles.formStack}>
+          <div className={styles.formColumn}>
           <div className={styles.field}>
             <div className={styles.dateLabelRow}>
               <Text variant="bodyLg">날짜</Text>
@@ -534,19 +971,28 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
             <ScheduleDateField
               value={eventDate}
               buttonClassName={styles.formDateButton}
+              valueFormat={formReturn === 'detail' ? 'yyyy-MM-dd' : undefined}
+              icon={formReturn === 'detail' ? 'calendar' : 'chevron'}
               onChange={showFormDate}
             />
           </div>
+          {formReturn === 'detail' ? (
+            <label className={styles.field}>
+              <Text variant="bodyLg">일정</Text>
+              <Input className={styles.titleInput} maxLength={100} value={body} onChange={(event) => setBody(event.target.value)} />
+            </label>
+          ) : null}
           <label className={styles.field}>
             <Text variant="bodyLg">내용</Text>
             <Textarea
               maxLength={500}
-              className={styles.bodyInput}
-              placeholder="예) 고1 보강 수업 10:00"
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
+              className={formReturn === 'detail' ? styles.bodyInputTall : styles.bodyInput}
+              placeholder={formReturn === 'detail' ? '' : '예) 고1 보강 수업 10:00'}
+              value={formReturn === 'detail' ? note : body}
+              onChange={(event) => (formReturn === 'detail' ? setNote(event.target.value) : setBody(event.target.value))}
             />
           </label>
+          </div>
           <div className={styles.targetBlock}>
             <div className={styles.targetSummary}>
               <Text variant="bodyLg">대상</Text>
@@ -659,18 +1105,19 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
               </div>
             </div>
           </div>
+          </div>
           {formError ? (
             <Text variant="bodyMd" color="error500">
               {formError}
             </Text>
           ) : null}
-          <div className={styles.formActions}>
+          <div className={formReturn === 'detail' ? `${styles.formActions} ${styles.formActionsEnd}` : styles.formActions}>
             <button type="button" className={styles.formButton} onClick={closeForm}>
               취소
             </button>
             <button
               type="button"
-              className={styles.formButton}
+              className={`${styles.formButton} ${styles.formSave}`}
               disabled={saving || body.trim() === '' || eventDate === ''}
               onClick={() => void saveEvent()}
             >

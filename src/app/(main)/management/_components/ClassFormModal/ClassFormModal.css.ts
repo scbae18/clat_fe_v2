@@ -92,7 +92,7 @@ export const dayButtonRecipe = recipe({
   base: {
     width: '32px',
     padding: '6px 0',
-    border: 'none',
+    border: '1.5px solid transparent',
     borderRadius: '6px',
     cursor: 'pointer',
     fontFamily: 'Pretendard, sans-serif',
@@ -114,10 +114,12 @@ export const dayButtonRecipe = recipe({
     selected: {
       true: {
         backgroundColor: colors.primary100,
+        borderColor: colors.primary500,
         color: colors.primary500,
       },
       false: {
         backgroundColor: colors.gray50,
+        borderColor: 'transparent',
         color: colors.gray600,
       },
     },

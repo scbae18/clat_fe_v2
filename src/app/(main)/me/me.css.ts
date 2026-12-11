@@ -884,6 +884,11 @@ const planCardBase = {
   flex: '1 0 0',
   minWidth: '180px',
   minHeight: '440px',
+  '@media': {
+    '(max-height: 820px)': {
+      minHeight: 0,
+    },
+  },
   padding: '21px 19px 19px',
   borderRadius: '18px',
   background: colors.white,
