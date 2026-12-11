@@ -18,12 +18,10 @@ import { isAxiosError } from '@/lib/api/http'
 import { hangulIncludes } from '@/lib/hangulSearch'
 import { queryKeys } from '@/lib/queryKeys'
 import { useUserStore } from '@/stores/userStore'
-import { billingService } from '@/services/billing'
 import { classService, type Class } from '@/services/class'
 import { studentService } from '@/services/student'
 import type { Student } from '@/types/student'
 import { listParentPhones } from '@/lib/parentPhones'
-import QuotaNotice from '@/components/billing/QuotaNotice'
 import {
   alimtalkService,
   kakaoUnavailableToastMessage,
@@ -38,7 +36,11 @@ import ScheduleDateField from '@/app/(main)/lesson/[id]/_components/AlimtalkSend
 import ScheduleTimeField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleTimeField'
 import { hasSuggestionContent, type CommonSuggestionItem } from '@/types/commonSuggestion'
 import { AlimtalkTabs } from '../_components/AlimtalkTabs'
+import BroadcastSendConfirm, {
+  type BroadcastRecipient,
+} from './_components/BroadcastSendConfirm/BroadcastSendConfirm'
 import {
+  BROADCAST_BODY_CHAR_LIMIT,
   BROADCAST_CHAR_LIMIT,
   BROADCAST_NOTICE_HINT,
   BROADCAST_NOTICE_LABEL,
@@ -115,13 +117,6 @@ function resolveChannel(
   return null
 }
 
-function channelAudienceLabel(sendToParent: boolean, sendToStudent: boolean) {
-  if (sendToParent && sendToStudent) return '학생·학부모 번호'
-  if (sendToParent) return '학부모 번호'
-  if (sendToStudent) return '학생 번호'
-  return '수신 대상'
-}
-
 function isSelectable(
   student: Student,
   sendToParent: boolean,
@@ -154,25 +149,10 @@ function disableReason(
   if (!sendToParent && !sendToStudent) return '수신 대상 선택'
   const needStudent = sendToStudent && !hasPhone(student.phone)
   const needParent = sendToParent && !listParentPhones(student).some((phone) => hasPhone(phone))
-  if (needStudent && needParent) return '번호 없음'
-  if (needStudent) return '학생번호 없음'
-  if (needParent) return '학부모번호 없음'
+  if (needStudent && needParent) return '번호 없음 · 선택 불가'
+  if (needStudent) return '학생 번호 없음 · 선택 불가'
+  if (needParent) return '학부모 번호 없음 · 선택 불가'
   return ''
-}
-
-function estimateCount(
-  selected: Student[],
-  sendToParent: boolean,
-  sendToStudent: boolean,
-) {
-  let total = 0
-  for (const student of selected) {
-    if (sendToStudent && hasPhone(student.phone)) total += 1
-    if (sendToParent) {
-      total += listParentPhones(student).filter((phone) => hasPhone(phone)).length
-    }
-  }
-  return total
 }
 
 export default function AlimtalkBroadcastPage() {
@@ -209,12 +189,6 @@ export default function AlimtalkBroadcastPage() {
   const schedulesQuery = useQuery({
     queryKey: queryKeys.alimtalk.broadcastSchedules,
     queryFn: () => alimtalkService.listBroadcastSchedules(),
-  })
-  const billingQuery = useQuery({
-    queryKey: ['billing', 'me'],
-    queryFn: () => billingService.me(),
-    refetchOnWindowFocus: false,
-    retry: false,
   })
   const schedules = schedulesQuery.data ?? []
   const cancelTarget = schedules.find((row) => row.id === cancelId) ?? null
@@ -361,6 +335,14 @@ export default function AlimtalkBroadcastPage() {
   }, [classes, filterClassId])
 
   const noticeBody = body.trim()
+  const writtenCount = broadcastCharCount(body)
+  const sendBlockReason = !channel || selectedIds.size === 0
+    ? '수신자를 선택해 주세요.'
+    : !noticeBody
+      ? '안내사항을 입력해 주세요.'
+      : writtenCount > BROADCAST_BODY_CHAR_LIMIT
+        ? `안내사항은 ${BROADCAST_BODY_CHAR_LIMIT.toLocaleString('ko-KR')}자까지 입력할 수 있어요.`
+        : ''
 
   const academyNameFor = useCallback(
     (studentId: number) => academyNameForStudent(studentId, classes, classStudentIds),
@@ -405,20 +387,38 @@ export default function AlimtalkBroadcastPage() {
     return Math.max(...selected.map((student) => charCountFor(student)))
   }, [students, selectedIds, sendToParent, sendToStudent, charCountFor, teacherName, noticeType, noticeBody])
 
-  const expectedCount = estimateCount(
-    students.filter((student) => selectedIds.has(student.id)),
-    sendToParent,
-    sendToStudent,
-  )
-  const remainingMessages = billingQuery.data?.enforced
-    ? billingQuery.data.messages.remaining
-    : undefined
-  const deductionLabel =
-    remainingMessages === undefined
-      ? `선택 ${selectedIds.size}명 · 예상 발송 ${expectedCount}건`
-      : `${selectedIds.size}명 · ${expectedCount}통 차감 (남은 ${
-          remainingMessages == null ? '제한 없음' : `${remainingMessages.toLocaleString('ko-KR')}통`
-        })`
+  const confirmRecipients = useMemo(() => {
+    const selected = students.filter(
+      (student) =>
+        selectedIds.has(student.id) && isSelectable(student, sendToParent, sendToStudent),
+    )
+    const toRow = (
+      student: Student,
+      phone: string,
+      kind: 'student' | 'parent',
+      index: number,
+    ): BroadcastRecipient => ({
+      id: `${kind}-${student.id}-${index}`,
+      studentId: student.id,
+      name: student.name,
+      className: student.classes.map((item) => item.name).filter(Boolean).join(', '),
+      phone,
+    })
+    return {
+      students: sendToStudent
+        ? selected
+            .filter((student) => hasPhone(student.phone))
+            .map((student) => toRow(student, student.phone, 'student', 0))
+        : [],
+      parents: sendToParent
+        ? selected.flatMap((student) =>
+            listParentPhones(student)
+              .filter((phone) => hasPhone(phone))
+              .map((phone, index) => toRow(student, phone, 'parent', index)),
+          )
+        : [],
+    }
+  }, [students, selectedIds, sendToParent, sendToStudent])
 
   const previewStudent =
     students.find(
@@ -474,12 +474,8 @@ export default function AlimtalkBroadcastPage() {
   }
 
   const requestSend = () => {
-    if (!channel) {
-      error('학부모 또는 학생 중 하나 이상 선택해 주세요.')
-      return
-    }
-    if (selectedIds.size === 0) {
-      error('보낼 학생을 선택해 주세요.')
+    if (!channel || selectedIds.size === 0) {
+      error('수신자를 선택해 주세요.')
       return
     }
     if (!body.trim()) {
@@ -536,7 +532,7 @@ export default function AlimtalkBroadcastPage() {
       const apiMessage = isAxiosError(err)
         ? (err.response?.data as { error?: { message?: string } } | undefined)?.error?.message
         : undefined
-      error(apiMessage ?? '발송에 실패했어요. 발송 내역에서 결과를 확인해 주세요.')
+      error(apiMessage ?? '발송에 실패했어요. 보낸 문자에서 결과를 확인해 주세요.')
     } finally {
       setSending(false)
       setSendProgress(null)
@@ -591,6 +587,7 @@ export default function AlimtalkBroadcastPage() {
                 학생에게 보내기
               </button>
             </div>
+            <p className={styles.channelHint}>둘 다 선택하면 학부모와 학생 모두에게 보내져요.</p>
           </div>
 
           <Input
@@ -754,10 +751,12 @@ export default function AlimtalkBroadcastPage() {
                   />
                   <p
                     className={
-                      previewCount > BROADCAST_CHAR_LIMIT ? styles.bodyCountOver : styles.bodyCount
+                      writtenCount > BROADCAST_BODY_CHAR_LIMIT
+                        ? styles.bodyCountOver
+                        : styles.bodyCount
                     }
                   >
-                    {`${previewCount.toLocaleString('ko-KR')} / 1,000자`}
+                    {`${writtenCount.toLocaleString('ko-KR')} / ${BROADCAST_BODY_CHAR_LIMIT.toLocaleString('ko-KR')}자`}
                   </p>
                 </div>
                 {bodyFocused && !body.trim() && suggestion && hasSuggestionContent(suggestion) ? (
@@ -770,40 +769,93 @@ export default function AlimtalkBroadcastPage() {
                 ) : null}
               </div>
             </div>
+        </section>
+        </div>
 
-            <div className={styles.summaryBar}>
-              <Text as="p" variant="bodyMd" color="gray700" className={styles.bodyType}>
-                {deductionLabel}
-              </Text>
-              <div className={styles.summaryActions}>
-                <Button
-                  className={styles.reserveButton}
-                  variant="outlined"
-                  size="form"
-                  onClick={() => {
-                    if (pickingTime) {
-                      setPickingTime(false)
-                      return
-                    }
-                    setTimeValue(seoulDatetimeLocal(new Date()))
-                    setPickingTime(true)
-                  }}
-                  disabled={sending || scheduling}
+        <aside className={styles.previewSticky} data-tour="alimtalk-broadcast-preview">
+          <div className={baseStyles.settingsPreview}>
+            <div className={baseStyles.previewHeading}>
+              <div className={styles.previewTitleRow}>
+                <h2 className={`${baseStyles.previewHeadingTitle} ${styles.previewTitleType}`}>알림톡 미리보기</h2>
+                <p
+                  className={
+                    previewCount > BROADCAST_CHAR_LIMIT ? styles.previewCountOver : styles.previewCount
+                  }
                 >
-                  {pickingTime ? '예약 닫기' : '예약'}
-                </Button>
-                <Button
-                  className={styles.sendButton}
-                  variant="primary"
-                  size="form"
-                  onClick={requestSend}
-                  disabled={sending || scheduling}
-                >
-                  {sending ? '보내는 중…' : '보내기'}
-                </Button>
+                  {`전체 ${previewCount.toLocaleString('ko-KR')} / 1,000자`}
+                </p>
+              </div>
+              <p className={`${baseStyles.previewHeadingText} ${styles.previewSubtitleType}`}>
+                실제로 받는 예시 모습이에요. 파란 글씨는 채워진 정보예요.
+              </p>
+            </div>
+            <div className={baseStyles.previewChat}>
+              <Image src={clatIcon} alt="" width={36} height={36} className={baseStyles.previewAvatar} />
+              <div className={baseStyles.previewThread}>
+                <p className={`${baseStyles.previewName} ${styles.previewSenderType}`}>클랫 수업 알림</p>
+                <div className={baseStyles.previewBubbleRow}>
+                  <div className={baseStyles.previewMessage}>
+                    <div className={`${baseStyles.previewArrive} ${styles.previewArriveType}`}>알림톡 공지 도착</div>
+                    <div className={baseStyles.previewBody}>
+                      <p className={`${baseStyles.previewPhrase} ${styles.previewMessageType}`}>
+                        {'안녕하세요. '}
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
+                          {previewAcademy || '{학원명}'}
+                        </span>
+                        {' '}
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
+                          {teacherName.trim() || '{강사명}'}
+                        </span>
+                        {'입니다.\n'}
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
+                          {previewName || '{학생이름}'}
+                        </span>
+                        {` 학생의 ${BROADCAST_NOTICE_MIDDLE[noticeType]}입니다.\n\n`}
+                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
+                          {noticeBody || '{안내사항}'}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <p className={`${baseStyles.previewClock} ${styles.previewClockType}`}>오후 09:54</p>
+                </div>
               </div>
             </div>
-            <QuotaNotice needed={expectedCount} />
+          </div>
+          <div className={styles.previewFooter}>
+            <div className={styles.summaryActions}>
+              <Button
+                className={styles.reserveButton}
+                variant="outlined"
+                size="form"
+                onClick={() => {
+                  if (pickingTime) {
+                    setPickingTime(false)
+                    return
+                  }
+                  setTimeValue(seoulDatetimeLocal(new Date()))
+                  setPickingTime(true)
+                }}
+                disabled={sending || scheduling || (Boolean(sendBlockReason) && !pickingTime)}
+              >
+                {pickingTime ? '예약 닫기' : '예약'}
+              </Button>
+              <Button
+                className={styles.sendButton}
+                variant="primary"
+                size="form"
+                onClick={requestSend}
+                disabled={sending || scheduling || Boolean(sendBlockReason)}
+                aria-describedby={sendBlockReason ? 'broadcast-send-reason' : undefined}
+              >
+                {sending ? '보내는 중…' : '보내기'}
+              </Button>
+            </div>
+            {sendBlockReason ? (
+              <p id="broadcast-send-reason" className={styles.sendBlockReason}>
+                {sendBlockReason}
+              </p>
+            ) : null}
             {pickingTime ? (
               <div className={styles.schedulePick}>
                 <Text as="span" variant="bodyMd" color="gray500" className={styles.bodyType}>
@@ -868,49 +920,6 @@ export default function AlimtalkBroadcastPage() {
                 ))}
               </ul>
             ) : null}
-        </section>
-        </div>
-
-        <aside className={styles.previewSticky} data-tour="alimtalk-broadcast-preview">
-          <div className={baseStyles.settingsPreview}>
-            <div className={baseStyles.previewHeading}>
-              <h2 className={`${baseStyles.previewHeadingTitle} ${styles.previewTitleType}`}>알림톡 미리보기</h2>
-              <p className={`${baseStyles.previewHeadingText} ${styles.previewSubtitleType}`}>
-                실제로 받는 예시 모습이에요. 파란 글씨는 채워진 정보예요.
-              </p>
-            </div>
-            <div className={baseStyles.previewChat}>
-              <Image src={clatIcon} alt="" width={36} height={36} className={baseStyles.previewAvatar} />
-              <div className={baseStyles.previewThread}>
-                <p className={`${baseStyles.previewName} ${styles.previewSenderType}`}>클랫 수업 알림</p>
-                <div className={baseStyles.previewBubbleRow}>
-                  <div className={baseStyles.previewMessage}>
-                    <div className={`${baseStyles.previewArrive} ${styles.previewArriveType}`}>알림톡 공지 도착</div>
-                    <div className={baseStyles.previewBody}>
-                      <p className={`${baseStyles.previewPhrase} ${styles.previewMessageType}`}>
-                        {'안녕하세요. '}
-                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
-                          {previewAcademy || '{학원명}'}
-                        </span>
-                        {' '}
-                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
-                          {teacherName.trim() || '{강사명}'}
-                        </span>
-                        {'입니다.\n'}
-                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
-                          {previewName || '{학생이름}'}
-                        </span>
-                        {` 학생의 ${BROADCAST_NOTICE_MIDDLE[noticeType]}입니다.\n\n`}
-                        <span className={`${baseStyles.previewFilled} ${styles.previewFilledType}`}>
-                          {noticeBody || '{안내사항}'}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                  <p className={`${baseStyles.previewClock} ${styles.previewClockType}`}>오후 09:54</p>
-                </div>
-              </div>
-            </div>
           </div>
         </aside>
       </div>
@@ -929,17 +938,13 @@ export default function AlimtalkBroadcastPage() {
           확인
         </Button>
       </Modal>
-      <ConfirmModal
+      <BroadcastSendConfirm
         isOpen={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => void handleSend()}
-        title="알림톡을 보내시겠습니까?"
-        descriptions={[
-          `${selectedIds.size}명의 ${channelAudienceLabel(sendToParent, sendToStudent)}로 알림톡이 발송됩니다.`,
-        ]}
-        confirmLabel="발송"
-        cancelLabel="취소"
-        buttonSize="form"
+        noticeLabel={BROADCAST_NOTICE_LABEL[noticeType]}
+        students={confirmRecipients.students}
+        parents={confirmRecipients.parents}
       />
       {sending && typeof document !== 'undefined'
         ? createPortal(

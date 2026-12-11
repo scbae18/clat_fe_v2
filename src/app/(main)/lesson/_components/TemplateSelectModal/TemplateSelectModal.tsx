@@ -3,23 +3,33 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Modal from '@/components/common/Modal'
-import { colors } from '@/styles/tokens/colors'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Chip from '@/components/common/Chip'
 import Dropdown from '@/components/common/Dropdown'
 import ArrowRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import { templateService, type Template, type TemplateDetail } from '@/services/template'
+import type { LessonItemDetail } from '@/services/lesson'
+import type { LessonStudent } from '@/types/lessonStudent'
+import { droppedCurrentTemplateIds, droppedTemplateNotice } from './droppedTemplateNotice'
 import {
   modalContentStyle,
   actionsStyle,
   templateCompareStyle,
+  changeConfirmStyle,
+  compareArrowStyle,
+  compareDropdownStyle,
+  compareChipStyle,
   templateColStyle,
   templateColTitleStyle,
   itemChipGroupStyle,
   chipGroupStyle,
   chipButtonRecipe,
   currentTemplateNameStyle,
+  droppedNoticeStyle,
+  droppedTitleStyle,
+  droppedDetailStyle,
+  droppedChipStyle,
 } from './TemplateSelectModal.css'
 
 interface TemplateSelectModalProps {
@@ -30,6 +40,9 @@ interface TemplateSelectModalProps {
   title?: string
   confirmLabel?: string
   initialTemplateId?: number
+  lessonItems?: LessonItemDetail[]
+  commonValues?: Record<string, string>
+  students?: LessonStudent[]
 }
 
 export default function TemplateSelectModal({
@@ -40,6 +53,9 @@ export default function TemplateSelectModal({
   title = '템플릿 선택',
   confirmLabel = '확인',
   initialTemplateId,
+  lessonItems = [],
+  commonValues = {},
+  students = [],
 }: TemplateSelectModalProps) {
   const router = useRouter()
   const [templates, setTemplates] = useState<Template[]>([])
@@ -89,11 +105,31 @@ export default function TemplateSelectModal({
     .filter((t) => t.id !== currentTemplateId)
     .map((t) => ({ label: t.name, value: String(t.id) }))
 
+  const droppedIds = new Set(
+    currentTemplateId && currentDetail && selectedDetail
+      ? droppedCurrentTemplateIds({
+          current: currentDetail.items,
+          next: selectedDetail.items,
+          items: lessonItems,
+        })
+      : [],
+  )
+  const dropped =
+    currentTemplateId && currentDetail && selectedDetail
+      ? droppedTemplateNotice({
+          current: currentDetail.items,
+          next: selectedDetail.items,
+          items: lessonItems,
+          commonValues,
+          students,
+        })
+      : null
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleClose}
-      size={currentTemplateId ? 'md' : 'sm'}
+      size={currentTemplateId ? 'panel' : 'sm'}
       footer={
         <div className={actionsStyle}>
           {templates.length === 0 && !currentTemplateId ? (
@@ -102,13 +138,14 @@ export default function TemplateSelectModal({
             </Button>
           ) : (
             <>
-              <Button variant="ghost" size="form" fullWidth onClick={handleClose}>
+              <Button variant="ghost" size="form" fullWidth={!currentTemplateId} onClick={handleClose}>
                 취소
               </Button>
               <Button
                 variant="primary"
                 size="form"
-                fullWidth
+                fullWidth={!currentTemplateId}
+                className={currentTemplateId ? changeConfirmStyle : undefined}
                 onClick={handleConfirm}
                 disabled={!selectedId || isLoading}
                 data-tour="lesson-create"
@@ -121,10 +158,11 @@ export default function TemplateSelectModal({
       }
     >
       <div className={modalContentStyle} data-tour="lesson-template-modal">
-        <Text variant="headingMd">{title}</Text>
+        <Text variant={currentTemplateId ? 'headingLg' : 'headingMd'}>{title}</Text>
 
         {currentTemplateId ? (
           // 변경 모드 - 현재 vs 변경 후 비교
+          <>
           <div className={templateCompareStyle}>
             <div className={templateColStyle}>
               <span className={templateColTitleStyle}>현재</span>
@@ -138,7 +176,10 @@ export default function TemplateSelectModal({
                         <Chip
                           key={item.id}
                           label={item.name}
-                          variant={item.is_common ? 'active' : 'default'}
+                          variant="active"
+                          className={[compareChipStyle, droppedIds.has(item.id) ? droppedChipStyle : '']
+                            .filter(Boolean)
+                            .join(' ')}
                         />
                       ))}
                   </div>
@@ -148,11 +189,7 @@ export default function TemplateSelectModal({
               )}
             </div>
 
-            <ArrowRightIcon
-              width={20}
-              height={20}
-              style={{ color: colors.gray500, flexShrink: 0, marginTop: '28px' }}
-            />
+            <ArrowRightIcon width={16} height={16} className={compareArrowStyle} />
 
             <div className={templateColStyle}>
               <span className={templateColTitleStyle}>변경 후</span>
@@ -163,6 +200,7 @@ export default function TemplateSelectModal({
                 placeholder="템플릿 선택"
                 fullWidth
                 noBorder
+                triggerClassName={compareDropdownStyle}
               />
               {selectedDetail && (
                 <div className={itemChipGroupStyle}>
@@ -172,13 +210,21 @@ export default function TemplateSelectModal({
                       <Chip
                         key={item.id}
                         label={item.name}
-                        variant={item.is_common ? 'active' : 'default'}
+                        variant="active"
+                        className={compareChipStyle}
                       />
                     ))}
                 </div>
               )}
             </div>
           </div>
+          {dropped && (
+            <div className={droppedNoticeStyle}>
+              <p className={droppedTitleStyle}>{dropped.title}</p>
+              {dropped.detail && <p className={droppedDetailStyle}>{dropped.detail}</p>}
+            </div>
+          )}
+          </>
         ) : (
           // 최초 선택 모드 - 칩 목록
           <>

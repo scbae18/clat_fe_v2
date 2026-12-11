@@ -71,13 +71,27 @@ export const chipButtonRecipe = recipe({
 
 export const templateCompareStyle = style({
   display: 'flex',
-  alignItems: 'flex-start',
-  gap: '12px',
+  alignItems: 'center',
+  gap: '8px',
   '@media': {
     [media.phone]: {
       flexDirection: 'column',
+      alignItems: 'stretch',
     },
   },
+})
+
+export const changeConfirmStyle = style({
+  selectors: {
+    '&&:not(:disabled)': {
+      color: colors.white,
+    },
+  },
+})
+
+export const compareArrowStyle = style({
+  color: colors.gray500,
+  flexShrink: 0,
 })
 
 export const templateColStyle = style({
@@ -87,17 +101,16 @@ export const templateColStyle = style({
   gap: '12px',
   padding: '16px',
   backgroundColor: colors.background,
-  borderRadius: '8px',
-  marginBottom: '24px',
+  borderRadius: '12px',
+  minWidth: 0,
 })
 
 export const templateColTitleStyle = style({
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
-  letterSpacing: '-0.03em',
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: '700',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
   color: colors.gray500,
-  textTransform: 'uppercase',
 })
 
 export const itemChipGroupStyle = style({
@@ -108,14 +121,62 @@ export const itemChipGroupStyle = style({
 
 export const currentTemplateNameStyle = style({
   height: '40px',
-  padding: '0 12px',
+  padding: '0 14px',
   borderRadius: '8px',
-  // border: `1px solid ${colors.gray100}`,
   backgroundColor: colors.white,
   color: colors.gray700,
-  fontSize: fontStyles.titleSm.fontSize,
-  fontWeight: fontStyles.titleSm.fontWeight,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
   display: 'flex',
   alignItems: 'center',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
+})
+
+export const compareDropdownStyle = style({
+  selectors: {
+    '&&': {
+      height: '40px',
+      padding: '0 14px',
+      fontWeight: '700',
+      boxSizing: 'border-box',
+    },
+  },
+})
+
+export const compareChipStyle = style({
+  selectors: {
+    '&&': {
+      height: '23px',
+      padding: '3px 8px',
+      boxSizing: 'border-box',
+    },
+  },
+})
+
+export const droppedChipStyle = style({
+  textDecorationLine: 'line-through',
+})
+
+export const droppedNoticeStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+})
+
+export const droppedTitleStyle = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: '700',
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.error500,
+})
+
+export const droppedDetailStyle = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.error500,
 })

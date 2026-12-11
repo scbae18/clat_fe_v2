@@ -23,6 +23,7 @@ import {
   progressTrackStyle,
   progressBarStyle,
   percentTextStyle,
+  noRecordTextStyle,
   remainingTextStyle,
   deleteButtonStyle,
   nameWithCheckStyle,
@@ -104,7 +105,10 @@ export default function StudentTable({
             const school = student.school_name?.trim() || '-'
             const grade = student.grade?.trim()
             const schoolLabel = grade ? `${school} · ${grade}` : school
-            const parentPhoneLabel = listParentPhones(student).join('\n')
+            const phoneLabel = student.phone.trim() ? student.phone : '-'
+            const parentPhones = listParentPhones(student)
+            const parentPhoneLabel = parentPhones.length > 0 ? parentPhones.join('\n') : '-'
+            const hasNoRecord = student.total_tracked_items === 0
             const isLocked = Boolean(student.locked)
             const isSelected = selectionMode && !isLocked && selectedIds.includes(student.id)
             const canClickRow = !isLocked && (selectionMode || Boolean(onRowClick))
@@ -147,8 +151,8 @@ export default function StudentTable({
                     student.name
                   )}
                 </td>
-                <td className={tdPhoneStyle} title={student.phone}>
-                  {student.phone}
+                <td className={tdPhoneStyle} title={phoneLabel}>
+                  {phoneLabel}
                 </td>
                 <td className={tdParentPhonesStyle} title={parentPhoneLabel}>
                   {parentPhoneLabel}
@@ -177,26 +181,32 @@ export default function StudentTable({
                 )}
                 <td className={tdCompletionStyle}>
                   <div className={completionCellStyle}>
-                    <div className={progressTrackStyle}>
-                      <div
-                        className={`${progressBarStyle}${isLocked ? ` ${lockedProgressBarStyle}` : ''}`}
-                        style={
-                          isLocked
-                            ? { width: `${completionPct}%` }
-                            : { width: `${completionPct}%`, backgroundColor: color }
-                        }
-                      />
-                    </div>
-                    <span className={percentTextStyle}>{completionPct}%</span>
-                    <span className={remainingTextStyle} style={isLocked ? undefined : { color }}>
-                      {student.completion_rate === 1
-                        ? '모두 완료'
-                        : student.total_incomplete_items == null
-                          ? '-'
-                          : student.total_incomplete_items === 0
-                            ? null
-                            : `${student.total_incomplete_items}개 남음`}
-                    </span>
+                    {hasNoRecord ? (
+                      <span className={noRecordTextStyle}>기록 없음</span>
+                    ) : (
+                      <>
+                        <div className={progressTrackStyle}>
+                          <div
+                            className={`${progressBarStyle}${isLocked ? ` ${lockedProgressBarStyle}` : ''}`}
+                            style={
+                              isLocked
+                                ? { width: `${completionPct}%` }
+                                : { width: `${completionPct}%`, backgroundColor: color }
+                            }
+                          />
+                        </div>
+                        <span className={percentTextStyle}>{completionPct}%</span>
+                        <span className={remainingTextStyle} style={isLocked ? undefined : { color }}>
+                          {student.completion_rate === 1
+                            ? '모두 완료'
+                            : student.total_incomplete_items == null
+                              ? '-'
+                              : student.total_incomplete_items === 0
+                                ? null
+                                : `${student.total_incomplete_items}개 남음`}
+                        </span>
+                      </>
+                    )}
                     {!selectionMode && onDelete ? (
                       <button
                         type="button"

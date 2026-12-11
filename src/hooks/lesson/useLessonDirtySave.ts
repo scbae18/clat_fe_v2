@@ -411,7 +411,7 @@ export function useLessonDirtySave(lessonId: number) {
     [clearDebounceTimer, persistTargets],
   )
 
-  const saveDirtyChanges = useCallback(async (): Promise<boolean> => {
+  const saveDirtyChanges = useCallback(async (options?: { silent?: boolean }): Promise<boolean> => {
     const lesson = lessonRef.current
     if (!lesson) return false
 
@@ -427,7 +427,9 @@ export function useLessonDirtySave(lessonId: number) {
     })
 
     if (!body) {
-      addToast({ variant: 'warning', message: '저장할 변경 내용이 없어요.' })
+      if (!options?.silent) {
+        addToast({ variant: 'warning', message: '저장할 변경 내용이 없어요.' })
+      }
       return true
     }
 
@@ -441,7 +443,9 @@ export function useLessonDirtySave(lessonId: number) {
       clearDirtyFromBody(body, removeDirtyCommon, removeDirtyCells)
       applySavedLesson(saved, setLessonRef.current, addToast, queryClient)
       markTutorialLessonSaved(savedGen)
-      addToast({ variant: 'success', message: '저장됐어요.' })
+      if (!options?.silent) {
+        addToast({ variant: 'success', message: '저장됐어요.' })
+      }
       return true
     } catch {
       addToast({ variant: 'error', message: '저장에 실패했어요.' })

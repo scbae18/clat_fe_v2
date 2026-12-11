@@ -225,10 +225,12 @@ const selectionActionBase = {
 
 export const manageLinkStyle = style({
   ...selectionActionBase,
-  color: colors.primary500,
+  fontWeight: '700',
+  letterSpacing: '-0.14px',
+  color: colors.error500,
   selectors: {
     '&:hover': {
-      color: colors.primary600,
+      color: colors.error600,
     },
   },
 })

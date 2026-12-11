@@ -122,7 +122,7 @@ export default function StudentNameSearchBar({
         {!selectionMode ? (
           onStartSelection && totalCount > 0 ? (
             <button type="button" className={manageLinkStyle} onClick={onStartSelection}>
-              학생 관리
+              학생 편집
             </button>
           ) : null
         ) : (

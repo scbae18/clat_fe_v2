@@ -25,6 +25,7 @@ export function buildStudentsFromDetail(
   const attendanceItems = data.items.filter((i) => i.item_type === 'ATTENDANCE')
 
   const nameMap = new Map(classStudents.map((s) => [s.id, s.name]))
+  const phoneMap = new Map(classStudents.map((s) => [s.id, s.phone ?? '']))
   const lockedIds = new Set([
     ...(data.locked_student_ids ?? []),
     ...classStudents.filter((student) => student.locked).map((student) => student.id),
@@ -68,6 +69,7 @@ export function buildStudentsFromDetail(
     return {
       id: studentId,
       name: nameMap.get(studentId) ?? guestNameMap.get(studentId) ?? apiNameMap.get(studentId) ?? '',
+      phone: phoneMap.has(studentId) ? phoneMap.get(studentId) : undefined,
       locked: lockedIds.has(studentId),
       attendance,
       items: individualItems.map((item) => {
@@ -112,7 +114,7 @@ export function mergePolledLessonState(args: {
   const nameSource: Student[] = prevStudents.map((s) => ({
     id: s.id,
     name: s.name,
-    phone: '',
+    phone: s.phone ?? '',
     parent_phone: '',
     parent_phone_2: '',
     classes: [],
@@ -134,6 +136,7 @@ export function mergePolledLessonState(args: {
       attKey && dirty.cells.has(attKey) ? prev.attendance : student.attendance
     return {
       ...student,
+      phone: student.phone ?? prev.phone,
       attendance,
       items: student.items.map((item) => {
         const key = studentCellKey(student.id, item.source, item.item_id)
@@ -163,6 +166,7 @@ export function createEmptyLessonStudent(
   id: number,
   name: string,
   lessonItems: LessonItemDetail[],
+  phone?: string,
 ): LessonStudent {
   const individualItems = lessonItems.filter(
     (i) => !i.is_common && i.item_type !== 'ATTENDANCE',
@@ -170,6 +174,7 @@ export function createEmptyLessonStudent(
   return {
     id,
     name,
+    phone,
     attendance: null,
     items: individualItems.map((item) => ({
       item_id: item.id,

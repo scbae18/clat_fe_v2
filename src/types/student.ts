@@ -25,6 +25,8 @@ export interface Student {
   classes: StudentClass[]
   completion_rate: number
   total_incomplete_items: number
+  /** 명시적 완료/미완료 건수. 0이면 과제 기록 없음 */
+  total_tracked_items?: number
   locked?: boolean
 }
 

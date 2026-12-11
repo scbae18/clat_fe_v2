@@ -149,7 +149,7 @@ export default function useLessonDetail(lessonId: number) {
   )
 
   const addStudentsToLesson = useCallback(
-    async (studentIds: number[]) => {
+    async (studentIds: number[], picked?: Array<{ id: number; phone?: string }>) => {
       if (!(await confirmScheduleEdit())) return
       if (!lesson) return
       try {
@@ -158,11 +158,19 @@ export default function useLessonDetail(lessonId: number) {
           addToast({ variant: 'success', message: '이미 이 수업에 있는 학생이에요.' })
           return
         }
+        const phoneById = new Map((picked ?? []).map((student) => [student.id, student.phone ?? '']))
         setStudents((prev) => {
           const existing = new Set(prev.map((s) => s.id))
           const added = result.students
             .filter((s) => !existing.has(s.student_id))
-            .map((s) => createEmptyLessonStudent(s.student_id, s.student_name, lesson.items))
+            .map((s) =>
+              createEmptyLessonStudent(
+                s.student_id,
+                s.student_name,
+                lesson.items,
+                phoneById.get(s.student_id),
+              ),
+            )
           return [...prev, ...added].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
         })
         setLesson((prev) => {

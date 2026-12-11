@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Modal from '@/components/common/Modal'
-import Text from '@/components/common/Text'
 import Textarea from '@/components/common/Textarea'
 import Button from '@/components/common/Button'
+import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 import useToast from '@/hooks/useToast'
 import { isAxiosError } from '@/lib/api/http'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
@@ -78,12 +78,22 @@ export default function HomeRail() {
     if (slide >= slides.length) setSlide(0)
   }, [slide, slides.length])
 
+  useEffect(() => {
+    if (!feedbackOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      setFeedbackOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [feedbackOpen])
+
+  const closeFeedback = () => setFeedbackOpen(false)
+
   const submit = async () => {
     const body = feedback.trim()
-    if (!body) {
-      toast.error('의견을 입력해 주세요.')
-      return
-    }
+    if (!body || sending) return
     setSending(true)
     try {
       await helpCenter.sendFeedback(body)
@@ -215,7 +225,7 @@ export default function HomeRail() {
         </div>
       </section>
 
-      <Modal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} size="md">
+      <Modal isOpen={feedbackOpen} onClose={closeFeedback} size="panel">
         <form
           className={styles.form}
           onSubmit={(event) => {
@@ -223,15 +233,28 @@ export default function HomeRail() {
             void submit()
           }}
         >
-          <Text as="h2" variant="headingSm">의견 보내기</Text>
-          <Textarea
-            value={feedback}
-            onChange={(event) => setFeedback(event.target.value)}
-            maxLength={1000}
-            rows={6}
-            placeholder="필요한 기능이나 불편한 점을 적어 주세요."
-          />
-          <Button type="submit" disabled={sending}>{sending ? '보내는 중' : '보내기'}</Button>
+          <div className={styles.formHead}>
+            <h2 className={styles.formTitle}>의견 보내기</h2>
+            <button type="button" className={styles.closeButton} aria-label="닫기" onClick={closeFeedback}>
+              <CloseIcon width={24} height={24} />
+            </button>
+          </div>
+          <p className={styles.formHint}>필요한 기능이나 불편한 점을 알려주세요. 답변은 카카오톡으로 드려요.</p>
+          <label className={styles.field}>
+            <span className={styles.fieldLabel}>내용</span>
+            <Textarea
+              value={feedback}
+              onChange={(event) => setFeedback(event.target.value)}
+              maxLength={1000}
+              placeholder="예) 수업 입력에서 학생 순서를 바꾸고 싶어요"
+            />
+          </label>
+          <div className={styles.actions}>
+            <Button type="button" variant="ghost" size="form" onClick={closeFeedback}>취소</Button>
+            <Button type="submit" variant="primary" size="form" disabled={sending || feedback.trim().length === 0}>
+              {sending ? '보내는 중' : '보내기'}
+            </Button>
+          </div>
         </form>
       </Modal>
     </aside>

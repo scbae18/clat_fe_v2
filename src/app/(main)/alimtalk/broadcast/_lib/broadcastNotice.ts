@@ -33,6 +33,9 @@ export const BROADCAST_NOTICE_HINT: Record<BroadcastNoticeType, string> = {
 
 export const BROADCAST_CHAR_LIMIT = 1000
 
+/** 안내사항 칸 한도. 문자 전체 1,000자보다 낮게 잡아 인사·이름·종류 문구가 들어갈 자리를 남긴다. */
+export const BROADCAST_BODY_CHAR_LIMIT = 800
+
 /** 서버 `renderBroadcastMessage`와 같은 본문. 버튼은 세지 않는다. */
 export function renderBroadcastMessage(
   academyName: string,

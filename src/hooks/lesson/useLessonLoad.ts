@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import type { LessonStudent } from '@/types/lessonStudent'
 import { lessonService, type LessonDetail, type LessonPollUnchanged } from '@/services/lesson'
 import { classService } from '@/services/class'
+import { studentService } from '@/services/student'
 
 import {
   buildCommonValuesFromDetail,
@@ -80,7 +81,23 @@ export function useLessonLoad(lessonId: number, options: UseLessonLoadOptions) {
         const classStudents = await classService.getClassStudents(data.class_id, data.lesson_date)
         if (cancelled) return
 
-        setStudents(buildStudentsFromDetail(data, classStudents))
+        const built = buildStudentsFromDetail(data, classStudents)
+        const known = new Set(classStudents.map((student) => student.id))
+        if (built.some((student) => !known.has(student.id))) {
+          try {
+            const listed = await studentService.getStudents()
+            if (cancelled) return
+            const phones = new Map(listed.data.map((student) => [student.id, student.phone ?? '']))
+            for (const student of built) {
+              if (!known.has(student.id) && phones.has(student.id)) {
+                student.phone = phones.get(student.id) ?? ''
+              }
+            }
+          } catch {
+            // 게스트 번호를 못 불러오면 출결 창에서 받을 수 없음으로 보여 준다.
+          }
+        }
+        setStudents(built)
       })
       .catch((err: unknown) => {
         if (cancelled) return

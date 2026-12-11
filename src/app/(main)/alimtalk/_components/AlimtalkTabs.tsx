@@ -9,18 +9,13 @@ import * as styles from '../alimtalkSettings.css'
 const TABS = [
   {
     href: '/alimtalk/broadcast',
-    label: '전체 공지',
+    label: '공지 보내기',
     match: (p: string) => p.startsWith('/alimtalk/broadcast'),
   },
   {
     href: '/alimtalk/history',
-    label: '발송 내역',
+    label: '보낸 문자',
     match: (p: string) => p.startsWith('/alimtalk/history'),
-  },
-  {
-    href: '/alimtalk/test',
-    label: '테스트',
-    match: (p: string) => p.startsWith('/alimtalk/test'),
   },
 ] as const
 
@@ -40,9 +35,7 @@ export function AlimtalkTabs() {
               ? 'alimtalk-tab-history'
               : tab.href === '/alimtalk/broadcast'
                 ? 'alimtalk-tab-broadcast'
-                : tab.href === '/alimtalk/test'
-                  ? 'alimtalk-tab-test'
-                  : undefined
+                : undefined
           }
         >
           {tab.label}

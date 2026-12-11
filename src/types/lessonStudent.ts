@@ -15,5 +15,7 @@ export interface LessonStudent {
   name: string
   attendance: Attendance
   items: LessonStudentItem[]
+  /** 학생 번호. 출결 알림톡 수신 여부 판단에 쓴다. 없으면 미확인. */
+  phone?: string
   locked?: boolean
 }

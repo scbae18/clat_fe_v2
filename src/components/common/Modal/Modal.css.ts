@@ -141,6 +141,21 @@ export const modalRecipe = recipe({
           },
         },
       },
+      prompt: {
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '16px',
+        padding: '44px 24px',
+        gap: '32px',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            padding: '20px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+            borderRadius: '20px 20px 0 0',
+          },
+        },
+      },
       narrow: {
         width: '496px',
         maxWidth: 'calc(100vw - 32px)',

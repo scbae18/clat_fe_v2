@@ -193,6 +193,16 @@ export const progressBarStyle = style({
   transition: 'width 0.3s',
 })
 
+export const noRecordTextStyle = style({
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  color: colors.gray500,
+  letterSpacing: '-0.14px',
+  lineHeight: '140%',
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
+})
+
 export const percentTextStyle = style({
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,

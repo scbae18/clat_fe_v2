@@ -139,6 +139,12 @@ export const reserveButton = style({
       color: colors.gray700,
       outline: `1px solid ${colors.gray100}`,
     },
+    '&&:disabled': {
+      backgroundColor: colors.gray75,
+      color: colors.gray300,
+      outlineColor: 'transparent',
+      cursor: 'not-allowed',
+    },
   },
 })
 
@@ -161,8 +167,8 @@ export const sendButton = style({
       backgroundColor: colors.primary600,
     },
     '&&:disabled': {
-      backgroundColor: colors.gray300,
-      color: colors.gray100,
+      backgroundColor: colors.gray75,
+      color: colors.gray300,
     },
   },
 })
@@ -305,9 +311,10 @@ export const typeCard = style({
   padding: '14px 16px',
   borderRadius: '8px',
   backgroundColor: colors.white,
-  border: `1px solid ${colors.gray100}`,
+  border: `1.5px solid ${colors.gray100}`,
   cursor: 'pointer',
   textAlign: 'left',
+  boxSizing: 'border-box',
   selectors: {
     '&:hover': {
       backgroundColor: colors.primary50,
@@ -317,7 +324,7 @@ export const typeCard = style({
 
 export const typeCardActive = style({
   backgroundColor: colors.primary50,
-  borderColor: colors.primary200,
+  borderColor: colors.primary500,
   selectors: {
     '&:hover': {
       backgroundColor: colors.primary50,
@@ -360,9 +367,10 @@ export const filterChip = style({
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: tracking,
-  border: 'none',
+  border: `1.5px solid ${colors.gray100}`,
   borderRadius: '999px',
   padding: '6px 12px',
+  boxSizing: 'border-box',
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -375,14 +383,14 @@ export const filterChip = style({
 })
 
 export const filterChipActive = style({
-  backgroundColor: colors.primary500,
-  color: colors.white,
+  backgroundColor: colors.primary50,
+  color: colors.primary500,
+  borderColor: colors.primary500,
 })
 
 export const filterChipInactive = style({
   backgroundColor: colors.white,
   color: colors.gray700,
-  outline: `1px solid ${colors.gray100}`,
 })
 
 export const filterChipCount = style({
@@ -393,7 +401,7 @@ export const filterChipCount = style({
   color: colors.gray500,
   selectors: {
     [`${filterChipActive} &`]: {
-      color: colors.white,
+      color: colors.primary500,
     },
   },
 })
@@ -496,6 +504,8 @@ export const studentRow = style({
 
 export const studentRowSelected = style({
   backgroundColor: colors.primary50,
+  outline: `1.5px solid ${colors.primary500}`,
+  outlineOffset: '-1.5px',
   selectors: {
     '&:hover': {
       backgroundColor: colors.primary50,
@@ -591,6 +601,16 @@ export const channelRow = style({
   gap: '10px',
 })
 
+export const channelHint = style({
+  margin: 0,
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.gray500,
+})
+
 export const channelCheck = style({
   flex: '1 1 0',
   display: 'inline-flex',
@@ -602,7 +622,7 @@ export const channelCheck = style({
   borderRadius: '6px',
   boxSizing: 'border-box',
   backgroundColor: colors.white,
-  border: `1px solid ${colors.gray100}`,
+  border: `1.5px solid ${colors.gray100}`,
   cursor: 'pointer',
   fontFamily: pretendard,
   fontSize: '14px',
@@ -618,7 +638,7 @@ export const channelCheck = style({
 })
 
 export const channelCheckActive = style({
-  borderColor: colors.primary300,
+  borderColor: colors.primary500,
   backgroundColor: colors.primary50,
   color: colors.primary500,
 })
@@ -708,7 +728,7 @@ export const studentMetaOver = style({
 export const studentMetaMissing = style([
   studentMetaOver,
   {
-    color: colors.error200,
+    color: colors.error500,
   },
 ])
 
@@ -746,6 +766,53 @@ export const summaryActions = style({
   marginLeft: 'auto',
 })
 
+export const previewFooter = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  gap: '12px',
+  marginTop: '16px',
+})
+
+export const sendBlockReason = style({
+  margin: 0,
+  textAlign: 'right',
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.error500,
+  wordBreak: 'keep-all',
+})
+
+export const previewTitleRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '12px',
+  flexWrap: 'wrap',
+})
+
+export const previewCount = style({
+  margin: 0,
+  flexShrink: 0,
+  fontFamily: pretendard,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: tracking,
+  color: colors.gray500,
+  whiteSpace: 'nowrap',
+})
+
+export const previewCountOver = style([
+  previewCount,
+  {
+    color: colors.error500,
+  },
+])
+
 export const schedulePick = style({
   display: 'flex',
   alignItems: 'center',
@@ -758,6 +825,7 @@ export const scheduleList = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  width: '100%',
   margin: 0,
   padding: 0,
   listStyle: 'none',

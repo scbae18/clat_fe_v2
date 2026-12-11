@@ -72,7 +72,10 @@ interface LessonTableSectionProps {
   onAddItem?: (body: CreateLessonAdhocItemBody) => void | Promise<void>
   onRemoveColumn?: (item: LessonItemDetail) => void
   onTogglePartial?: (item: LessonItemDetail, isPartial: boolean) => void
-  onAddStudents?: (studentIds: number[]) => void | Promise<void>
+  onAddStudents?: (
+    studentIds: number[],
+    students?: Array<{ id: number; phone?: string }>,
+  ) => void | Promise<void>
   onRemoveStudent?: (studentId: number) => void | Promise<void>
   onAddAttendanceOption?: (label: string) => void
   onRemoveAttendanceOption?: (optionId: number, label: string) => void
@@ -501,8 +504,8 @@ export default function LessonTable({
           isOpen={addStudentsModal.isOpen}
           onClose={addStudentsModal.close}
           currentStudentIds={students.map((s) => s.id)}
-          onConfirm={(ids) => {
-            void onAddStudents(ids)
+          onConfirm={(ids, picked) => {
+            void onAddStudents(ids, picked)
           }}
         />
       ) : null}

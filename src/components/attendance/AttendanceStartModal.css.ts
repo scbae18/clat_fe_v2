@@ -5,84 +5,139 @@ import { fontStyles } from '@/styles/tokens/typography'
 export const rootStyle = style({
   display: 'flex',
   flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: '32px',
+  width: '100%',
+})
+
+export const introStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
   alignItems: 'flex-start',
-  gap: 0,
+  gap: '10px',
+  width: '100%',
+})
+
+export const copyStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: '10px',
   width: '100%',
 })
 
 export const timerIconWrapStyle = style({
-  width: '60px',
-  height: '60px',
-  marginBottom: '20px',
-  color: colors.primary400,
+  width: '56px',
+  height: '56px',
+  borderRadius: '28px',
+  backgroundColor: colors.primary50,
+  color: colors.primary500,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   flexShrink: 0,
 })
 
 export const titleStyle = style({
   margin: 0,
-  marginBottom: '8px',
-  fontSize: fontStyles.headingLg.fontSize,
+  fontSize: '20px',
   fontWeight: 600,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray900,
 })
 
 export const subtitleStyle = style({
   margin: 0,
-  marginBottom: '32px',
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 500,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray500,
+})
+
+export const unreachableBoxStyle = style({
+  width: '100%',
+  boxSizing: 'border-box',
+  backgroundColor: colors.background,
+  borderRadius: '8px',
+  padding: '12px 14px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+})
+
+export const unreachableTitleStyle = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 700,
+  lineHeight: '20px',
+  letterSpacing: '-0.01em',
+  color: colors.error500,
+})
+
+export const unreachableNamesStyle = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  lineHeight: '20px',
+  letterSpacing: '-0.01em',
+  color: colors.error500,
+})
+
+export const fieldStyle = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: '10px',
+  width: '100%',
 })
 
 export const sectionLabelStyle = style({
   margin: 0,
-  marginBottom: '12px',
-  fontSize: fontStyles.headingSm.fontSize,
-  fontWeight: 600,
+  fontSize: '16px',
+  fontWeight: 500,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray900,
 })
 
 export const chipRowStyle = style({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '8px',
-  marginBottom: '12px',
+  gap: '6px',
 })
 
 export const chipStyle = style({
-  minWidth: '64px',
   height: '32px',
   padding: '0 12px',
-  border: 'none',
-  borderRadius: '8px',
+  border: '1.5px solid transparent',
+  borderRadius: '6px',
+  boxSizing: 'border-box',
   cursor: 'pointer',
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 600,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   backgroundColor: colors.gray50,
-  color: colors.gray500,
+  color: colors.gray600,
 })
 
 export const chipSelectedStyle = style({
-  backgroundColor: colors.primary50,
+  backgroundColor: colors.primary100,
+  borderColor: colors.primary500,
   color: colors.primary500,
 })
 
 export const directInputStyle = style({
   width: '100%',
-  maxWidth: '200px',
-  padding: '10px 12px',
+  height: '40px',
+  padding: '0 12px',
   borderRadius: '8px',
   border: `1px solid ${colors.gray100}`,
   fontSize: fontStyles.bodyMd.fontSize,
-  marginBottom: '16px',
+  letterSpacing: '-0.01em',
+  boxSizing: 'border-box',
 })
 
 export const infoBoxStyle = style({
@@ -90,47 +145,49 @@ export const infoBoxStyle = style({
   boxSizing: 'border-box',
   backgroundColor: colors.primary50,
   borderRadius: '12px',
-  padding: '20px',
-  marginBottom: '32px',
+  padding: '16px 20px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
 })
 
-export const infoListStyle = style({
+export const infoLineStyle = style({
   margin: 0,
-  paddingLeft: '21px',
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 500,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray700,
 })
 
 export const actionsRowStyle = style({
   display: 'flex',
-  gap: '12px',
+  justifyContent: 'flex-start',
+  gap: '8px',
   width: '100%',
 })
 
-export const actionHalfStyle = style({
-  flex: 1,
-  minWidth: 0,
+export const actionButtonStyle = style({
+  height: '46px',
+  padding: '0 20px',
   border: 'none',
-  borderRadius: '12px',
-  padding: '16px 12px',
+  borderRadius: '8px',
   cursor: 'pointer',
-  fontSize: fontStyles.titleMd.fontSize,
-  fontWeight: 600,
+  fontSize: '16px',
+  fontWeight: 700,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
+  whiteSpace: 'nowrap',
 })
 
 export const cancelBtnStyle = style({
   backgroundColor: colors.gray50,
-  color: colors.gray500,
+  color: colors.gray700,
 })
 
 export const primaryBtnStyle = style({
   backgroundColor: colors.primary500,
-  color: colors.gray50,
+  color: colors.white,
 })
 
 export const successCodeStyle = style({

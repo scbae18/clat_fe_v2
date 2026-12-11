@@ -377,7 +377,7 @@ export const TUTORIAL_BEATS: Record<number, TutorialBeat[]> = {
     lesson({
       anchor: 'alimtalk-open',
       title: '알림톡 발송',
-      body: '알림톡 전송하기를 눌러 주세요.',
+      body: '알림톡 보내기를 눌러 주세요.',
       mode: 'click',
     }),
     lesson({
@@ -530,7 +530,7 @@ export const SCREEN_TOURS: Record<ScreenTourId, TutorialBeat[]> = {
     {
       anchor: 'alimtalk-broadcast-recipients',
       title: '받을 학생',
-      body: '전체 공지는 받을 학생을 먼저 골라 주세요.',
+      body: '공지 보내기는 받을 학생을 먼저 골라 주세요.',
       mode: 'next',
     },
     {
@@ -555,7 +555,7 @@ export const SCREEN_TOURS: Record<ScreenTourId, TutorialBeat[]> = {
     },
     {
       anchor: 'alimtalk-history-list',
-      title: '발송 내역',
+      title: '보낸 문자',
       body: '지금까지 보낸 기록을 볼 수 있습니다.',
       mode: 'next',
     },

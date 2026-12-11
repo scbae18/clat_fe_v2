@@ -12,6 +12,8 @@ import { reportTutorialAction } from '@/features/tutorial/tutorialEvents'
 export type AttendanceStudentRef = {
   id: number
   name: string
+  phone?: string
+  locked?: boolean
 }
 
 type UseStartAttendanceSessionParams = {

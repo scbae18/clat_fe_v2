@@ -46,6 +46,13 @@ import { useLessonAttendanceOnDetail } from '@/hooks/lesson/useLessonAttendanceO
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import { useAttendanceSessionStore } from '@/stores/attendanceSessionStore'
 
+function savedClockLabel(iso?: string) {
+  if (!iso) return null
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  return format(date, 'HH:mm')
+}
+
 export default function LessonDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const lessonId = Number(id)
@@ -87,9 +94,7 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
   } = useLessonDetail(lessonId)
 
   const templateModal = useDisclosure()
-  const templateConfirmModal = useDisclosure()
   const removeItemConfirmModal = useDisclosure()
-  const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null)
   const [removeTarget, setRemoveTarget] = useState<LessonItemDetail | null>(null)
 
   const {
@@ -136,33 +141,20 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
     alimtalkSendModal.close()
   }, [alimtalkSendModal, attendanceStartModal, tour.dismissTick])
 
-  const handleTemplateSelect = (templateId: number) => {
-    setPendingTemplateId(templateId)
-    templateModal.close()
-    templateConfirmModal.open()
-  }
-
   const handleTemplateChange = async (templateId?: number) => {
-    const targetId = templateId ?? pendingTemplateId
-    if (!lesson || !targetId) return
-    templateConfirmModal.close()
+    if (!lesson || !templateId) return
     templateModal.close()
-    if (!(await confirmScheduleEdit())) {
-      setPendingTemplateId(null)
-      return
-    }
+    const saved = await saveDirtyChanges({ silent: true })
+    if (!saved) return
+    if (!(await confirmScheduleEdit())) return
     try {
       await lessonService.updateLesson(lessonId, {
-        template_id: targetId,
+        template_id: templateId,
         status: 'SAVED',
-        common_data: [],
-        student_data: students.map((s) => ({ student_id: s.id, items: [] })),
       })
       refetch()
     } catch {
       addToast({ variant: 'error', message: '템플릿 변경에 실패했어요.' })
-    } finally {
-      setPendingTemplateId(null)
     }
   }
 
@@ -249,11 +241,21 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
     }
   }
 
+  const savedClock = savedClockLabel(lesson.updated_at)
+  const saveStatusLabel = isAutoSaving
+    ? '저장 중…'
+    : hasUnsavedChanges
+      ? '저장 대기'
+      : savedClock
+        ? `저장됨 (${savedClock})`
+        : null
+
   return (
     <div className={pageStyle}>
       <div className={headerStyle}>
         <div className={headerLeftStyle}>
           <button
+            type="button"
             onClick={() => {
               invalidateLessonLists(queryClient)
               router.push(lessonListHref)
@@ -267,6 +269,9 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
           </Text>
         </div>
         <div className={headerButtonGroupStyle}>
+          {saveStatusLabel ? (
+            <span className={autoSaveHintStyle}>{saveStatusLabel}</span>
+          ) : null}
           <button type="button" onClick={templateModal.open} className={templateChipButtonStyle}>
             {lesson.template_name}
             <ChevronDownIcon width={16} height={16} />
@@ -284,11 +289,6 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
             >
               {attendanceButtonLabel}
             </Button>
-          )}
-          {(isAutoSaving || hasUnsavedChanges) && (
-            <span className={autoSaveHintStyle}>
-              {isAutoSaving ? '저장 중…' : '저장 대기'}
-            </span>
           )}
           <Button
             variant="primary"
@@ -381,22 +381,25 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         <ProgressBar current={inputCount} total={students.length} />
         <Button
           variant="primary"
-          size="sm"
+          size="form"
           leftIcon={<MessageIcon width={20} height={20} />}
           onClick={() => void openAlimtalkSendModal()}
           data-tour="alimtalk-open"
         >
-          알림톡 전송하기
+          알림톡 보내기
         </Button>
       </div>
 
       <TemplateSelectModal
         isOpen={templateModal.isOpen}
         onClose={templateModal.close}
-        onConfirm={handleTemplateSelect}
+        onConfirm={handleTemplateChange}
         currentTemplateId={lesson.template_id}
         title="템플릿 변경"
-        confirmLabel="확인"
+        confirmLabel="변경하기"
+        lessonItems={lesson.items}
+        commonValues={commonValues}
+        students={students}
       />
 
       <ConfirmModal
@@ -411,20 +414,6 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         confirmLabel="수정하기"
         cancelLabel="취소"
         confirmVariant="danger"
-      />
-
-      <ConfirmModal
-        isOpen={templateConfirmModal.isOpen}
-        onClose={() => {
-          templateConfirmModal.close()
-          setPendingTemplateId(null)
-        }}
-        onConfirm={() => handleTemplateChange()}
-        title="템플릿을 변경할까요?"
-        descriptions={['템플릿을 변경하면 입력한 내용이 모두 사라져요.']}
-        confirmLabel="변경"
-        confirmVariant="danger"
-        buttonSize="form"
       />
 
       <AlimtalkSendModal
@@ -446,8 +435,12 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         onClose={attendanceStartModal.close}
         lessonRecordId={lessonId}
         className={lesson.class_name}
-        studentCount={students.length}
-        students={students.map((s) => ({ id: s.id, name: s.name }))}
+        students={students.map((s) => ({
+          id: s.id,
+          name: s.name,
+          phone: s.phone,
+          locked: s.locked,
+        }))}
       />
 
       <ConfirmModal

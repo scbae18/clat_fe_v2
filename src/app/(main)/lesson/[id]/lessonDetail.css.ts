@@ -120,13 +120,17 @@ export const scheduleNoticeStyle = style({
 })
 
 export const autoSaveHintStyle = style({
-  fontSize: fontStyles.labelSm.fontSize,
-  fontWeight: fontStyles.labelSm.fontWeight,
-  color: colors.gray500,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  lineHeight: '20px',
+  color: colors.primary500,
   letterSpacing: '-0.03em',
   whiteSpace: 'nowrap',
   '@media': {
     [media.phone]: {
+      width: 'auto',
+      gridColumn: '1 / -1',
+      justifySelf: 'start',
       whiteSpace: 'normal',
     },
   },
