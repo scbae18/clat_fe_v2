@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
@@ -15,6 +15,7 @@ import { droppedCurrentTemplateIds, droppedTemplateNotice } from './droppedTempl
 import {
   modalContentStyle,
   actionsStyle,
+  splitButtonStyle,
   templateCompareStyle,
   changeConfirmStyle,
   compareArrowStyle,
@@ -57,7 +58,7 @@ export default function TemplateSelectModal({
   commonValues = {},
   students = [],
 }: TemplateSelectModalProps) {
-  const router = useRouter()
+  const requestLeave = useRequestLeave()
   const [templates, setTemplates] = useState<Template[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [currentDetail, setCurrentDetail] = useState<TemplateDetail | null>(null)
@@ -133,19 +134,18 @@ export default function TemplateSelectModal({
       footer={
         <div className={actionsStyle}>
           {templates.length === 0 && !currentTemplateId ? (
-            <Button variant="primary" size="form" fullWidth onClick={() => router.push('/template/new')}>
+            <Button variant="primary" size="form" className={splitButtonStyle} onClick={() => requestLeave('/template/new')}>
               템플릿 만들러 가기
             </Button>
           ) : (
             <>
-              <Button variant="ghost" size="form" fullWidth={!currentTemplateId} onClick={handleClose}>
+              <Button variant="ghost" size="form" className={splitButtonStyle} onClick={handleClose}>
                 취소
               </Button>
               <Button
                 variant="primary"
                 size="form"
-                fullWidth={!currentTemplateId}
-                className={currentTemplateId ? changeConfirmStyle : undefined}
+                className={currentTemplateId ? `${splitButtonStyle} ${changeConfirmStyle}` : splitButtonStyle}
                 onClick={handleConfirm}
                 disabled={!selectedId || isLoading}
                 data-tour="lesson-create"

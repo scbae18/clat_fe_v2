@@ -40,18 +40,20 @@ export function LessonToolsHeader({ action }: { action?: ReactNode }) {
         <h1 className={tools.title}>수업 도구</h1>
         {action}
       </div>
-      <div className={tools.tabBar}>
-        {TABS.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`${tools.tab} ${tab.match(pathname) ? tools.tabActive : ''}`}
-          >
-            {tab.label}
-          </Link>
-        ))}
-        <div className={tools.replaySlot}>
-          {screen ? <TutorialReplayButton screen={screen} /> : null}
+      <div className={tools.tabBarSticky}>
+        <div className={tools.tabBar}>
+          {TABS.map((tab) => (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`${tools.tab} ${tab.match(pathname) ? tools.tabActive : ''}`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+          <div className={tools.replaySlot}>
+            {screen ? <TutorialReplayButton screen={screen} /> : null}
+          </div>
         </div>
       </div>
     </>

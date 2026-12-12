@@ -11,7 +11,14 @@ export const card = style({
   padding: '20px',
   display: 'flex',
   flexDirection: 'column',
+  gap: '16px',
+})
+
+export const split = style({
+  display: 'flex',
+  flexDirection: 'column',
   gap: '12px',
+  minWidth: 0,
   '@media': {
     [media.desktop]: {
       flexDirection: 'row',
@@ -69,6 +76,33 @@ export const headingReset = style({
 export const monthTitle = style({
   fontWeight: 700,
   letterSpacing: '-0.18px',
+})
+
+export const monthHeading = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  minWidth: 0,
+})
+
+export const calendarIconButton = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  color: colors.gray900,
+  cursor: 'pointer',
+  flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
+    },
+  },
 })
 
 export const paneTitle = style({
@@ -195,14 +229,14 @@ export const day = recipe({
         minHeight: '36px',
         '@media': {
           [media.phone]: {
-            width: '100%',
+            width: '44px',
             maxWidth: '44px',
             height: '44px',
             minHeight: '44px',
           },
         },
         margin: '0 auto',
-        borderRadius: '6px',
+        borderRadius: '999px',
         backgroundColor: colors.primary500,
         color: colors.white,
         fontWeight: 600,
@@ -287,6 +321,98 @@ export const upcoming = style({
   gap: '13px',
 })
 
+export const todaySummary = style({
+  margin: '4px 0 0',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const todayScroll = style({
+  overflowY: 'auto',
+  maxHeight: '200px',
+  minHeight: 0,
+})
+
+export const upcomingPane = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  borderTop: `1px solid ${colors.gray75}`,
+  paddingTop: '16px',
+})
+
+export const upcomingItem = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  minHeight: '40px',
+})
+
+export const upcomingDate = style({
+  flexShrink: 0,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray900,
+})
+
+export const upcomingDateDone = style([
+  upcomingDate,
+  {
+    color: colors.gray500,
+    textDecoration: 'line-through',
+  },
+])
+
+export const eventCopy = style({
+  flex: '1 1 auto',
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+})
+
+export const eventTitleLine = style({
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
+  color: colors.gray900,
+})
+
+export const eventTitleDone = style([
+  eventTitleLine,
+  {
+    color: colors.gray500,
+    textDecoration: 'line-through',
+  },
+])
+
+export const eventAudience = style({
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray500,
+})
+
+export const eventAudienceDone = style([
+  eventAudience,
+  {
+    textDecoration: 'line-through',
+  },
+])
+
 export const list = style({
   display: 'flex',
   flexDirection: 'column',
@@ -346,20 +472,36 @@ export const item = style({
   display: 'flex',
   alignItems: 'center',
   gap: '10px',
-  padding: '0',
+  padding: '8px 0',
   background: 'transparent',
 })
 
-export const editButton = style({
+const rowAction = {
   border: 'none',
-  background: 'transparent',
-  padding: 0,
+  height: '29px',
+  borderRadius: '6px',
+  padding: '6px 0',
   cursor: 'pointer',
-  fontSize: '14px',
+  fontSize: '12px',
   fontWeight: 700,
   lineHeight: 1.4,
-  letterSpacing: '-0.14px',
-  color: colors.gray200,
+  letterSpacing: '-0.12px',
+} as const
+
+export const editLink = style({
+  ...rowAction,
+  background: 'transparent',
+  paddingLeft: '4px',
+  paddingRight: '4px',
+  color: colors.primary500,
+})
+
+export const deleteButton = style({
+  ...rowAction,
+  background: colors.gray50,
+  paddingLeft: '12px',
+  paddingRight: '12px',
+  color: colors.gray700,
 })
 
 export const detailButton = style({

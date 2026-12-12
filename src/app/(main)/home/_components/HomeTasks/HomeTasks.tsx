@@ -89,7 +89,7 @@ export default function HomeTasks({
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(new Date())
-  const pageSize = 4
+  const pageSize = 3
   const pages = Math.max(1, Math.ceil(items.length / pageSize))
   const [page, setPage] = useState(0)
   const current = Math.min(page, pages - 1)

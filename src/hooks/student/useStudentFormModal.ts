@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
+import { phoneFieldHint } from '@/components/student/AddStudentFormModal/phoneFieldHint'
 import useToggleArray from '@/hooks/useToggleArray'
 import { compareClassName } from '@/lib/compareClassName'
 import { classService, type Class } from '@/services/class'
@@ -8,6 +9,7 @@ import { bulkResultMessage, studentService } from '@/services/student'
 import { formatPhoneInput } from '@/lib/phone'
 import { apiErrorMessage } from '@/lib/api/http'
 import { useToastStore } from '@/stores/toastStore'
+import type { Student } from '@/types/student'
 
 export type StudentFormData = {
   name: string
@@ -22,6 +24,8 @@ export type StudentFormData = {
 type UseStudentFormModalParams = {
   isOpen: boolean
   mode?: 'add' | 'edit'
+  /** 수정 중인 학생. 본인 번호는 중복 안내에서 뺀다. */
+  studentId?: number
   defaultValues?: Partial<StudentFormData>
   onClose: () => void
   onConfirm: (data: StudentFormData) => void | Promise<void>
@@ -31,6 +35,7 @@ type UseStudentFormModalParams = {
 export function useStudentFormModal({
   isOpen,
   mode = 'add',
+  studentId,
   defaultValues,
   onClose,
   onConfirm,
@@ -44,6 +49,7 @@ export function useStudentFormModal({
   const [schoolName, setSchoolName] = useState('')
   const [grade, setGrade] = useState('')
   const [classes, setClasses] = useState<Class[]>([])
+  const [roster, setRoster] = useState<Student[]>([])
   const [isBulkLoading, setIsBulkLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -78,10 +84,29 @@ export function useStudentFormModal({
         }
       })
       .catch((err) => console.error('반 목록 조회 실패', err))
+    studentService
+      .getStudents()
+      .then((res) => {
+        if (!cancelled) setRoster(res.data)
+      })
+      .catch((err) => console.error('학생 목록 조회 실패', err))
     return () => {
       cancelled = true
     }
   }, [isOpen])
+
+  const studentPhoneHint = useMemo(
+    () => phoneFieldHint(phone, 'student', roster, studentId),
+    [phone, roster, studentId],
+  )
+  const parentPhoneHint = useMemo(
+    () => phoneFieldHint(parentPhone, 'parent', roster, studentId),
+    [parentPhone, roster, studentId],
+  )
+  const parentPhone2Hint = useMemo(
+    () => (showSecondParent ? phoneFieldHint(parentPhone2, 'parent', roster, studentId) : null),
+    [showSecondParent, parentPhone2, roster, studentId],
+  )
 
   const handleClose = () => {
     setName('')
@@ -155,10 +180,13 @@ export function useStudentFormModal({
     setName,
     phone,
     setPhone: (v: string) => setPhone(formatPhoneInput(v)),
+    studentPhoneHint,
     parentPhone,
     setParentPhone: (v: string) => setParentPhone(formatPhoneInput(v)),
+    parentPhoneHint,
     parentPhone2,
     setParentPhone2: (v: string) => setParentPhone2(formatPhoneInput(v)),
+    parentPhone2Hint,
     showSecondParent,
     openSecondParent: () => setShowSecondParent(true),
     schoolName,

@@ -105,7 +105,7 @@ export const task = style({
   height: '142px',
   selectors: {
     '[data-paged="true"] &': {
-      flex: '0 0 calc((100% - 36px) / 4)',
+      flex: '0 0 calc((100% - 24px) / 3)',
     },
   },
   borderRadius: '12px',
@@ -115,6 +115,7 @@ export const task = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '7px',
+  overflow: 'hidden',
   textDecoration: 'none',
   color: 'inherit',
 })
@@ -150,19 +151,19 @@ export const badge = style({
 })
 
 export const cardTitle = style({
-  fontSize: '14px',
+  fontSize: '18px',
   fontWeight: 700,
   lineHeight: 1.4,
-  letterSpacing: '-0.14px',
+  letterSpacing: '-0.18px',
   color: colors.gray900,
 })
 
 export const cardBody = style({
-  fontSize: '12px',
+  fontSize: '16px',
   fontWeight: 500,
   lineHeight: 1.4,
-  letterSpacing: '-0.12px',
-  color: colors.gray500,
+  letterSpacing: '-0.16px',
+  color: colors.gray900,
   display: '-webkit-box',
   WebkitLineClamp: 2,
   WebkitBoxOrient: 'vertical',

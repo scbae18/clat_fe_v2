@@ -2,6 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
+import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
 
 const kakaoHeaderYellow = '#FEE501'
 const previewPanelBg = '#C9DBEA'
@@ -25,10 +26,12 @@ export const pageTitle = style({
   color: colors.gray900,
   margin: 0,
   marginTop: '32px',
+  marginBottom: '28px',
   height: '39px',
   '@media': {
     [media.phone]: {
       marginTop: 0,
+      marginBottom: '16px',
       height: 'auto',
       fontSize: fontStyles.headingLg.fontSize,
       lineHeight: '140%',
@@ -44,20 +47,29 @@ export const replaySlot = style({
   alignSelf: 'center',
 })
 
+export const tabRowSticky = style({
+  position: 'sticky',
+  top: mobileTopBarHeightVar,
+  zIndex: 20,
+  backgroundColor: colors.background,
+  paddingBottom: '29px',
+  '@media': {
+    [media.phone]: {
+      paddingBottom: '16px',
+    },
+  },
+})
+
 export const tabRow = style({
   display: 'flex',
   alignItems: 'flex-end',
   boxSizing: 'border-box',
   height: '39px',
   gap: '28px',
-  marginTop: '28px',
-  marginBottom: '29px',
   borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
       height: 'auto',
-      marginTop: '16px',
-      marginBottom: '16px',
       overflowX: 'auto',
       WebkitOverflowScrolling: 'touch',
       scrollbarWidth: 'none',

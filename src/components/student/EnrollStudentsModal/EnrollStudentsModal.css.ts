@@ -54,6 +54,16 @@ export const classRowSelectedStyle = style({
   },
 })
 
+export const classRowDisabledStyle = style({
+  opacity: 0.3,
+  cursor: 'not-allowed',
+  selectors: {
+    '&&:hover': {
+      backgroundColor: 'transparent',
+    },
+  },
+})
+
 export const classCheckStyle = style({
   width: '16px',
   height: '16px',

@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
+import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import FeedbackModal from '@/components/help/FeedbackModal/FeedbackModal'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
 import { updateNotices } from '@/services/updateNotices'
@@ -16,7 +18,7 @@ const POSTS = [
   { title: '클랫과 함께하실 강사님을 모집합니다', meta: '11.05 · 강사 모집' },
 ]
 
-export default function HomeRail() {
+export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const router = useRouter()
   const [updates, setUpdates] = useState<UpdateNotice[]>([])
   const [notices, setNotices] = useState<HelpNotice[]>([])
@@ -63,7 +65,17 @@ export default function HomeRail() {
   }, [slide, slides.length])
 
   return (
-    <aside className={styles.rail}>
+    <aside className={styles.rail} data-collapsed={collapsed ? 'true' : 'false'}>
+      <button
+        type="button"
+        className={styles.collapse}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? '오른쪽 펼치기' : '오른쪽 접기'}
+        onClick={onToggle}
+      >
+        {collapsed ? <ChevronLeftIcon width={24} height={24} /> : <ChevronRightIcon width={24} height={24} />}
+      </button>
+      <div className={styles.railBody} inert={collapsed} aria-hidden={collapsed}>
       <section className={styles.block} aria-label="클랫 소식">
         <div className={styles.blockHead}>
           <h2 className={styles.heading}>클랫 소식</h2>
@@ -179,6 +191,7 @@ export default function HomeRail() {
           </article>
         </div>
       </section>
+      </div>
 
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </aside>

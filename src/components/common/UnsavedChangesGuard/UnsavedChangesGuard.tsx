@@ -1,18 +1,40 @@
 'use client'
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import ConfirmModal from '@/components/common/ConfirmModal'
+import Modal from '@/components/common/Modal'
+import {
+  actionButtonStyle,
+  actionsStyle,
+  bodyStyle,
+  copyStyle,
+  leaveButtonStyle,
+  saveButtonStyle,
+  titleStyle,
+} from './UnsavedChangesGuard.css'
 
 const DEFAULT_TITLE = '저장하지 않은 변경이 있어요'
 const DEFAULT_BODY = '이 페이지를 나갈까요?'
 
 type LeaveTarget = string | 'back'
 
-const LeaveContext = createContext<(target?: LeaveTarget) => void>(() => {})
+const LeaveContext = createContext<((target?: LeaveTarget) => void) | null>(null)
 
 export function useRequestLeave() {
-  return useContext(LeaveContext)
+  const request = useContext(LeaveContext)
+  const router = useRouter()
+  return useCallback(
+    (target: LeaveTarget = 'back') => {
+      if (request) {
+        request(target)
+        return
+      }
+      if (target === 'back') router.back()
+      else router.push(target)
+    },
+    [request, router],
+  )
 }
 
 function leavingHref(anchor: HTMLAnchorElement): string | null {
@@ -35,12 +57,21 @@ export function UnsavedChangesGuard({
   dirty,
   title = DEFAULT_TITLE,
   description = DEFAULT_BODY,
+  descriptions,
+  confirmLabel,
+  cancelLabel,
+  appearance = 'default',
   onSave,
   children,
 }: {
   dirty: boolean
   title?: string
   description?: string
+  descriptions?: string[]
+  confirmLabel?: string
+  cancelLabel?: string
+  /** leave: 수업 입력에서 자동 저장이 실패한 뒤 나가는 확인 창 */
+  appearance?: 'default' | 'leave'
   /** 있으면 나가기 전에 저장하거나, 저장하지 않고 나갈 수 있다. */
   onSave?: () => Promise<boolean>
   children?: ReactNode
@@ -139,19 +170,63 @@ export function UnsavedChangesGuard({
     }
   }, [dirty])
 
+  const leaveLines = descriptions ?? [description]
+  const leaveConfirmLabel = confirmLabel ?? (onSave ? '저장하고 나가기' : '나가기')
+  const leaveCancelLabel = cancelLabel ?? (onSave ? '나가기' : '취소')
+
   return (
     <LeaveContext.Provider value={requestLeave}>
       {children}
-      <ConfirmModal
-        isOpen={pendingHref !== null}
-        title={title}
-        descriptions={[description]}
-        confirmLabel={onSave ? '저장하기' : '나가기'}
-        cancelLabel={onSave ? '저장하지 않고 나가기' : '취소'}
-        onClose={closePrompt}
-        onCancel={onSave ? leaveNow : undefined}
-        onConfirm={onSave ? saveAndLeave : leaveNow}
-      />
+      {appearance === 'leave' ? (
+        <Modal
+          isOpen={pendingHref !== null}
+          onClose={closePrompt}
+          size="leave"
+          footer={
+            <div className={actionsStyle}>
+              <button
+                type="button"
+                className={`${actionButtonStyle} ${leaveButtonStyle}`}
+                onClick={onSave ? leaveNow : closePrompt}
+                disabled={saving}
+              >
+                {leaveCancelLabel}
+              </button>
+              <button
+                type="button"
+                className={`${actionButtonStyle} ${saveButtonStyle}`}
+                onClick={onSave ? saveAndLeave : leaveNow}
+                disabled={saving}
+              >
+                {leaveConfirmLabel}
+              </button>
+            </div>
+          }
+        >
+          <div className={copyStyle}>
+            <h2 className={titleStyle}>{title}</h2>
+            <p className={bodyStyle}>
+              {leaveLines.map((line, index) => (
+                <span key={line}>
+                  {index > 0 ? <br /> : null}
+                  {line}
+                </span>
+              ))}
+            </p>
+          </div>
+        </Modal>
+      ) : (
+        <ConfirmModal
+          isOpen={pendingHref !== null}
+          title={title}
+          descriptions={descriptions ?? [description]}
+          confirmLabel={confirmLabel ?? (onSave ? '저장하기' : '나가기')}
+          cancelLabel={cancelLabel ?? (onSave ? '저장하지 않고 나가기' : '취소')}
+          onClose={closePrompt}
+          onCancel={onSave ? leaveNow : undefined}
+          onConfirm={onSave ? saveAndLeave : leaveNow}
+        />
+      )}
     </LeaveContext.Provider>
   )
 }

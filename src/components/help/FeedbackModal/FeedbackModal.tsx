@@ -78,8 +78,8 @@ export default function FeedbackModal({ isOpen, onClose }: { isOpen: boolean; on
           />
         </label>
         <div className={styles.actions}>
-          <Button type="button" variant="ghost" size="form" onClick={onClose}>취소</Button>
-          <Button type="submit" variant="primary" size="form" disabled={sending || feedback.trim().length === 0}>
+          <Button type="button" variant="ghost" size="form" className={styles.actionButton} onClick={onClose}>취소</Button>
+          <Button type="submit" variant="primary" size="form" className={styles.actionButton} disabled={sending || feedback.trim().length === 0}>
             {sending ? '보내는 중' : '보내기'}
           </Button>
         </div>

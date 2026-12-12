@@ -104,6 +104,7 @@ export function useLessonDirtySave(lessonId: number) {
   const [dirtyCommonIds, setDirtyCommonIds] = useState<Set<string>>(() => new Set())
   const [dirtyStudentCells, setDirtyStudentCells] = useState<Set<string>>(() => new Set())
   const [autoSavingCount, setAutoSavingCount] = useState(0)
+  const [autoSaveFailed, setAutoSaveFailed] = useState(false)
   const addToast = useToastStore((s) => s.addToast)
   const queryClient = useQueryClient()
 
@@ -171,6 +172,16 @@ export function useLessonDirtySave(lessonId: number) {
   useEffect(() => {
     return () => clearAllDebounceTimers()
   }, [clearAllDebounceTimers])
+
+  useEffect(() => {
+    setAutoSaveFailed(false)
+  }, [lessonId])
+
+  useEffect(() => {
+    if (dirtyCommonIds.size === 0 && dirtyStudentCells.size === 0) {
+      setAutoSaveFailed(false)
+    }
+  }, [dirtyCommonIds, dirtyStudentCells])
 
   const markStudentCellsDirty = useCallback((keys: Iterable<string>) => {
     setDirtyStudentCells((prev) => {
@@ -302,6 +313,7 @@ export function useLessonDirtySave(lessonId: number) {
         if (!options.silent) {
           addToast({ variant: 'error', message: '저장에 실패했어요.' })
         } else {
+          setAutoSaveFailed(true)
           addToast({
             variant: 'error',
             message: '자동 저장에 실패했어요. 저장 버튼을 눌러 주세요.',
@@ -542,6 +554,7 @@ export function useLessonDirtySave(lessonId: number) {
     saveDirtyChanges,
     ensureSavedForAlimtalk,
     hasUnsavedChanges,
+    autoSaveFailed,
     isAutoSaving: autoSavingCount > 0,
     getDirtySnapshot,
     isBusy,

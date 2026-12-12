@@ -3,20 +3,89 @@ import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 
+const wide = 'screen and (min-width: 1280px)'
+
 export const rail = style({
-  gridColumn: '4',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  minWidth: 0,
+  paddingTop: '18px',
+  '@media': {
+    [wide]: {
+      flex: '0 0 calc(344px + 48px)',
+      width: 'calc(344px + 48px)',
+      marginTop: '-48px',
+      marginRight: '-48px',
+      marginLeft: 'auto',
+      background: colors.white,
+      borderLeft: `1px solid ${colors.gray100}`,
+      paddingTop: '66px',
+      paddingLeft: '14px',
+      paddingRight: '62px',
+      overflow: 'hidden',
+      transition: 'flex-basis 0.2s ease, width 0.2s ease, margin 0.2s ease, padding 0.2s ease, background-color 0.01s linear, border-color 0.01s linear',
+      selectors: {
+        '&[data-collapsed="true"]': {
+          flex: '0 0 25px',
+          width: '25px',
+          marginTop: 0,
+          gap: 0,
+          background: 'transparent',
+          borderLeftColor: 'transparent',
+          paddingTop: '18px',
+          paddingLeft: 0,
+          paddingRight: 0,
+          transition: 'flex-basis 0.2s ease, width 0.2s ease, margin 0.2s ease, padding 0.2s ease, background-color 0.01s linear 0.2s, border-color 0.01s linear 0.2s',
+        },
+      },
+    },
+  },
+})
+
+export const railBody = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '48px',
   minWidth: 0,
-  paddingTop: '18px',
-  paddingLeft: 'calc(100% * 15 / 344)',
-  paddingRight: 'calc(100% * 14 / 344)',
+  selectors: {
+    [`${rail}[data-collapsed="true"] &`]: {
+      display: 'none',
+    },
+  },
   '@media': {
-    [media.tablet]: {
-      gridColumn: 'auto',
-      paddingLeft: 0,
-      paddingRight: 0,
+    [wide]: {
+      width: '315px',
+      flexShrink: 0,
+      transition: 'visibility 0s linear',
+      selectors: {
+        [`${rail}[data-collapsed="true"] &`]: {
+          display: 'flex',
+          visibility: 'hidden',
+          transition: 'visibility 0s linear 0.2s',
+        },
+      },
+    },
+  },
+})
+
+export const collapse = style({
+  alignSelf: 'flex-start',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '24px',
+  height: '24px',
+  padding: 0,
+  border: 'none',
+  background: 'transparent',
+  color: colors.gray500,
+  cursor: 'pointer',
+  flexShrink: 0,
+  '@media': {
+    [media.phone]: {
+      width: '44px',
+      height: '44px',
     },
   },
 })

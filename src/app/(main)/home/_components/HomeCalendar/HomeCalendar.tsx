@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import CheckIcon from '@/assets/icons/icon-check.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
+import CalendarIcon from '@/assets/icons/icon-calendar.svg'
 import CheckboxOnIcon from './checkbox-on.svg'
 import CloseGlyph from './icon-close.svg'
 import ConfirmModal from '@/components/common/ConfirmModal'
@@ -173,8 +175,10 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const detailTo = dateKey(detailMonthCells[detailMonthCells.length - 1])
   const weekFrom = dateKey(weekDays[0])
   const weekTo = dateKey(weekDays[6])
+  const upcomingLimit = dateKey(addDays(today, 7))
   const visibleFrom = [gridFrom, todayKey, detailOpen ? (view === 'week' ? weekFrom : detailFrom) : gridFrom].sort()[0]
-  const visibleTo = [gridTo, todayKey, detailOpen ? (view === 'week' ? weekTo : detailTo) : gridTo].sort().at(-1) ?? gridTo
+  const visibleTo =
+    [gridTo, upcomingLimit, detailOpen ? (view === 'week' ? weekTo : detailTo) : gridTo].sort().at(-1) ?? gridTo
   const rangeFrom = visibleFrom
   const rangeTo = visibleTo
 
@@ -228,9 +232,11 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     return map
   }, [events])
 
-  const selectedEvents = events
-    .filter((event) => event.event_date === selectedKey)
-    .sort((a, b) => a.id - b.id)
+  const selectedEvents = events.filter((event) => event.event_date === selectedKey).sort((a, b) => a.id - b.id)
+  const selectedDone = selectedEvents.filter((event) => event.done).length
+  const upcomingEvents = events
+    .filter((event) => event.event_date > todayKey && event.event_date <= upcomingLimit)
+    .sort((a, b) => a.event_date.localeCompare(b.event_date) || a.id - b.id)
 
   const shiftMonth = (delta: number) => {
     const next = new Date(month.getFullYear(), month.getMonth() + delta, 1)
@@ -562,13 +568,30 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     )
   }
 
+  const eventActions = (event: CalendarEvent) => (
+    <span className={styles.itemActions}>
+      <button type="button" className={styles.editLink} onClick={() => void openEdit(event)}>
+        수정
+      </button>
+      <button type="button" className={styles.deleteButton} onClick={() => setDeleteId(event.id)}>
+        지우기
+      </button>
+    </span>
+  )
+
   return (
     <section className={styles.card} aria-label="캘린더">
+      <div className={styles.split}>
       <div className={styles.monthPane}>
       <div className={styles.header}>
-        <Text variant="headingSm" as="h2" className={`${styles.headingReset} ${styles.monthTitle}`}>
-          {month.getFullYear()}년 {month.getMonth() + 1}월
-        </Text>
+        <div className={styles.monthHeading}>
+          <Text variant="headingSm" as="h2" className={`${styles.headingReset} ${styles.monthTitle}`}>
+            {month.getFullYear()}년 {month.getMonth() + 1}월
+          </Text>
+          <button type="button" className={styles.calendarIconButton} aria-label="일정 자세히 보기" onClick={openDetail}>
+            <CalendarIcon width={16} height={16} />
+          </button>
+        </div>
         <div className={styles.nav}>
           <button
             type="button"
@@ -638,53 +661,87 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       </div>
       </div>
       <div className={styles.eventPane}>
-        <div className={styles.dayHead}>
-          <Text variant="titleSm" as="h3" className={`${styles.headingReset} ${styles.paneTitle}`}>
-            오늘의 일정
-          </Text>
-          <button type="button" className={styles.addButton} onClick={() => void openAdd(selectedKey)}>
-            + 일정 추가
-          </button>
+        <div>
+          <div className={styles.dayHead}>
+            <Text variant="titleSm" as="h3" className={`${styles.headingReset} ${styles.paneTitle}`}>
+              {selectedKey === todayKey ? '오늘 일정' : `${shortDate(selectedKey)} 일정`}
+            </Text>
+            <button type="button" className={styles.addButton} onClick={() => void openAdd(selectedKey)}>
+              + 일정 추가
+            </button>
+          </div>
+          <p className={styles.todaySummary}>
+            일정 {selectedEvents.length}개 · 완료 {selectedDone}개
+          </p>
         </div>
-        {selectedEvents.length > 0 ? (
+        <div className={styles.todayScroll}>
+          {selectedEvents.length > 0 ? (
+            <ul className={styles.list}>
+              {selectedEvents.map((event) => {
+                const audience = eventAudience(event)
+                const title = eventTitle(event)
+                return (
+                  <li key={event.id} className={styles.item}>
+                    <button
+                      type="button"
+                      className={styles.checkButton}
+                      aria-pressed={event.done}
+                      aria-label={event.done ? `${title} 체크 해제` : `${title} 체크`}
+                      onClick={() => void toggleDone(event)}
+                    >
+                      {event.done ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
+                    </button>
+                    <div className={styles.eventCopy}>
+                      <span className={event.done ? styles.eventTitleDone : styles.eventTitleLine}>{title}</span>
+                      {audience ? (
+                        <span className={event.done ? styles.eventAudienceDone : styles.eventAudience}>{audience}</span>
+                      ) : null}
+                    </div>
+                    {eventActions(event)}
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
+          {error ? (
+            <Text variant="labelSm" color="error500" as="p" className={styles.note}>
+              {error}
+            </Text>
+          ) : null}
+        </div>
+      </div>
+      </div>
+      <div className={styles.upcomingPane}>
+        <Text variant="titleSm" as="h3" className={`${styles.headingReset} ${styles.paneTitle}`}>
+          다가오는 일정
+        </Text>
+        {upcomingEvents.length > 0 ? (
           <ul className={styles.list}>
-            {selectedEvents.map((event) => (
-              <li key={event.id} className={styles.item}>
-                <button
-                  type="button"
-                  className={styles.checkButton}
-                  aria-pressed={event.done}
-                  aria-label={event.done ? `${event.body} 체크 해제` : `${event.body} 체크`}
-                  onClick={() => void toggleDone(event)}
-                >
-                  <CheckIcon width={16} height={16} className={event.done ? styles.checkOn : styles.checkIconOff} />
-                </button>
-                <div className={styles.eventMain}>
-                  <span className={event.done ? styles.eventDateDone : styles.eventDate}>
+            {upcomingEvents.map((event) => {
+              const title = eventTitle(event)
+              return (
+                <li key={event.id} className={styles.upcomingItem}>
+                  <button
+                    type="button"
+                    className={styles.checkButton}
+                    aria-pressed={event.done}
+                    aria-label={event.done ? `${title} 체크 해제` : `${title} 체크`}
+                    onClick={() => void toggleDone(event)}
+                  >
+                    <CheckIcon width={16} height={16} className={event.done ? styles.checkOn : styles.checkIconOff} />
+                  </button>
+                  <span className={event.done ? styles.upcomingDateDone : styles.upcomingDate}>
                     {shortDate(event.event_date)}
                   </span>
-                  <span className={event.done ? styles.eventBodyDone : styles.eventBody}>{event.body}</span>
-                </div>
-                <span className={styles.itemActions}>
-                  <button type="button" className={styles.editButton} onClick={() => void openEdit(event)}>
-                    수정
-                  </button>
-                  <button type="button" className={styles.editButton} onClick={() => setDeleteId(event.id)}>
-                    지우기
-                  </button>
-                </span>
-              </li>
-            ))}
+                  <span className={event.done ? styles.eventBodyDone : styles.eventBody}>{title}</span>
+                  {eventActions(event)}
+                </li>
+              )
+            })}
           </ul>
-        ) : null}
-        {error ? (
-          <Text variant="labelSm" color="error500" as="p" className={styles.note}>
-            {error}
-          </Text>
-        ) : null}
-        <button type="button" className={styles.detailButton} onClick={openDetail}>
-          자세히
-        </button>
+        ) : (
+          <p className={styles.todaySummary}>앞으로 일주일 안에는 일정이 없어요.</p>
+        )}
       </div>
       <ConfirmModal
         isOpen={deleteId != null}
@@ -922,7 +979,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
           <div className={styles.dialogTitleRow}>
             {formReturn === 'detail' ? (
               <button type="button" className={styles.scheduleBack} onClick={closeForm}>
-                <ChevronLeftIcon width={24} height={24} />
+                <ArrowLeftIcon width={24} height={24} />
                 <Text variant="headingLg" as="span" className={`${styles.headingReset} ${styles.dialogTitle}`}>
                   {editingId != null ? '일정 수정' : '일정 추가'}
                 </Text>

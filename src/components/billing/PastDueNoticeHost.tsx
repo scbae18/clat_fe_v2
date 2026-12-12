@@ -10,6 +10,7 @@ import { isEnforcedBilling, kstHourLabel, moneyLabel, resetDayLabel, type Enforc
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { billingService } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
+import { actionButton, actions } from './PastDueNoticeHost.css'
 
 const DISMISS_KEY = 'clat.billing.pastDueDismissed'
 
@@ -91,14 +92,14 @@ export default function PastDueNoticeHost() {
             ? `${resetDayLabel(me.past_due_until)}까지 결제되지 않으면 무료로 바뀌어요.`
             : '지금 다시 결제할 수 있어요.'}
       </p>
-      <div>
-        <Button type="button" size="sm" disabled={busy || !me?.card} onClick={() => void retry()}>
+      <div className={actions}>
+        <Button type="button" size="sm" className={actionButton} disabled={busy || !me?.card} onClick={() => void retry()}>
           다시 결제
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void changeCard()}>
+        <Button type="button" size="sm" variant="secondary" className={actionButton} disabled={busy} onClick={() => void changeCard()}>
           카드 바꾸기
         </Button>
-        <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={close}>
+        <Button type="button" size="sm" variant="ghost" className={actionButton} disabled={busy} onClick={close}>
           닫기
         </Button>
       </div>

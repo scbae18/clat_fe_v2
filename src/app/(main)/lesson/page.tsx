@@ -45,6 +45,15 @@ function dateKey(date: Date) {
   return format(date, 'yyyy-MM-dd')
 }
 
+function lessonCardAction(
+  recordId: number | null,
+  progressRate: number,
+): 'start' | 'continue' | 'edit' {
+  if (recordId == null) return 'start'
+  if (progressRate >= 1) return 'edit'
+  return 'continue'
+}
+
 function LessonPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -193,7 +202,7 @@ function LessonPageContent() {
               inputCount={
                 lesson.input_count ?? Math.round(lesson.total_students * lesson.progress_rate)
               }
-              isDone={recordId !== null}
+              action={lessonCardAction(recordId, lesson.progress_rate)}
               alimtalkSent={lesson.alimtalk_sent ?? false}
               alimtalkDeliveryMode={lesson.alimtalk_delivery_mode ?? null}
               onDelete={recordId != null ? () => list.setDeleteTarget(lesson) : undefined}

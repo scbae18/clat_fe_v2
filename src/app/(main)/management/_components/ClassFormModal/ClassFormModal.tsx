@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CompositionEvent, type KeyboardEvent } from 'react'
 import Text from '@/components/common/Text'
 import Input from '@/components/common/Input'
 import useToggleArray from '@/hooks/useToggleArray'
@@ -23,8 +23,10 @@ import {
   labelStyle,
   requiredMarkStyle,
   fieldInputStyle,
-  suggestListStyle,
-  suggestOptionStyle,
+  academyInputWrapStyle,
+  academyGhostStyle,
+  academyGhostTypedStyle,
+  academyGhostHintStyle,
   dayGroupStyle,
   dayButtonRecipe,
   templateWrapStyle,
@@ -73,6 +75,14 @@ function classLine(student: Student): string {
   return student.classes.map((cls) => cls.name).filter(Boolean).join(', ')
 }
 
+function leadingAcademyName(query: string, savedAcademies: readonly string[]): string | null {
+  if (!query.trim()) return null
+  for (const saved of savedAcademies) {
+    if (saved.length > query.length && saved.startsWith(query)) return saved
+  }
+  return null
+}
+
 interface ClassFormModalProps {
   isOpen: boolean
   onClose: () => void
@@ -91,7 +101,10 @@ export default function ClassFormModal({
   const [academyName, setAcademyName] = useState('')
   const [savedAcademies, setSavedAcademies] = useState<string[]>([])
   const [academyFocused, setAcademyFocused] = useState(false)
-  const [academyActive, setAcademyActive] = useState(0)
+  const [academyDismissed, setAcademyDismissed] = useState<string | null>(null)
+  const savedAcademiesRef = useRef(savedAcademies)
+  const acceptAfterComposition = useRef<string | null>(null)
+  savedAcademiesRef.current = savedAcademies
   const [name, setName] = useState('')
   const [templateId, setTemplateId] = useState<number | null>(null)
   const [templates, setTemplates] = useState<Template[]>([])
@@ -143,12 +156,17 @@ export default function ClassFormModal({
       .getClasses()
       .then((res) => {
         if (cancelled) return
-        const names = new Set<string>()
+        const counts = new Map<string, number>()
         for (const cls of res.data) {
           const saved = cls.academy_name.trim()
-          if (saved) names.add(saved)
+          if (!saved) continue
+          counts.set(saved, (counts.get(saved) ?? 0) + 1)
         }
-        setSavedAcademies([...names].sort(compareClassName))
+        const ranked = [...counts.entries()].sort((left, right) => {
+          if (right[1] !== left[1]) return right[1] - left[1]
+          return compareClassName(left[0], right[0])
+        })
+        setSavedAcademies(ranked.map(([name]) => name))
       })
       .catch(() => {
         if (!cancelled) setSavedAcademies([])
@@ -158,49 +176,50 @@ export default function ClassFormModal({
     }
   }, [isOpen])
 
-  const academySuggestions = useMemo(() => {
-    const query = academyName.trim()
-    if (!query) return []
-    return savedAcademies.filter((saved) => saved !== query && hangulIncludes(saved, query))
-  }, [academyName, savedAcademies])
-
-  const showAcademySuggestions = academyFocused && academySuggestions.length > 0
-
-  const pickAcademy = (value: string) => {
-    setAcademyName(value)
-    setAcademyFocused(false)
-    setAcademyActive(0)
-  }
+  const academyMatch = useMemo(
+    () => leadingAcademyName(academyName, savedAcademies),
+    [academyName, savedAcademies],
+  )
+  const academyHint =
+    academyFocused && academyMatch && academyDismissed !== academyName
+      ? academyMatch.slice(academyName.length)
+      : ''
 
   const handleAcademyKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (!showAcademySuggestions) return
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      setAcademyActive((current) => (current + 1) % academySuggestions.length)
-      return
-    }
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      setAcademyActive((current) => (current - 1 + academySuggestions.length) % academySuggestions.length)
-      return
-    }
-    if (event.key === 'Enter') {
-      const picked = academySuggestions[academyActive]
-      if (!picked) return
-      event.preventDefault()
-      pickAcademy(picked)
-      return
-    }
+    const composing = event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229
     if (event.key === 'Escape') {
-      event.preventDefault()
-      setAcademyFocused(false)
+      if (!composing && academyHint) setAcademyDismissed(academyName)
+      return
     }
+    const acceptKey = event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)
+    if (!acceptKey || !academyHint || !academyMatch) return
+    event.preventDefault()
+    if (composing) {
+      const match = academyMatch
+      acceptAfterComposition.current = match
+      window.setTimeout(() => {
+        if (acceptAfterComposition.current !== match) return
+        acceptAfterComposition.current = null
+        setAcademyName(match)
+      }, 0)
+      return
+    }
+    setAcademyName(academyMatch)
+  }
+
+  const handleAcademyCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+    const pending = acceptAfterComposition.current
+    if (!pending) return
+    acceptAfterComposition.current = null
+    const match = leadingAcademyName(event.currentTarget.value, savedAcademiesRef.current) ?? pending
+    setAcademyName(match)
   }
 
   const handleClose = () => {
     setAcademyName('')
     setAcademyFocused(false)
-    setAcademyActive(0)
+    setAcademyDismissed(null)
+    acceptAfterComposition.current = null
     setName('')
     setTemplateId(null)
     setStudentQuery('')
@@ -272,50 +291,31 @@ export default function ClassFormModal({
             <span className={labelStyle}>
               학원명 <span className={requiredMarkStyle}>*</span>
             </span>
-            <Input
-              variant="default"
-              className={fieldInputStyle}
-              value={academyName}
-              onChange={(e) => {
-                setAcademyName(e.target.value)
-                setAcademyActive(0)
-                setAcademyFocused(true)
-              }}
-              onFocus={() => setAcademyFocused(true)}
-              onBlur={() => setAcademyFocused(false)}
-              onKeyDown={handleAcademyKeyDown}
-              placeholder="예) OO학원"
-              autoComplete="off"
-              aria-autocomplete="list"
-              aria-expanded={showAcademySuggestions}
-              aria-controls="academy-name-suggestions"
-              aria-activedescendant={
-                showAcademySuggestions ? `academy-name-option-${academyActive}` : undefined
-              }
-            />
-            {showAcademySuggestions ? (
-              <ul id="academy-name-suggestions" className={suggestListStyle} role="listbox">
-                {academySuggestions.map((saved, index) => (
-                  <li key={saved} role="presentation">
-                    <button
-                      id={`academy-name-option-${index}`}
-                      type="button"
-                      role="option"
-                      aria-selected={index === academyActive}
-                      data-active={index === academyActive ? 'true' : 'false'}
-                      className={suggestOptionStyle}
-                      onMouseEnter={() => setAcademyActive(index)}
-                      onMouseDown={(event) => {
-                        event.preventDefault()
-                        pickAcademy(saved)
-                      }}
-                    >
-                      {saved}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <div className={academyInputWrapStyle}>
+              <Input
+                variant="default"
+                className={fieldInputStyle}
+                value={academyName}
+                onChange={(e) => {
+                  setAcademyName(e.target.value)
+                  setAcademyDismissed(null)
+                  setAcademyFocused(true)
+                }}
+                onFocus={() => setAcademyFocused(true)}
+                onBlur={() => setAcademyFocused(false)}
+                onKeyDown={handleAcademyKeyDown}
+                onCompositionEnd={handleAcademyCompositionEnd}
+                placeholder="예) OO학원"
+                autoComplete="off"
+                aria-autocomplete="inline"
+              />
+              {academyHint ? (
+                <div className={academyGhostStyle} aria-hidden="true">
+                  <span className={academyGhostTypedStyle}>{academyName}</span>
+                  <span className={academyGhostHintStyle}>{academyHint}</span>
+                </div>
+              ) : null}
+            </div>
           </div>
           <div className={`${fieldStyle} ${nameFieldStyle}`}>
             <span className={labelStyle}>

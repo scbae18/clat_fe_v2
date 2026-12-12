@@ -813,6 +813,15 @@ export const tabRow = style({
   paddingBottom: '12px',
 })
 
+export const tabList = style({
+  display: 'contents',
+})
+
+export const tabSettings = style({
+  marginLeft: 'auto',
+  flexShrink: 0,
+})
+
 export const previewSlot = style({
   display: 'grid',
   gridTemplateColumns: 'max-content',

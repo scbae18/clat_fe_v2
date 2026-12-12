@@ -75,7 +75,8 @@ export default function HomeBillingModals() {
           <div className={styles.actions}>
             <Button
               type="button"
-              size="sm"
+              size="form"
+              className={styles.actionButton}
               onClick={() => {
                 close()
                 router.push(copy.href)
@@ -83,7 +84,7 @@ export default function HomeBillingModals() {
             >
               {copy.action}
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={close}>닫기</Button>
+            <Button type="button" size="form" variant="ghost" className={styles.actionButton} onClick={close}>닫기</Button>
           </div>
         </div>
       ) : null}

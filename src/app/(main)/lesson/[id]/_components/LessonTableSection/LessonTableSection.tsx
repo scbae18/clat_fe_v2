@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import UsersIcon from '@/assets/icons/icon-users.svg'
 import StudentNameSearchBar, {
@@ -102,7 +102,7 @@ export default function LessonTable({
   const [focusedStudentId, setFocusedStudentId] = useState<number | null>(null)
   const [isAddFormOpen, setIsAddFormOpen] = useState(false)
   const addStudentsModal = useDisclosure()
-  const router = useRouter()
+  const requestLeave = useRequestLeave()
   const [removeTarget, setRemoveTarget] = useState<LessonStudent | null>(null)
 
   const dynamicItems = useMemo(
@@ -349,7 +349,7 @@ export default function LessonTable({
                             {
                               id: 'dashboard',
                               label: '학생 대시보드 보기',
-                              onSelect: () => router.push(`/students/${student.id}`),
+                              onSelect: () => requestLeave(`/students/${student.id}`),
                             },
                             {
                               id: 'remove',
@@ -504,6 +504,8 @@ export default function LessonTable({
           isOpen={addStudentsModal.isOpen}
           onClose={addStudentsModal.close}
           currentStudentIds={students.map((s) => s.id)}
+          disableExisting
+          description="이 수업 명단에만 추가돼요. 반 명단은 바뀌지 않아요."
           onConfirm={(ids, picked) => {
             void onAddStudents(ids, picked)
           }}

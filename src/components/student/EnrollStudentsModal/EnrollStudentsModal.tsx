@@ -13,6 +13,7 @@ import {
   classListStyle,
   classRowStyle,
   classRowSelectedStyle,
+  classRowDisabledStyle,
   classCheckStyle,
   classCheckOnStyle,
   classNameStyle,
@@ -32,8 +33,11 @@ export interface EnrollStudentsModalProps {
   onClose: () => void
   onConfirm: (studentIds: number[], students?: Student[]) => void
   currentStudentIds?: number[]
+  /** 수업 입력에서 이미 수업에 있는 학생을 선택 불가로 보여 준다. */
+  disableExisting?: boolean
   /** 반 상세에서 기존 학생을 넣을 때. 수업 입력은 이 값을 넘기지 않는다. */
   className?: string
+  description?: string
 }
 
 function schoolGradeLabel(student: Student) {
@@ -61,11 +65,14 @@ export default function EnrollStudentsModal({
   onClose,
   onConfirm,
   currentStudentIds = [],
+  disableExisting = false,
   className,
+  description = '새 학생은 학생 탭에서 먼저 추가해요.',
 }: EnrollStudentsModalProps) {
   const enroll = useEnrollStudentsModal({
     isOpen,
     currentStudentIds,
+    disableExisting,
     onClose,
     onConfirm,
   })
@@ -94,7 +101,7 @@ export default function EnrollStudentsModal({
       <div className={classTitleGroupStyle}>
         <Text variant="headingLg">{className ? `${className}에 학생 추가` : '학생 추가'}</Text>
         <Text variant="bodyMd" color="gray500" className={classSubtitleStyle}>
-          새 학생은 학생 탭에서 먼저 추가해요.
+          {description}
         </Text>
       </div>
       <div className={searchWrapperStyle}>
@@ -109,12 +116,14 @@ export default function EnrollStudentsModal({
           <div className={emptyStyle}>검색 결과가 없어요</div>
         ) : (
           enroll.filtered.map((student) => {
-            const isSelected = enroll.selectedIds.includes(student.id)
+            const isDisabled = enroll.isExisting(student.id)
+            const isSelected = !isDisabled && enroll.selectedIds.includes(student.id)
             const schoolGrade = schoolGradeLabel(student)
             return (
               <div
                 key={student.id}
-                className={`${classRowStyle}${isSelected ? ` ${classRowSelectedStyle}` : ''}`}
+                className={`${classRowStyle}${isSelected ? ` ${classRowSelectedStyle}` : ''}${isDisabled ? ` ${classRowDisabledStyle}` : ''}`}
+                aria-disabled={isDisabled || undefined}
                 onClick={() => enroll.toggleSelect(student.id)}
               >
                 {isSelected ? (

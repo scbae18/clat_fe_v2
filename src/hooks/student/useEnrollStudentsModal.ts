@@ -8,6 +8,8 @@ import type { Student } from '@/types/student'
 type UseEnrollStudentsModalParams = {
   isOpen: boolean
   currentStudentIds?: number[]
+  /** 수업 입력: 이미 있는 학생을 숨기지 않고 선택 불가로 둔다. 반 추가는 숨긴다. */
+  disableExisting?: boolean
   onClose: () => void
   onConfirm: (studentIds: number[], students?: Student[]) => void
 }
@@ -15,6 +17,7 @@ type UseEnrollStudentsModalParams = {
 export function useEnrollStudentsModal({
   isOpen,
   currentStudentIds = [],
+  disableExisting = false,
   onClose,
   onConfirm,
 }: UseEnrollStudentsModalParams) {
@@ -27,10 +30,17 @@ export function useEnrollStudentsModal({
     studentService.getStudents().then((res) => setCandidates(res.data))
   }, [isOpen])
 
+  const isExisting = (id: number) => disableExisting && currentStudentIds.includes(id)
+
   const filtered = candidates
-    .filter((s) => !currentStudentIds.includes(s.id))
+    .filter((s) => disableExisting || !currentStudentIds.includes(s.id))
     .filter((s) => hangulIncludes(s.name, search) || hangulIncludes(s.school_name ?? '', search))
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+
+  const toggleStudent = (id: number) => {
+    if (isExisting(id)) return
+    toggleSelect(id)
+  }
 
   const handleClose = () => {
     setSearch('')
@@ -39,8 +49,13 @@ export function useEnrollStudentsModal({
   }
 
   const handleConfirm = () => {
-    const picked = candidates.filter((student) => selectedIds.includes(student.id))
-    onConfirm(selectedIds, picked)
+    const picked = candidates.filter(
+      (student) => selectedIds.includes(student.id) && !isExisting(student.id),
+    )
+    onConfirm(
+      picked.map((student) => student.id),
+      picked,
+    )
     handleClose()
   }
 
@@ -49,7 +64,8 @@ export function useEnrollStudentsModal({
     setSearch,
     filtered,
     selectedIds,
-    toggleSelect,
+    isExisting,
+    toggleSelect: toggleStudent,
     handleClose,
     handleConfirm,
     canSubmit: selectedIds.length > 0,

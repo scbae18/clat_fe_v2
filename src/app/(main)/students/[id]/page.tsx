@@ -147,6 +147,7 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
         isOpen={dash.editStudent.isOpen}
         onClose={dash.editStudent.close}
         mode="edit"
+        studentId={detail.id}
         defaultValues={{
           name: detail.name,
           phone: detail.phone,

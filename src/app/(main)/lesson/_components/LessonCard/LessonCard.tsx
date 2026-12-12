@@ -13,6 +13,12 @@ import {
   progressBarStyle,
 } from './LessonCard.css'
 
+const ACTION_LABEL = {
+  start: '입력하기',
+  continue: '이어서 입력',
+  edit: '수정하기',
+} as const
+
 interface LessonCardProps {
   academyName: string
   templateName: string
@@ -20,7 +26,8 @@ interface LessonCardProps {
   progress: number
   totalStudents: number
   inputCount: number
-  isDone: boolean
+  /** start: 아직 기록 없음. continue: 입력 중. edit: 입력 완료. */
+  action: 'start' | 'continue' | 'edit'
   alimtalkSent?: boolean
   alimtalkDeliveryMode?: 'mock' | 'live' | null
   onClick: () => void
@@ -35,7 +42,7 @@ export default function LessonCard({
   progress,
   totalStudents,
   inputCount,
-  isDone,
+  action,
   alimtalkSent = false,
   alimtalkDeliveryMode = null,
   onClick,
@@ -87,13 +94,13 @@ export default function LessonCard({
         </div>
       </div>
       <Button
-        variant={isDone ? 'secondary' : 'primary'}
+        variant={action === 'start' ? 'primary' : 'secondary'}
         size="form"
         fullWidth
         onClick={onClick}
         data-tour={tourAnchor}
       >
-        {isDone ? '수정하기' : '입력하기'}
+        {ACTION_LABEL[action]}
       </Button>
     </div>
   )

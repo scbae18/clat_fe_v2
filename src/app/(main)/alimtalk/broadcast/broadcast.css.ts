@@ -36,7 +36,8 @@ export const leftColumn = style({
 
 export const previewSticky = style({
   position: 'sticky',
-  top: '24px',
+  // Clears the stuck tab bar (39px row + 29px padding).
+  top: '68px',
   alignSelf: 'start',
   minWidth: 0,
   '@media': {

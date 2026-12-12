@@ -162,12 +162,13 @@ export const infoLineStyle = style({
 
 export const actionsRowStyle = style({
   display: 'flex',
-  justifyContent: 'flex-start',
   gap: '8px',
   width: '100%',
 })
 
 export const actionButtonStyle = style({
+  flex: '1 1 0',
+  minWidth: 0,
   height: '46px',
   padding: '0 20px',
   border: 'none',

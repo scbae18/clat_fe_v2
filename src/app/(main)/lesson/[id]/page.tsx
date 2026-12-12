@@ -15,6 +15,7 @@ import CommonContent from './_components/CommonContent/CommonContent'
 import ProgressBar from './_components/ProgressBar/ProgressBar'
 import AlimtalkSendModal from './_components/AlimtalkSendModal/AlimtalkSendModal'
 import ConfirmModal from '@/components/common/ConfirmModal'
+import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import TemplateSelectModal from '../_components/TemplateSelectModal/TemplateSelectModal'
 import {
   pageStyle,
@@ -46,6 +47,24 @@ import { useLessonAttendanceOnDetail } from '@/hooks/lesson/useLessonAttendanceO
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import { useAttendanceSessionStore } from '@/stores/attendanceSessionStore'
 
+function LessonBackButton({ href }: { href: string }) {
+  const requestLeave = useRequestLeave()
+  const queryClient = useQueryClient()
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        invalidateLessonLists(queryClient)
+        requestLeave(href)
+      }}
+      className={backButtonStyle}
+    >
+      <ArrowLeftIcon width={24} height={24} />
+    </button>
+  )
+}
+
 function savedClockLabel(iso?: string) {
   if (!iso) return null
   const date = new Date(iso)
@@ -75,6 +94,7 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
     isLoading,
     isAutoSaving,
     hasUnsavedChanges,
+    autoSaveFailed,
     saveDirtyChanges,
     confirmScheduleEdit,
     scheduleEditOpen,
@@ -250,19 +270,22 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         : null
 
   return (
+    <UnsavedChangesGuard
+      dirty={autoSaveFailed}
+      appearance="leave"
+      title="저장하지 않고 나갈까요?"
+      descriptions={[
+        '방금 입력한 내용이 저장되기 전이에요.',
+        '지금 나가면 이 내용이 사라질 수 있어요.',
+      ]}
+      cancelLabel="나가기"
+      confirmLabel="저장하고 나가기"
+      onSave={() => saveDirtyChanges()}
+    >
     <div className={pageStyle}>
       <div className={headerStyle}>
         <div className={headerLeftStyle}>
-          <button
-            type="button"
-            onClick={() => {
-              invalidateLessonLists(queryClient)
-              router.push(lessonListHref)
-            }}
-            className={backButtonStyle}
-          >
-            <ArrowLeftIcon width={24} height={24} />
-          </button>
+          <LessonBackButton href={lessonListHref} />
           <Text variant="display" as="h1" className={headerTitleStyle}>
             {format(new Date(lesson.lesson_date), 'M월 d일(E)', { locale: ko })} {lesson.class_name}
           </Text>
@@ -459,5 +482,6 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         confirmVariant="danger"
       />
     </div>
+    </UnsavedChangesGuard>
   )
 }

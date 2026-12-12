@@ -24,25 +24,27 @@ export function AlimtalkTabs() {
   const screen = screenForPath(pathname)
 
   return (
-    <div className={styles.tabRow}>
-      {TABS.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          className={`${styles.tabLink} ${tab.match(pathname) ? styles.tabActive : styles.tabInactive}`}
-          data-tour={
-            tab.href === '/alimtalk/history'
-              ? 'alimtalk-tab-history'
-              : tab.href === '/alimtalk/broadcast'
-                ? 'alimtalk-tab-broadcast'
-                : undefined
-          }
-        >
-          {tab.label}
-        </Link>
-      ))}
-      <div className={styles.replaySlot}>
-        {screen ? <TutorialReplayButton screen={screen} /> : null}
+    <div className={styles.tabRowSticky}>
+      <div className={styles.tabRow}>
+        {TABS.map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            className={`${styles.tabLink} ${tab.match(pathname) ? styles.tabActive : styles.tabInactive}`}
+            data-tour={
+              tab.href === '/alimtalk/history'
+                ? 'alimtalk-tab-history'
+                : tab.href === '/alimtalk/broadcast'
+                  ? 'alimtalk-tab-broadcast'
+                  : undefined
+            }
+          >
+            {tab.label}
+          </Link>
+        ))}
+        <div className={styles.replaySlot}>
+          {screen ? <TutorialReplayButton screen={screen} /> : null}
+        </div>
       </div>
     </div>
   )

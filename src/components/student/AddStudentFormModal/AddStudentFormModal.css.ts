@@ -7,7 +7,7 @@ import { media } from '@/styles/tokens/breakpoints'
 export const classChipGroupStyle = style({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: '8px',
+  gap: '6px',
   maxHeight: '160px',
   minWidth: 0,
   overflowX: 'hidden',
@@ -48,6 +48,15 @@ export const parentSendHintStyle = style({
   fontWeight: fontStyles.labelSm.fontWeight,
   color: colors.gray500,
   letterSpacing: '-0.02em',
+  lineHeight: '140%',
+})
+
+export const phoneHintStyle = style({
+  margin: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  color: colors.gray300,
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
 })
 
@@ -160,10 +169,11 @@ export const createConfirmRecipe = recipe({
 
 export const createChipRecipe = recipe({
   base: {
-    padding: '6px 14px',
-    borderRadius: '8px',
+    padding: '6px 12px',
+    borderRadius: '6px',
     cursor: 'pointer',
-    fontSize: fontStyles.bodyMd.fontSize,
+    fontSize: fontStyles.titleSm.fontSize,
+    fontWeight: fontStyles.titleSm.fontWeight,
     letterSpacing: '-0.01em',
     lineHeight: '140%',
     boxSizing: 'border-box',
@@ -180,16 +190,14 @@ export const createChipRecipe = recipe({
   variants: {
     selected: {
       true: {
-        backgroundColor: colors.primary50,
-        border: `1px solid ${colors.primary300}`,
+        backgroundColor: colors.primary100,
+        border: `1.5px solid ${colors.primary500}`,
         color: colors.primary500,
-        fontWeight: '700',
       },
       false: {
         backgroundColor: colors.gray50,
-        border: '1px solid transparent',
-        color: colors.gray700,
-        fontWeight: fontStyles.bodyMd.fontWeight,
+        border: '1.5px solid transparent',
+        color: colors.gray600,
       },
     },
   },

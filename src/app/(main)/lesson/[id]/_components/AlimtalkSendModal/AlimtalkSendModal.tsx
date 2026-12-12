@@ -844,14 +844,6 @@ export default function AlimtalkSendModal({
             {'\uC54C\uB9BC\uD1A1 \uBCF4\uB0B4\uAE30'}
           </Text>
           <div className={styles.headerActions}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={messageOrderModal.open}
-              disabled={sending}
-            >
-              문자 설정
-            </Button>
             <button
               type="button"
               onClick={handleClose}
@@ -1015,31 +1007,42 @@ export default function AlimtalkSendModal({
           </div>
 
           <div className={styles.rightCol}>
-            <div className={styles.tabRow} role="tablist" aria-label="미리보기">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={previewTab === 'message'}
-                className={`${styles.tabButton}${previewTab === 'message' ? ` ${styles.tabButtonActive}` : ''}`}
-                onClick={() => setPreviewTab('message')}
-                data-tour="alimtalk-message-tab"
+            <div className={styles.tabRow}>
+              <div className={styles.tabList} role="tablist" aria-label="미리보기">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === 'message'}
+                  className={`${styles.tabButton}${previewTab === 'message' ? ` ${styles.tabButtonActive}` : ''}`}
+                  onClick={() => setPreviewTab('message')}
+                  data-tour="alimtalk-message-tab"
+                >
+                  <Text variant="headingMd" color={previewTab === 'message' ? 'primary500' : 'gray500'}>
+                    문자 미리보기
+                  </Text>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === 'dashboard'}
+                  className={`${styles.tabButton}${previewTab === 'dashboard' ? ` ${styles.tabButtonActive}` : ''}`}
+                  onClick={() => setPreviewTab('dashboard')}
+                  data-tour="alimtalk-dashboard-tab"
+                >
+                  <Text variant="headingMd" color={previewTab === 'dashboard' ? 'primary500' : 'gray500'}>
+                    대시보드 미리보기
+                  </Text>
+                </button>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                className={styles.tabSettings}
+                onClick={messageOrderModal.open}
+                disabled={sending}
               >
-                <Text variant="headingMd" color={previewTab === 'message' ? 'primary500' : 'gray500'}>
-                  문자 미리보기
-                </Text>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={previewTab === 'dashboard'}
-                className={`${styles.tabButton}${previewTab === 'dashboard' ? ` ${styles.tabButtonActive}` : ''}`}
-                onClick={() => setPreviewTab('dashboard')}
-                data-tour="alimtalk-dashboard-tab"
-              >
-                <Text variant="headingMd" color={previewTab === 'dashboard' ? 'primary500' : 'gray500'}>
-                  대시보드 미리보기
-                </Text>
-              </button>
+                문자 설정
+              </Button>
             </div>
             <div className={styles.previewSlot}>
               {previewTab === 'dashboard' ? (

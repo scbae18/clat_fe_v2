@@ -12,6 +12,7 @@ import {
   requiredMarkStyle,
   addParentButtonStyle,
   parentSendHintStyle,
+  phoneHintStyle,
   createTitleStyle,
   createFormStyle,
   createFieldStyle,
@@ -32,6 +33,8 @@ export interface AddStudentFormModalProps {
   onConfirm: (data: StudentFormData) => void
   onBulkConfirm?: () => void
   mode?: 'add' | 'edit'
+  /** 수정 중인 학생. 본인 번호는 중복 안내에서 뺀다. */
+  studentId?: number
   defaultValues?: Partial<StudentFormData>
 }
 
@@ -41,11 +44,13 @@ export default function AddStudentFormModal({
   onConfirm,
   onBulkConfirm,
   mode = 'add',
+  studentId,
   defaultValues,
 }: AddStudentFormModalProps) {
   const form = useStudentFormModal({
     isOpen,
     mode,
+    studentId,
     defaultValues,
     onClose,
     onConfirm,
@@ -99,6 +104,7 @@ export default function AddStudentFormModal({
             placeholder="010-0000-0000"
             onChange={(e) => form.setPhone(e.target.value)}
           />
+          {form.studentPhoneHint ? <p className={phoneHintStyle}>{form.studentPhoneHint}</p> : null}
         </div>
         <div className={createFieldStyle}>
           <span className={createLabelStyle}>학부모 전화</span>
@@ -109,6 +115,7 @@ export default function AddStudentFormModal({
             placeholder="010-0000-0000"
             onChange={(e) => form.setParentPhone(e.target.value)}
           />
+          {form.parentPhoneHint ? <p className={phoneHintStyle}>{form.parentPhoneHint}</p> : null}
           {isEdit && form.showSecondParent ? (
             <>
               <Input
@@ -118,6 +125,7 @@ export default function AddStudentFormModal({
                 placeholder="010-0000-0000"
                 onChange={(e) => form.setParentPhone2(e.target.value)}
               />
+              {form.parentPhone2Hint ? <p className={phoneHintStyle}>{form.parentPhone2Hint}</p> : null}
               <p className={parentSendHintStyle}>
                 알림톡 발송 시, 등록된 학부모 모두에게 발송됩니다
               </p>

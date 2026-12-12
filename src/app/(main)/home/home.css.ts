@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
 
-const figmaWide = 'screen and (min-width: 1280px)'
+const wide = 'screen and (min-width: 1280px)'
 
 export const pageStyle = style({
   display: 'flex',
@@ -14,34 +14,39 @@ export const pageStyle = style({
       wordBreak: 'keep-all',
       overflowWrap: 'break-word',
     },
-    [figmaWide]: {
-      width: 'calc(100% + 96px)',
-      marginLeft: '-48px',
-      marginRight: '-48px',
-    },
   },
 })
 
 export const board = style({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 17fr) minmax(0, 824fr) minmax(0, 15fr) minmax(0, 344fr)',
-  alignItems: 'start',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  gap: '16px',
   '@media': {
-    [media.tablet]: {
-      gridTemplateColumns: 'minmax(0, 1fr)',
+    [wide]: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
     },
   },
 })
 
 export const column = style({
-  gridColumn: '2',
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
   minWidth: 0,
+  width: '100%',
   '@media': {
-    [media.tablet]: {
-      gridColumn: 'auto',
+    [wide]: {
+      flex: '1 1 auto',
+      width: 'auto',
+      selectors: {
+        [`${board}[data-rail="closed"] &`]: {
+          flex: '0 0 calc(100% - 360px)',
+          width: 'calc(100% - 360px)',
+          maxWidth: 'calc(100% - 360px)',
+        },
+      },
     },
   },
 })

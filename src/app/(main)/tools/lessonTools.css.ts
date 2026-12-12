@@ -2,6 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
+import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
 
 export const titleRow = style({
   display: 'flex',
@@ -36,18 +37,29 @@ export const title = style({
   },
 })
 
+export const tabBarSticky = style({
+  position: 'sticky',
+  top: mobileTopBarHeightVar,
+  zIndex: 20,
+  backgroundColor: colors.background,
+  paddingBottom: '29px',
+  '@media': {
+    [media.phone]: {
+      paddingBottom: '16px',
+    },
+  },
+})
+
 export const tabBar = style({
   display: 'flex',
   alignItems: 'flex-end',
   boxSizing: 'border-box',
   height: '39px',
   gap: '28px',
-  marginBottom: '29px',
   borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
       height: 'auto',
-      marginBottom: '16px',
       overflowX: 'auto',
       WebkitOverflowScrolling: 'touch',
       scrollbarWidth: 'none',

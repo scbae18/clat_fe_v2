@@ -32,6 +32,7 @@ export default function HomePage() {
   const name = useUserStore((state) => state.user?.name?.trim() || '선생님')
   const tasks = useHomeTasks()
   const [todayEvents, setTodayEvents] = useState<number | null>(null)
+  const [railClosed, setRailClosed] = useState(false)
   const today = useMemo(() => seoulToday(), [])
   const ready = tasks.status === 'ready' && todayEvents != null
   const count = tasks.items.length + (todayEvents ?? 0)
@@ -39,7 +40,7 @@ export default function HomePage() {
   return (
     <div className={styles.pageStyle}>
       <HomeBillingModals />
-      <div className={styles.board}>
+      <div className={styles.board} data-rail={railClosed ? 'closed' : 'open'}>
         <div className={styles.column}>
           <header className={styles.hero}>
             <p className={styles.heroDate}>
@@ -65,7 +66,7 @@ export default function HomePage() {
           <HomeWeekBoard />
           <HomeWeekReport />
         </div>
-        <HomeRail />
+        <HomeRail collapsed={railClosed} onToggle={() => setRailClosed((closed) => !closed)} />
       </div>
     </div>
   )

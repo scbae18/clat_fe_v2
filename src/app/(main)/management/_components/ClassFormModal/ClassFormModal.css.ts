@@ -68,43 +68,41 @@ export const requiredMarkStyle = style({
   color: colors.error500,
 })
 
-export const suggestListStyle = style({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '2px',
-  margin: 0,
-  padding: '4px',
-  listStyle: 'none',
-  backgroundColor: colors.white,
-  border: `1px solid ${colors.gray100}`,
-  borderRadius: '8px',
-  maxHeight: '160px',
-  overflowY: 'auto',
+export const academyInputWrapStyle = style({
+  position: 'relative',
+  width: '100%',
 })
 
-export const suggestOptionStyle = style({
-  width: '100%',
-  border: 'none',
-  background: 'none',
-  textAlign: 'left',
-  cursor: 'pointer',
-  borderRadius: '6px',
-  padding: '8px 10px',
-  fontFamily: 'Pretendard, sans-serif',
+export const academyGhostStyle = style({
+  position: 'absolute',
+  inset: 0,
+  display: 'flex',
+  alignItems: 'center',
+  boxSizing: 'border-box',
+  padding: '0 17px',
+  overflow: 'hidden',
+  whiteSpace: 'pre',
+  pointerEvents: 'none',
+  userSelect: 'none',
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 500,
-  color: colors.gray900,
   letterSpacing: '-0.03em',
   lineHeight: '140%',
-  selectors: {
-    '&:hover': {
-      backgroundColor: colors.primary50,
-    },
-    '&[data-active="true"]': {
-      backgroundColor: colors.primary50,
-      color: colors.primary500,
+  '@media': {
+    [media.phone]: {
+      fontSize: '16px',
     },
   },
+})
+
+export const academyGhostTypedStyle = style({
+  visibility: 'hidden',
+  flexShrink: 0,
+})
+
+export const academyGhostHintStyle = style({
+  flexShrink: 0,
+  color: colors.gray300,
 })
 
 export const fieldInputStyle = style({
