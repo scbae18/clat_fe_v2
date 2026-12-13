@@ -1,4 +1,31 @@
+import { faqGroups, type FaqTable } from '@/components/landing/v2/faq'
+
 export const KAKAO_INQUIRY_URL = 'https://open.kakao.com/o/seokNvki'
+
+export type HelpFaqItem = {
+  id: string
+  groupId: string
+  groupLabel: string
+  question: string
+  answer: string
+  table?: FaqTable
+}
+
+export const FAQ_GROUPS = faqGroups.map((group) => ({
+  id: group.id,
+  label: group.label,
+}))
+
+export const FAQ_ITEMS: readonly HelpFaqItem[] = faqGroups.flatMap((group) =>
+  group.items.map((item, index) => ({
+    id: `${group.id}-${index}`,
+    groupId: group.id,
+    groupLabel: group.label,
+    question: item.q,
+    answer: item.a,
+    table: item.table,
+  })),
+)
 
 export const MANUAL_STEPS = [
   {
@@ -56,36 +83,6 @@ export const MANUAL_STEPS = [
     title: '학생 대시보드 보기',
     body: '미완료 항목과 점수 추이',
     focus: 7,
-  },
-] as const
-
-export const FAQ_ITEMS = [
-  {
-    id: 'alimtalk-missing',
-    question: '알림톡이 학부모에게 안 갔어요',
-    answer:
-      '학부모 연락처가 바르게 등록됐는지 먼저 확인해 주세요. 알림톡 내역에서 실패 사유를 볼 수 있고, 실패한 학생에게만 다시 보낼 수 있어요.',
-  },
-  {
-    id: 'excel',
-    question: '학생을 엑셀로 한 번에 등록할 수 있나요?',
-    answer:
-      '학생·반 관리에서 엑셀 파일을 올리면 학생을 한 번에 넣을 수 있어요. 이름과 번호 열이 양식과 같아야 합니다.',
-  },
-  {
-    id: 'template-history',
-    question: '템플릿을 바꾸면 이전 수업 기록도 바뀌나요?',
-    answer: '이미 입력한 수업은 그때의 칸을 유지합니다. 템플릿을 고쳐도 지난 기록의 내용이 다시 쓰이지 않아요.',
-  },
-  {
-    id: 'parent-app',
-    question: '학부모는 앱을 설치해야 하나요?',
-    answer: '설치하지 않아도 됩니다. 알림톡 안의 링크로 수업 결과와 출결을 볼 수 있어요.',
-  },
-  {
-    id: 'free-end',
-    question: '무료 기간이 끝나면 어떻게 되나요?',
-    answer: '내 정보의 요금제에서 남은 기간과 다음 결제를 확인할 수 있어요.',
   },
 ] as const
 

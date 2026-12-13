@@ -2,6 +2,7 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
+import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
 
 const line = '#EAEBEF'
 const tint = '#ECEFFD'
@@ -30,6 +31,12 @@ export const page = style({
 export const header = style({
   display: 'flex',
   flexDirection: 'column',
+  marginBottom: '28px',
+  '@media': {
+    [media.phone]: {
+      marginBottom: '16px',
+    },
+  },
 })
 
 export const title = style({
@@ -56,21 +63,35 @@ export const below = style({
   flexDirection: 'column',
 })
 
+export const tabsSticky = style({
+  position: 'sticky',
+  top: mobileTopBarHeightVar,
+  zIndex: 20,
+  backgroundColor: pageBg,
+  paddingBottom: '29px',
+  '@media': {
+    [media.phone]: {
+      paddingBottom: '16px',
+    },
+  },
+})
+
 export const tabs = style({
   display: 'flex',
   alignItems: 'flex-end',
   boxSizing: 'border-box',
   height: '39px',
   gap: '28px',
-  marginTop: '28px',
-  marginBottom: '29px',
   borderBottom: `1px solid ${colors.gray100}`,
   overflowX: 'auto',
   '@media': {
     [media.phone]: {
       height: 'auto',
-      marginTop: '16px',
-      marginBottom: '16px',
+      WebkitOverflowScrolling: 'touch',
+      scrollbarWidth: 'none',
+      selectors: {
+        '&::-webkit-scrollbar': { display: 'none' },
+      },
     },
   },
 })
@@ -498,6 +519,53 @@ export const minute = style({
   color: colors.gray500,
 })
 
+export const faqGroup = style({
+  margin: 0,
+  padding: '16px 0 4px',
+  fontSize: '13px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray500,
+})
+
+export const faqGroupLead = style({
+  paddingTop: '4px',
+})
+
+export const faqFilters = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '8px',
+  padding: '4px 0 8px',
+})
+
+export const faqFilter = style({
+  minHeight: '40px',
+  padding: '0 14px',
+  borderRadius: '99px',
+  border: `1px solid ${line}`,
+  backgroundColor: colors.white,
+  color: colors.gray900,
+  fontSize: '14px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: track,
+  cursor: 'pointer',
+  '@media': {
+    [media.phone]: {
+      minHeight: '44px',
+    },
+  },
+  selectors: {
+    '&[data-active="true"]': {
+      backgroundColor: colors.primary500,
+      borderColor: colors.primary500,
+      color: colors.white,
+    },
+  },
+})
+
 export const faqBlock = style({
   display: 'flex',
   flexDirection: 'column',
@@ -553,6 +621,40 @@ export const answer = style({
   lineHeight: 1.4,
   letterSpacing: track,
   color: colors.gray700,
+})
+
+export const answerText = style({
+  margin: 0,
+})
+
+export const planTableWrap = style({
+  marginTop: '12px',
+  overflowX: 'auto',
+})
+
+export const planTable = style({
+  width: '100%',
+  minWidth: '480px',
+  borderCollapse: 'collapse',
+  fontSize: '13px',
+  lineHeight: 1.4,
+  letterSpacing: track,
+  color: colors.gray700,
+})
+
+export const planTh = style({
+  textAlign: 'left',
+  fontWeight: 700,
+  padding: '8px 10px',
+  borderBottom: `1px solid ${line}`,
+  color: colors.gray900,
+  whiteSpace: 'nowrap',
+})
+
+export const planTd = style({
+  padding: '8px 10px',
+  borderBottom: `1px solid ${colors.gray75}`,
+  whiteSpace: 'nowrap',
 })
 
 export const rail = style({

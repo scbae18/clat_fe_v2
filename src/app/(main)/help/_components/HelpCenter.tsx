@@ -11,10 +11,36 @@ import { resolveNoticeImageUrl, type UpdateNotice } from '@/lib/whatsNew'
 import { updateNotices } from '@/services/updateNotices'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
-import { FAQ_ITEMS, HELP_TABS, KAKAO_INQUIRY_URL, MANUAL_STEPS, type HelpTab } from '../_lib/content'
+import {
+  FAQ_GROUPS,
+  FAQ_ITEMS,
+  HELP_TABS,
+  KAKAO_INQUIRY_URL,
+  MANUAL_STEPS,
+  type HelpFaqItem,
+  type HelpTab,
+} from '../_lib/content'
 import * as styles from '../help.css'
 
 const UPDATE_PREVIEW = 4
+const FAQ_PREVIEW = 5
+
+const FAQ_ALL = 'all'
+
+function faqFromQuery(open: string | null): HelpFaqItem | null {
+  if (!open) return null
+  return FAQ_ITEMS.find((item) => item.id === open) ?? null
+}
+
+function groupedFaq(items: readonly HelpFaqItem[]) {
+  const groups: { label: string; items: HelpFaqItem[] }[] = []
+  for (const item of items) {
+    const last = groups[groups.length - 1]
+    if (last?.label === item.groupLabel) last.items.push(item)
+    else groups.push({ label: item.groupLabel, items: [item] })
+  }
+  return groups
+}
 
 function readTab(value: string | null): HelpTab {
   if (value === 'manual' || value === 'faq' || value === 'updates' || value === 'notices') return value
@@ -126,6 +152,71 @@ function NoticeRows({ notices, focusId }: { notices: HelpNotice[]; focusId?: num
   )
 }
 
+function FaqRows({
+  items,
+  faqId,
+  onToggle,
+}: {
+  items: readonly HelpFaqItem[]
+  faqId: string | null
+  onToggle: (id: string) => void
+}) {
+  return (
+    <>
+      {items.map((item) => {
+        const open = faqId === item.id
+        return (
+          <div key={item.id} className={styles.faqBlock}>
+            <button
+              type="button"
+              className={styles.faqHit}
+              aria-expanded={open}
+              onClick={() => onToggle(item.id)}
+            >
+              <span className={styles.qMark}>Q</span>
+              <span className={styles.faqQuestion}>{item.question}</span>
+              <span className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}>
+                <ChevronDown width={18} height={18} />
+              </span>
+            </button>
+            {open ? (
+              <div className={styles.answer}>
+                <p className={styles.answerText}>{item.answer}</p>
+                {item.table ? (
+                  <div className={styles.planTableWrap}>
+                    <table className={styles.planTable}>
+                      <thead>
+                        <tr>
+                          {item.table.headers.map((header) => (
+                            <th key={header} className={styles.planTh} scope="col">
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {item.table.rows.map((row) => (
+                          <tr key={row[0]}>
+                            {row.map((cell, cellIndex) => (
+                              <td key={`${row[0]}-${cellIndex}`} className={styles.planTd}>
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 export function UpdateArchive({ notices, limited }: { notices: UpdateNotice[]; limited?: boolean }) {
   const shown = limited ? notices.slice(0, UPDATE_PREVIEW) : notices
   return (
@@ -142,11 +233,15 @@ export default function HelpCenter() {
   const openRaw = Number(params.get('open'))
   const openId = Number.isInteger(openRaw) && openRaw > 0 ? openRaw : null
   const tour = useTutorial()
-  const [faqId, setFaqId] = useState<string | null>(params.get('open') || FAQ_ITEMS[0]?.id || null)
+  const opened = faqFromQuery(params.get('open'))
+  const [faqId, setFaqId] = useState<string | null>(opened?.id ?? null)
+  const [faqGroupId, setFaqGroupId] = useState(opened?.groupId ?? FAQ_ALL)
 
   useEffect(() => {
-    const next = params.get('open')
-    if (tab === 'faq' && next) setFaqId(next)
+    const next = faqFromQuery(params.get('open'))
+    if (tab !== 'faq' || !next) return
+    setFaqId(next.id)
+    setFaqGroupId(next.groupId)
   }, [params, tab])
   const [feedbackOpen, setFeedbackOpen] = useState(false)
 
@@ -174,20 +269,22 @@ export default function HelpCenter() {
       </header>
 
       <div className={styles.below}>
-        <div className={styles.tabs} role="tablist">
-          {HELP_TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              className={styles.tab}
-              data-active={tab === item.id ? 'true' : 'false'}
-              aria-selected={tab === item.id}
-              onClick={() => goTab(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className={styles.tabsSticky}>
+          <div className={styles.tabs} role="tablist">
+            {HELP_TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                className={styles.tab}
+                data-active={tab === item.id ? 'true' : 'false'}
+                aria-selected={tab === item.id}
+                onClick={() => goTab(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className={styles.layout}>
@@ -282,31 +379,79 @@ export default function HelpCenter() {
                 <div className={styles.sectionHead}>
                   <h2 className={styles.sectionTitle}>자주 묻는 질문</h2>
                   {tab === 'all' ? (
-                    <button type="button" className={styles.seeAll} onClick={() => goTab('faq')}>
+                    <button
+                      type="button"
+                      className={styles.seeAll}
+                      onClick={() => {
+                        setFaqGroupId(FAQ_ALL)
+                        setFaqId(null)
+                        goTab('faq')
+                      }}
+                    >
                       전체 보기
                     </button>
                   ) : null}
                 </div>
-                {FAQ_ITEMS.map((item) => {
-                  const open = faqId === item.id
-                  return (
-                    <div key={item.id} className={styles.faqBlock}>
-                      <button
-                        type="button"
-                        className={styles.faqHit}
-                        aria-expanded={open}
-                        onClick={() => setFaqId(open ? null : item.id)}
-                      >
-                        <span className={styles.qMark}>Q</span>
-                        <span className={styles.faqQuestion}>{item.question}</span>
-                        <span className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}>
-                          <ChevronDown width={18} height={18} />
-                        </span>
-                      </button>
-                      {open ? <p className={styles.answer}>{item.answer}</p> : null}
+                {tab === 'faq' ? (
+                  <div className={styles.faqFilters} role="tablist" aria-label="질문 유형">
+                    <button
+                      type="button"
+                      role="tab"
+                      className={styles.faqFilter}
+                      data-active={faqGroupId === FAQ_ALL ? 'true' : 'false'}
+                      aria-selected={faqGroupId === FAQ_ALL}
+                      onClick={() => {
+                        setFaqGroupId(FAQ_ALL)
+                        setFaqId(null)
+                      }}
+                    >
+                      전체
+                    </button>
+                    {FAQ_GROUPS.map((group) => {
+                      const selected = faqGroupId === group.id
+                      return (
+                        <button
+                          key={group.id}
+                          type="button"
+                          role="tab"
+                          className={styles.faqFilter}
+                          data-active={selected ? 'true' : 'false'}
+                          aria-selected={selected}
+                          onClick={() => {
+                            setFaqGroupId(group.id)
+                            setFaqId(null)
+                          }}
+                        >
+                          {group.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                ) : null}
+                {tab === 'faq' && faqGroupId === FAQ_ALL ? (
+                  groupedFaq(FAQ_ITEMS).map((group, index) => (
+                    <div key={group.label}>
+                      <h3 className={index === 0 ? `${styles.faqGroup} ${styles.faqGroupLead}` : styles.faqGroup}>
+                        {group.label}
+                      </h3>
+                      <FaqRows
+                        items={group.items}
+                        faqId={faqId}
+                        onToggle={(id) => setFaqId(faqId === id ? null : id)}
+                      />
                     </div>
-                  )
-                })}
+                  ))
+                ) : (
+                  <FaqRows
+                    items={
+                      tab === 'all'
+                        ? FAQ_ITEMS.slice(0, FAQ_PREVIEW)
+                        : FAQ_ITEMS.filter((item) => item.groupId === faqGroupId)
+                    }
+                    faqId={faqId}
+                    onToggle={(id) => setFaqId(faqId === id ? null : id)}
+                  />
+                )}
               </section>
             ) : null}
           </div>
