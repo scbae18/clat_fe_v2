@@ -6,6 +6,7 @@ const ink = '#1c1d26'
 const muted = '#5b5c6e'
 const line = '#e6e8ee'
 const pad = 'max(20px, calc((100% - 980px) / 2))'
+const pretendard = 'Pretendard, sans-serif'
 
 const rise = keyframes({
   from: { opacity: 0, transform: 'translateY(18px)' },
@@ -126,9 +127,11 @@ export const loginBtn = style({
   border: '1px solid #e4e6ec',
   background: colors.white,
   color: '#36374a',
+  fontFamily: pretendard,
   fontSize: 14,
   fontWeight: 700,
-  letterSpacing: '-0.07px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
   display: 'inline-flex',
   alignItems: 'center',
   transition: 'transform 160ms ease',
@@ -152,9 +155,11 @@ export const startBtn = style({
   borderRadius: 999,
   background: ink,
   color: colors.white,
+  fontFamily: pretendard,
   fontSize: 14,
   fontWeight: 700,
-  letterSpacing: '-0.07px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
   display: 'inline-flex',
   alignItems: 'center',
   transition: 'transform 160ms ease',
@@ -246,10 +251,11 @@ export const heroTitle = style({
 export const heroAccent = style({ color: colors.primary500 })
 
 export const heroSub = style({
+  fontFamily: pretendard,
   fontSize: 20,
   fontWeight: 500,
-  lineHeight: 1.55,
-  letterSpacing: '-0.1px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.2px',
   color: '#5e5e5e',
   '@media': {
     '(max-width: 720px)': { fontSize: 16 },
@@ -564,10 +570,11 @@ export const quoteTitle = style({
 
 export const quoteLead = style({
   flex: 1,
+  fontFamily: pretendard,
   fontSize: 16,
   fontWeight: 500,
-  lineHeight: 1.6,
-  letterSpacing: '-0.064px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.16px',
   color: '#5c5f6d',
 })
 
@@ -634,7 +641,8 @@ export const benefitHead = style({
 export const appIcon = style({
   width: 82,
   height: 82,
-  borderRadius: 9.6,
+  borderRadius: 10,
+  overflow: 'hidden',
   background: 'linear-gradient(136deg, #3b51cc 0%, #a3baed 122%)',
   boxShadow: '0 8px 11px rgba(59, 81, 204, 0.3)',
   display: 'flex',
@@ -740,10 +748,11 @@ export const benefitNameCenter = style({
 
 export const benefitBody = style({
   marginTop: 8,
+  fontFamily: pretendard,
   fontSize: 14,
   fontWeight: 500,
-  lineHeight: 1.55,
-  letterSpacing: '-0.07px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
   color: '#94929f',
   whiteSpace: 'pre-line',
 })
@@ -760,18 +769,24 @@ export const whyIntro = style({
 
 export const eyebrow = style({
   color: colors.primary500,
+  fontFamily: pretendard,
   fontSize: 14,
   fontWeight: 700,
-  letterSpacing: '-0.07px',
-  lineHeight: 1.55,
+  letterSpacing: '-0.14px',
+  lineHeight: 1.4,
   marginBottom: 12,
 })
 
+export const whyLabel = style({
+  color: colors.gray500,
+})
+
 export const whyTitle = style({
+  fontFamily: pretendard,
   fontSize: 40,
   fontWeight: 700,
-  lineHeight: 1.38,
-  letterSpacing: '-0.8px',
+  lineHeight: 1.3,
+  letterSpacing: '-0.4px',
   marginBottom: 32,
   display: 'flex',
   flexDirection: 'column',
@@ -855,7 +870,7 @@ export const peek = style({
   top: 40,
   width: 1000,
   height: 400,
-  borderRadius: 28,
+  borderRadius: 24,
   background: '#e9ecf7',
   opacity: 0.4,
   overflow: 'hidden',
@@ -880,7 +895,7 @@ export const whyCard = style({
   top: 0,
   width: 980,
   height: 480,
-  borderRadius: 32,
+  borderRadius: 24,
   overflow: 'hidden',
   '@media': {
     '(max-width: 760px)': {
@@ -958,10 +973,11 @@ export const caption = style({
 })
 
 export const captionTitle = style({
+  fontFamily: pretendard,
   fontSize: 28,
   fontWeight: 700,
-  lineHeight: 1.35,
-  letterSpacing: '-0.56px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.28px',
 })
 
 export const dots = style({
@@ -1114,7 +1130,7 @@ export const featureCard = style({
   gap: 16,
   width: '100%',
   padding: '18px 24px 18px 22px',
-  borderRadius: 22,
+  borderRadius: 24,
   background: 'rgba(255,255,255,0.8)',
   border: '1.5px solid white',
   boxShadow: '0 16px 40px rgba(28, 42, 140, 0.12)',
@@ -1135,10 +1151,11 @@ export const glyphBox = style({
 })
 
 export const featureName = style({
+  fontFamily: pretendard,
   fontSize: 20,
   fontWeight: 700,
-  lineHeight: 1.6,
-  letterSpacing: '-0.1px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.2px',
   color: colors.primary500,
 })
 
@@ -1204,9 +1221,11 @@ export const role = style({
   alignItems: 'center',
   justifyContent: 'center',
   flexShrink: 0,
+  fontFamily: pretendard,
   fontSize: 16,
   fontWeight: 700,
-  letterSpacing: '-0.08px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.16px',
 })
 
 export const roleOn = style({ background: 'rgba(255,255,255,0.15)', color: colors.white })
@@ -1222,10 +1241,11 @@ export const point = style({
   display: 'flex',
   alignItems: 'center',
   gap: 8,
+  fontFamily: pretendard,
   fontSize: 16,
   fontWeight: 700,
-  lineHeight: 1.55,
-  letterSpacing: '-0.08px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.16px',
 })
 
 export const pricing = style({
@@ -1251,14 +1271,14 @@ export const toggleBtn = style({
   border: 'none',
   background: 'transparent',
   cursor: 'pointer',
-  font: 'inherit',
+  fontFamily: pretendard,
   borderRadius: 999,
   padding: '10px 24px',
-  fontSize: 15,
-  fontWeight: 700,
-  letterSpacing: '-0.075px',
+  fontSize: 16,
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.16px',
   color: muted,
-  lineHeight: 1.5,
   '@media': {
     [media.phone]: { minHeight: 44 },
   },
@@ -1267,6 +1287,19 @@ export const toggleBtn = style({
 export const toggleOn = style({
   background: colors.primary500,
   color: colors.white,
+  fontWeight: 700,
+})
+
+export const pricingTitle = style({
+  textAlign: 'center',
+  fontFamily: pretendard,
+  fontSize: 40,
+  fontWeight: 700,
+  lineHeight: 1.3,
+  letterSpacing: '-0.4px',
+  '@media': {
+    '(max-width: 800px)': { fontSize: 30 },
+  },
 })
 
 export const planBar = style({
@@ -1274,8 +1307,13 @@ export const planBar = style({
   marginLeft: 'calc((100% - min(1136px, 100vw - 40px)) / 2)',
   display: 'grid',
   gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-  gap: 12,
+  gap: 0,
   textAlign: 'left',
+  background: colors.white,
+  border: `1px solid ${line}`,
+  borderRadius: 24,
+  padding: 8,
+  boxShadow: '0 14px 36px rgba(28, 42, 140, 0.08)',
   '@media': {
     '(max-width: 860px)': {
       width: '100%',
@@ -1288,20 +1326,31 @@ export const planBar = style({
 export const plan = style({
   boxSizing: 'border-box',
   minHeight: 440,
-  background: colors.white,
-  border: '1px solid #e4e6ec',
-  borderRadius: 10,
-  padding: '21px 19px 22px',
+  background: 'transparent',
+  borderRight: `1px solid ${line}`,
+  borderRadius: 0,
+  padding: '30px 20px 32px 28px',
   display: 'flex',
   flexDirection: 'column',
-  fontFamily: 'Pretendard, sans-serif',
+  fontFamily: pretendard,
   color: colors.gray900,
+  selectors: {
+    '&:last-child': { borderRight: 'none', borderBottom: 'none' },
+  },
+  '@media': {
+    '(max-width: 860px)': {
+      borderRight: 'none',
+      borderBottom: `1px solid ${line}`,
+    },
+  },
 })
 
 export const planFeatured = style({
-  background: 'linear-gradient(180deg, #e8eeff 0%, #ffffff 100%)',
-  border: `1.5px solid ${colors.primary300}`,
-  padding: '20.5px 18.5px 22px',
+  background: colors.primary100,
+  border: `2px solid ${colors.primary500}`,
+  borderRadius: 24,
+  boxShadow: '0 14px 36px rgba(45, 63, 193, 0.18)',
+  padding: '28px 24px 24px',
 })
 
 export const planHead = style({
@@ -1313,11 +1362,12 @@ export const planHead = style({
 })
 
 export const planName = style({
-  fontSize: 24,
-  fontWeight: 600,
-  letterSpacing: '-0.24px',
-  color: colors.gray900,
-  lineHeight: 1.3,
+  fontFamily: pretendard,
+  fontSize: 16,
+  fontWeight: 700,
+  letterSpacing: '-0.16px',
+  color: colors.gray700,
+  lineHeight: 1.4,
 })
 
 export const planBadge = style({
@@ -1334,29 +1384,33 @@ export const planBadge = style({
 })
 
 export const planPrice = style({
-  marginTop: 17,
+  marginTop: 18,
   display: 'flex',
-  alignItems: 'flex-end',
-  gap: 2,
+  alignItems: 'baseline',
+  gap: 4,
   whiteSpace: 'nowrap',
 })
 
 export const planAmount = style({
-  fontSize: 36,
+  fontSize: 30,
   fontWeight: 700,
-  letterSpacing: '-0.36px',
-  lineHeight: 1.3,
+  letterSpacing: '-0.9px',
+  lineHeight: 1.28,
   color: colors.gray900,
 })
 
 export const planUnit = style({
-  paddingBottom: 4,
-  fontSize: 12,
+  fontFamily: pretendard,
+  fontSize: 14,
   fontWeight: 500,
-  letterSpacing: '-0.12px',
+  letterSpacing: '-0.14px',
   lineHeight: 1.4,
   color: colors.gray500,
 })
+
+globalStyle(`${planFeatured} ${planName}`, { color: colors.primary600 })
+globalStyle(`${planFeatured} ${planAmount}`, { color: colors.primary600 })
+globalStyle(`${planFeatured} ${planUnit}`, { color: colors.primary400 })
 
 export const planNote = style({
   minHeight: 17,
@@ -1526,10 +1580,11 @@ export const reviewCard = style({
 })
 
 export const reviewQuote = style({
+  fontFamily: pretendard,
   fontSize: 16,
   fontWeight: 500,
-  lineHeight: 1.6,
-  letterSpacing: '-0.064px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.16px',
   color: '#16181f',
 })
 
@@ -1545,8 +1600,11 @@ export const avatar = styleVariants({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: 14.4,
+    fontFamily: pretendard,
+    fontSize: 14,
     fontWeight: 700,
+    lineHeight: 1.4,
+    letterSpacing: '-0.14px',
   },
   blue: {
     width: 36,
@@ -1557,8 +1615,11 @@ export const avatar = styleVariants({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: 14.4,
+    fontFamily: pretendard,
+    fontSize: 14,
     fontWeight: 700,
+    lineHeight: 1.4,
+    letterSpacing: '-0.14px',
   },
 })
 
@@ -1591,10 +1652,11 @@ export const faqSide = style({ width: 340, flexShrink: 0, maxWidth: '100%' })
 
 export const faqTitle = style({
   marginTop: 14,
+  fontFamily: pretendard,
   fontSize: 40,
   fontWeight: 700,
-  lineHeight: 1.38,
-  letterSpacing: '-0.8px',
+  lineHeight: 1.3,
+  letterSpacing: '-0.4px',
 })
 
 export const faqLead = style({
@@ -1851,10 +1913,11 @@ export const footerLogo = style({
 
 export const footerTag = style({
   marginTop: 14,
+  fontFamily: pretendard,
   fontSize: 14,
   fontWeight: 500,
-  lineHeight: 1.55,
-  letterSpacing: '-0.07px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
   color: '#94929f',
 })
 
@@ -1885,9 +1948,10 @@ export const footerLinks = style({
   display: 'flex',
   gap: 28,
   flexWrap: 'wrap',
+  fontFamily: pretendard,
   fontSize: 14,
-  lineHeight: 1.55,
-  letterSpacing: '-0.07px',
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
   color: muted,
   fontWeight: 500,
 })

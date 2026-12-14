@@ -24,7 +24,7 @@ export function Why() {
   return (
     <section className={s.why} id="features" aria-labelledby="why-title">
       <div className={s.whyIntro}>
-        <p className={s.eyebrow}>왜 클랫인가요</p>
+        <p className={`${s.eyebrow} ${s.whyLabel}`}>왜 클랫인가요</p>
         <h2 id="why-title" className={s.whyTitle}>
           <span>많은 선생님들이</span>
           <span>클랫을 선택하는 이유</span>
@@ -83,7 +83,7 @@ export function Pricing() {
 
   return (
     <section className={s.pricing} id="pricing">
-      <h2 className={s.centerTitle}>작게 시작하고, 필요할 때만 올리세요</h2>
+      <h2 className={s.pricingTitle}>작게 시작하고, 필요할 때만 올리세요</h2>
       <div className={s.toggle} role="group" aria-label="결제 주기">
         <button type="button" className={yearly ? s.toggleBtn : `${s.toggleBtn} ${s.toggleOn}`} onClick={() => setYearly(false)}>
           월간 결제
@@ -104,8 +104,8 @@ export function Pricing() {
                 {featured ? <span className={s.planBadge}>추천</span> : null}
               </div>
               <p className={s.planPrice}>
-                <span className={s.planAmount}>{amount.toLocaleString('ko-KR')}</span>
-                <span className={s.planUnit}>{yearly ? '원 / 년' : '원 / 월'}</span>
+                <span className={s.planAmount}>{amount.toLocaleString('ko-KR')}원</span>
+                <span className={s.planUnit}>{yearly ? '/년' : '/월'}</span>
               </p>
               {yearly ? (
                 <p className={s.planNote}>{plan.monthly > 0 ? `월 환산 ${yearlyPerMonth(plan.monthly).toLocaleString('ko-KR')}원` : '\u00a0'}</p>
