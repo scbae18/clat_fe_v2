@@ -4,8 +4,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { createPortal } from 'react-dom'
 import type { CommonSuggestionItem } from '@/types/commonSuggestion'
 import { getSuggestionApplyValue, overlapsWithAnalysisSuggestion } from '@/types/commonSuggestion'
+import { colors } from '@/styles/tokens/colors'
 import {
   popoverStyle,
+  popoverCardStyle,
+  popoverTailStyle,
   popoverHeaderStyle,
   popoverHeaderTitleStyle,
   popoverHeaderHintStyle,
@@ -19,7 +22,6 @@ import {
   optionMetaStyle,
   optionPreviewStyle,
   optionSubPreviewStyle,
-  optionFooterStyle,
 } from './CommonSuggestionPopover.css'
 
 function SparkleIcon({ size = 14 }: { size?: number }) {
@@ -47,20 +49,14 @@ interface SuggestionOption {
   meta?: string
   preview: string
   subPreview?: string
-  applyLabel: string
   onApply: () => void
 }
 
-function ChevronRightIcon() {
+function PopoverTail() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M9 6l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg className={popoverTailStyle} width={24} height={15} viewBox="0 0 24 15" fill="none" aria-hidden>
+      <path d="M0 0L12 15L24 0H0Z" fill={colors.white} />
+      <path d="M0 0L12 15L24 0" stroke="currentColor" />
     </svg>
   )
 }
@@ -93,7 +89,6 @@ function buildOptions(
           meta: suggestion.source_label,
           preview: isLiteral ? suggestion.suggested_value! : (patternTemplate ?? suggestionValue),
           subPreview: isPattern && patternExample ? `예: ${patternExample}` : undefined,
-          applyLabel: isLiteral ? '추천 내용 넣기' : '형식 넣기',
           onApply: () => onApplySuggestion(suggestionValue),
         }
       : null
@@ -108,7 +103,6 @@ function buildOptions(
       id: 'last-class',
       meta: suggestion.last_class_source_label,
       preview: lastClassValue,
-      applyLabel: '지난번 내용 넣기',
       onApply: () => onApplyLastClass(lastClassValue),
     })
   }
@@ -142,7 +136,8 @@ export default function CommonSuggestionPopover({
     const width = panel.offsetWidth
     const height = panel.offsetHeight
     const margin = 8
-    const gap = 10
+    const gap = 20
+    const tailWidth = 24
     const left = Math.min(Math.max(margin, rect.left), window.innerWidth - width - margin)
     const below = rect.bottom + gap
     const above = rect.top - height - gap
@@ -151,7 +146,10 @@ export default function CommonSuggestionPopover({
     if (top + height > window.innerHeight - margin)
       top = Math.max(margin, window.innerHeight - margin - height)
     if (top < margin) top = margin
-    const arrow = Math.min(Math.max(16, rect.left + 20 - left), Math.max(16, width - 28))
+    const arrow = Math.min(
+      Math.max(16, rect.left + 33 - left),
+      Math.max(16, width - tailWidth - 16),
+    )
     panel.style.setProperty('--suggestion-x', `${left}px`)
     panel.style.setProperty('--suggestion-y', `${top}px`)
     panel.style.setProperty('--suggestion-arrow-x', `${arrow}px`)
@@ -187,49 +185,48 @@ export default function CommonSuggestionPopover({
         e.stopPropagation()
       }}
     >
-      <header className={popoverHeaderStyle}>
-        <p className={popoverHeaderTitleStyle}>✦ 빠른 입력</p>
-        <p className={popoverHeaderHintStyle}>원하는 항목을 누르면 바로 채워집니다</p>
-      </header>
+      <div className={popoverCardStyle}>
+        <header className={popoverHeaderStyle}>
+          <p className={popoverHeaderTitleStyle}>✦ 빠른 입력</p>
+          <p className={popoverHeaderHintStyle}>원하는 항목을 누르면 바로 채워집니다</p>
+        </header>
 
-      <div className={optionListStyle}>
-        {options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="option"
-            className={optionCardStyle}
-            onClick={option.onApply}
-          >
-            <div className={optionBodyStyle}>
-              {option.kindLabel || option.meta ? (
-                <div className={optionCardTopStyle}>
-                  {option.kindLabel ? (
-                    <div className={optionKindRowStyle}>
-                      <span className={optionKindLabelStyle}>{option.kindLabel}</span>
-                      {option.showAiAssistant ? (
-                        <span className={optionAiAssistantBadgeStyle}>
-                          <SparkleIcon size={12} />
-                          AI 조교
-                        </span>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {option.meta ? <span className={optionMetaStyle}>{option.meta}</span> : null}
-                </div>
-              ) : null}
-              <p className={optionPreviewStyle}>{option.preview}</p>
-              {option.subPreview ? (
-                <p className={optionSubPreviewStyle}>{option.subPreview}</p>
-              ) : null}
-            </div>
-            <div className={optionFooterStyle}>
-              <span>{option.applyLabel}</span>
-              <ChevronRightIcon />
-            </div>
-          </button>
-        ))}
+        <div className={optionListStyle}>
+          {options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              role="option"
+              className={optionCardStyle}
+              onClick={option.onApply}
+            >
+              <div className={optionBodyStyle}>
+                {option.kindLabel || option.meta ? (
+                  <div className={optionCardTopStyle}>
+                    {option.kindLabel ? (
+                      <div className={optionKindRowStyle}>
+                        <span className={optionKindLabelStyle}>{option.kindLabel}</span>
+                        {option.showAiAssistant ? (
+                          <span className={optionAiAssistantBadgeStyle}>
+                            <SparkleIcon size={12} />
+                            AI 조교
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {option.meta ? <span className={optionMetaStyle}>{option.meta}</span> : null}
+                  </div>
+                ) : null}
+                <p className={optionPreviewStyle}>{option.preview}</p>
+                {option.subPreview ? (
+                  <p className={optionSubPreviewStyle}>{option.subPreview}</p>
+                ) : null}
+              </div>
+            </button>
+          ))}
+        </div>
       </div>
+      <PopoverTail />
     </div>,
     document.body
   )

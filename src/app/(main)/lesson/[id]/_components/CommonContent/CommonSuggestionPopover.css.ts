@@ -3,6 +3,8 @@ import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { zIndex } from '@/styles/tokens/zIndex'
 
+const line = '#EDEDF2'
+
 export const inputCellWrapStyle = style({
   position: 'relative',
   display: 'flex',
@@ -15,37 +17,34 @@ export const popoverStyle = style({
   left: 'var(--suggestion-x, -9999px)',
   top: 'var(--suggestion-y, 0px)',
   zIndex: zIndex.tooltip,
+  width: 'min(386px, calc(100vw - 48px))',
+})
+
+export const popoverCardStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '16px',
-  width: 'min(386px, calc(100vw - 48px))',
   maxHeight: 'calc(100dvh - 16px)',
   overflowY: 'auto',
   padding: '22px',
   borderRadius: '16px',
-  border: `1px solid ${colors.gray75}`,
+  border: `1px solid ${line}`,
   backgroundColor: colors.white,
-  boxShadow: '0 12px 25px rgba(26, 31, 64, 0.08)',
+  boxShadow: '0 12px 25px #1A1F4014',
+})
+
+export const popoverTailStyle = style({
+  position: 'absolute',
+  left: 'var(--suggestion-arrow-x, 33px)',
+  bottom: '-14px',
+  display: 'block',
+  color: line,
+  pointerEvents: 'none',
   selectors: {
-    '&::before': {
-      content: '""',
-      position: 'absolute',
-      top: '-6px',
-      left: 'var(--suggestion-arrow-x, 20px)',
-      width: '12px',
-      height: '12px',
-      backgroundColor: colors.white,
-      borderLeft: `1px solid ${colors.gray75}`,
-      borderTop: `1px solid ${colors.gray75}`,
-      transform: 'rotate(45deg)',
-    },
-    '&[data-placement="above"]::before': {
-      top: 'auto',
-      bottom: '-6px',
-      borderLeft: 'none',
-      borderTop: 'none',
-      borderRight: `1px solid ${colors.gray75}`,
-      borderBottom: `1px solid ${colors.gray75}`,
+    '[data-placement="below"] &': {
+      bottom: 'auto',
+      top: '-14px',
+      transform: 'rotate(180deg)',
     },
   },
 })
@@ -57,7 +56,7 @@ export const popoverHeaderStyle = style({
 })
 
 export const popoverHeaderTitleStyle = style({
-  fontSize: fontStyles.headingSm.fontSize,
+  fontSize: fontStyles.titleSm.fontSize,
   fontWeight: fontStyles.display.fontWeight,
   lineHeight: 1.4,
   color: colors.primary500,
@@ -65,8 +64,8 @@ export const popoverHeaderTitleStyle = style({
 })
 
 export const popoverHeaderHintStyle = style({
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: 1.4,
   color: colors.gray500,
   letterSpacing: '-0.01em',
@@ -159,8 +158,8 @@ export const optionMetaStyle = style({
 })
 
 export const optionPreviewStyle = style({
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: 1.4,
   color: colors.gray900,
   letterSpacing: '-0.01em',
@@ -186,14 +185,3 @@ export const optionSubPreviewStyle = style({
   overflow: 'hidden',
 })
 
-export const optionFooterStyle = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  gap: '2px',
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.display.fontWeight,
-  lineHeight: 1.4,
-  color: colors.primary500,
-  letterSpacing: '-0.01em',
-})
