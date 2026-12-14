@@ -24,9 +24,12 @@ export const headerRow = style({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
+  // 뒤로가기 버튼이 40px라, 그 세로 중앙을 사이드바 접기 버튼과 맞춘다.
+  marginTop: '-4px',
   marginBottom: '32px',
   '@media': {
     [media.phone]: {
+      marginTop: 0,
       marginBottom: '20px',
       minWidth: 0,
       flexWrap: 'wrap',
@@ -81,31 +84,6 @@ export const headerActions = style({
     [media.phone]: {
       flexWrap: 'wrap',
       justifyContent: 'flex-end',
-    },
-  },
-})
-
-export const replayButton = style({
-  flexShrink: 0,
-  height: '36px',
-  padding: '8px 12px',
-  borderRadius: '6px',
-  border: `1px solid ${colors.gray100}`,
-  background: colors.white,
-  color: colors.gray700,
-  fontFamily: 'Pretendard, sans-serif',
-  fontSize: '14px',
-  fontWeight: 600,
-  lineHeight: 1.4,
-  letterSpacing: '-0.01em',
-  whiteSpace: 'nowrap',
-  cursor: 'pointer',
-  ':hover': {
-    background: colors.gray50,
-  },
-  '@media': {
-    [media.phone]: {
-      minHeight: '44px',
     },
   },
 })

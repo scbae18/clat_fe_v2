@@ -673,27 +673,3 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   )
 }
 
-export function TutorialReplayButton({
-  screen,
-  label = '튜토리얼 다시 보기',
-  className,
-}: {
-  screen: ScreenTourId
-  label?: string
-  className?: string
-}) {
-  const tour = useTutorial()
-  if (!tour.ready || tour.status !== 'completed') return null
-  if (className) {
-    return (
-      <button type="button" className={className} onClick={() => tour.replay(screen)}>
-        {label}
-      </button>
-    )
-  }
-  return (
-    <Button variant="outlined" size="sm" onClick={() => tour.replay(screen)}>
-      {label}
-    </Button>
-  )
-}

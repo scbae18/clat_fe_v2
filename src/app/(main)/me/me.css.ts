@@ -17,7 +17,9 @@ export const pageRoot = style({
 })
 
 export const pageTitle = style({
-  margin: '0 0 36px',
+  // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+  // 아래 52.3px: 프로필 칸·프로필 제목 상단을 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  margin: '-3.5px 0 52.3px',
   fontSize: fontStyles.display.fontSize,
   fontWeight: 700,
   lineHeight: '140%',
@@ -25,6 +27,7 @@ export const pageTitle = style({
   color: colors.gray900,
   '@media': {
     [media.phone]: {
+      marginTop: 0,
       marginBottom: '24px',
       fontSize: fontStyles.headingLg.fontSize,
     },

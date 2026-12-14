@@ -2,8 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { TutorialReplayButton } from '@/features/tutorial/TutorialProvider'
-import { screenForPath } from '@/features/tutorial/tutorialSteps'
 import * as styles from '../alimtalkSettings.css'
 
 const TABS = [
@@ -19,33 +17,36 @@ const TABS = [
   },
 ] as const
 
+export function AlimtalkPageHeader() {
+  return (
+    <header className={styles.pageHeader}>
+      <h1 className={styles.pageTitle}>알림톡</h1>
+      <AlimtalkTabs />
+    </header>
+  )
+}
+
 export function AlimtalkTabs() {
   const pathname = usePathname()
-  const screen = screenForPath(pathname)
 
   return (
-    <div className={styles.tabRowSticky}>
-      <div className={styles.tabRow}>
-        {TABS.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`${styles.tabLink} ${tab.match(pathname) ? styles.tabActive : styles.tabInactive}`}
-            data-tour={
-              tab.href === '/alimtalk/history'
-                ? 'alimtalk-tab-history'
-                : tab.href === '/alimtalk/broadcast'
-                  ? 'alimtalk-tab-broadcast'
-                  : undefined
-            }
-          >
-            {tab.label}
-          </Link>
-        ))}
-        <div className={styles.replaySlot}>
-          {screen ? <TutorialReplayButton screen={screen} /> : null}
-        </div>
-      </div>
+    <div className={styles.tabRow}>
+      {TABS.map((tab) => (
+        <Link
+          key={tab.href}
+          href={tab.href}
+          className={`${styles.tabLink} ${tab.match(pathname) ? styles.tabActive : styles.tabInactive}`}
+          data-tour={
+            tab.href === '/alimtalk/history'
+              ? 'alimtalk-tab-history'
+              : tab.href === '/alimtalk/broadcast'
+                ? 'alimtalk-tab-broadcast'
+                : undefined
+          }
+        >
+          {tab.label}
+        </Link>
+      ))}
     </div>
   )
 }

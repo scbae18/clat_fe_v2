@@ -293,7 +293,7 @@ export const TUTORIAL_BEATS: Record<number, TutorialBeat[]> = {
     lesson({
       anchor: 'attendance-detail',
       title: '출결 현황',
-      body: '출석 코드와 출석·결석 인원을 볼 수 있습니다.',
+      body: '출석 코드와 출석·지각·미확인 인원을 볼 수 있습니다.',
       mode: 'next',
       local: true,
     }),
@@ -307,7 +307,7 @@ export const TUTORIAL_BEATS: Record<number, TutorialBeat[]> = {
     lesson({
       anchor: 'attendance-detail-end',
       title: '출결 종료',
-      body: '출결 종료하기를 눌러 주세요.',
+      body: '출결 끝내기를 눌러 주세요.',
       mode: 'click',
       local: true,
     }),

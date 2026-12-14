@@ -35,7 +35,7 @@ export const sidebarTopStyle = styleVariants({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '56px 24px 56px 36px',
+    padding: '46px 24px 56px 36px',
     gap: '8px',
   },
   collapsed: {

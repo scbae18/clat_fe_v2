@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
-import CheckIcon from '@/assets/icons/icon-check.svg'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import CalendarIcon from '@/assets/icons/icon-calendar.svg'
@@ -100,14 +99,19 @@ function eventNote(event: CalendarEvent): string {
   return splitBody(event.body).note
 }
 
+function audienceLabel(parts: string[]): string {
+  const names = parts.map((part) => part.trim()).filter(Boolean)
+  if (names.length < 3) return names.join(' ')
+  return `${names[0]} ${names[1]} 외 ${names.length - 2}명`
+}
+
 function eventAudience(event: CalendarEvent): string {
-  if (event.audience.trim()) return event.audience
-  const className = event.classes[0]?.class_name
-  if (className) return className
-  const names = event.students.map((student) => student.student_name).filter(Boolean)
-  if (names.length === 0) return ''
-  if (names.length === 1) return names[0]
-  return `${names[0]} 외 ${names.length - 1}명`
+  const fromField = event.audience.split('·').map((part) => part.trim()).filter(Boolean)
+  if (fromField.length > 0) return audienceLabel(fromField)
+  return audienceLabel([
+    ...event.classes.map((row) => row.class_name),
+    ...event.students.map((row) => row.student_name),
+  ])
 }
 
 function shortDate(key: string): string {
@@ -304,7 +308,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
 
   const saveEvent = async () => {
     const title = body.trim()
-    const detail = formReturn === 'detail' ? note.trim() : ''
+    const detail = formReturn === 'detail' && editingId != null ? note.trim() : ''
     const text = detail ? `${title}\n${detail}` : title
     if (!title || saving) return
     if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
@@ -593,6 +597,9 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
           </button>
         </div>
         <div className={styles.nav}>
+          <button type="button" className={styles.navIcon} aria-label="이전" onClick={() => shiftMonth(-1)}>
+            <ChevronLeftIcon width={24} height={24} />
+          </button>
           <button
             type="button"
             className={styles.todayButton}
@@ -602,9 +609,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
             }}
           >
             오늘
-          </button>
-          <button type="button" className={styles.navIcon} aria-label="이전" onClick={() => shiftMonth(-1)}>
-            <ChevronLeftIcon width={24} height={24} />
           </button>
           <button type="button" className={styles.navIcon} aria-label="다음" onClick={() => shiftMonth(1)}>
             <ChevronRightIcon width={24} height={24} />
@@ -684,7 +688,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
                   <li key={event.id} className={styles.item}>
                     <button
                       type="button"
-                      className={styles.checkButton}
+                      className={`${styles.checkButton} ${styles.checkLine}`}
                       aria-pressed={event.done}
                       aria-label={event.done ? `${title} 체크 해제` : `${title} 체크`}
                       onClick={() => void toggleDone(event)}
@@ -716,22 +720,24 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
           다가오는 일정
         </Text>
         {upcomingEvents.length > 0 ? (
-          <ul className={styles.list}>
+          <ul className={styles.upcomingList}>
             {upcomingEvents.map((event) => {
               const title = eventTitle(event)
               return (
                 <li key={event.id} className={styles.upcomingItem}>
-                  <button
-                    type="button"
-                    className={styles.checkButton}
-                    aria-pressed={event.done}
-                    aria-label={event.done ? `${title} 체크 해제` : `${title} 체크`}
-                    onClick={() => void toggleDone(event)}
-                  >
-                    <CheckIcon width={16} height={16} className={event.done ? styles.checkOn : styles.checkIconOff} />
-                  </button>
-                  <span className={event.done ? styles.upcomingDateDone : styles.upcomingDate}>
-                    {shortDate(event.event_date)}
+                  <span className={styles.upcomingLead}>
+                    <button
+                      type="button"
+                      className={styles.checkButton}
+                      aria-pressed={event.done}
+                      aria-label={event.done ? `${title} 체크 해제` : `${title} 체크`}
+                      onClick={() => void toggleDone(event)}
+                    >
+                      {event.done ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
+                    </button>
+                    <span className={event.done ? styles.upcomingDateDone : styles.upcomingDate}>
+                      {shortDate(event.event_date)}
+                    </span>
                   </span>
                   <span className={event.done ? styles.eventBodyDone : styles.eventBody}>{title}</span>
                   {eventActions(event)}
@@ -740,7 +746,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
             })}
           </ul>
         ) : (
-          <p className={styles.todaySummary}>앞으로 일주일 안에는 일정이 없어요.</p>
+          <p className={styles.upcomingEmpty}>앞으로 일주일 안에는 일정이 없어요.</p>
         )}
       </div>
       <ConfirmModal
@@ -1028,7 +1034,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
               onChange={showFormDate}
             />
           </div>
-          {formReturn === 'detail' ? (
+          {formReturn === 'detail' && editingId != null ? (
             <label className={styles.field}>
               <Text variant="bodyLg">일정</Text>
               <Input className={styles.titleInput} maxLength={100} value={body} onChange={(event) => setBody(event.target.value)} />
@@ -1040,8 +1046,10 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
               maxLength={500}
               className={formReturn === 'detail' ? styles.bodyInputTall : styles.bodyInput}
               placeholder={formReturn === 'detail' ? '' : '예) 고1 보강 수업 10:00'}
-              value={formReturn === 'detail' ? note : body}
-              onChange={(event) => (formReturn === 'detail' ? setNote(event.target.value) : setBody(event.target.value))}
+              value={formReturn === 'detail' && editingId != null ? note : body}
+              onChange={(event) =>
+                formReturn === 'detail' && editingId != null ? setNote(event.target.value) : setBody(event.target.value)
+              }
             />
           </label>
           </div>

@@ -17,7 +17,8 @@ export const pageStyle = style({
 export const pageTitleStyle = style({
   selectors: {
     '&&': {
-      marginTop: '32px',
+      // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+      marginTop: '-3.5px',
       marginBottom: 0,
       height: '39px',
       lineHeight: '39px',
@@ -106,7 +107,8 @@ export const weekNavStyle = style({
   gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
   alignItems: 'center',
   columnGap: '16px',
-  marginTop: '60px',
+  // 제목 아래. 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginTop: '52.5px',
   marginBottom: '24px',
   '@media': {
     [media.phone]: {

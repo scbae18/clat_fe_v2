@@ -1,4 +1,5 @@
 import { faqGroups, type FaqTable } from '@/components/landing/v2/faq'
+import type { ScreenTourId } from '@/features/tutorial/tutorialSteps'
 
 export const KAKAO_INQUIRY_URL = 'https://open.kakao.com/o/seokNvki'
 
@@ -85,6 +86,43 @@ export const MANUAL_STEPS = [
     focus: 7,
   },
 ] as const
+
+export const MANUAL_EXTRAS: readonly {
+  screen: ScreenTourId
+  href?: string
+  title: string
+  body: string
+}[] = [
+  {
+    screen: 'alimtalk-settings',
+    href: '/tools/greeting',
+    title: '인사말',
+    body: '문자 앞뒤 인사와 미리보기',
+  },
+  {
+    screen: 'alimtalk-test',
+    href: '/alimtalk/test',
+    title: '알림톡 테스트',
+    body: '수업, 출결, 공지 문자를 받아보기',
+  },
+  {
+    screen: 'alimtalk-broadcast',
+    href: '/alimtalk/broadcast',
+    title: '공지 보내기',
+    body: '받을 학생과 공지 내용',
+  },
+  {
+    screen: 'alimtalk-history',
+    href: '/alimtalk/history',
+    title: '보낸 문자',
+    body: '보낸 기록을 종류별로 보기',
+  },
+  {
+    screen: 'student',
+    title: '학생 대시보드',
+    body: '출석, 미완료 항목, 점수 추이',
+  },
+]
 
 export type HelpTab = 'all' | 'manual' | 'faq' | 'updates' | 'notices'
 

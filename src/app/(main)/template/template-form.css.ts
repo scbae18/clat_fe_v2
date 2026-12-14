@@ -89,11 +89,15 @@ export const formHeaderStyle = style({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  marginBottom: '32px',
+  // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+  marginTop: '-3.5px',
+  // 아래 둥근 칸 상단을 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginBottom: '52.3px',
   gap: '12px',
   '@media': {
     [media.phone]: {
       flexWrap: 'wrap',
+      marginTop: 0,
       marginBottom: '20px',
     },
   },

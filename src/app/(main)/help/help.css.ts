@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
@@ -9,6 +9,10 @@ const tint = '#ECEFFD'
 const pageBg = '#F8F9FB'
 const kakao = '#FEE501'
 const track = '-0.03em'
+
+/** Matches `main` padding in MainShell.css.ts so the header sticks where it already sits. */
+const shellPaddingTop = '48px'
+const shellPaddingTopPhone = `calc(${mobileTopBarHeightVar} + 16px)`
 
 export const page = style({
   display: 'flex',
@@ -29,12 +33,37 @@ export const page = style({
 })
 
 export const header = style({
+  position: 'sticky',
+  top: shellPaddingTop,
+  zIndex: 20,
   display: 'flex',
   flexDirection: 'column',
-  marginBottom: '28px',
+  backgroundColor: pageBg,
+  '::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: `-${shellPaddingTop}`,
+    height: shellPaddingTop,
+    backgroundColor: pageBg,
+  },
   '@media': {
     [media.phone]: {
-      marginBottom: '16px',
+      top: shellPaddingTopPhone,
+      '::before': {
+        top: `calc(-1 * (${shellPaddingTopPhone}))`,
+        height: shellPaddingTopPhone,
+      },
+    },
+  },
+})
+
+globalStyle(`${header} + *`, {
+  marginTop: '29px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '16px',
     },
   },
 })
@@ -58,20 +87,27 @@ export const title = style({
   },
 })
 
+globalStyle(`${header} > ${title}`, {
+  // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+  marginTop: '-3.5px',
+  '@media': {
+    [media.phone]: {
+      marginTop: 0,
+    },
+  },
+})
+
 export const below = style({
   display: 'flex',
   flexDirection: 'column',
 })
 
-export const tabsSticky = style({
-  position: 'sticky',
-  top: mobileTopBarHeightVar,
-  zIndex: 20,
-  backgroundColor: pageBg,
-  paddingBottom: '29px',
+export const tabsBar = style({
+  // 탭 상단을 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginTop: '52.5px',
   '@media': {
     [media.phone]: {
-      paddingBottom: '16px',
+      marginTop: '16px',
     },
   },
 })
@@ -503,6 +539,8 @@ export const manualRow = style({
 
 export const stepLabel = style({
   flexShrink: 0,
+  minWidth: '58px',
+  whiteSpace: 'nowrap',
   fontSize: '14px',
   fontWeight: 700,
   lineHeight: 1.4,

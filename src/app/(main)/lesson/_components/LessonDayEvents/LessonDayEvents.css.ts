@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
+import { zIndex } from '@/styles/tokens/zIndex'
 
 export const wrap = style({
   display: 'flex',
@@ -14,18 +15,32 @@ export const wrap = style({
 export const header = style({
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'space-between',
+  width: '100%',
+})
+
+export const headerLeft = style({
+  display: 'flex',
+  alignItems: 'center',
   gap: '8px',
+  minWidth: 0,
 })
 
 export const toggle = style({
   display: 'flex',
   alignItems: 'center',
-  gap: 0,
-  padding: 0,
+  gap: '4px',
+  padding: '4px 8px',
   border: 'none',
+  borderRadius: '6px',
   background: 'none',
   cursor: 'pointer',
-  color: colors.gray900,
+  color: colors.gray600,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  whiteSpace: 'nowrap',
 })
 
 export const heading = style({
@@ -41,7 +56,7 @@ export const chevron = style({
   width: '16px',
   height: '16px',
   flexShrink: 0,
-  color: colors.gray900,
+  color: colors.gray600,
 })
 
 export const chevronOpen = style({
@@ -62,15 +77,6 @@ export const count = style({
   whiteSpace: 'nowrap',
 })
 
-export const doneMeta = style({
-  fontSize: '12px',
-  fontWeight: 500,
-  lineHeight: 1.4,
-  letterSpacing: '-0.12px',
-  color: colors.gray500,
-  whiteSpace: 'nowrap',
-})
-
 export const list = style({
   display: 'flex',
   flexWrap: 'wrap',
@@ -82,16 +88,16 @@ export const list = style({
 })
 
 const cardBase = {
+  position: 'relative',
   display: 'flex',
   flexDirection: 'column',
-  justifyContent: 'space-between',
   alignItems: 'flex-start',
   boxSizing: 'border-box',
   width: '100%',
   height: '108px',
   padding: '18px 20px',
   borderRadius: '14px',
-  overflow: 'hidden',
+  overflow: 'visible',
   textAlign: 'left',
   cursor: 'pointer',
   font: 'inherit',
@@ -112,10 +118,16 @@ export const cardDone = style({
 })
 
 export const item = style({
+  position: 'relative',
   display: 'flex',
   flex: '0 0 267px',
   width: '267px',
   maxWidth: '100%',
+  selectors: {
+    '&:hover': {
+      zIndex: 2,
+    },
+  },
   '@media': {
     [media.phone]: {
       flex: '1 1 100%',
@@ -129,7 +141,19 @@ export const top = style({
   alignItems: 'flex-start',
   gap: '10px',
   width: '100%',
+  height: '100%',
   minWidth: 0,
+})
+
+export const copy = style({
+  position: 'relative',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  flex: '1 1 auto',
+  alignSelf: 'stretch',
+  minWidth: 0,
+  height: '100%',
 })
 
 export const check = style({
@@ -149,42 +173,91 @@ export const checkOn = style({
 })
 
 export const title = style({
-  flex: '1 1 auto',
+  display: 'block',
   minWidth: 0,
+  maxWidth: '100%',
   fontSize: '14px',
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray900,
-  wordBreak: 'break-word',
-  display: '-webkit-box',
-  WebkitLineClamp: 2,
-  WebkitBoxOrient: 'vertical',
+  whiteSpace: 'nowrap',
   overflow: 'hidden',
+  textOverflow: 'ellipsis',
 })
 
 export const titleDone = style({
   color: colors.gray500,
 })
 
-export const tag = style({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+const tagBase = {
+  display: 'block',
   boxSizing: 'border-box',
+  width: 'fit-content',
   maxWidth: '100%',
+  minWidth: 0,
   height: '23px',
   padding: '0 8px',
   borderRadius: '4px',
-  backgroundColor: colors.white,
   color: colors.gray700,
   fontSize: '12px',
   fontWeight: 500,
-  lineHeight: 1.4,
+  lineHeight: '23px',
   letterSpacing: '-0.12px',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+} as const
+
+export const tag = style({
+  ...tagBase,
+  backgroundColor: colors.gray50,
+})
+
+export const tagDone = style({
+  ...tagBase,
+  backgroundColor: colors.white,
+})
+
+export const tooltip = style({
+  position: 'absolute',
+  left: 0,
+  top: '26px',
+  zIndex: zIndex.tooltip,
+  display: 'block',
+  width: 'max-content',
+  maxWidth: 'min(264px, calc(100vw - 48px))',
+  padding: '8px 12px',
+  borderRadius: '8px',
+  backgroundColor: colors.primary50,
+  boxShadow: `0 12px 32px color-mix(in srgb, ${colors.primary500} 10%, transparent)`,
+  pointerEvents: 'none',
+  selectors: {
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      left: '20px',
+      top: '-4px',
+      width: '8px',
+      height: '8px',
+      borderRadius: '1px',
+      backgroundColor: colors.primary50,
+      transform: 'rotate(45deg)',
+    },
+  },
+})
+
+export const tooltipText = style({
+  display: 'block',
+  width: 'max-content',
+  maxWidth: '240px',
+  color: colors.gray900,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  whiteSpace: 'normal',
+  overflowWrap: 'anywhere',
 })
 
 export const error = style({

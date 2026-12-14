@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChevronDownIcon from '@/assets/icons/icon-chevron-down.svg'
 import Text from '@/components/common/Text'
 import { notifyCalendarEventsChanged, sortCalendarEvents } from '@/lib/calendarEvents'
@@ -12,15 +12,20 @@ interface LessonDayEventsProps {
   date: string
 }
 
-function eventTarget(event: CalendarEvent): string {
-  const audience = event.audience.trim()
-  if (audience) return audience
-  const classNames = event.classes.map((row) => row.class_name.trim()).filter(Boolean)
-  if (classNames.length > 0) return classNames.join(' · ')
-  return event.students
-    .map((row) => row.student_name.trim())
-    .filter(Boolean)
-    .join(' · ')
+function eventTitle(body: string): string {
+  return (body.split('\n')[0] ?? '').trim()
+}
+
+function eventTag(event: CalendarEvent): string {
+  const classes = event.classes.map((row) => row.class_name.trim()).filter(Boolean)
+  const students = event.students.map((row) => row.student_name.trim()).filter(Boolean)
+  const names = [...classes, ...students]
+  if (names.length > 0) return names.join(' · ')
+  return event.audience.trim()
+}
+
+function overflowing(el: HTMLElement | null): boolean {
+  return el != null && el.scrollWidth > el.clientWidth + 1
 }
 
 function TaskCheckbox({ checked }: { checked: boolean }) {
@@ -56,6 +61,63 @@ function TaskCheckbox({ checked }: { checked: boolean }) {
         />
       )}
     </svg>
+  )
+}
+
+function EventCard({
+  event,
+  onToggle,
+}: {
+  event: CalendarEvent
+  onToggle: (event: CalendarEvent) => void
+}) {
+  const titleRef = useRef<HTMLSpanElement>(null)
+  const tagRef = useRef<HTMLSpanElement>(null)
+  const [tip, setTip] = useState<string | null>(null)
+  const title = eventTitle(event.body)
+  const tag = eventTag(event)
+
+  const showTip = (el: HTMLElement | null, text: string) => {
+    setTip(overflowing(el) ? text : null)
+  }
+
+  return (
+    <li className={styles.item}>
+      <button
+        type="button"
+        className={event.done ? styles.cardDone : styles.card}
+        aria-pressed={event.done}
+        aria-label={event.done ? `${title} 완료 해제` : `${title} 완료`}
+        onClick={() => onToggle(event)}
+        onMouseEnter={() => {
+          if (overflowing(titleRef.current)) setTip(title)
+          else if (tag && overflowing(tagRef.current)) setTip(tag)
+          else setTip(null)
+        }}
+        onMouseLeave={() => setTip(null)}
+        onFocus={() => showTip(titleRef.current, title)}
+        onBlur={() => setTip(null)}
+      >
+        <span className={styles.top}>
+          <TaskCheckbox checked={event.done} />
+          <span className={styles.copy}>
+            <span ref={titleRef} className={`${styles.title}${event.done ? ` ${styles.titleDone}` : ''}`}>
+              {title}
+            </span>
+            {tag ? (
+              <span ref={tagRef} className={event.done ? styles.tagDone : styles.tag}>
+                {tag}
+              </span>
+            ) : null}
+            {tip ? (
+              <span className={styles.tooltip} role="tooltip">
+                <span className={styles.tooltipText}>{tip}</span>
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </button>
+    </li>
   )
 }
 
@@ -101,52 +163,36 @@ export default function LessonDayEvents({ date }: LessonDayEventsProps) {
   if (events.length === 0 && !error) return null
 
   const ordered = sortCalendarEvents(events)
-  const openCount = events.filter((event) => !event.done).length
-  const doneCount = events.length - openCount
+  const doneCount = events.filter((event) => event.done).length
 
   return (
     <section className={styles.wrap} aria-label="캘린더 할 일">
       <div className={styles.header}>
+        <div className={styles.headerLeft}>
+          <span className={styles.heading}>캘린더 할 일</span>
+          <span className={styles.count}>
+            {doneCount} / {events.length} 완료
+          </span>
+        </div>
         <button
           type="button"
           className={styles.toggle}
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
-          <span className={styles.heading}>캘린더 할 일</span>
+          {open ? '접기' : '펼치기'}
           <ChevronDownIcon
             width={16}
             height={16}
             className={`${styles.chevron}${open ? ` ${styles.chevronOpen}` : ''}`}
           />
         </button>
-        <span className={styles.count}>{openCount}개</span>
-        <span className={styles.doneMeta}>· 완료 {doneCount}</span>
       </div>
       {open && ordered.length > 0 ? (
         <ul className={styles.list}>
-          {ordered.map((event) => {
-            const target = eventTarget(event)
-            return (
-              <li key={event.id} className={styles.item}>
-                <button
-                  type="button"
-                  className={event.done ? styles.cardDone : styles.card}
-                  aria-pressed={event.done}
-                  aria-label={event.done ? `${event.body} 완료 해제` : `${event.body} 완료`}
-                  onClick={() => void toggleDone(event)}
-                >
-                  <span className={styles.top}>
-                    <TaskCheckbox checked={event.done} />
-                    <span className={`${styles.title}${event.done ? ` ${styles.titleDone}` : ''}`}>
-                      {event.body}
-                    </span>
-                  </span>
-                  {target ? <span className={styles.tag}>{target}</span> : null}
-                </button>
-              </li>
-            )
-          })}
+          {ordered.map((event) => (
+            <EventCard key={event.id} event={event} onToggle={(row) => void toggleDone(row)} />
+          ))}
         </ul>
       ) : null}
       {error ? (

@@ -18,6 +18,7 @@ import { CSS } from '@dnd-kit/utilities'
 import Text from '@/components/common/Text'
 import Chip from '@/components/common/Chip'
 import Toggle from '@/components/common/Toggle'
+import GripIcon from '@/assets/icons/icon-grip.svg'
 import type { TemplateItem } from '../../_types/template'
 import {
   sectionHeaderStyle,
@@ -40,6 +41,9 @@ import {
   dialogRowStyle,
   dialogDraggingStyle,
   dialogLabelStyle,
+  dialogLabelMutedStyle,
+  dialogCategoryCommonStyle,
+  dialogCategoryIndividualStyle,
   dialogRecipientStyle,
 } from './MessageSettings.css'
 
@@ -81,7 +85,15 @@ interface SortableRowProps {
   audienceEditable?: boolean
 }
 
-function DragHandle() {
+function DragHandle({ dialog = false }: { dialog?: boolean }) {
+  if (dialog) {
+    return (
+      <span className={dragHandleStyle}>
+        <GripIcon width={10} height={14} aria-hidden />
+      </span>
+    )
+  }
+
   return (
     <span className={dragHandleStyle}>
       <span className={dragDotRowStyle}>
@@ -167,20 +179,32 @@ function SortableRow({
       className={`${rowStyle}${compact ? ` ${compactRowStyle}` : ''}${dialog ? ` ${dialogRowStyle}` : ''}${isDragging ? ` ${rowDraggingStyle}` : ''}${isDragging && dialog ? ` ${dialogDraggingStyle}` : ''}`}
     >
       <span {...attributes} {...listeners}>
-        <DragHandle />
+        <DragHandle dialog={dialog} />
       </span>
       {compact ? (
-        <span className={categoryMarkStyle}>
-          {item.category === 'common' ? '공통' : '개별'}
-          <span className={categoryDividerStyle}>|</span>
-        </span>
+        dialog ? (
+          <span
+            className={
+              item.category === 'common' ? dialogCategoryCommonStyle : dialogCategoryIndividualStyle
+            }
+          >
+            {item.category === 'common' ? '공통 |' : '개별 |'}
+          </span>
+        ) : (
+          <span className={categoryMarkStyle}>
+            {item.category === 'common' ? '공통' : '개별'}
+            <span className={categoryDividerStyle}>|</span>
+          </span>
+        )
       ) : (
         <Chip
           label={item.category === 'common' ? '공통' : '개별'}
           variant={item.category === 'common' ? 'active' : 'default'}
         />
       )}
-      <span className={`${rowLabelStyle}${dialog ? ` ${dialogLabelStyle}` : ''}`}>
+      <span
+        className={`${rowLabelStyle}${dialog ? ` ${item.isInMessage ? dialogLabelStyle : dialogLabelMutedStyle}` : ''}`}
+      >
         {item.label.replace(' *', '')}
       </span>
       {compact ? null : (

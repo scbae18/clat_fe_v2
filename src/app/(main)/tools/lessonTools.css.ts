@@ -1,16 +1,58 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
+
+/** Matches `main` padding in MainShell.css.ts so the header sticks where it already sits. */
+const shellPaddingTop = '48px'
+const shellPaddingTopPhone = `calc(${mobileTopBarHeightVar} + 16px)`
+
+export const pageHeader = style({
+  position: 'sticky',
+  top: shellPaddingTop,
+  zIndex: 20,
+  display: 'flex',
+  flexDirection: 'column',
+  backgroundColor: colors.background,
+  '::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: `-${shellPaddingTop}`,
+    height: shellPaddingTop,
+    backgroundColor: colors.background,
+  },
+  '@media': {
+    [media.phone]: {
+      top: shellPaddingTopPhone,
+      '::before': {
+        top: `calc(-1 * (${shellPaddingTopPhone}))`,
+        height: shellPaddingTopPhone,
+      },
+    },
+  },
+})
+
+globalStyle(`${pageHeader} + *`, {
+  marginTop: '29px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '16px',
+    },
+  },
+})
 
 export const titleRow = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '16px',
-  marginTop: '32px',
-  marginBottom: '28px',
+  // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+  marginTop: '-3.5px',
+  // 탭 상단을 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginBottom: '52.5px',
   '@media': {
     [media.phone]: {
       marginTop: 0,
@@ -33,19 +75,6 @@ export const title = style({
       height: 'auto',
       fontSize: fontStyles.headingLg.fontSize,
       lineHeight: '140%',
-    },
-  },
-})
-
-export const tabBarSticky = style({
-  position: 'sticky',
-  top: mobileTopBarHeightVar,
-  zIndex: 20,
-  backgroundColor: colors.background,
-  paddingBottom: '29px',
-  '@media': {
-    [media.phone]: {
-      paddingBottom: '16px',
     },
   },
 })
@@ -115,14 +144,6 @@ export const tabActive = style({
   },
 })
 
-export const replaySlot = style({
-  marginLeft: 'auto',
-  display: 'flex',
-  alignItems: 'center',
-  alignSelf: 'center',
-  flexShrink: 0,
-})
-
 export const lead = style({
   margin: '0 0 20px',
   fontSize: fontStyles.bodyMd.fontSize,
@@ -130,4 +151,14 @@ export const lead = style({
   lineHeight: '140%',
   letterSpacing: '-0.03em',
   color: colors.gray600,
+})
+
+// Figma body: 25px below the tabs, then 28px before this sentence.
+globalStyle(`${pageHeader} + ${lead}`, {
+  marginTop: '53px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '44px',
+    },
+  },
 })

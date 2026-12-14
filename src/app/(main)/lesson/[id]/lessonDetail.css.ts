@@ -26,10 +26,13 @@ export const headerStyle = style({
   justifyContent: 'space-between',
   alignItems: 'center',
   gap: '12px',
+  // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+  marginTop: '-3.5px',
   '@media': {
     [media.phone]: {
       flexWrap: 'wrap',
       alignItems: 'flex-start',
+      marginTop: 0,
     },
   },
 })
@@ -162,6 +165,16 @@ export const sectionStyle = style({
   display: 'flex',
   flexDirection: 'column',
   gap: '12px',
+})
+
+globalStyle(`${headerStyle} + ${sectionStyle}`, {
+  // 공통 내용 제목 상단을 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginTop: '-7.7px',
+  '@media': {
+    [media.phone]: {
+      marginTop: 0,
+    },
+  },
 })
 
 export const individualTitleStyle = style({

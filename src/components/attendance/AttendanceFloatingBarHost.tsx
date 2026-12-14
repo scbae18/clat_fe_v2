@@ -73,7 +73,6 @@ export default function AttendanceFloatingBarHost() {
           onClose={() => bar.setDetailOpen(false)}
           sessionId={bar.active.sessionId}
           className={bar.active.className}
-          prefetchedLinks={bar.active.studentLinks}
           onRequestEnd={() => {
             bar.setEndConfirmOpen(true)
           }}

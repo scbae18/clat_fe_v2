@@ -2,6 +2,9 @@ import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
+import { zIndex } from '@/styles/tokens/zIndex'
+
+const line = '#EDEDF2'
 
 const wide = 'screen and (min-width: 1280px)'
 
@@ -13,32 +16,40 @@ export const rail = style({
   paddingTop: '18px',
   '@media': {
     [wide]: {
-      flex: '0 0 calc(344px + 48px)',
-      width: 'calc(344px + 48px)',
+      flex: '0 0 calc(25% + 33px)',
+      width: 'calc(25% + 33px)',
       marginTop: '-48px',
       marginRight: '-48px',
       marginLeft: 'auto',
+      gap: '17px',
       background: colors.white,
       borderLeft: `1px solid ${colors.gray100}`,
-      paddingTop: '66px',
-      paddingLeft: '14px',
-      paddingRight: '62px',
-      overflow: 'hidden',
-      transition: 'flex-basis 0.2s ease, width 0.2s ease, margin 0.2s ease, padding 0.2s ease, background-color 0.01s linear, border-color 0.01s linear',
+      paddingTop: '52px',
+      paddingBottom: '52px',
+      paddingLeft: 0,
+      paddingRight: 0,
+      overflow: 'visible',
+      transition: 'flex-basis 0.2s ease, width 0.2s ease',
       selectors: {
         '&[data-collapsed="true"]': {
-          flex: '0 0 25px',
-          width: '25px',
-          marginTop: 0,
-          gap: 0,
-          background: 'transparent',
-          borderLeftColor: 'transparent',
-          paddingTop: '18px',
-          paddingLeft: 0,
-          paddingRight: 0,
-          transition: 'flex-basis 0.2s ease, width 0.2s ease, margin 0.2s ease, padding 0.2s ease, background-color 0.01s linear 0.2s, border-color 0.01s linear 0.2s',
+          flex: '0 0 56px',
+          width: '56px',
+          background: colors.white,
+          borderLeft: `1px solid ${line}`,
+          paddingBottom: '24px',
+          zIndex: 2,
         },
       },
+    },
+  },
+})
+
+export const clip = style({
+  minWidth: 0,
+  width: '100%',
+  '@media': {
+    [wide]: {
+      overflow: 'hidden',
     },
   },
 })
@@ -55,16 +66,23 @@ export const railBody = style({
   },
   '@media': {
     [wide]: {
-      width: '315px',
+      width: 'calc(25cqw + 32px)',
       flexShrink: 0,
-      transition: 'visibility 0s linear',
+      boxSizing: 'border-box',
+      paddingLeft: '14px',
+      paddingRight: '14px',
+      opacity: 1,
+      transition: 'opacity 0.2s ease',
       selectors: {
         [`${rail}[data-collapsed="true"] &`]: {
           display: 'flex',
-          visibility: 'hidden',
-          transition: 'visibility 0s linear 0.2s',
+          opacity: 0,
+          pointerEvents: 'none',
         },
       },
+    },
+    '(prefers-reduced-motion: reduce)': {
+      transition: 'none',
     },
   },
 })
@@ -87,13 +105,142 @@ export const collapse = style({
       width: '44px',
       height: '44px',
     },
+    [wide]: {
+      selectors: {
+        [`${rail}[data-collapsed="true"] &`]: {
+          alignSelf: 'center',
+          width: '40px',
+          height: '40px',
+          borderRadius: '10px',
+          color: colors.gray900,
+        },
+        [`${rail}[data-collapsed="true"] &:hover, ${rail}[data-collapsed="true"] &:focus-visible`]: {
+          background: colors.gray50,
+        },
+      },
+    },
   },
 })
 
-export const block = style({
+export const head = style({
+  position: 'relative',
+  display: 'flex',
+  flexShrink: 0,
+  alignItems: 'flex-start',
+  '@media': {
+    [wide]: {
+      paddingLeft: '14px',
+      selectors: {
+        [`${rail}[data-collapsed="true"] &`]: {
+          position: 'sticky',
+          top: '52px',
+          zIndex: 2,
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '100%',
+          height: '40px',
+          paddingLeft: 0,
+        },
+      },
+    },
+  },
+})
+
+export const iconRail = style({
+  display: 'none',
+  '@media': {
+    [wide]: {
+      selectors: {
+        [`${rail}[data-collapsed="true"] &`]: {
+          position: 'absolute',
+          top: 'calc(100% + 8px)',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px',
+          width: '40px',
+        },
+      },
+    },
+  },
+})
+
+export const railDivider = style({
+  display: 'block',
+  width: '24px',
+  height: '1px',
+  background: line,
+  flexShrink: 0,
+})
+
+export const railIcon = style({
+  position: 'relative',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '40px',
+  height: '40px',
+  padding: 0,
+  border: 'none',
+  borderRadius: '10px',
+  background: 'transparent',
+  color: colors.gray900,
+  textDecoration: 'none',
+  cursor: 'pointer',
+  flexShrink: 0,
+  selectors: {
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:focus-visible': {
+      outline: `2px solid ${colors.primary500}`,
+      outlineOffset: '2px',
+      background: colors.gray50,
+    },
+  },
+})
+
+export const railTip = style({
+  position: 'absolute',
+  right: 'calc(100% + 8px)',
+  top: '50%',
+  zIndex: zIndex.tooltip,
+  padding: '8px 12px',
+  borderRadius: '8px',
+  background: colors.gray900,
+  color: colors.white,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  whiteSpace: 'nowrap',
+  pointerEvents: 'none',
+  opacity: 0,
+  visibility: 'hidden',
+  transform: 'translateY(-50%)',
+  selectors: {
+    [`${railIcon}:hover &, ${railIcon}:focus-visible &`]: {
+      opacity: 1,
+      visibility: 'visible',
+    },
+  },
+})
+
+const blockBase = {
   display: 'flex',
   flexDirection: 'column',
-  gap: '12px',
+} as const
+
+export const newsBlock = style({
+  ...blockBase,
+  gap: '11px',
+})
+
+export const igBlock = style({
+  ...blockBase,
+  gap: '15px',
 })
 
 export const blockHead = style({
@@ -130,7 +277,7 @@ export const linkHeading = style({
 
 export const dots = style({
   display: 'flex',
-  gap: '6px',
+  gap: '5px',
 })
 
 export const dot = style({
@@ -209,7 +356,7 @@ export const banner = style({
   height: '120px',
   width: '100%',
   border: 'none',
-  background: '#FFF8ED',
+  background: colors.warning50,
   textAlign: 'left',
   padding: '16px',
   cursor: 'pointer',
@@ -227,8 +374,8 @@ export const bannerTag = style({
 
 export const bannerTitle = style({
   display: 'block',
-  marginTop: '8px',
-  maxWidth: '190px',
+  marginTop: '7px',
+  maxWidth: '126px',
   fontSize: '14px',
   fontWeight: 700,
   lineHeight: 1.4,
@@ -238,8 +385,8 @@ export const bannerTitle = style({
 
 export const bannerArt = style({
   position: 'absolute',
-  right: '16px',
-  top: '24px',
+  right: '13px',
+  top: '32px',
   width: '74px',
   height: '68px',
 })
@@ -328,12 +475,12 @@ export const contactCard = style({
   textDecoration: 'none',
   border: 'none',
   borderRadius: '16px',
-  padding: '24px',
+  padding: '0 24px',
   cursor: 'pointer',
   color: colors.gray900,
   selectors: {
-    '&[data-tone="kakao"]': { background: '#FEE501' },
-    '&[data-tone="ask"]': { background: colors.primary400, color: colors.white },
+    '&[data-tone="kakao"]': { background: '#FEE501', height: '79px' },
+    '&[data-tone="ask"]': { background: colors.primary400, color: colors.white, height: '94px' },
   },
 })
 
@@ -365,6 +512,8 @@ export const arrow = style({
   flexShrink: 0,
   fontSize: '14px',
   fontWeight: 600,
+  lineHeight: 1.4,
+  letterSpacing: '-0.14px',
   color: colors.gray900,
   selectors: {
     [`${contactCard}[data-tone="ask"] &`]: { color: colors.primary400 },
@@ -374,7 +523,7 @@ export const arrow = style({
 export const posts = style({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
-  gap: '17px',
+  gap: '12px',
 })
 
 export const post = style({
@@ -412,15 +561,15 @@ export const thumbPlain = style({
   alignItems: 'center',
   justifyContent: 'center',
   textAlign: 'center',
-  padding: '16px',
-  gap: '8px',
+  padding: '0 8px',
+  gap: '4px',
 })
 
 export const thumbCopy = style({
   position: 'absolute',
   left: '10px',
   right: '10px',
-  bottom: '16px',
+  bottom: '22px',
   margin: 0,
   fontSize: '13px',
   fontWeight: 900,
@@ -463,5 +612,7 @@ export const postTitle = style({
 export const postMeta = style({
   ...fontStyles.labelSm,
   color: colors.gray500,
-  margin: '4px 0 0',
+  margin: '10px 0 0',
+  lineHeight: 1.4,
+  letterSpacing: '-0.36px',
 })

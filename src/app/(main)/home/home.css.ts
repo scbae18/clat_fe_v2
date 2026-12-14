@@ -26,6 +26,8 @@ export const board = style({
     [wide]: {
       flexDirection: 'row',
       alignItems: 'stretch',
+      gap: '20px',
+      containerType: 'inline-size',
     },
   },
 })
@@ -38,15 +40,9 @@ export const column = style({
   width: '100%',
   '@media': {
     [wide]: {
-      flex: '1 1 auto',
-      width: 'auto',
-      selectors: {
-        [`${board}[data-rail="closed"] &`]: {
-          flex: '0 0 calc(100% - 360px)',
-          width: 'calc(100% - 360px)',
-          maxWidth: 'calc(100% - 360px)',
-        },
-      },
+      flex: '0 0 calc(75% - 5px)',
+      width: 'calc(75% - 5px)',
+      maxWidth: 'calc(75% - 5px)',
     },
   },
 })

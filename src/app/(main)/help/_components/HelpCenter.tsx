@@ -10,12 +10,15 @@ import ChevronRight from '@/assets/icons/icon-chevron-right.svg'
 import { resolveNoticeImageUrl, type UpdateNotice } from '@/lib/whatsNew'
 import { updateNotices } from '@/services/updateNotices'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
+import { studentService } from '@/services/student'
+import { useToastStore } from '@/stores/toastStore'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import {
   FAQ_GROUPS,
   FAQ_ITEMS,
   HELP_TABS,
   KAKAO_INQUIRY_URL,
+  MANUAL_EXTRAS,
   MANUAL_STEPS,
   type HelpFaqItem,
   type HelpTab,
@@ -233,6 +236,7 @@ export default function HelpCenter() {
   const openRaw = Number(params.get('open'))
   const openId = Number.isInteger(openRaw) && openRaw > 0 ? openRaw : null
   const tour = useTutorial()
+  const addToast = useToastStore((s) => s.addToast)
   const opened = faqFromQuery(params.get('open'))
   const [faqId, setFaqId] = useState<string | null>(opened?.id ?? null)
   const [faqGroupId, setFaqGroupId] = useState(opened?.groupId ?? FAQ_ALL)
@@ -262,14 +266,37 @@ export default function HelpCenter() {
     router.push(next === 'all' ? '/help' : `/help?tab=${next}`)
   }
 
+  const openExtra = async (item: (typeof MANUAL_EXTRAS)[number]) => {
+    if (!tour.ready) return
+    if (tour.status !== 'completed') {
+      addToast({ variant: 'warning', message: '처음 가이드를 끝낸 뒤에 볼 수 있어요.' })
+      return
+    }
+    let href = item.href
+    if (item.screen === 'student') {
+      try {
+        const listed = await studentService.getStudents()
+        const target = listed.data.find((student) => !student.locked) ?? listed.data[0]
+        if (!target) {
+          addToast({ variant: 'error', message: '등록된 학생이 없어요.' })
+          return
+        }
+        href = `/students/${target.id}`
+      } catch {
+        addToast({ variant: 'error', message: '학생 목록을 불러오지 못했어요.' })
+        return
+      }
+    }
+    if (!href) return
+    tour.replay(item.screen)
+    router.push(href)
+  }
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>도움말 · 소식</h1>
-      </header>
-
-      <div className={styles.below}>
-        <div className={styles.tabsSticky}>
+        <div className={styles.tabsBar}>
           <div className={styles.tabs} role="tablist">
             {HELP_TABS.map((item) => (
               <button
@@ -286,7 +313,9 @@ export default function HelpCenter() {
             ))}
           </div>
         </div>
+      </header>
 
+      <div className={styles.below}>
         <div className={styles.layout}>
           <div className={styles.mainColumn}>
             {show('notices') ? (
@@ -371,6 +400,26 @@ export default function HelpCenter() {
                     </button>
                   )
                 })}
+                {tab === 'manual'
+                  ? MANUAL_EXTRAS.map((item) => (
+                      <button
+                        key={item.screen}
+                        type="button"
+                        className={styles.manualRow}
+                        disabled={!tour.ready}
+                        onClick={() => void openExtra(item)}
+                      >
+                        <span className={styles.stepLabel}>기타</span>
+                        <span className={styles.updateCopy}>
+                          <span className={styles.updateTitle}>{item.title}</span>
+                          <span className={styles.updateSub}>{item.body}</span>
+                        </span>
+                        <span className={styles.chevron}>
+                          <ChevronRight width={18} height={18} />
+                        </span>
+                      </button>
+                    ))
+                  : null}
               </section>
             ) : null}
 

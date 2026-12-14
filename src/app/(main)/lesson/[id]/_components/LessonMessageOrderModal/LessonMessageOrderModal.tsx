@@ -15,8 +15,8 @@ import {
 import { useToastStore } from '@/stores/toastStore'
 import {
   headerStyle,
+  titleStyle,
   footerStyle,
-  cancelButtonStyle,
   saveButtonStyle,
 } from './LessonMessageOrderModal.css'
 
@@ -98,9 +98,8 @@ export default function LessonMessageOrderModal({
         <div className={footerStyle}>
           <Button
             variant="ghost"
-            size="md"
+            size="form"
             fullWidth
-            className={cancelButtonStyle}
             onClick={onClose}
             disabled={saving}
           >
@@ -108,7 +107,7 @@ export default function LessonMessageOrderModal({
           </Button>
           <Button
             variant="primary"
-            size="md"
+            size="form"
             fullWidth
             className={saveButtonStyle}
             onClick={() => void handleSave()}
@@ -120,11 +119,11 @@ export default function LessonMessageOrderModal({
       }
     >
       <div className={headerStyle}>
-        <Text variant="headingSm" as="h2">
+        <Text variant="headingLg" as="h2" className={titleStyle}>
           문자 설정
         </Text>
         <Text variant="bodyMd" color="gray500">
-          알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요. 이 수업 발송에만 적용돼요.
+          알림톡에 넣을 항목을 켜고, 끌어서 순서를 바꾸세요
         </Text>
       </div>
 

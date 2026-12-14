@@ -1,7 +1,48 @@
-import { style } from '@vanilla-extract/css'
+import { globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { cardGridResponsive } from '@/styles/tokens/grid'
 import { media } from '@/styles/tokens/breakpoints'
+import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
+
+/** Matches `main` padding in MainShell.css.ts so the header sticks where it already sits. */
+const shellPaddingTop = '48px'
+const shellPaddingTopPhone = `calc(${mobileTopBarHeightVar} + 16px)`
+
+export const pageHeaderStyle = style({
+  position: 'sticky',
+  top: shellPaddingTop,
+  zIndex: 20,
+  display: 'flex',
+  flexDirection: 'column',
+  backgroundColor: colors.background,
+  '::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: `-${shellPaddingTop}`,
+    height: shellPaddingTop,
+    backgroundColor: colors.background,
+  },
+  '@media': {
+    [media.phone]: {
+      top: shellPaddingTopPhone,
+      '::before': {
+        top: `calc(-1 * (${shellPaddingTopPhone}))`,
+        height: shellPaddingTopPhone,
+      },
+    },
+  },
+})
+
+globalStyle(`${pageHeaderStyle} + *`, {
+  marginTop: '29px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '16px',
+    },
+  },
+})
 
 const tabBase = {
   display: 'inline-flex',
@@ -38,7 +79,8 @@ const tabUnderline = {
 export const pageTitleStyle = style({
   selectors: {
     '&&': {
-      marginTop: '32px',
+      // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+      marginTop: '-3.5px',
       marginBottom: 0,
       height: '39px',
       lineHeight: '39px',
@@ -64,14 +106,13 @@ export const tabContainerStyle = style({
   height: '39px',
   flexWrap: 'wrap',
   gap: '12px 32px',
-  marginTop: '28px',
-  marginBottom: '29px',
+  // 제목 아래. 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginTop: '52.5px',
   borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
       height: 'auto',
       marginTop: '16px',
-      marginBottom: '16px',
       gap: '12px',
     },
   },

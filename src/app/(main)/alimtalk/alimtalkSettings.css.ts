@@ -1,18 +1,65 @@
-import { style } from '@vanilla-extract/css'
+import { createVar, globalStyle, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
+
+/** Matches `main` padding in MainShell.css.ts so the header sticks where it already sits. */
+const shellPaddingTop = '48px'
+const shellPaddingTopPhone = `calc(${mobileTopBarHeightVar} + 16px)`
+/** Title block + tab row, below the shell padding. Desktop title metrics only. */
+const headerBodyHeight = '127px'
+
+export const alimtalkHeaderOffsetVar = createVar()
 
 const kakaoHeaderYellow = '#FEE501'
 const previewPanelBg = '#C9DBEA'
 
 export const pageRoot = style({
   maxWidth: '1200px',
+  vars: {
+    [alimtalkHeaderOffsetVar]: `calc(${shellPaddingTop} + ${headerBodyHeight})`,
+  },
   '@media': {
     [media.phone]: {
       wordBreak: 'keep-all',
       overflowWrap: 'break-word',
+    },
+  },
+})
+
+export const pageHeader = style({
+  position: 'sticky',
+  top: `calc(${shellPaddingTop} - 3.5px)`,
+  zIndex: 20,
+  backgroundColor: colors.background,
+  paddingTop: 0,
+  '::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: `-${shellPaddingTop}`,
+    height: shellPaddingTop,
+    backgroundColor: colors.background,
+  },
+  '@media': {
+    [media.phone]: {
+      top: shellPaddingTopPhone,
+      paddingTop: 0,
+      '::before': {
+        top: `calc(-1 * (${shellPaddingTopPhone}))`,
+        height: shellPaddingTopPhone,
+      },
+    },
+  },
+})
+
+globalStyle(`${pageHeader} + *`, {
+  marginTop: '29px',
+  '@media': {
+    [media.phone]: {
+      marginTop: '16px',
     },
   },
 })
@@ -25,8 +72,10 @@ export const pageTitle = style({
   letterSpacing: '-0.03em',
   color: colors.gray900,
   margin: 0,
-  marginTop: '32px',
-  marginBottom: '28px',
+  // 본문 padding 48px 기준, 사이드바 접기 버튼(top 48px, 32px) 세로 중앙과 맞춘다.
+  marginTop: '-3.5px',
+  // 탭 상단을 사이드바 홈 버튼 상단(136px)에 맞춘다.
+  marginBottom: '52.5px',
   height: '39px',
   '@media': {
     [media.phone]: {
@@ -35,27 +84,6 @@ export const pageTitle = style({
       height: 'auto',
       fontSize: fontStyles.headingLg.fontSize,
       lineHeight: '140%',
-    },
-  },
-})
-
-export const replaySlot = style({
-  marginLeft: 'auto',
-  flexShrink: 0,
-  display: 'flex',
-  alignItems: 'center',
-  alignSelf: 'center',
-})
-
-export const tabRowSticky = style({
-  position: 'sticky',
-  top: mobileTopBarHeightVar,
-  zIndex: 20,
-  backgroundColor: colors.background,
-  paddingBottom: '29px',
-  '@media': {
-    [media.phone]: {
-      paddingBottom: '16px',
     },
   },
 })

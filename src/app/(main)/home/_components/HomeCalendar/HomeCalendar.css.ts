@@ -11,7 +11,7 @@ export const card = style({
   padding: '20px',
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
+  gap: '20px',
 })
 
 export const split = style({
@@ -32,7 +32,7 @@ export const monthPane = style({
   minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '1px',
   '@media': {
     [media.desktop]: {
       flex: '383 1 0',
@@ -54,7 +54,7 @@ export const eventPane = style({
       flex: '375 1 0',
       borderTop: 'none',
       borderLeft: '1px solid #EDEDF2',
-      paddingTop: '11px',
+      paddingTop: '6px',
       paddingLeft: '10px',
     },
   },
@@ -324,6 +324,15 @@ export const upcoming = style({
 export const todaySummary = style({
   margin: '4px 0 0',
   fontSize: '12px',
+  fontWeight: 700,
+  lineHeight: 1.4,
+  letterSpacing: '-0.12px',
+  color: colors.gray600,
+})
+
+export const upcomingEmpty = style({
+  margin: 0,
+  fontSize: '12px',
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: '-0.12px',
@@ -339,16 +348,26 @@ export const todayScroll = style({
 export const upcomingPane = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
-  borderTop: `1px solid ${colors.gray75}`,
-  paddingTop: '16px',
+  gap: '4px',
+  borderTop: '1px solid #EDEDF2',
+  paddingTop: '20px',
 })
 
 export const upcomingItem = style({
   display: 'flex',
   alignItems: 'center',
   gap: '10px',
+  boxSizing: 'border-box',
   minHeight: '40px',
+  padding: '5px 0',
+  borderBottom: '1px solid #EDEDF2',
+})
+
+export const upcomingLead = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  flexShrink: 0,
 })
 
 export const upcomingDate = style({
@@ -357,7 +376,7 @@ export const upcomingDate = style({
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
-  color: colors.gray900,
+  color: colors.primary500,
 })
 
 export const upcomingDateDone = style([
@@ -384,7 +403,7 @@ export const eventTitleLine = style({
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
-  color: colors.gray900,
+  color: colors.gray700,
 })
 
 export const eventTitleDone = style([
@@ -422,6 +441,13 @@ export const list = style({
   listStyle: 'none',
 })
 
+export const upcomingList = style([
+  list,
+  {
+    gap: 0,
+  },
+])
+
 export const eventMain = style({
   flex: '1 1 auto',
   minWidth: 0,
@@ -454,7 +480,7 @@ export const eventBody = style({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   fontSize: '14px',
-  fontWeight: 500,
+  fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray700,
@@ -470,10 +496,11 @@ export const eventBodyDone = style([
 
 export const item = style({
   display: 'flex',
-  alignItems: 'center',
+  alignItems: 'flex-start',
   gap: '10px',
-  padding: '8px 0',
+  padding: '12px 0',
   background: 'transparent',
+  borderBottom: '1px solid #EDEDF2',
 })
 
 const rowAction = {
@@ -547,6 +574,10 @@ export const checkButton = style({
   border: 'none',
   background: 'transparent',
   cursor: 'pointer',
+})
+
+export const checkLine = style({
+  marginTop: '2px',
 })
 
 export const struck = style({
@@ -1099,22 +1130,12 @@ export const studentClass = style({
   color: colors.gray500,
 })
 
-export const checkOn = style({
-  color: colors.primary500,
-  flexShrink: 0,
-})
-
-export const checkIconOff = style({
-  color: colors.gray200,
-  flexShrink: 0,
-})
-
 export const checkOff = style({
   flexShrink: 0,
   width: '16px',
   height: '16px',
   boxSizing: 'border-box',
-  border: '1.5px solid #C8CAD6',
+  border: `1.5px solid ${colors.gray200}`,
   borderRadius: '4px',
   backgroundColor: colors.white,
 })
@@ -1306,12 +1327,16 @@ export const scheduleNavIcon = style({
 
 export const scheduleRange = style({
   margin: 0,
+  width: '276px',
   fontSize: '18px',
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.18px',
   color: colors.gray900,
+  textAlign: 'center',
   whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 })
 
 export const scheduleToday = style({

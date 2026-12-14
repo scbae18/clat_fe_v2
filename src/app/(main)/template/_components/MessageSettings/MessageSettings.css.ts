@@ -233,11 +233,30 @@ export const dialogListStyle = style({
   },
 })
 
+const dialogCategoryBase = {
+  flexShrink: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: fontStyles.labelSm.fontWeight,
+  letterSpacing: '-0.03em',
+  lineHeight: '140%',
+  whiteSpace: 'nowrap',
+} as const
+
+export const dialogCategoryCommonStyle = style({
+  ...dialogCategoryBase,
+  color: colors.primary500,
+})
+
+export const dialogCategoryIndividualStyle = style({
+  ...dialogCategoryBase,
+  color: colors.gray600,
+})
+
 export const dialogRowStyle = style({
   selectors: {
     '&&': {
       backgroundColor: colors.gray50,
-      border: '1px solid transparent',
+      borderRadius: '10px',
       minHeight: '44px',
       padding: '10px 12px',
     },
@@ -248,8 +267,9 @@ export const dialogDraggingStyle = style({
   selectors: {
     '&&': {
       opacity: 1,
-      boxShadow: 'none',
-      borderColor: colors.primary500,
+      boxShadow: '0 4px 12px rgba(59, 82, 204, 0.18)',
+      outline: `1.5px solid ${colors.primary400}`,
+      outlineOffset: '-1.5px',
     },
   },
 })
@@ -264,25 +284,51 @@ export const dialogLabelStyle = style({
   },
 })
 
+export const dialogLabelMutedStyle = style({
+  selectors: {
+    '&&': {
+      fontSize: fontStyles.bodyMd.fontSize,
+      fontWeight: fontStyles.bodyMd.fontWeight,
+      color: colors.gray500,
+    },
+  },
+})
+
 export const dialogRecipientStyle = style({
   selectors: {
     '&&': {
       height: '24px',
       padding: '0 8px',
-      borderRadius: '6px',
+      borderRadius: '4px',
       border: `1px solid ${colors.gray100}`,
-      backgroundColor: colors.white,
+      backgroundColor: colors.background,
       color: colors.gray700,
       fontSize: fontStyles.labelSm.fontSize,
-      fontWeight: '700',
+      fontWeight: fontStyles.labelSm.fontWeight,
+    },
+    '&&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
     },
     '&&[data-pressed="true"]': {
       backgroundColor: colors.primary50,
-      borderColor: colors.primary50,
+      border: `1.5px solid ${colors.primary500}`,
       color: colors.primary500,
     },
+    '&&[data-pressed="true"]:hover:not(:disabled)': {
+      backgroundColor: colors.primary50,
+    },
+    '&&:disabled': {
+      backgroundColor: colors.background,
+      borderColor: colors.gray100,
+      color: colors.gray300,
+    },
+    '&&[data-pressed="true"]:disabled': {
+      backgroundColor: colors.primary50,
+      border: `1.5px solid ${colors.primary300}`,
+      color: colors.primary300,
+    },
     '&&[data-static="true"]:hover': {
-      backgroundColor: colors.white,
+      backgroundColor: colors.background,
     },
     '&&[data-pressed="true"][data-static="true"]:hover': {
       backgroundColor: colors.primary50,

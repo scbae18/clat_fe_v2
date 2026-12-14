@@ -6,7 +6,6 @@ import {
   type AttendanceSessionDetail,
 } from '@/services/attendance'
 import { useToastStore } from '@/stores/toastStore'
-import { absoluteAppUrl, studentCheckFullUrl, type ResolvedStudentCheckLink } from '@/lib/attendanceUrls'
 
 import { formatAttendanceRemaining, useRemainingSeconds } from './attendanceTime'
 
@@ -14,18 +13,24 @@ export type { AttendanceCheckStatus }
 
 const POLL_MS = 2000
 
-export type AttendanceDetailFilter = 'all' | 'present' | 'absent'
+export type AttendanceDetailFilter = 'all' | 'present' | 'late' | 'unconfirmed'
 
 type UseAttendanceDetailSessionParams = {
   isOpen: boolean
   sessionId: number
-  prefetchedLinks?: ResolvedStudentCheckLink[]
+}
+
+/** 코드를 넣지 않았고 선생님이 직접 고치지도 않은 학생. */
+export function isUnconfirmedStudent(row: {
+  checked_at: string | null
+  is_manual: boolean
+}) {
+  return !row.checked_at && !row.is_manual
 }
 
 export function useAttendanceDetailSession({
   isOpen,
   sessionId,
-  prefetchedLinks,
 }: UseAttendanceDetailSessionParams) {
   const [detail, setDetail] = useState<AttendanceSessionDetail | null>(null)
   const [patching, setPatching] = useState<number | null>(null)
@@ -63,22 +68,20 @@ export function useAttendanceDetailSession({
   const filteredStudents = useMemo(() => {
     const list = detail?.students ?? []
     if (filter === 'all') return list
-    if (filter === 'present') return list.filter((s) => s.status === 'PRESENT' || s.status === 'LATE')
-    return list.filter((s) => s.status === 'ABSENT' && (Boolean(s.checked_at) || s.is_manual))
+    if (filter === 'present') return list.filter((s) => s.status === 'PRESENT')
+    if (filter === 'late') return list.filter((s) => s.status === 'LATE')
+    return list.filter(isUnconfirmedStudent)
   }, [detail?.students, filter])
 
-  const attendChipCount = detail ? detail.present_count + detail.late_count : 0
-
-  const linkByStudentId = useMemo(() => {
-    const m = new Map<number, string>()
-    for (const l of prefetchedLinks ?? []) m.set(l.student_id, l.url)
-    return m
-  }, [prefetchedLinks])
-
-  const urlForStudent = (row: { student_id: number; check_url?: string | null }) => {
-    const fromApi = row.check_url || linkByStudentId.get(row.student_id)
-    return fromApi ? absoluteAppUrl(fromApi) : studentCheckFullUrl(sessionId, row.student_id)
-  }
+  const counts = useMemo(() => {
+    const list = detail?.students ?? []
+    return {
+      total: detail?.total_count ?? 0,
+      present: detail?.present_count ?? 0,
+      late: detail?.late_count ?? 0,
+      unconfirmed: list.filter(isUnconfirmedStudent).length,
+    }
+  }, [detail])
 
   const onStatusChange = async (studentId: number, st: AttendanceCheckStatus) => {
     setPatching(studentId)
@@ -93,15 +96,6 @@ export function useAttendanceDetailSession({
     }
   }
 
-  const copyText = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      addToast({ variant: 'success', message: '복사했어요.' })
-    } catch {
-      addToast({ variant: 'error', message: '복사에 실패했어요.' })
-    }
-  }
-
   return {
     detail,
     patching,
@@ -110,9 +104,7 @@ export function useAttendanceDetailSession({
     remainingSec,
     remainingLabel: formatAttendanceRemaining(remainingSec),
     filteredStudents,
-    attendChipCount,
-    urlForStudent,
+    counts,
     onStatusChange,
-    copyText,
   }
 }

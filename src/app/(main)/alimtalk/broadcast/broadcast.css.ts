@@ -3,6 +3,7 @@ import { keyframes, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
 import { zIndex } from '@/styles/tokens/zIndex'
+import { alimtalkHeaderOffsetVar } from '../alimtalkSettings.css'
 
 const bounceDot = keyframes({
   '0%, 80%, 100%': {
@@ -36,8 +37,7 @@ export const leftColumn = style({
 
 export const previewSticky = style({
   position: 'sticky',
-  // Clears the stuck tab bar (39px row + 29px padding).
-  top: '68px',
+  top: alimtalkHeaderOffsetVar,
   alignSelf: 'start',
   minWidth: 0,
   '@media': {

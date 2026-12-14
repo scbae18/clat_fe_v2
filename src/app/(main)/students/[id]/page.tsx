@@ -15,7 +15,6 @@ import { StudentIncompleteList } from './_components/StudentIncompleteList'
 import { StudentDashboardTabs } from './_components/StudentDashboardTabs'
 import { studentService } from '@/services/student'
 import { useToastStore } from '@/stores/toastStore'
-import { TutorialReplayButton } from '@/features/tutorial/TutorialProvider'
 
 export default function StudentDashboardPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: idStr } = use(params)
@@ -64,11 +63,6 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
           {MSG.pageTitle}
         </h1>
         <div className={styles.headerActions}>
-          <TutorialReplayButton
-            screen="student"
-            label={MSG.replayGuide}
-            className={styles.replayButton}
-          />
           <button
             type="button"
             className={styles.parentViewButton}

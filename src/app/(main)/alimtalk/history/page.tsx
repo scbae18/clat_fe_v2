@@ -2,7 +2,7 @@
 
 import * as baseStyles from '../alimtalkSettings.css'
 import * as styles from './history.css'
-import { AlimtalkTabs } from '../_components/AlimtalkTabs'
+import { AlimtalkPageHeader } from '../_components/AlimtalkTabs'
 import { useAlimtalkBatches } from './_hooks/useAlimtalkBatches'
 import { HistoryFilterChips } from './_components/HistoryFilterChips'
 import { HistoryBatchTable } from './_components/HistoryBatchTable'
@@ -12,9 +12,7 @@ export default function AlimtalkHistoryPage() {
 
   return (
     <div className={baseStyles.pageRoot}>
-      <h1 className={baseStyles.pageTitle}>알림톡</h1>
-
-      <AlimtalkTabs />
+      <AlimtalkPageHeader />
 
       <div data-tour="alimtalk-history-filters">
         <HistoryFilterChips

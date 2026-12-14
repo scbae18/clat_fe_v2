@@ -1,9 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import ChevronLeftIcon from '@/assets/icons/icon-chevron-left.svg'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
+import FlagIcon from '@/assets/icons/icon-flag.svg'
+import HelpIcon from '@/assets/icons/icon-help.svg'
+import MailIcon from '@/assets/icons/icon-mail.svg'
+import MessageCircleIcon from '@/assets/icons/icon-message-circle.svg'
 import FeedbackModal from '@/components/help/FeedbackModal/FeedbackModal'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
 import { updateNotices } from '@/services/updateNotices'
@@ -17,6 +21,38 @@ const POSTS = [
   { title: '학부모 문자 쓰다가 퇴근 놓치셨죠?', meta: '11.22 · 카드뉴스' },
   { title: '클랫과 함께하실 강사님을 모집합니다', meta: '11.05 · 강사 모집' },
 ]
+
+function RailLink({
+  label,
+  children,
+  onClick,
+  href,
+}: {
+  label: string
+  children: ReactNode
+  onClick?: () => void
+  href?: string
+}) {
+  const tip = (
+    <span className={styles.railTip} aria-hidden>
+      {label}
+    </span>
+  )
+  if (href) {
+    return (
+      <a className={styles.railIcon} href={href} target="_blank" rel="noreferrer" aria-label={label}>
+        {children}
+        {tip}
+      </a>
+    )
+  }
+  return (
+    <button type="button" className={styles.railIcon} aria-label={label} onClick={onClick}>
+      {children}
+      {tip}
+    </button>
+  )
+}
 
 export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const router = useRouter()
@@ -59,6 +95,7 @@ export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; 
   }, [updates, notices])
 
   const index = slides.length === 0 ? 0 : Math.min(slide, slides.length - 1)
+  const newsHref = slides[0]?.href ?? '/help?tab=updates'
 
   useEffect(() => {
     if (slide >= slides.length) setSlide(0)
@@ -66,17 +103,35 @@ export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; 
 
   return (
     <aside className={styles.rail} data-collapsed={collapsed ? 'true' : 'false'}>
-      <button
-        type="button"
-        className={styles.collapse}
-        aria-expanded={!collapsed}
-        aria-label={collapsed ? '오른쪽 펼치기' : '오른쪽 접기'}
-        onClick={onToggle}
-      >
-        {collapsed ? <ChevronLeftIcon width={24} height={24} /> : <ChevronRightIcon width={24} height={24} />}
-      </button>
+      <div className={styles.head}>
+        <button
+          type="button"
+          className={styles.collapse}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? '오른쪽 펼치기' : '오른쪽 접기'}
+          onClick={onToggle}
+        >
+          {collapsed ? <ChevronLeftIcon width={24} height={24} /> : <ChevronRightIcon width={24} height={24} />}
+        </button>
+        <div className={styles.iconRail}>
+          <span className={styles.railDivider} />
+          <RailLink label="클랫 소식" onClick={() => router.push(newsHref)}>
+            <FlagIcon width={24} height={24} />
+          </RailLink>
+          <RailLink label="자주 묻는 질문" onClick={() => router.push('/help?tab=faq')}>
+            <HelpIcon width={24} height={24} />
+          </RailLink>
+          <RailLink label="카톡 상담하기" href={KAKAO_INQUIRY_URL}>
+            <MessageCircleIcon width={24} height={24} />
+          </RailLink>
+          <RailLink label="기능 요청 · 문의" onClick={() => setFeedbackOpen(true)}>
+            <MailIcon width={24} height={24} />
+          </RailLink>
+        </div>
+      </div>
+      <div className={styles.clip}>
       <div className={styles.railBody} inert={collapsed} aria-hidden={collapsed}>
-      <section className={styles.block} aria-label="클랫 소식">
+      <section className={styles.newsBlock} aria-label="클랫 소식">
         <div className={styles.blockHead}>
           <h2 className={styles.heading}>클랫 소식</h2>
           {slides.length > 1 ? (
@@ -153,13 +208,17 @@ export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; 
         <button type="button" className={styles.contactCard} data-tone="ask" onClick={() => setFeedbackOpen(true)}>
           <span>
             <span className={styles.contactTitle}>기능 요청 · 문의</span>
-            <span className={styles.contactBody}>원하는 기능을 알려주세요. 빠르게 의견 반영할게요.</span>
+            <span className={styles.contactBody}>
+              원하는 기능을 알려주세요.
+              <br />
+              빠르게 의견 반영할게요.
+            </span>
           </span>
           <span className={styles.arrow} aria-hidden>→</span>
         </button>
       </section>
 
-      <section className={styles.block} aria-label="클랫 인스타그램">
+      <section className={styles.igBlock} aria-label="클랫 인스타그램">
         <h2 className={styles.heading}>클랫 인스타그램</h2>
         <div className={styles.posts}>
           <article className={styles.post}>
@@ -191,6 +250,7 @@ export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; 
           </article>
         </div>
       </section>
+      </div>
       </div>
 
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} />

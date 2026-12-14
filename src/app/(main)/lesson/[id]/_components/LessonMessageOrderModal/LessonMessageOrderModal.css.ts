@@ -9,31 +9,28 @@ export const headerStyle = style({
   marginBottom: '12px',
 })
 
+export const titleStyle = style({
+  selectors: {
+    '&&': {
+      lineHeight: '130%',
+      letterSpacing: '-0.01em',
+    },
+  },
+})
+
 export const footerStyle = style({
   display: 'flex',
   gap: '8px',
   marginTop: '24px',
 })
 
-export const cancelButtonStyle = style({
-  selectors: {
-    '&&': {
-      backgroundColor: colors.gray50,
-      color: colors.gray700,
-      fontSize: '16px',
-      fontWeight: '700',
-      padding: '12px 20px',
-    },
-  },
-})
-
 export const saveButtonStyle = style({
   selectors: {
     '&&': {
-      fontSize: '16px',
-      fontWeight: '700',
-      padding: '12px 20px',
       color: colors.white,
+    },
+    '&&:disabled': {
+      color: colors.gray100,
     },
   },
 })

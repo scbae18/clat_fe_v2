@@ -37,7 +37,7 @@ import CommonSuggestionPopover from '@/app/(main)/lesson/[id]/_components/Common
 import ScheduleDateField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleDateField'
 import ScheduleTimeField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleTimeField'
 import { hasSuggestionContent, type CommonSuggestionItem } from '@/types/commonSuggestion'
-import { AlimtalkTabs } from '../_components/AlimtalkTabs'
+import { AlimtalkPageHeader } from '../_components/AlimtalkTabs'
 import BroadcastSendConfirm, {
   type BroadcastRecipient,
 } from './_components/BroadcastSendConfirm/BroadcastSendConfirm'
@@ -572,8 +572,7 @@ export default function AlimtalkBroadcastPage() {
 
   return (
     <div className={baseStyles.pageRoot}>
-      <h1 className={baseStyles.pageTitle}>알림톡</h1>
-      <AlimtalkTabs />
+      <AlimtalkPageHeader />
 
       {deliveryMode === 'mock' && (
         <div className={baseStyles.deliveryBanner}>
