@@ -805,6 +805,7 @@ export const filterChip = styleVariants({
     fontWeight: 600,
     color: vars.color.gray[700],
     cursor: 'pointer',
+    transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
     selectors: {
       '&:hover': { backgroundColor: vars.color.gray[50] },
       '&:active': { backgroundColor: vars.color.gray[50] },

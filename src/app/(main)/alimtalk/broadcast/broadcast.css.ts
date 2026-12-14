@@ -378,6 +378,7 @@ export const filterChip = style({
     },
   },
   cursor: 'pointer',
+  transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
   display: 'inline-flex',
   alignItems: 'center',
   gap: '4px',

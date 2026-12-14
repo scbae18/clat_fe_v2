@@ -9,6 +9,10 @@ import CheckboxOnIcon from './checkbox-on.svg'
 import CloseGlyph from './icon-close.svg'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import ScheduleDateField from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/ScheduleDateField'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import Input from '@/components/common/Input'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
@@ -153,6 +157,8 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   >([])
   const [studentQuery, setStudentQuery] = useState('')
   const [targetMode, setTargetMode] = useState<'student' | 'class'>('student')
+  const { barRef: targetBarRef, ready: targetReady } = useTabIndicator(targetMode)
+  const { viewTab: viewTarget, panelMotionClass: targetMotionClass } = useTabPanelMotion(targetMode)
   const [studentStatus, setStudentStatus] = useState<'idle' | 'ready' | 'error'>('idle')
   const [error, setError] = useState('')
   const [formError, setFormError] = useState('')
@@ -1059,11 +1065,12 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
               <p className={styles.targetNames}>{targetSummary(selectedNames)}</p>
             </div>
             <div className={styles.targetPicker}>
-              <div className={styles.targetTabs} role="tablist" aria-label="학생 또는 반">
+              <div className={`${styles.targetTabs} ${tabBarMotion}`} role="tablist" aria-label="학생 또는 반" ref={targetBarRef}>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={targetMode === 'student'}
+                  data-tab-active={targetMode === 'student' ? 'true' : 'false'}
                   className={`${styles.targetTab}${targetMode === 'student' ? ` ${styles.targetTabActive}` : ''}`}
                   onClick={() => showTarget('student')}
                 >
@@ -1073,11 +1080,13 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
                   type="button"
                   role="tab"
                   aria-selected={targetMode === 'class'}
+                  data-tab-active={targetMode === 'class' ? 'true' : 'false'}
                   className={`${styles.targetTab}${targetMode === 'class' ? ` ${styles.targetTabActive}` : ''}`}
                   onClick={() => showTarget('class')}
                 >
                   반
                 </button>
+                <TabIndicator ready={targetReady} />
               </div>
               {studentStatus === 'ready' ? (
                 <Input
@@ -1087,12 +1096,12 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
                   onChange={(event) => setStudentQuery(event.target.value)}
                 />
               ) : null}
-              <div className={styles.students}>
+              <div className={`${styles.students} ${targetMotionClass}`}>
                 {studentStatus !== 'ready' ? (
                   <Text variant="bodyMd" color="gray500">
                     {studentStatus === 'error' ? '목록을 불러오지 못했어요.' : '불러오는 중'}
                   </Text>
-                ) : targetMode === 'class' ? (
+                ) : viewTarget === 'class' ? (
                   classGroups.length === 0 ? (
                     <Text variant="bodyMd" color="gray500">
                       등록된 반이 없어요.

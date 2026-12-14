@@ -1,6 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
@@ -233,6 +237,8 @@ export default function HelpCenter() {
   const router = useRouter()
   const params = useSearchParams()
   const tab = readTab(params.get('tab'))
+  const { barRef, ready } = useTabIndicator(tab)
+  const { viewTab, panelMotionClass } = useTabPanelMotion(tab)
   const openRaw = Number(params.get('open'))
   const openId = Number.isInteger(openRaw) && openRaw > 0 ? openRaw : null
   const tour = useTutorial()
@@ -260,11 +266,14 @@ export default function HelpCenter() {
     refetchOnWindowFocus: false,
   })
 
-  const show = (section: Exclude<HelpTab, 'all'>) => tab === 'all' || tab === section
+  const show = (section: Exclude<HelpTab, 'all'>) => viewTab === 'all' || viewTab === section
+  const { viewTab: faqView, panelMotionClass: faqMotionClass } = useTabPanelMotion(faqGroupId)
 
   const goTab = (next: HelpTab) => {
     router.push(next === 'all' ? '/help' : `/help?tab=${next}`)
   }
+
+  const panelClass = panelMotionClass ? `${styles.mainColumn} ${panelMotionClass}` : styles.mainColumn
 
   const openExtra = async (item: (typeof MANUAL_EXTRAS)[number]) => {
     if (!tour.ready) return
@@ -297,7 +306,7 @@ export default function HelpCenter() {
       <header className={styles.header}>
         <h1 className={styles.title}>도움말 · 소식</h1>
         <div className={styles.tabsBar}>
-          <div className={styles.tabs} role="tablist">
+          <div className={`${styles.tabs} ${tabBarMotion}`} role="tablist" ref={barRef}>
             {HELP_TABS.map((item) => (
               <button
                 key={item.id}
@@ -305,24 +314,26 @@ export default function HelpCenter() {
                 role="tab"
                 className={styles.tab}
                 data-active={tab === item.id ? 'true' : 'false'}
+                data-tab-active={tab === item.id ? 'true' : 'false'}
                 aria-selected={tab === item.id}
                 onClick={() => goTab(item.id)}
               >
                 {item.label}
               </button>
             ))}
+            <TabIndicator ready={ready} />
           </div>
         </div>
       </header>
 
       <div className={styles.below}>
         <div className={styles.layout}>
-          <div className={styles.mainColumn}>
+          <div className={panelClass}>
             {show('notices') ? (
               <section className={`${styles.card} ${styles.noticeCard}`}>
                 <div className={styles.sectionHead}>
                   <h2 className={styles.sectionTitle}>공지</h2>
-                  {tab === 'all' ? (
+                  {viewTab === 'all' ? (
                     <button type="button" className={styles.seeAll} onClick={() => goTab('notices')}>
                       전체 보기
                     </button>
@@ -333,7 +344,7 @@ export default function HelpCenter() {
                 ) : noticesQuery.isError ? (
                   <p className={styles.empty}>공지를 불러오지 못했어요.</p>
                 ) : (
-                  <NoticeRows notices={noticesQuery.data ?? []} focusId={tab === 'notices' ? openId : null} />
+                  <NoticeRows notices={noticesQuery.data ?? []} focusId={viewTab === 'notices' ? openId : null} />
                 )}
               </section>
             ) : null}
@@ -342,7 +353,7 @@ export default function HelpCenter() {
               <section className={styles.card}>
                 <div className={styles.sectionHead}>
                   <h2 className={styles.sectionTitle}>업데이트 소식</h2>
-                  {tab === 'all' ? (
+                  {viewTab === 'all' ? (
                     <button type="button" className={styles.seeAll} onClick={() => goTab('updates')}>
                       전체 보기
                     </button>
@@ -354,9 +365,9 @@ export default function HelpCenter() {
                   <p className={styles.empty}>업데이트 소식을 불러오지 못했어요.</p>
                 ) : (
                   <UpdateRows
-                    focusId={tab === 'updates' ? openId : null}
+                    focusId={viewTab === 'updates' ? openId : null}
                     notices={
-                      tab === 'all'
+                      viewTab === 'all'
                         ? (updatesQuery.data ?? []).slice(0, UPDATE_PREVIEW)
                         : (updatesQuery.data ?? [])
                     }
@@ -400,7 +411,7 @@ export default function HelpCenter() {
                     </button>
                   )
                 })}
-                {tab === 'manual'
+                {viewTab === 'manual'
                   ? MANUAL_EXTRAS.map((item) => (
                       <button
                         key={item.screen}
@@ -427,7 +438,7 @@ export default function HelpCenter() {
               <section className={styles.card}>
                 <div className={styles.sectionHead}>
                   <h2 className={styles.sectionTitle}>자주 묻는 질문</h2>
-                  {tab === 'all' ? (
+                  {viewTab === 'all' ? (
                     <button
                       type="button"
                       className={styles.seeAll}
@@ -441,7 +452,7 @@ export default function HelpCenter() {
                     </button>
                   ) : null}
                 </div>
-                {tab === 'faq' ? (
+                {viewTab === 'faq' ? (
                   <div className={styles.faqFilters} role="tablist" aria-label="질문 유형">
                     <button
                       type="button"
@@ -477,30 +488,32 @@ export default function HelpCenter() {
                     })}
                   </div>
                 ) : null}
-                {tab === 'faq' && faqGroupId === FAQ_ALL ? (
-                  groupedFaq(FAQ_ITEMS).map((group, index) => (
-                    <div key={group.label}>
-                      <h3 className={index === 0 ? `${styles.faqGroup} ${styles.faqGroupLead}` : styles.faqGroup}>
-                        {group.label}
-                      </h3>
-                      <FaqRows
-                        items={group.items}
-                        faqId={faqId}
-                        onToggle={(id) => setFaqId(faqId === id ? null : id)}
-                      />
-                    </div>
-                  ))
-                ) : (
-                  <FaqRows
-                    items={
-                      tab === 'all'
-                        ? FAQ_ITEMS.slice(0, FAQ_PREVIEW)
-                        : FAQ_ITEMS.filter((item) => item.groupId === faqGroupId)
-                    }
-                    faqId={faqId}
-                    onToggle={(id) => setFaqId(faqId === id ? null : id)}
-                  />
-                )}
+                <div className={faqMotionClass || undefined}>
+                  {viewTab === 'faq' && faqView === FAQ_ALL ? (
+                    groupedFaq(FAQ_ITEMS).map((group, index) => (
+                      <div key={group.label}>
+                        <h3 className={index === 0 ? `${styles.faqGroup} ${styles.faqGroupLead}` : styles.faqGroup}>
+                          {group.label}
+                        </h3>
+                        <FaqRows
+                          items={group.items}
+                          faqId={faqId}
+                          onToggle={(id) => setFaqId(faqId === id ? null : id)}
+                        />
+                      </div>
+                    ))
+                  ) : (
+                    <FaqRows
+                      items={
+                        viewTab === 'all'
+                          ? FAQ_ITEMS.slice(0, FAQ_PREVIEW)
+                          : FAQ_ITEMS.filter((item) => item.groupId === faqView)
+                      }
+                      faqId={faqId}
+                      onToggle={(id) => setFaqId(faqId === id ? null : id)}
+                    />
+                  )}
+                </div>
               </section>
             ) : null}
           </div>

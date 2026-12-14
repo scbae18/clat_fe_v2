@@ -562,6 +562,7 @@ export const tabButton = style({
   },
   cursor: 'pointer',
   fontFamily: 'inherit',
+  transition: 'background 180ms ease, color 180ms ease, border-color 180ms ease',
 })
 
 export const tabButtonOn = style({

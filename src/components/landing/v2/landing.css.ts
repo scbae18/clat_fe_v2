@@ -1727,6 +1727,7 @@ export const faqTab = style({
   fontWeight: 700,
   letterSpacing: '-0.04px',
   cursor: 'pointer',
+  transition: 'background 180ms ease, color 180ms ease, border-color 180ms ease',
   '@media': {
     [media.phone]: { minHeight: 44 },
   },

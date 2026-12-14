@@ -227,6 +227,7 @@ export const tabRecipe = recipe({
     lineHeight: 1.4,
     letterSpacing: tracking,
     backgroundColor: colors.white,
+    transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
   },
   variants: {
     selected: {

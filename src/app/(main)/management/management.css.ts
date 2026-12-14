@@ -61,6 +61,7 @@ const tabBase = {
   padding: 0,
   whiteSpace: 'nowrap',
   flexShrink: 0,
+  transition: 'color 200ms ease',
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -199,7 +200,7 @@ export const tabActiveStyle = style([tabBase, {
   selectors: {
     '&::after': {
       ...tabUnderline,
-      backgroundColor: colors.primary500,
+      backgroundColor: 'transparent',
     },
   },
 }])

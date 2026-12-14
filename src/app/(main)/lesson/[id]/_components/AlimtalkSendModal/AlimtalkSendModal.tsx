@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Chip from '@/components/common/Chip'
@@ -323,6 +327,8 @@ export default function AlimtalkSendModal({
   const [sendToStudent, setSendToStudent] = useState(true)
   const audienceTouched = useRef(false)
   const [previewTab, setPreviewTab] = useState<'message' | 'dashboard'>('message')
+  const { barRef: previewTabRef, ready: previewTabReady } = useTabIndicator(previewTab)
+  const { viewTab: viewPreview, panelMotionClass: previewMotionClass } = useTabPanelMotion(previewTab)
   const [aiStatusById, setAiStatusById] = useState<Record<number, ParentPreviewStatusItem>>({})
   const [trackedAiIds, setTrackedAiIds] = useState<Set<number>>(new Set())
   const [dashboardPreview, setDashboardPreview] = useState<ParentPreviewResult | null>(null)
@@ -1008,11 +1014,12 @@ export default function AlimtalkSendModal({
 
           <div className={styles.rightCol}>
             <div className={styles.tabRow}>
-              <div className={styles.tabList} role="tablist" aria-label="미리보기">
+              <div className={`${styles.tabList} ${tabBarMotion}`} role="tablist" aria-label="미리보기" ref={previewTabRef}>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={previewTab === 'message'}
+                  data-tab-active={previewTab === 'message' ? 'true' : 'false'}
                   className={`${styles.tabButton}${previewTab === 'message' ? ` ${styles.tabButtonActive}` : ''}`}
                   onClick={() => setPreviewTab('message')}
                   data-tour="alimtalk-message-tab"
@@ -1025,6 +1032,7 @@ export default function AlimtalkSendModal({
                   type="button"
                   role="tab"
                   aria-selected={previewTab === 'dashboard'}
+                  data-tab-active={previewTab === 'dashboard' ? 'true' : 'false'}
                   className={`${styles.tabButton}${previewTab === 'dashboard' ? ` ${styles.tabButtonActive}` : ''}`}
                   onClick={() => setPreviewTab('dashboard')}
                   data-tour="alimtalk-dashboard-tab"
@@ -1033,6 +1041,7 @@ export default function AlimtalkSendModal({
                     대시보드 미리보기
                   </Text>
                 </button>
+                <TabIndicator ready={previewTabReady} className={styles.previewTabIndicator} />
               </div>
               <Button
                 variant="secondary"
@@ -1045,7 +1054,8 @@ export default function AlimtalkSendModal({
               </Button>
             </div>
             <div className={styles.previewSlot}>
-              {previewTab === 'dashboard' ? (
+              <div className={previewMotionClass || undefined}>
+              {viewPreview === 'dashboard' ? (
                 <div className={styles.previewSizer} aria-hidden>
                   <AlimtalkMessagePreview
                     focused={focused}
@@ -1056,7 +1066,7 @@ export default function AlimtalkSendModal({
                   />
                 </div>
               ) : null}
-              {previewTab === 'dashboard' ? (
+              {viewPreview === 'dashboard' ? (
                 focused ? (
                   <ParentDashboardPreviewPanel
                     lessonId={lessonId}
@@ -1098,6 +1108,7 @@ export default function AlimtalkSendModal({
                   sendToStudent={sendToStudent}
                 />
               )}
+              </div>
             </div>
           </div>
         </div>

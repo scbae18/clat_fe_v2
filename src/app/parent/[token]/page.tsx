@@ -16,6 +16,7 @@ import {
   type ParentNoticeType,
 } from '@/services/parentDashboard'
 import ParentDashboardView, { shiftDate } from '../_components/ParentDashboardView'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import * as styles from './parentDashboard.css'
 
@@ -82,6 +83,7 @@ function ParentDashboardPage({ params }: { params: Promise<{ token: string }> })
   const lessonParam = search.get('lesson')
   const lessonId = lessonParam ? Number(lessonParam) : undefined
   const [tab, setTab] = useState<Tab>('lesson')
+  const { viewTab, panelMotionClass } = useTabPanelMotion(tab)
   const [data, setData] = useState<ParentDashboardData | null>(null)
   const [lessons, setLessons] = useState<ParentLessonListItem[]>([])
   const [notices, setNotices] = useState<ParentNoticeItem[]>([])
@@ -272,10 +274,11 @@ function ParentDashboardPage({ params }: { params: Promise<{ token: string }> })
     <div className={styles.page}>
       {loading ? <div className={styles.stateBox}>불러오는 중...</div> : null}
       {!loading && errorMsg ? <div className={styles.stateBox}>{errorMsg}</div> : null}
-      {!loading && !errorMsg && data && tab === 'lesson' ? (
+      <div className={panelMotionClass || undefined}>
+      {!loading && !errorMsg && data && viewTab === 'lesson' ? (
         <ParentDashboardView data={data} header={chrome} />
       ) : null}
-      {!loading && !errorMsg && data && tab === 'timeline' && pastId == null ? (
+      {!loading && !errorMsg && data && viewTab === 'timeline' && pastId == null ? (
         <div className={styles.frame}>
           {chrome}
           <div data-tour="parent-timeline">
@@ -313,7 +316,7 @@ function ParentDashboardPage({ params }: { params: Promise<{ token: string }> })
           </div>
         </div>
       ) : null}
-      {!loading && !errorMsg && data && tab === 'timeline' && pastId != null ? (
+      {!loading && !errorMsg && data && viewTab === 'timeline' && pastId != null ? (
         pastDetail && !pastLoading ? (
           <ParentDashboardView data={pastDetail} lookup onBack={closePast} />
         ) : (
@@ -323,7 +326,7 @@ function ParentDashboardPage({ params }: { params: Promise<{ token: string }> })
           </div>
         )
       ) : null}
-      {!loading && !errorMsg && data && tab === 'notices' ? (
+      {!loading && !errorMsg && data && viewTab === 'notices' ? (
         <div className={styles.frame}>
           {chrome}
           <div data-tour="parent-notices">
@@ -341,6 +344,7 @@ function ParentDashboardPage({ params }: { params: Promise<{ token: string }> })
           </div>
         </div>
       ) : null}
+      </div>
     </div>
   )
 }

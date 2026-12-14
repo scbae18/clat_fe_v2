@@ -796,6 +796,7 @@ const cycleBtn = {
   letterSpacing: '-0.01em',
   cursor: 'pointer',
   whiteSpace: 'nowrap',
+  transition: 'background 180ms ease, color 180ms ease, box-shadow 180ms ease',
   '@media': {
     [media.phone]: {
       minHeight: '44px',

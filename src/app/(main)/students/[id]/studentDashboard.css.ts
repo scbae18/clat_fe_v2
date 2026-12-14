@@ -616,6 +616,7 @@ export const tabBtn = style({
   letterSpacing: '-0.01em',
   color: colors.gray500,
   whiteSpace: 'nowrap',
+  transition: 'color 200ms ease',
   selectors: {
     '&::after': {
       content: '""',
@@ -639,7 +640,7 @@ export const tabBtnActive = style({
   fontWeight: 700,
   selectors: {
     '&::after': {
-      backgroundColor: colors.primary500,
+      backgroundColor: 'transparent',
     },
   },
 })
@@ -669,6 +670,7 @@ export const periodChip = style({
   letterSpacing: '-0.03em',
   background: colors.white,
   color: colors.gray500,
+  transition: 'background 180ms ease, color 180ms ease',
   '@media': {
     [media.phone]: {
       minHeight: '44px',

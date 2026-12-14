@@ -66,6 +66,7 @@ export const filter = style({
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.12px',
+  transition: 'background 180ms ease, border-color 180ms ease, color 180ms ease',
   selectors: {
     '&[data-active="true"]': {
       background: colors.primary500,

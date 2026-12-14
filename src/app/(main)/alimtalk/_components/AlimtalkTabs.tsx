@@ -2,6 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
 import * as styles from '../alimtalkSettings.css'
 
 const TABS = [
@@ -28,13 +31,16 @@ export function AlimtalkPageHeader() {
 
 export function AlimtalkTabs() {
   const pathname = usePathname()
+  const active = TABS.find((tab) => tab.match(pathname))?.href ?? TABS[0].href
+  const { barRef, ready } = useTabIndicator(active, 'alimtalk-tabs')
 
   return (
-    <div className={styles.tabRow}>
+    <div className={`${styles.tabRow} ${tabBarMotion}`} ref={barRef}>
       {TABS.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
+          data-tab-active={tab.match(pathname) ? 'true' : 'false'}
           className={`${styles.tabLink} ${tab.match(pathname) ? styles.tabActive : styles.tabInactive}`}
           data-tour={
             tab.href === '/alimtalk/history'
@@ -47,6 +53,7 @@ export function AlimtalkTabs() {
           {tab.label}
         </Link>
       ))}
+      <TabIndicator ready={ready} />
     </div>
   )
 }

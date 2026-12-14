@@ -126,6 +126,7 @@ export const tabLink = style({
   color: colors.gray500,
   whiteSpace: 'nowrap',
   padding: 0,
+  transition: 'color 200ms ease',
   selectors: {
     '&::after': {
       content: '""',
@@ -149,7 +150,7 @@ export const tabActive = style({
   fontWeight: 700,
   selectors: {
     '&::after': {
-      backgroundColor: colors.primary500,
+      backgroundColor: 'transparent',
     },
   },
 })

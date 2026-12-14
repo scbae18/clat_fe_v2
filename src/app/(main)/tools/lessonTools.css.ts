@@ -116,6 +116,7 @@ export const tab = style({
   textDecoration: 'none',
   color: colors.gray500,
   whiteSpace: 'nowrap',
+  transition: 'color 200ms ease',
   selectors: {
     '&::after': {
       content: '""',
@@ -139,7 +140,7 @@ export const tabActive = style({
   fontWeight: 700,
   selectors: {
     '&::after': {
-      backgroundColor: colors.primary500,
+      backgroundColor: 'transparent',
     },
   },
 })

@@ -60,6 +60,10 @@ import {
   kakaoShell,
   kakaoTime,
 } from '@/app/(main)/lesson/[id]/_components/AlimtalkSendModal/AlimtalkSendModal.css'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import { useUserStore } from '@/stores/userStore'
 import type { TemplateItem } from '../../_types/template'
 import {
@@ -622,15 +626,18 @@ export default function TemplatePreview({
   allItemsMap,
 }: TemplatePreviewProps) {
   const [tab, setTab] = useState<PreviewTab>('lesson')
+  const { barRef, ready } = useTabIndicator(tab)
+  const { viewTab, panelMotionClass } = useTabPanelMotion(tab)
 
   return (
     <div className={panelStyle} data-tour="template-preview">
-      <div className={tabListStyle} role="tablist">
+      <div className={`${tabListStyle} ${tabBarMotion}`} role="tablist" ref={barRef}>
         <button
           type="button"
           role="tab"
           aria-selected={tab === 'lesson'}
           data-active={tab === 'lesson'}
+          data-tab-active={tab === 'lesson' ? 'true' : 'false'}
           className={tabButtonStyle}
           onClick={() => setTab('lesson')}
         >
@@ -642,14 +649,17 @@ export default function TemplatePreview({
           role="tab"
           aria-selected={tab === 'alimtalk'}
           data-active={tab === 'alimtalk'}
+          data-tab-active={tab === 'alimtalk' ? 'true' : 'false'}
           className={tabButtonStyle}
           onClick={() => setTab('alimtalk')}
         >
           알림톡 미리보기
           <span className={tabUnderlineStyle} />
         </button>
+        <TabIndicator ready={ready} />
       </div>
-      {tab === 'lesson' ? (
+      <div className={panelMotionClass || undefined}>
+      {viewTab === 'lesson' ? (
         <p className={captionStyle}>템플릿 예시 모습이에요. 템플릿 적용 후 항목 추가도 가능해요.</p>
       ) : (
         <p className={captionStyle}>
@@ -658,7 +668,7 @@ export default function TemplatePreview({
         </p>
       )}
       <hr className={ruleStyle} />
-      {tab === 'lesson' ? (
+      {viewTab === 'lesson' ? (
         <LessonPreview
           commonItems={commonItems}
           individualItems={individualItems}
@@ -667,6 +677,7 @@ export default function TemplatePreview({
       ) : (
         <AlimtalkPreview messageOrder={messageOrder} allItemsMap={allItemsMap} />
       )}
+      </div>
     </div>
   )
 }

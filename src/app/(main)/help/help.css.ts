@@ -113,6 +113,7 @@ export const tabsBar = style({
 })
 
 export const tabs = style({
+  position: 'relative',
   display: 'flex',
   alignItems: 'flex-end',
   boxSizing: 'border-box',
@@ -152,6 +153,7 @@ export const tab = style({
   letterSpacing: '-0.01em',
   whiteSpace: 'nowrap',
   cursor: 'pointer',
+  transition: 'color 200ms ease',
   selectors: {
     '&::after': {
       content: '""',
@@ -163,9 +165,6 @@ export const tab = style({
     '&[data-active="true"]': {
       color: colors.primary500,
       fontWeight: 700,
-    },
-    '&[data-active="true"]::after': {
-      backgroundColor: colors.primary500,
     },
   },
   '@media': {
@@ -590,9 +589,13 @@ export const faqFilter = style({
   lineHeight: 1.4,
   letterSpacing: track,
   cursor: 'pointer',
+  transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
   '@media': {
     [media.phone]: {
       minHeight: '44px',
+    },
+    '(prefers-reduced-motion: reduce)': {
+      transition: 'none',
     },
   },
   selectors: {

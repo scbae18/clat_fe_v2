@@ -1205,6 +1205,7 @@ export const targetTab = style({
   lineHeight: '1.4',
   letterSpacing: '-0.01em',
   color: colors.gray500,
+  transition: 'color 200ms ease',
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -1219,7 +1220,6 @@ export const targetTab = style({
 export const targetTabActive = style({
   fontWeight: 700,
   color: colors.primary500,
-  boxShadow: `inset 0 -1px 0 ${colors.primary500}`,
 })
 
 export const scheduleShell = style({
@@ -1282,6 +1282,7 @@ export const viewOption = recipe({
     lineHeight: 1.4,
     letterSpacing: '-0.12px',
     color: colors.gray500,
+    transition: 'background 180ms ease, color 180ms ease',
   },
   variants: {
     active: {

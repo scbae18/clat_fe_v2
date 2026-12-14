@@ -6,6 +6,10 @@ import type {
   ScoreHistoryPoint,
   ScorePeriod,
 } from '@/services/studentDashboard'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import ScoreLineChart from '../ScoreLineChart'
 import * as styles from '../studentDashboard.css'
 import { StudentAlimtalkHistory } from './StudentAlimtalkHistory'
@@ -44,12 +48,16 @@ export function StudentDashboardTabs({
   aiSections,
   onRefreshAi,
 }: StudentDashboardTabsProps) {
+  const { barRef, ready } = useTabIndicator(mainTab)
+  const { viewTab, panelMotionClass } = useTabPanelMotion(mainTab)
+
   return (
     <div className={styles.panelCard}>
-      <div className={styles.tabRow}>
+      <div className={`${styles.tabRow} ${tabBarMotion}`} ref={barRef}>
         <button
           type="button"
           className={`${styles.tabBtn}${mainTab === 'scores' ? ` ${styles.tabBtnActive}` : ''}`}
+          data-tab-active={mainTab === 'scores' ? 'true' : 'false'}
           onClick={() => onTabChange('scores')}
         >
           {MSG.tabScores}
@@ -57,6 +65,7 @@ export function StudentDashboardTabs({
         <button
           type="button"
           className={`${styles.tabBtn}${mainTab === 'lessons' ? ` ${styles.tabBtnActive}` : ''}`}
+          data-tab-active={mainTab === 'lessons' ? 'true' : 'false'}
           onClick={() => onTabChange('lessons')}
         >
           {MSG.tabLessons}
@@ -64,14 +73,17 @@ export function StudentDashboardTabs({
         <button
           type="button"
           className={`${styles.tabBtn}${mainTab === 'alimtalk' ? ` ${styles.tabBtnActive}` : ''}`}
+          data-tab-active={mainTab === 'alimtalk' ? 'true' : 'false'}
           onClick={() => onTabChange('alimtalk')}
         >
           {MSG.tabAlim}
         </button>
+        <TabIndicator ready={ready} />
       </div>
 
       <div className={styles.panelBody}>
-        {mainTab === 'scores' && (
+        <div className={panelMotionClass || undefined}>
+        {viewTab === 'scores' && (
           <>
             <div data-tour="student-scores">
             <div className={styles.periodRow}>
@@ -131,7 +143,7 @@ export function StudentDashboardTabs({
           </>
         )}
 
-        {mainTab === 'lessons' && (
+        {viewTab === 'lessons' && (
           <>
             {lessons.length === 0 ? (
               <div className={styles.emptyState}>{MSG.noLessons}</div>
@@ -166,7 +178,8 @@ export function StudentDashboardTabs({
           </>
         )}
 
-        {mainTab === 'alimtalk' && <StudentAlimtalkHistory rows={alimRows} />}
+        {viewTab === 'alimtalk' && <StudentAlimtalkHistory rows={alimRows} />}
+        </div>
       </div>
     </div>
   )

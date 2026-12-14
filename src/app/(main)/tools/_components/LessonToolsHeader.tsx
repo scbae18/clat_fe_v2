@@ -3,6 +3,9 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
 import * as tools from '../lessonTools.css'
 
 const TABS = [
@@ -30,6 +33,8 @@ const TABS = [
 
 export function LessonToolsHeader({ action }: { action?: ReactNode }) {
   const pathname = usePathname()
+  const active = TABS.find((tab) => tab.match(pathname))?.href ?? TABS[0].href
+  const { barRef, ready } = useTabIndicator(active, 'lesson-tools-tabs')
 
   return (
     <header className={tools.pageHeader}>
@@ -37,16 +42,18 @@ export function LessonToolsHeader({ action }: { action?: ReactNode }) {
         <h1 className={tools.title}>수업 도구</h1>
         {action}
       </div>
-      <div className={tools.tabBar}>
+      <div className={`${tools.tabBar} ${tabBarMotion}`} ref={barRef}>
         {TABS.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
+            data-tab-active={tab.match(pathname) ? 'true' : 'false'}
             className={`${tools.tab} ${tab.match(pathname) ? tools.tabActive : ''}`}
           >
             {tab.label}
           </Link>
         ))}
+        <TabIndicator ready={ready} />
       </div>
     </header>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import { createPortal } from 'react-dom'
 import Button from '@/components/common/Button'
 import { useRegisterModal } from '@/components/common/Modal/useRegisterModal'
@@ -82,6 +83,7 @@ export default function BroadcastSendConfirm({
   const [mounted, setMounted] = useState(false)
   const [view, setView] = useState<'summary' | 'list'>('summary')
   const [audience, setAudience] = useState<Audience>('student')
+  const { viewTab: viewAudience, panelMotionClass } = useTabPanelMotion(audience)
   const [query, setQuery] = useState('')
   useRegisterModal(isOpen)
 
@@ -99,7 +101,7 @@ export default function BroadcastSendConfirm({
   const total = students.length + parents.length
   const scheduling = scheduledAtLabel != null && scheduledAtLabel.length > 0
   const sendLabel = scheduling ? `${total}명에게 예약하기` : `${total}명에게 보내기`
-  const rows = audience === 'student' ? students : parents
+  const rows = viewAudience === 'student' ? students : parents
   const visibleRows = useMemo(
     () => rows.filter((row) => hangulIncludes(row.name, query.trim())),
     [rows, query]
@@ -241,7 +243,7 @@ export default function BroadcastSendConfirm({
                   aria-label="이름 검색"
                 />
               </label>
-              <div className={styles.list} role="list">
+              <div className={`${styles.list} ${panelMotionClass}`} role="list">
                 {visibleRows.length === 0 ? (
                   <p className={styles.empty}>검색 결과가 없어요.</p>
                 ) : (

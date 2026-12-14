@@ -8,6 +8,10 @@ import useDisclosure from '@/hooks/useDisclosure'
 import { classService, type Class } from '@/services/class'
 import { apiErrorMessage } from '@/lib/api/http'
 import { hangulIncludes } from '@/lib/hangulSearch'
+import TabIndicator from '@/components/common/TabIndicator/TabIndicator'
+import { tabBarMotion } from '@/components/common/TabIndicator/tabIndicator.css'
+import { useTabIndicator } from '@/components/common/TabIndicator/useTabIndicator'
+import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelMotion'
 import Button from '@/components/common/Button'
 import PlusIcon from '@/assets/icons/icon-plus.svg'
 import UploadIcon from '@/assets/icons/icon-upload.svg'
@@ -81,6 +85,8 @@ function ManagementContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const tab = searchParams.get('tab') ?? 'class'
+  const { barRef, ready } = useTabIndicator(tab, 'management-tabs')
+  const { viewTab, panelMotionClass } = useTabPanelMotion(tab)
   const [filter, setFilter] = useState('active')
 
   const [students, setStudents] = useState<Student[]>([])
@@ -191,9 +197,10 @@ function ManagementContent() {
           학생·반 관리
         </Text>
         <div className={tabContainerStyle}>
-          <div className={tabGroupStyle}>
+          <div className={`${tabGroupStyle} ${tabBarMotion}`} ref={barRef}>
             <button
               className={tab === 'class' ? tabActiveStyle : tabStyle}
+              data-tab-active={tab === 'class' ? 'true' : 'false'}
               onClick={() => router.push('/management?tab=class')}
               data-tour="class-tab"
             >
@@ -201,11 +208,13 @@ function ManagementContent() {
             </button>
             <button
               className={tab === 'students' ? tabActiveStyle : tabStyle}
+              data-tab-active={tab === 'students' ? 'true' : 'false'}
               onClick={() => router.push('/management?tab=students')}
               data-tour="students-tab"
             >
               학생
             </button>
+            <TabIndicator ready={ready} />
           </div>
           {tab === 'students' && studentLimit != null && studentCount != null ? (
             <Text
@@ -219,7 +228,8 @@ function ManagementContent() {
           ) : null}
         </div>
       </header>
-      {tab === 'class' && (
+      <div className={panelMotionClass || undefined}>
+      {viewTab === 'class' && (
         <>
           <div className={filterRowStyle}>
             <Dropdown
@@ -296,7 +306,7 @@ function ManagementContent() {
           </div>
         </>
       )}
-      {tab === 'students' && (
+      {viewTab === 'students' && (
         <>
           <BulkUploadModal
             isOpen={bulkUpload.isOpen}
@@ -458,6 +468,7 @@ function ManagementContent() {
 
         </>
       )}
+      </div>
     </>
   )
 }

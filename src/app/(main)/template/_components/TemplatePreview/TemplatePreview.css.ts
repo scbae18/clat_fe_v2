@@ -37,6 +37,7 @@ export const tabButtonStyle = style({
   letterSpacing: '-0.03em',
   lineHeight: '140%',
   color: colors.gray500,
+  transition: 'color 200ms ease',
   selectors: {
     '&[data-active="true"]': {
       color: colors.primary500,
@@ -49,11 +50,6 @@ export const tabUnderlineStyle = style({
   width: '100%',
   height: '2px',
   backgroundColor: 'transparent',
-  selectors: {
-    '[data-active="true"] &': {
-      backgroundColor: colors.primary500,
-    },
-  },
 })
 
 export const captionStyle = style({

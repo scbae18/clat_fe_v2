@@ -814,7 +814,15 @@ export const tabRow = style({
 })
 
 export const tabList = style({
-  display: 'contents',
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'flex-end',
+  gap: '16px',
+  minWidth: 0,
+})
+
+export const previewTabIndicator = style({
+  bottom: '-13px',
 })
 
 export const tabSettings = style({
@@ -854,6 +862,7 @@ export const tabButton = style({
   cursor: 'pointer',
   borderBottom: '2px solid transparent',
   color: colors.gray500,
+  transition: 'color 200ms ease',
   whiteSpace: 'nowrap',
   '@media': {
     [media.phone]: {
@@ -869,7 +878,6 @@ export const tabButton = style({
 
 export const tabButtonActive = style({
   color: colors.primary500,
-  borderBottomColor: colors.primary500,
 })
 
 export const checkDock = style({
