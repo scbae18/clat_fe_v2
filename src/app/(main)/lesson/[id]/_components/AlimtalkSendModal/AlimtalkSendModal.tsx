@@ -1013,8 +1013,8 @@ export default function AlimtalkSendModal({
           </div>
 
           <div className={styles.rightCol}>
-            <div className={styles.tabRow}>
-              <div className={`${styles.tabList} ${tabBarMotion}`} role="tablist" aria-label="미리보기" ref={previewTabRef}>
+            <div className={`${styles.tabRow} ${tabBarMotion}`} ref={previewTabRef}>
+              <div className={styles.tabList} role="tablist" aria-label="미리보기">
                 <button
                   type="button"
                   role="tab"

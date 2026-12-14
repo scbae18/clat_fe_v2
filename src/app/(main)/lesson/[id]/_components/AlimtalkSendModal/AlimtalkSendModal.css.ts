@@ -814,7 +814,6 @@ export const tabRow = style({
 })
 
 export const tabList = style({
-  position: 'relative',
   display: 'flex',
   alignItems: 'flex-end',
   gap: '16px',
@@ -822,7 +821,11 @@ export const tabList = style({
 })
 
 export const previewTabIndicator = style({
-  bottom: '-13px',
+  selectors: {
+    '&&': {
+      bottom: '-1px',
+    },
+  },
 })
 
 export const tabSettings = style({
