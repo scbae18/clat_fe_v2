@@ -31,7 +31,6 @@ import {
   autoSaveHintStyle,
   templateChipButtonStyle,
   attendanceButtonStyle,
-  scheduleNoticeStyle,
 } from './lessonDetail.css'
 import useLessonDetail from '@/hooks/useLessonDetail'
 import useDisclosure from '@/hooks/useDisclosure'
@@ -322,35 +321,6 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
           </Button>
         </div>
       </div>
-
-      {lesson.send_schedule_cancel_notice && (
-        <div className={scheduleNoticeStyle} role="status">
-          <Text variant="bodyMd">
-            내용이 바뀌어 예약 발송을 취소했어요. 다시 예약해 주세요.
-          </Text>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              void lessonService.dismissSendScheduleNotice(lessonId).then((saved) => {
-                setLesson((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        send_schedule_cancel_notice: false,
-                        updated_at: saved.updated_at,
-                      }
-                    : prev,
-                )
-              }).catch(() => {
-                addToast({ variant: 'error', message: '안내를 닫지 못했어요.' })
-              })
-            }}
-          >
-            닫기
-          </Button>
-        </div>
-      )}
 
       <div className={sectionStyle}>
         <LessonSectionHeading title="공통 내용" />

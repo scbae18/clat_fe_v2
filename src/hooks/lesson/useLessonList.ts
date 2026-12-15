@@ -7,9 +7,18 @@ import { lessonService, type LessonSummary } from '@/services/lesson'
 import { useAttendanceSessionStore } from '@/stores/attendanceSessionStore'
 import { useToastStore } from '@/stores/toastStore'
 
+const LESSON_LIST_REFRESH_MS = 5 * 60 * 1000
+
 async function fetchDayLessons(date: string): Promise<LessonSummary[]> {
   const res = await lessonService.getLessons(date)
   return res.data
+}
+
+const lessonListQuery = {
+  staleTime: LESSON_LIST_REFRESH_MS,
+  refetchInterval: LESSON_LIST_REFRESH_MS,
+  refetchIntervalInBackground: false,
+  refetchOnWindowFocus: 'always' as const,
 }
 
 export function useLessonList(selectedDate: Date, currentWeek: Date) {
@@ -32,16 +41,14 @@ export function useLessonList(selectedDate: Date, currentWeek: Date) {
     queries: weekDates.map((date) => ({
       queryKey: queryKeys.lessons.day(date),
       queryFn: () => fetchDayLessons(date),
-      staleTime: 60_000,
-      refetchInterval: 60_000,
+      ...lessonListQuery,
     })),
   })
 
   const dayQuery = useQuery({
     queryKey: queryKeys.lessons.day(selectedDateKey),
     queryFn: () => fetchDayLessons(selectedDateKey),
-    staleTime: 60_000,
-    refetchInterval: 60_000,
+    ...lessonListQuery,
   })
 
   const weekLessons = useMemo(() => {
