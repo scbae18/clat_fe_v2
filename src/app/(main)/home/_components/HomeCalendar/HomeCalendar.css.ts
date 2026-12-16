@@ -616,19 +616,6 @@ export const formColumn = style({
   minWidth: 0,
 })
 
-export const titleInput = style({
-  height: '46px',
-  padding: '12px 14px',
-  border: `1px solid ${colors.gray80}`,
-  borderRadius: '8px',
-  backgroundColor: colors.white,
-  color: colors.gray900,
-  fontSize: '14px',
-  fontWeight: 500,
-  lineHeight: 1.4,
-  letterSpacing: '-0.14px',
-})
-
 export const dialogSplit = style({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',

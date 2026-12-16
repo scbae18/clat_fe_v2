@@ -140,7 +140,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   const [addOpen, setAddOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [body, setBody] = useState('')
-  const [note, setNote] = useState('')
   const [eventDate, setEventDate] = useState(todayKey)
   const [color, setColor] = useState<CalendarEventColor>('lesson')
   const [studentIds, setStudentIds] = useState<number[]>([])
@@ -313,10 +312,8 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   }
 
   const saveEvent = async () => {
-    const title = body.trim()
-    const detail = formReturn === 'detail' && editingId != null ? note.trim() : ''
-    const text = detail ? `${title}\n${detail}` : title
-    if (!title || saving) return
+    const text = body.trim()
+    if (!text || saving) return
     if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
       setFormError('날짜를 골라 주세요.')
       return
@@ -344,7 +341,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
       }
       const nextDate = eventDate
       setBody('')
-      setNote('')
       setStudentIds([])
       setClassIds([])
       closeForm()
@@ -391,7 +387,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     setEventDate(date)
     setColor('lesson')
     setBody('')
-    setNote('')
     setStudentIds([])
     setClassIds([])
     setStudentQuery('')
@@ -407,9 +402,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     setEditingId(event.id)
     setEventDate(event.event_date)
     setColor(event.color ?? 'lesson')
-    const parts = source === 'detail' ? splitBody(event.body) : { title: event.body, note: '' }
-    setBody(parts.title)
-    setNote(parts.note)
+    setBody(event.body)
     setStudentIds(event.students.map((student) => student.student_id))
     setClassIds((event.classes ?? []).map((row) => row.class_id))
     setStudentQuery('')
@@ -1040,22 +1033,14 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
               onChange={showFormDate}
             />
           </div>
-          {formReturn === 'detail' && editingId != null ? (
-            <label className={styles.field}>
-              <Text variant="bodyLg">일정</Text>
-              <Input className={styles.titleInput} maxLength={100} value={body} onChange={(event) => setBody(event.target.value)} />
-            </label>
-          ) : null}
           <label className={styles.field}>
             <Text variant="bodyLg">내용</Text>
             <Textarea
               maxLength={500}
               className={formReturn === 'detail' ? styles.bodyInputTall : styles.bodyInput}
               placeholder={formReturn === 'detail' ? '' : '예) 고1 보강 수업 10:00'}
-              value={formReturn === 'detail' && editingId != null ? note : body}
-              onChange={(event) =>
-                formReturn === 'detail' && editingId != null ? setNote(event.target.value) : setBody(event.target.value)
-              }
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
             />
           </label>
           </div>
