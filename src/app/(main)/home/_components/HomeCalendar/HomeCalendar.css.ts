@@ -97,6 +97,12 @@ export const calendarIconButton = style({
   color: colors.gray900,
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -134,18 +140,30 @@ export const navIcon = style({
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
 })
 
 export const todayButton = style({
   border: 'none',
   background: 'transparent',
-  padding: 0,
+  padding: '4px 8px',
+  borderRadius: '6px',
   cursor: 'pointer',
   fontSize: '14px',
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray500,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -156,13 +174,19 @@ export const todayButton = style({
 export const addButton = style({
   border: 'none',
   background: 'transparent',
-  padding: 0,
+  padding: '4px 8px',
+  borderRadius: '6px',
   cursor: 'pointer',
   fontSize: '14px',
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.primary500,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -241,7 +265,13 @@ export const day = recipe({
         color: colors.white,
         fontWeight: 600,
       },
-      false: {},
+      false: {
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+        },
+      },
     },
     today: {
       true: {},
@@ -520,7 +550,13 @@ export const editLink = style({
   background: 'transparent',
   paddingLeft: '4px',
   paddingRight: '4px',
+  borderRadius: '6px',
   color: colors.primary500,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
 })
 
 export const deleteButton = style({
@@ -529,6 +565,11 @@ export const deleteButton = style({
   paddingLeft: '12px',
   paddingRight: '12px',
   color: colors.gray700,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const detailButton = style({
@@ -543,6 +584,12 @@ export const detailButton = style({
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
   color: colors.gray900,
+  borderRadius: '6px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -595,12 +642,8 @@ export const dialog = style({
 })
 
 export const dialogDetail = style({
-  minHeight: '628px',
+  minHeight: '562px',
   gap: '20px',
-})
-
-export const formActionsEnd = style({
-  marginTop: 'auto',
 })
 
 export const formStack = style({
@@ -657,18 +700,21 @@ export const targetPicker = style({
 
 export const formActions = style({
   display: 'flex',
-  justifyContent: 'flex-end',
   gap: '8px',
+  width: '100%',
+  marginTop: '24px',
 })
 
-export const formButton = style({
-  width: '104px',
+export const formActionsDetail = style({
+  justifyContent: 'flex-end',
+  marginTop: '20px',
+})
+
+const formActionButton = {
   height: '46px',
   padding: '12px 20px',
   border: 'none',
   borderRadius: '8px',
-  backgroundColor: colors.gray50,
-  color: colors.gray700,
   fontFamily: 'Pretendard, sans-serif',
   fontSize: '16px',
   fontWeight: 700,
@@ -676,20 +722,89 @@ export const formButton = style({
   letterSpacing: '-0.16px',
   cursor: 'pointer',
   selectors: {
-    '&:disabled': {
-      opacity: 0.5,
-      cursor: 'not-allowed',
-    },
     '&:focus-visible': {
       outline: `2px solid ${colors.primary500}`,
       outlineOffset: '2px',
     },
   },
+} as const
+
+export const formCancelRecipe = recipe({
+  base: {
+    ...formActionButton,
+    backgroundColor: colors.gray50,
+    color: colors.gray700,
+    selectors: {
+      ...formActionButton.selectors,
+      '&:hover': {
+        backgroundColor: colors.gray100,
+      },
+    },
+  },
+  variants: {
+    layout: {
+      panel: {
+        flex: '1 1 0',
+        minWidth: 0,
+      },
+      detail: {
+        width: '104px',
+        flex: '0 0 104px',
+      },
+    },
+  },
+  defaultVariants: {
+    layout: 'panel',
+  },
 })
 
-export const formSave = style({
-  backgroundColor: colors.primary500,
-  color: colors.white,
+export const formSaveRecipe = recipe({
+  base: formActionButton,
+  variants: {
+    layout: {
+      panel: {
+        flex: '1 1 0',
+        minWidth: 0,
+      },
+      detail: {
+        width: '104px',
+        flex: '0 0 104px',
+      },
+    },
+    enabled: {
+      true: {
+        backgroundColor: colors.primary500,
+        color: colors.white,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.primary600,
+          },
+          '&:active': {
+            backgroundColor: colors.primary800,
+          },
+          '&:focus-visible': {
+            outline: `2px solid ${colors.primary500}`,
+            outlineOffset: '2px',
+          },
+        },
+      },
+      false: {
+        backgroundColor: '#EDEDF2',
+        color: colors.gray300,
+        cursor: 'not-allowed',
+        selectors: {
+          '&:focus-visible': {
+            outline: `2px solid ${colors.primary500}`,
+            outlineOffset: '2px',
+          },
+        },
+      },
+    },
+  },
+  defaultVariants: {
+    layout: 'panel',
+    enabled: false,
+  },
 })
 
 export const dialogHeader = style({
@@ -718,6 +833,10 @@ export const closeButton = style({
   border: 'none',
   background: 'transparent',
   cursor: 'pointer',
+  borderRadius: '8px',
+  ':hover': {
+    backgroundColor: colors.gray50,
+  },
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
     outlineOffset: '2px',
@@ -736,6 +855,7 @@ export const navChevron = style({
   border: 'none',
   background: 'transparent',
   cursor: 'pointer',
+  borderRadius: '8px',
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -743,6 +863,9 @@ export const navChevron = style({
       alignItems: 'center',
       justifyContent: 'center',
     },
+  },
+  ':hover': {
+    backgroundColor: colors.gray50,
   },
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
@@ -774,6 +897,11 @@ export const todayChip = style({
   fontSize: '12px',
   fontWeight: 500,
   letterSpacing: '-0.01em',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   cursor: 'pointer',
   '@media': {
     [media.phone]: {
@@ -1311,6 +1439,12 @@ export const scheduleNavIcon = style({
   justifyContent: 'center',
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
 })
 
 export const scheduleRange = style({
@@ -1340,6 +1474,11 @@ export const scheduleToday = style({
   letterSpacing: '-0.12px',
   color: colors.gray700,
   flexShrink: 0,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
 })
 
 export const scheduleAdd = style({

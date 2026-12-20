@@ -168,7 +168,8 @@ export const classCancelButtonStyle = style({
   backgroundColor: colors.gray50,
   color: colors.gray700,
   selectors: {
-    '&:hover': { backgroundColor: colors.gray75 },
+    '&:hover': { backgroundColor: colors.gray100 },
+    '&:active': { backgroundColor: colors.gray200 },
   },
 })
 
@@ -178,6 +179,7 @@ export const classConfirmButtonStyle = style({
   color: colors.white,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': {
       backgroundColor: colors.primary50,
       color: colors.primary200,

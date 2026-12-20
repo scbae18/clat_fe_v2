@@ -38,4 +38,10 @@ export const colors = {
   error700: '#B91730',
 } as const
 
+/** Figma 호버 통일: Danger·카카오 버튼 위에 덮는 검정 딤 */
+export const hoverDim = {
+  8: 'linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08))',
+  16: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+} as const
+
 export type ColorsType = typeof colors

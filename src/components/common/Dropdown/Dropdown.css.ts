@@ -38,7 +38,10 @@ export const triggerStyle = style({
   ...itemTypography,
   selectors: {
     '&:hover': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })
@@ -58,6 +61,9 @@ export const triggerNoBorderStyle = style({
   selectors: {
     '&:hover': {
       backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })
@@ -98,6 +104,9 @@ export const triggerToggleStyle = style({
   selectors: {
     '&:hover': {
       backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })
@@ -141,6 +150,9 @@ export const optionStyle = style({
   selectors: {
     '&:hover': {
       backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })

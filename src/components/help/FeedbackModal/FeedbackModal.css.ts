@@ -30,6 +30,13 @@ export const closeButton = style({
   border: 'none',
   background: 'transparent',
   cursor: 'pointer',
+  borderRadius: '8px',
+  ':hover': {
+    backgroundColor: colors.gray50,
+  },
+  ':active': {
+    backgroundColor: colors.gray100,
+  },
   ':focus-visible': {
     outline: `2px solid ${colors.primary500}`,
     outlineOffset: '2px',

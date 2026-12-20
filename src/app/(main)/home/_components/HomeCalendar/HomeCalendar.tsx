@@ -311,6 +311,8 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
     return `${longDate(cursor)} (${WEEKDAY_LABELS[cursor.getDay()]})`
   }
 
+  const canSave = !saving && body.trim() !== '' && eventDate !== ''
+
   const saveEvent = async () => {
     const text = body.trim()
     if (!text || saving) return
@@ -979,7 +981,33 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
           ) : null}
         </div>
       </Modal>
-      <Modal isOpen={addOpen} onClose={closeForm} size={formReturn === 'detail' ? 'schedule' : 'panel'}>
+      <Modal
+        isOpen={addOpen}
+        onClose={closeForm}
+        size={formReturn === 'detail' ? 'schedule' : 'panel'}
+        footer={
+          <div className={formReturn === 'detail' ? `${styles.formActions} ${styles.formActionsDetail}` : styles.formActions}>
+            <button
+              type="button"
+              className={styles.formCancelRecipe({ layout: formReturn === 'detail' ? 'detail' : 'panel' })}
+              onClick={closeForm}
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              className={styles.formSaveRecipe({
+                layout: formReturn === 'detail' ? 'detail' : 'panel',
+                enabled: canSave,
+              })}
+              disabled={!canSave}
+              onClick={() => void saveEvent()}
+            >
+              저장
+            </button>
+          </div>
+        }
+      >
         <div className={formReturn === 'detail' ? `${styles.dialog} ${styles.dialogDetail}` : styles.dialog}>
           <div className={styles.dialogTitleRow}>
             {formReturn === 'detail' ? (
@@ -1165,19 +1193,6 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
               {formError}
             </Text>
           ) : null}
-          <div className={formReturn === 'detail' ? `${styles.formActions} ${styles.formActionsEnd}` : styles.formActions}>
-            <button type="button" className={styles.formButton} onClick={closeForm}>
-              취소
-            </button>
-            <button
-              type="button"
-              className={`${styles.formButton} ${styles.formSave}`}
-              disabled={saving || body.trim() === '' || eventDate === ''}
-              onClick={() => void saveEvent()}
-            >
-              저장
-            </button>
-          </div>
         </div>
       </Modal>
     </section>

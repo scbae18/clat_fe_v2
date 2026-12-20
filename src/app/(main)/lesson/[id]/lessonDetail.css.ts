@@ -45,9 +45,14 @@ export const backButtonStyle = style({
   display: 'flex',
   alignItems: 'center',
   flexShrink: 0,
+  borderRadius: '8px',
   selectors: {
     '&:hover': {
       color: colors.gray700,
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
   '@media': {
@@ -258,11 +263,27 @@ export const templateChipRecipe = recipe({
         backgroundColor: colors.primary100,
         border: `1px solid ${colors.primary500}`,
         color: colors.primary500,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.primary100,
+          },
+          '&:active': {
+            backgroundColor: colors.primary200,
+          },
+        },
       },
       false: {
         backgroundColor: colors.white,
         border: `1px solid ${colors.gray100}`,
         color: colors.gray500,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+          '&:active': {
+            backgroundColor: colors.gray100,
+          },
+        },
       },
     },
   },
@@ -292,6 +313,9 @@ export const templateChipButtonStyle = style({
   selectors: {
     '&:hover': {
       backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
   '@media': {

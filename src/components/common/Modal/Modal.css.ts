@@ -28,6 +28,11 @@ export const overlayStyle = style({
   },
 })
 
+export const overlayDimStyle = style({
+  backgroundColor: 'rgba(54, 55, 68, 0.5)',
+  backdropFilter: 'none',
+})
+
 export const modalRecipe = recipe({
   base: {
     backgroundColor: colors.white,
@@ -67,7 +72,7 @@ export const modalRecipe = recipe({
         width: '400px',
         maxWidth: 'calc(100vw - 32px)',
         borderRadius: '16px',
-        padding: '44px 24px',
+        padding: '44px 24px 24px',
         gap: '32px',
         '@media': {
           [media.phone]: {

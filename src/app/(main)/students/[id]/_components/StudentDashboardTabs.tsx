@@ -92,6 +92,7 @@ export function StudentDashboardTabs({
                   key={p.key}
                   type="button"
                   className={`${styles.periodChip}${period === p.key ? ` ${styles.periodChipActive}` : ''}`}
+                  aria-pressed={period === p.key}
                   onClick={() => onPeriodChange(p.key)}
                 >
                   {p.label}

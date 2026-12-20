@@ -122,6 +122,7 @@ export const addRowButtonStyle = style({
   selectors: {
     '&:hover': {
       color: colors.primary500,
+      backgroundColor: colors.gray50,
     },
   },
 })
@@ -152,7 +153,7 @@ export const removeItemButtonStyle = style({
     },
     '&:hover': {
       color: colors.gray500,
-      backgroundColor: colors.gray100,
+      backgroundColor: colors.gray50,
     },
   },
 })

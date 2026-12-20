@@ -305,7 +305,7 @@ export const insertChip = style({
   cursor: 'pointer',
   selectors: {
     '&:hover': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
     },
   },
   '@media': {

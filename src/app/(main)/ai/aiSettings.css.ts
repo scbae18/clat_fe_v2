@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css'
+import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
@@ -14,7 +14,7 @@ export const pageRoot = style({
 })
 
 export const sectionDisabled = style({
-  opacity: 0.45,
+  opacity: 0.4,
   pointerEvents: 'none',
 })
 
@@ -42,8 +42,8 @@ export const sectionTitle = style({
   margin: 0,
   fontSize: fontStyles.headingLg.fontSize,
   fontWeight: fontStyles.headingLg.fontWeight,
-  lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  lineHeight: '130%',
+  letterSpacing: '-0.01em',
   color: colors.gray900,
   '@media': {
     [media.phone]: {
@@ -63,8 +63,34 @@ export const modeHelp = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray600,
+})
+
+export const infoBox = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px',
+  width: '100%',
+  padding: '12px 16px',
+  borderRadius: '10px',
+  backgroundColor: colors.primary50,
+  color: colors.primary500,
+})
+
+export const infoIcon = style({
+  width: '16px',
+  height: '16px',
+  flexShrink: 0,
+})
+
+export const infoText = style({
+  margin: 0,
+  fontSize: '14px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.primary500,
 })
 
 export const fieldTitleInline = style({
@@ -72,7 +98,7 @@ export const fieldTitleInline = style({
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 700,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray900,
   whiteSpace: 'nowrap',
   flexShrink: 0,
@@ -86,13 +112,18 @@ export const chipRow = style({
 })
 
 export const chip = style({
-  border: 'none',
+  boxSizing: 'border-box',
+  height: '36px',
   borderRadius: '6px',
-  padding: '6px 12px',
+  border: `1px solid ${colors.gray100}`,
+  backgroundColor: colors.white,
+  padding: '8px 12px',
+  fontFamily: 'Pretendard, sans-serif',
   fontSize: '14px',
   fontWeight: 600,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   flexShrink: 0,
@@ -106,12 +137,19 @@ export const chip = style({
 
 export const chipActive = style({
   backgroundColor: colors.primary100,
+  border: `1.5px solid ${colors.primary500}`,
   color: colors.primary500,
 })
 
 export const chipInactive = style({
-  backgroundColor: colors.gray50,
-  color: colors.gray600,
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.gray100}`,
+  color: colors.gray700,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
 })
 
 export const presetHelper = style({
@@ -119,7 +157,7 @@ export const presetHelper = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray600,
 })
 
@@ -138,35 +176,58 @@ export const customLabelRow = style({
 })
 
 export const customLabel = style({
-  fontSize: '16px',
-  fontWeight: 600,
-  color: colors.gray700,
-  letterSpacing: '-0.03em',
+  fontSize: '14px',
+  fontWeight: 700,
+  color: colors.gray900,
+  letterSpacing: '-0.01em',
+  lineHeight: '140%',
   whiteSpace: 'nowrap',
   flexShrink: 0,
 })
 
 export const customHint = style({
-  fontSize: '14px',
+  fontSize: '12px',
   fontWeight: 500,
+  lineHeight: '140%',
   color: colors.gray500,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   flex: '1 1 auto',
   minWidth: 0,
 })
 
+export const field = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+})
+
+export const countField = style({
+  position: 'relative',
+})
+
 export const textarea = style({
   width: '100%',
-  minHeight: '80px',
-  borderRadius: '12px',
+  borderRadius: '8px',
   border: `1px solid ${colors.gray100}`,
-  padding: '12px 14px',
+  backgroundColor: colors.white,
+  padding: '12px 14px 28px',
+  fontFamily: 'Pretendard, sans-serif',
   fontSize: '14px',
   fontWeight: 500,
   color: colors.gray900,
   lineHeight: '140%',
+  letterSpacing: '-0.01em',
   boxSizing: 'border-box',
-  resize: 'vertical',
+  resize: 'none',
+  selectors: {
+    '&::placeholder': {
+      color: colors.gray300,
+    },
+    '&:focus': {
+      outline: `2px solid ${colors.primary200}`,
+      outlineOffset: '1px',
+    },
+  },
   '@media': {
     [media.phone]: {
       fontSize: '16px',
@@ -174,25 +235,26 @@ export const textarea = style({
       scrollMarginBottom: '35vh',
     },
   },
-  selectors: {
-    '&:focus': {
-      outline: `2px solid ${colors.primary200}`,
-      outlineOffset: '1px',
-    },
-  },
 })
 
-export const analyzeRow = style({
-  display: 'flex',
-  justifyContent: 'flex-end',
+export const textareaDescription = style({
+  height: '96px',
 })
 
-globalStyle(`${analyzeRow} > *`, {
-  '@media': {
-    [media.phone]: {
-      width: '100%',
-    },
-  },
+export const textareaMessages = style({
+  height: '112px',
+})
+
+export const charCount = style({
+  position: 'absolute',
+  right: '14px',
+  bottom: '10px',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+  pointerEvents: 'none',
 })
 
 export const sampleBox = style({
@@ -203,9 +265,13 @@ export const sampleBox = style({
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray700,
   whiteSpace: 'pre-wrap',
+})
+
+export const samplePlaceholder = style({
+  color: colors.gray500,
 })
 
 export const includeTitleRow = style({
@@ -220,10 +286,23 @@ export const includeHint = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   color: colors.gray500,
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   lineHeight: '140%',
   flex: '1 1 auto',
   minWidth: 0,
+})
+
+export const includeWarning = style({
+  margin: 0,
+  alignSelf: 'flex-start',
+  padding: '8px 12px',
+  borderRadius: '8px',
+  backgroundColor: colors.warning50,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
 })
 
 export const emojiBlock = style({
@@ -291,7 +370,7 @@ export const toggleHelp = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.labelSm.fontWeight,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray600,
 })
 
@@ -302,6 +381,9 @@ export const saveButton = style({
       borderRadius: '6px',
       padding: '8px 12px',
       color: colors.white,
+    },
+    '&&:disabled': {
+      color: colors.gray100,
     },
   },
   '@media': {

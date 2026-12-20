@@ -13,6 +13,6 @@ export const interactiveCardStyleRule: StyleRule = {
   ...baseCardStyleRule,
   transition: 'background-color 0.2s',
   selectors: {
-    '&:hover': { backgroundColor: colors.primary50 },
+    '&:hover': { backgroundColor: colors.gray50 },
   },
 }

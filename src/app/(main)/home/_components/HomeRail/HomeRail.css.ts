@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
+import { colors, hoverDim } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { zIndex } from '@/styles/tokens/zIndex'
@@ -100,6 +100,15 @@ export const collapse = style({
   color: colors.gray500,
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:active': {
+      background: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -481,6 +490,18 @@ export const contactCard = style({
   selectors: {
     '&[data-tone="kakao"]': { background: '#FEE501', height: '79px' },
     '&[data-tone="ask"]': { background: colors.primary400, color: colors.white, height: '94px' },
+    '&[data-tone="kakao"]:hover': {
+      backgroundImage: hoverDim[8],
+    },
+    '&[data-tone="kakao"]:active': {
+      backgroundImage: hoverDim[16],
+    },
+    '&[data-tone="ask"]:hover': {
+      backgroundImage: hoverDim[8],
+    },
+    '&[data-tone="ask"]:active': {
+      backgroundImage: hoverDim[16],
+    },
   },
 })
 

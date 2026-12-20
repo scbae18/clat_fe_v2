@@ -61,8 +61,8 @@ export const leaveButtonStyle = style({
   backgroundColor: colors.gray50,
   color: colors.gray700,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.gray75 },
-    '&:active:not(:disabled)': { backgroundColor: colors.gray100 },
+    '&:hover:not(:disabled)': { backgroundColor: colors.gray100 },
+    '&:active:not(:disabled)': { backgroundColor: colors.gray200 },
   },
 })
 
@@ -71,7 +71,7 @@ export const saveButtonStyle = style({
   color: colors.white,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
-    '&:active:not(:disabled)': { backgroundColor: colors.primary700 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': { backgroundColor: colors.gray300, color: colors.gray100 },
   },
 })

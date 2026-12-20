@@ -178,6 +178,12 @@ export const closeButton = style({
   color: colors.gray500,
   display: 'flex',
   alignItems: 'center',
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -219,6 +225,12 @@ export const channelCheck = style({
   backgroundColor: colors.gray50,
   cursor: 'pointer',
   selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.gray100,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray200,
+    },
     '&:disabled': {
       cursor: 'not-allowed',
       opacity: 0.5,
@@ -229,6 +241,14 @@ export const channelCheck = style({
 export const channelCheckActive = style({
   backgroundColor: colors.primary50,
   border: `1px solid ${colors.primary400}`,
+  selectors: {
+    '&&:hover:not(:disabled)': {
+      backgroundColor: colors.primary50,
+    },
+    '&&:active:not(:disabled)': {
+      backgroundColor: colors.primary100,
+    },
+  },
 })
 
 export const studentSection = style({
@@ -743,6 +763,9 @@ export const scheduleButton = style({
   selectors: {
     '&:hover:not(:disabled)': {
       backgroundColor: colors.primary200,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.primary300,
     },
     '&:disabled': {
       backgroundColor: colors.gray50,

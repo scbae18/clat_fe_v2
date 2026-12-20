@@ -846,6 +846,10 @@ export const scheduleActionInputWrap = style({
   selectors: {
     '&:hover:not(:disabled)': {
       borderColor: colors.primary300,
+      backgroundColor: colors.gray50,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray100,
     },
     '&:disabled': {
       cursor: 'not-allowed',
@@ -928,7 +932,10 @@ export const scheduleCancelButton = style({
   color: colors.error500,
   selectors: {
     '&:hover:not(:disabled)': {
-      backgroundColor: colors.error50,
+      backgroundColor: colors.gray50,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray100,
     },
     '&:disabled': {
       cursor: 'not-allowed',
@@ -944,7 +951,10 @@ export const scheduleSendButton = style({
   color: colors.primary500,
   selectors: {
     '&:hover:not(:disabled)': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray100,
     },
     '&:disabled': {
       cursor: 'not-allowed',
@@ -962,6 +972,9 @@ export const scheduleSaveButton = style({
   selectors: {
     '&:hover:not(:disabled)': {
       backgroundColor: colors.primary600,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.primary800,
     },
     '&:disabled': {
       cursor: 'not-allowed',

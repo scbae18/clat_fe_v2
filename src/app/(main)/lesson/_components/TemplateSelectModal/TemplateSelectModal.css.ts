@@ -57,6 +57,11 @@ export const chipButtonRecipe = recipe({
         backgroundColor: colors.white,
         border: `1px solid ${colors.gray100}`,
         color: colors.gray500,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+        },
       },
     },
     current: {
@@ -69,6 +74,18 @@ export const chipButtonRecipe = recipe({
       false: {},
     },
   },
+  compoundVariants: [
+    {
+      variants: { current: true },
+      style: {
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray100,
+          },
+        },
+      },
+    },
+  ],
   defaultVariants: {
     selected: false,
     current: false,

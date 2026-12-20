@@ -1,5 +1,5 @@
 import { recipe } from '@vanilla-extract/recipes'
-import { colors } from '@/styles/tokens/colors'
+import { colors, hoverDim } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
 
 export const buttonRecipe = recipe({
@@ -28,7 +28,7 @@ export const buttonRecipe = recipe({
         color: colors.gray50,
         selectors: {
           '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
-          '&:active:not(:disabled)': { backgroundColor: colors.primary700 },
+          '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
           '&:disabled': { backgroundColor: colors.gray300, color: colors.gray100 },
         },
       },
@@ -45,8 +45,8 @@ export const buttonRecipe = recipe({
         backgroundColor: colors.gray50,
         color: colors.gray500,
         selectors: {
-          '&:hover:not(:disabled)': { backgroundColor: colors.gray75 },
-          '&:active:not(:disabled)': { backgroundColor: colors.gray100 },
+          '&:hover:not(:disabled)': { backgroundColor: colors.gray100 },
+          '&:active:not(:disabled)': { backgroundColor: colors.gray200 },
           '&:disabled': { backgroundColor: colors.gray50, color: colors.gray100 },
         },
       },
@@ -56,14 +56,10 @@ export const buttonRecipe = recipe({
         outline: `1px solid ${colors.gray100}`,
         selectors: {
           '&:hover:not(:disabled)': {
-            backgroundColor: colors.primary50,
-            color: colors.primary500,
-            outline: `1px solid ${colors.primary500}`,
+            backgroundColor: colors.gray50,
           },
           '&:active:not(:disabled)': {
-            backgroundColor: colors.primary50,
-            color: colors.primary500,
-            outline: `1px solid ${colors.primary500}`,
+            backgroundColor: colors.gray100,
           },
           '&:disabled': { color: colors.gray100, outline: `1px solid ${colors.gray100}` },
         },
@@ -72,8 +68,8 @@ export const buttonRecipe = recipe({
         backgroundColor: colors.error500,
         color: colors.white,
         selectors: {
-          '&:hover:not(:disabled)': { backgroundColor: colors.error600 },
-          '&:active:not(:disabled)': { backgroundColor: colors.error700 },
+          '&:hover:not(:disabled)': { backgroundImage: hoverDim[8] },
+          '&:active:not(:disabled)': { backgroundImage: hoverDim[16] },
           '&:disabled': { backgroundColor: colors.gray300, color: colors.gray100 },
         },
       },

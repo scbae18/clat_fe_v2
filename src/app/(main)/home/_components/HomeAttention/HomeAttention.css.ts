@@ -66,6 +66,12 @@ export const person = style({
     '[data-paged="true"] &': {
       flex: '0 0 calc(100% / 3)',
     },
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:active': {
+      background: colors.gray100,
+    },
   },
 })
 
@@ -100,6 +106,12 @@ const arrow = style({
     [`${card}:hover &, ${card}:focus-within &`]: {
       opacity: 1,
       pointerEvents: 'auto',
+    },
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })

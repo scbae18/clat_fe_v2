@@ -90,12 +90,28 @@ export const endButtonStyle = style({
   ...actionButtonBase,
   color: colors.primary500,
   border: `1px solid ${colors.primary200}`,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const deleteButtonStyle = style({
   ...actionButtonBase,
   color: colors.error500,
   border: `1px solid ${colors.error200}`,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const dangerRowStyle = style({

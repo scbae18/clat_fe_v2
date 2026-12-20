@@ -1,5 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
+import { colors, hoverDim } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
 
 const kakaoYellow = '#FEE500'
@@ -238,10 +238,18 @@ export const socialButtonStyle = style({
 
 export const kakaoButtonStyle = style({
   backgroundColor: kakaoYellow,
+  selectors: {
+    '&:hover:not(:disabled)': { backgroundImage: hoverDim[8] },
+    '&:active:not(:disabled)': { backgroundImage: hoverDim[16] },
+  },
 })
 
 export const googleButtonStyle = style({
   backgroundColor: colors.gray50,
+  selectors: {
+    '&:hover:not(:disabled)': { backgroundColor: colors.gray100 },
+    '&:active:not(:disabled)': { backgroundColor: colors.gray200 },
+  },
 })
 
 export const kakaoIconStyle = style({
@@ -350,6 +358,9 @@ export const lineButtonStyle = style({
   letterSpacing: '-0.01em',
   cursor: 'pointer',
   selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
+    },
     '&:disabled': {
       cursor: 'not-allowed',
       color: colors.gray300,

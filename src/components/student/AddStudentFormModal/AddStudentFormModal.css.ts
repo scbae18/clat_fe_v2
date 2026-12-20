@@ -139,7 +139,8 @@ export const createCancelButtonStyle = style({
   backgroundColor: colors.gray50,
   color: colors.gray700,
   selectors: {
-    '&:hover': { backgroundColor: colors.gray75 },
+    '&:hover': { backgroundColor: colors.gray100 },
+    '&:active': { backgroundColor: colors.gray200 },
   },
 })
 
@@ -153,6 +154,7 @@ export const createConfirmRecipe = recipe({
         color: colors.white,
         selectors: {
           '&:hover': { backgroundColor: colors.primary600 },
+          '&:active': { backgroundColor: colors.primary800 },
         },
       },
       false: {

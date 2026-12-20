@@ -158,6 +158,11 @@ export const dayButtonRecipe = recipe({
         backgroundColor: colors.gray50,
         borderColor: 'transparent',
         color: colors.gray600,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray100,
+          },
+        },
       },
     },
   },
@@ -184,7 +189,10 @@ export const templateTriggerStyle = style({
       color: colors.gray900,
     },
     '&:hover': {
-      backgroundColor: colors.white,
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })
@@ -269,8 +277,25 @@ export const studentButtonRecipe = recipe({
       true: {
         backgroundColor: colors.primary50,
         padding: '9px 8px',
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.primary50,
+          },
+          '&:active': {
+            backgroundColor: colors.primary100,
+          },
+        },
       },
-      false: {},
+      false: {
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+          '&:active': {
+            backgroundColor: colors.gray100,
+          },
+        },
+      },
     },
   },
 })
@@ -359,7 +384,8 @@ export const cancelButtonStyle = style({
   backgroundColor: colors.gray50,
   color: colors.gray700,
   selectors: {
-    '&:hover': { backgroundColor: colors.gray75 },
+    '&:hover': { backgroundColor: colors.gray100 },
+    '&:active': { backgroundColor: colors.gray200 },
   },
 })
 
@@ -372,6 +398,7 @@ export const confirmButtonRecipe = recipe({
         color: colors.white,
         selectors: {
           '&:hover': { backgroundColor: colors.primary600 },
+          '&:active': { backgroundColor: colors.primary800 },
         },
       },
       false: {

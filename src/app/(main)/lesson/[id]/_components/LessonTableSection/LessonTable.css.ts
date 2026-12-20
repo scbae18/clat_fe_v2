@@ -144,6 +144,11 @@ export const cellButtonRecipe = recipe({
       default: {
         backgroundColor: colors.gray50,
         color: colors.gray300,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray100,
+          },
+        },
       },
       attend: {
         backgroundColor: colors.success500,
@@ -368,7 +373,7 @@ export const attendanceExtraChipRemoveStyle = style({
   cursor: 'pointer',
   selectors: {
     '&:hover': {
-      backgroundColor: colors.primary100,
+      backgroundColor: colors.gray50,
     },
   },
 })
@@ -865,7 +870,7 @@ export const itemControlButtonStyle = style({
     },
     '&:hover': {
       color: colors.gray500,
-      backgroundColor: colors.gray100,
+      backgroundColor: colors.gray50,
     },
   },
 })
@@ -1028,7 +1033,7 @@ export const miniActionRecipe = recipe({
     cursor: 'pointer',
     selectors: {
       '&:hover': {
-        backgroundColor: colors.gray100,
+        backgroundColor: colors.gray50,
       },
     },
   },
@@ -1072,7 +1077,7 @@ export const moreButtonStyle = style({
   },
   selectors: {
     '&:hover, &[aria-expanded="true"]': {
-      backgroundColor: colors.gray100,
+      backgroundColor: colors.gray50,
       color: colors.gray700,
     },
   },
@@ -1175,7 +1180,7 @@ export const addColumnButtonStyle = style({
   selectors: {
     '&:hover': {
       color: colors.primary500,
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
     },
   },
   '@media': {

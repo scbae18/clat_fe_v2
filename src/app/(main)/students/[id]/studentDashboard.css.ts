@@ -106,6 +106,11 @@ export const parentViewButton = style({
   ':hover': {
     background: colors.primary200,
   },
+  selectors: {
+    '&:active:not(:disabled)': {
+      background: colors.primary300,
+    },
+  },
   ':disabled': {
     cursor: 'default',
     color: colors.gray500,
@@ -577,9 +582,9 @@ export const tabRow = style({
   display: 'flex',
   alignItems: 'flex-end',
   boxSizing: 'border-box',
-  height: '55px',
+  height: '49px',
   gap: '28px',
-  padding: '16px 27px 0',
+  padding: '16px 24px 0',
   borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
@@ -603,14 +608,14 @@ export const tabBtn = style({
   justifyContent: 'center',
   gap: '8px',
   boxSizing: 'border-box',
-  height: '38px',
+  height: '32px',
   flexShrink: 0,
   padding: 0,
   border: 'none',
   background: 'none',
   cursor: 'pointer',
   fontFamily: 'Pretendard, sans-serif',
-  fontSize: '20px',
+  fontSize: '16px',
   fontWeight: 500,
   lineHeight: '140%',
   letterSpacing: '-0.01em',
@@ -646,7 +651,7 @@ export const tabBtnActive = style({
 })
 
 export const panelBody = style({
-  padding: '20px 27px 27px',
+  padding: '20px 24px 24px',
   flex: 1,
   display: 'flex',
   flexDirection: 'column',
@@ -654,33 +659,44 @@ export const panelBody = style({
 
 export const periodRow = style({
   display: 'flex',
+  alignItems: 'center',
   flexWrap: 'wrap',
   gap: '8px',
   marginBottom: '20px',
 })
 
 export const periodChip = style({
-  border: 'none',
-  cursor: 'pointer',
-  padding: '8px 16px',
-  borderRadius: '8px',
-  fontSize: '16px',
+  boxSizing: 'border-box',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: '36px',
+  borderRadius: '6px',
+  border: `1px solid ${colors.gray100}`,
+  backgroundColor: colors.white,
+  padding: '8px 12px',
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '14px',
   fontWeight: 600,
-  lineHeight: 1.4,
-  letterSpacing: '-0.03em',
-  background: colors.white,
-  color: colors.gray500,
-  transition: 'background 180ms ease, color 180ms ease',
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
+  transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
   '@media': {
     [media.phone]: {
       minHeight: '44px',
+      height: 'auto',
     },
   },
 })
 
 export const periodChipActive = style({
-  background: colors.gray50,
-  color: colors.gray700,
+  backgroundColor: colors.primary100,
+  border: `1.5px solid ${colors.primary500}`,
+  color: colors.primary500,
 })
 
 export const chartWrap = style({
@@ -1234,6 +1250,7 @@ export const alimParentLink = style({
     '&:hover': {
       borderColor: colors.primary200,
       color: colors.primary600,
+      backgroundColor: colors.gray50,
     },
   },
 })

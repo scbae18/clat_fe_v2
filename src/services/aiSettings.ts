@@ -16,6 +16,7 @@ export interface AiSettings {
   include_attendance: boolean
   include_improvement: boolean
   include_praise: boolean
+  include_emoji: boolean
   feedback_mode: AiFeedbackMode
 }
 
@@ -30,12 +31,15 @@ export interface PutAiSettingsDto {
   include_attendance?: boolean
   include_improvement?: boolean
   include_praise?: boolean
+  include_emoji?: boolean
   feedback_mode?: AiFeedbackMode
 }
 
 export interface AnalyzeToneDto {
   tone_description?: string
   sample_messages?: string[]
+  include_emoji?: boolean
+  feedback_length?: AiFeedbackLength
 }
 
 function unwrapData<T>(input: unknown): T {

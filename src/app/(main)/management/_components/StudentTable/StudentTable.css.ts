@@ -261,6 +261,7 @@ export const deleteButtonStyle = style({
   marginLeft: 'auto',
   pointerEvents: 'auto',
   flexShrink: 0,
+  borderRadius: '8px',
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -271,9 +272,11 @@ export const deleteButtonStyle = style({
   selectors: {
     '&:hover': {
       color: colors.gray500,
+      backgroundColor: colors.gray50,
     },
     '&:active': {
       color: colors.gray500,
+      backgroundColor: colors.gray100,
     },
   },
 })

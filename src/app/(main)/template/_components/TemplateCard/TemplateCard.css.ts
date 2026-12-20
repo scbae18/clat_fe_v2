@@ -35,10 +35,12 @@ export const iconButtonStyle = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  transition: 'color 0.2s',
+  borderRadius: '8px',
+  transition: 'color 0.2s, background-color 0.2s',
   selectors: {
     '&:hover': {
       color: colors.gray300,
+      backgroundColor: colors.gray50,
     },
   },
 })

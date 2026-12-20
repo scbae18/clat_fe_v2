@@ -70,8 +70,8 @@ export function UnsavedChangesGuard({
   descriptions?: string[]
   confirmLabel?: string
   cancelLabel?: string
-  /** leave: 수업 입력에서 자동 저장이 실패한 뒤 나가는 확인 창 */
-  appearance?: 'default' | 'leave'
+  /** leave: 수업 입력에서 자동 저장이 실패한 뒤 나가는 확인 창. ai-leave: AI 피드백 화면. */
+  appearance?: 'default' | 'leave' | 'ai-leave'
   /** 있으면 나가기 전에 저장하거나, 저장하지 않고 나갈 수 있다. */
   onSave?: () => Promise<boolean>
   children?: ReactNode
@@ -171,23 +171,27 @@ export function UnsavedChangesGuard({
   }, [dirty])
 
   const leaveLines = descriptions ?? [description]
-  const leaveConfirmLabel = confirmLabel ?? (onSave ? '저장하고 나가기' : '나가기')
-  const leaveCancelLabel = cancelLabel ?? (onSave ? '나가기' : '취소')
+  const leaveConfirmLabel =
+    confirmLabel ??
+    (appearance === 'ai-leave' ? '계속 편집하기' : onSave ? '저장하고 나가기' : '나가기')
+  const leaveCancelLabel =
+    cancelLabel ?? (appearance === 'ai-leave' || onSave ? '나가기' : '취소')
 
   return (
     <LeaveContext.Provider value={requestLeave}>
       {children}
-      {appearance === 'leave' ? (
+      {appearance === 'leave' || appearance === 'ai-leave' ? (
         <Modal
           isOpen={pendingHref !== null}
           onClose={closePrompt}
           size="leave"
+          overlay={appearance === 'ai-leave' ? 'dim' : 'default'}
           footer={
             <div className={actionsStyle}>
               <button
                 type="button"
                 className={`${actionButtonStyle} ${leaveButtonStyle}`}
-                onClick={onSave ? leaveNow : closePrompt}
+                onClick={appearance === 'ai-leave' || onSave ? leaveNow : closePrompt}
                 disabled={saving}
               >
                 {leaveCancelLabel}
@@ -195,7 +199,7 @@ export function UnsavedChangesGuard({
               <button
                 type="button"
                 className={`${actionButtonStyle} ${saveButtonStyle}`}
-                onClick={onSave ? saveAndLeave : leaveNow}
+                onClick={appearance === 'ai-leave' ? closePrompt : onSave ? saveAndLeave : leaveNow}
                 disabled={saving}
               >
                 {leaveConfirmLabel}

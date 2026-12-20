@@ -224,9 +224,11 @@ export const backButtonStyle = style({
   color: colors.gray500,
   display: 'flex',
   alignItems: 'center',
+  borderRadius: '8px',
   selectors: {
     '&:hover': {
       color: colors.gray700,
+      backgroundColor: colors.gray50,
     },
   },
   '@media': {

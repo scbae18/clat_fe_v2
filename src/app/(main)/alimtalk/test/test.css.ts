@@ -84,6 +84,9 @@ export const menuButton = style({
     '&:hover': {
       backgroundColor: colors.gray50,
     },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
   },
 })
 
@@ -94,6 +97,9 @@ export const menuButtonActive = style({
   selectors: {
     '&:hover': {
       backgroundColor: colors.primary500,
+    },
+    '&:active': {
+      backgroundColor: colors.primary800,
     },
   },
 })

@@ -140,7 +140,7 @@ export const btnSecondaryStyle = style({
   border: 'none',
   borderRadius: '8px',
   padding: '8px 12px',
-  backgroundColor: colors.primary200,
+  backgroundColor: colors.primary100,
   color: colors.primary500,
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 600,
@@ -150,6 +150,9 @@ export const btnSecondaryStyle = style({
   whiteSpace: 'nowrap',
   selectors: {
     '&:hover': {
+      backgroundColor: colors.primary200,
+    },
+    '&:active': {
       backgroundColor: colors.primary300,
     },
   },
@@ -170,6 +173,9 @@ export const btnPrimaryStyle = style({
   selectors: {
     '&:hover': {
       backgroundColor: colors.primary600,
+    },
+    '&:active': {
+      backgroundColor: colors.primary800,
     },
   },
 })

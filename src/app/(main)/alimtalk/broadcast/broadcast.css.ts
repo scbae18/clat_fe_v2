@@ -140,6 +140,12 @@ export const reserveButton = style({
       color: colors.gray700,
       outline: `1px solid ${colors.gray100}`,
     },
+    '&&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
+    },
+    '&&:active:not(:disabled)': {
+      backgroundColor: colors.gray100,
+    },
     '&&:disabled': {
       backgroundColor: colors.gray75,
       color: colors.gray300,
@@ -166,6 +172,9 @@ export const sendButton = style({
     },
     '&&:hover:not(:disabled)': {
       backgroundColor: colors.primary600,
+    },
+    '&&:active:not(:disabled)': {
+      backgroundColor: colors.primary800,
     },
     '&&:disabled': {
       backgroundColor: colors.gray75,
@@ -318,7 +327,7 @@ export const typeCard = style({
   boxSizing: 'border-box',
   selectors: {
     '&:hover': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
     },
   },
 })
@@ -388,11 +397,27 @@ export const filterChipActive = style({
   backgroundColor: colors.primary50,
   color: colors.primary500,
   borderColor: colors.primary500,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.primary50,
+    },
+    '&:active': {
+      backgroundColor: colors.primary100,
+    },
+  },
 })
 
 export const filterChipInactive = style({
   backgroundColor: colors.white,
   color: colors.gray700,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const filterChipCount = style({
@@ -634,7 +659,10 @@ export const channelCheck = style({
   color: colors.gray700,
   selectors: {
     '&:hover': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
     },
   },
 })
@@ -643,6 +671,14 @@ export const channelCheckActive = style({
   borderColor: colors.primary500,
   backgroundColor: colors.primary50,
   color: colors.primary500,
+  selectors: {
+    '&&:hover': {
+      backgroundColor: colors.primary50,
+    },
+    '&&:active': {
+      backgroundColor: colors.primary100,
+    },
+  },
 })
 
 export const bodyField = style({

@@ -1,5 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
+import { colors, hoverDim } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { mobileTopBarHeightVar } from '@/styles/layoutVars.css'
@@ -258,6 +258,11 @@ export const noticeItem = style({
   background: 'transparent',
   textAlign: 'left',
   cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -329,6 +334,11 @@ export const updateHit = style({
   textAlign: 'left',
   cursor: 'pointer',
   color: 'inherit',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -501,7 +511,7 @@ export const guideButton = style({
   },
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
-    '&:active:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': {
       backgroundColor: colors.gray300,
       color: colors.gray100,
@@ -527,6 +537,9 @@ export const manualRow = style({
     },
     '&:disabled': {
       cursor: 'not-allowed',
+    },
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
     },
   },
   '@media': {
@@ -604,6 +617,9 @@ export const faqFilter = style({
       borderColor: colors.primary500,
       color: colors.white,
     },
+    '&:hover:not([data-active="true"])': {
+      backgroundColor: colors.gray50,
+    },
   },
 })
 
@@ -625,6 +641,11 @@ export const faqHit = style({
   padding: 0,
   textAlign: 'left',
   cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -746,6 +767,10 @@ export const kakaoLink = style({
   lineHeight: 1.4,
   letterSpacing: track,
   textDecoration: 'none',
+  selectors: {
+    '&:hover': { backgroundImage: hoverDim[8] },
+    '&:active': { backgroundImage: hoverDim[16] },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -783,6 +808,11 @@ export const feedbackButton = style({
   lineHeight: 1.4,
   letterSpacing: track,
   cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',

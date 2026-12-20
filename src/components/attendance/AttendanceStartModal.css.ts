@@ -121,12 +121,28 @@ export const chipStyle = style({
   letterSpacing: '-0.01em',
   backgroundColor: colors.gray50,
   color: colors.gray600,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray100,
+    },
+    '&:active': {
+      backgroundColor: colors.gray200,
+    },
+  },
 })
 
 export const chipSelectedStyle = style({
   backgroundColor: colors.primary100,
   borderColor: colors.primary500,
   color: colors.primary500,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.primary100,
+    },
+    '&:active': {
+      backgroundColor: colors.primary200,
+    },
+  },
 })
 
 export const directInputStyle = style({
@@ -184,11 +200,27 @@ export const actionButtonStyle = style({
 export const cancelBtnStyle = style({
   backgroundColor: colors.gray50,
   color: colors.gray700,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray100,
+    },
+    '&:active': {
+      backgroundColor: colors.gray200,
+    },
+  },
 })
 
 export const primaryBtnStyle = style({
   backgroundColor: colors.primary500,
   color: colors.white,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.primary600,
+    },
+    '&:active': {
+      backgroundColor: colors.primary800,
+    },
+  },
 })
 
 export const successCodeStyle = style({
@@ -228,6 +260,14 @@ export const copyBtnStyle = style({
   cursor: 'pointer',
   flexShrink: 0,
   whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const linkListWrapStyle = style({

@@ -53,7 +53,10 @@ export const navButtonStyle = style({
   color: colors.gray500,
   selectors: {
     '&:hover': {
-      backgroundColor: colors.gray75,
+      backgroundColor: colors.gray100,
+    },
+    '&:active': {
+      backgroundColor: colors.gray200,
     },
   },
   '@media': {

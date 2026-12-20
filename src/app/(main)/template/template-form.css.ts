@@ -144,9 +144,11 @@ export const formBackButtonStyle = style({
       justifyContent: 'center',
     },
   },
+  borderRadius: '8px',
   selectors: {
     '&:hover': {
       color: colors.gray700,
+      backgroundColor: colors.gray50,
     },
   },
 })

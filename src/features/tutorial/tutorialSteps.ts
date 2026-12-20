@@ -237,7 +237,7 @@ export const TUTORIAL_BEATS: Record<number, TutorialBeat[]> = {
     ai({
       anchor: 'ai-length',
       title: '피드백 길이',
-      body: '글의 길이를 정합니다. 직접 쓰기에서는 잠겨 있습니다.',
+      body: '글의 길이를 정합니다. 직접 쓰기에서는 이 카드가 잠깁니다.',
       mode: 'next',
     }),
     ai({

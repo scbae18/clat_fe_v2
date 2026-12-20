@@ -82,7 +82,17 @@ export const deleteButtonStyle = style({
   padding: 0,
   display: 'flex',
   alignItems: 'center',
+  justifyContent: 'center',
   color: colors.gray300,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',

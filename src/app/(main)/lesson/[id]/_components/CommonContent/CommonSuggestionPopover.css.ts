@@ -93,7 +93,7 @@ export const optionCardStyle = style({
   selectors: {
     '&:hover': {
       borderColor: colors.primary200,
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
       boxShadow: '0 2px 8px rgba(59, 81, 204, 0.08)',
     },
     '&:focus-visible': {

@@ -619,4 +619,12 @@ export const blankAction = style({
   letterSpacing: '-0.14px',
   textDecoration: 'none',
   whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:active': {
+      background: colors.gray100,
+    },
+  },
 })

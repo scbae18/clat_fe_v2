@@ -34,6 +34,14 @@ export const chipActive = style({
   backgroundColor: colors.primary500,
   color: colors.white,
   border: '1px solid transparent',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.primary500,
+    },
+    '&:active': {
+      backgroundColor: colors.primary800,
+    },
+  },
 })
 
 export const chipInactive = style({
@@ -41,6 +49,14 @@ export const chipInactive = style({
   color: colors.gray700,
   border: `1px solid ${colors.gray100}`,
   fontWeight: 500,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const tableWrap = style({
@@ -289,6 +305,14 @@ export const innerChip = style({
   alignItems: 'center',
   gap: '8px',
   cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -302,6 +326,14 @@ export const innerChipActive = style({
   borderColor: colors.gray900,
   color: colors.white,
   fontWeight: 600,
+  selectors: {
+    '&&:hover': {
+      backgroundColor: colors.gray900,
+    },
+    '&&:active': {
+      backgroundColor: colors.gray800,
+    },
+  },
 })
 
 export const innerTableWrap = style({
@@ -355,6 +387,14 @@ export const copyBtn = style({
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   alignSelf: 'flex-start',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -386,6 +426,12 @@ export const resendBtn = style({
     },
   },
   selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.primary600,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.primary800,
+    },
     '&:disabled': {
       color: colors.gray500,
       backgroundColor: colors.gray50,
@@ -558,6 +604,12 @@ export const loadMoreBtn = style({
   },
   cursor: 'pointer',
   selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray100,
+    },
     '&:disabled': {
       cursor: 'wait',
     },

@@ -41,6 +41,14 @@ export const toggle = style({
   lineHeight: 1.4,
   letterSpacing: '-0.12px',
   whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const heading = style({
@@ -108,6 +116,14 @@ export const card = style({
   backgroundColor: colors.white,
   border: `1px solid ${colors.gray75}`,
   boxShadow: `0 2px 8px color-mix(in srgb, ${colors.gray900} 5%, transparent)`,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const cardDone = style({
@@ -115,6 +131,14 @@ export const cardDone = style({
   backgroundColor: colors.gray50,
   border: 'none',
   boxShadow: 'none',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray100,
+    },
+    '&:active': {
+      backgroundColor: colors.gray200,
+    },
+  },
 })
 
 export const item = style({

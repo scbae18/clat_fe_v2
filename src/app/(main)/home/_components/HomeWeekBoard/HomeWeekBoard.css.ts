@@ -113,4 +113,12 @@ export const chip = style({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:active': {
+      background: colors.gray100,
+    },
+  },
 })

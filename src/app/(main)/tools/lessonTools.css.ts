@@ -83,18 +83,14 @@ export const tabBar = style({
   display: 'flex',
   alignItems: 'flex-end',
   boxSizing: 'border-box',
-  height: '39px',
+  minHeight: '45px',
   gap: '28px',
   borderBottom: `1px solid ${colors.gray100}`,
   '@media': {
     [media.phone]: {
       height: 'auto',
-      overflowX: 'auto',
-      WebkitOverflowScrolling: 'touch',
-      scrollbarWidth: 'none',
-      selectors: {
-        '&::-webkit-scrollbar': { display: 'none' },
-      },
+      flexWrap: 'wrap',
+      rowGap: '8px',
     },
   },
 })
@@ -145,21 +141,58 @@ export const tabActive = style({
   },
 })
 
+export const saveWrap = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '12px',
+  marginLeft: 'auto',
+  paddingBottom: '8px',
+  minWidth: 0,
+  '@media': {
+    [media.phone]: {
+      flexWrap: 'wrap',
+      paddingBottom: '4px',
+    },
+  },
+})
+
+export const unsaved = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
+  minWidth: 0,
+  fontFamily: 'Pretendard, sans-serif',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+  whiteSpace: 'nowrap',
+})
+
+export const unsavedDot = style({
+  width: '6px',
+  height: '6px',
+  borderRadius: '50%',
+  backgroundColor: colors.primary500,
+  flexShrink: 0,
+})
+
 export const lead = style({
   margin: '0 0 20px',
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray600,
 })
 
-// Figma body: 25px below the tabs, then 28px before this sentence.
 globalStyle(`${pageHeader} + ${lead}`, {
-  marginTop: '53px',
+  marginTop: '29px',
   '@media': {
     [media.phone]: {
-      marginTop: '44px',
+      marginTop: '16px',
     },
   },
 })

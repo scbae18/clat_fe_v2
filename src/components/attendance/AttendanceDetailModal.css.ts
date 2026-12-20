@@ -135,6 +135,11 @@ export const chipRecipe = recipe({
         color: colors.gray700,
         fontWeight: 500,
         borderColor: line,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+        },
       },
     },
   },

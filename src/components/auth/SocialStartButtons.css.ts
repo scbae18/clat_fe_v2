@@ -18,13 +18,21 @@ export const socialIconButtonStyle = style({
   background: 'none',
   cursor: 'pointer',
   borderRadius: '999px',
-  ':disabled': {
-    cursor: 'not-allowed',
-    opacity: 0.5,
-  },
-  ':focus-visible': {
-    outline: `2px solid ${colors.primary500}`,
-    outlineOffset: '3px',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray100,
+    },
+    '&:disabled': {
+      cursor: 'not-allowed',
+      opacity: 0.5,
+    },
+    '&:focus-visible': {
+      outline: `2px solid ${colors.primary500}`,
+      outlineOffset: '3px',
+    },
   },
 })
 

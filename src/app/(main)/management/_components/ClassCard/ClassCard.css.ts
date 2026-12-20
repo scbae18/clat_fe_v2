@@ -17,7 +17,7 @@ export const cardRecipe = recipe({
         backgroundColor: colors.gray50,
         borderColor: colors.gray50,
         selectors: {
-          '&:hover': { backgroundColor: colors.gray75 },
+          '&:hover': { backgroundColor: colors.gray100 },
         },
       },
       false: {},

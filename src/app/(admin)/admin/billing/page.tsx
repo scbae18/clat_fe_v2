@@ -161,7 +161,7 @@ export default function AdminBillingPage() {
 
   useEffect(() => {
     if (window.location.hash !== '#review') return
-    document.getElementById('review')?.scrollIntoView({ block: 'start' })
+    document.getElementById('review')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [reviewQuery.data])
 
   return (

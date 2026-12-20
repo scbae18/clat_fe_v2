@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
+import { colors, hoverDim } from '@/styles/tokens/colors'
 
 /** Figma 673:4616 — centered copy, 12px pill actions */
 export const bodyStyle = style({
@@ -76,7 +76,10 @@ export const cancelBtnStyle = style([
     color: colors.gray500,
     selectors: {
       '&:hover:not(:disabled)': {
-        filter: 'brightness(0.97)',
+        backgroundColor: colors.gray100,
+      },
+      '&:active:not(:disabled)': {
+        backgroundColor: colors.gray200,
       },
     },
   },
@@ -91,6 +94,9 @@ export const confirmPrimaryStyle = style([
       '&:hover:not(:disabled)': {
         backgroundColor: colors.primary600,
       },
+      '&:active:not(:disabled)': {
+        backgroundColor: colors.primary800,
+      },
     },
   },
 ])
@@ -102,7 +108,10 @@ export const confirmDangerStyle = style([
     color: colors.white,
     selectors: {
       '&:hover:not(:disabled)': {
-        backgroundColor: colors.error600,
+        backgroundImage: hoverDim[8],
+      },
+      '&:active:not(:disabled)': {
+        backgroundImage: hoverDim[16],
       },
     },
   },

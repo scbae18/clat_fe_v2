@@ -13,5 +13,8 @@ export const listItemRowStyle = style({
     '&:hover': {
       backgroundColor: colors.gray50,
     },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
   },
 })

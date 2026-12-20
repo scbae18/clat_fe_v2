@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { overlayStyle, modalRecipe, modalBodyStyle, modalFooterStyle } from './Modal.css'
+import { overlayDimStyle, overlayStyle, modalRecipe, modalBodyStyle, modalFooterStyle } from './Modal.css'
 import { useRegisterModal } from './useRegisterModal'
 
 interface ModalProps {
@@ -13,9 +13,18 @@ interface ModalProps {
   /** Stays visible when the body scrolls on a short viewport. */
   footer?: ReactNode
   tour?: string
+  overlay?: 'default' | 'dim'
 }
 
-export default function Modal({ isOpen, onClose, size = 'md', children, footer, tour }: ModalProps) {
+export default function Modal({
+  isOpen,
+  onClose,
+  size = 'md',
+  children,
+  footer,
+  tour,
+  overlay = 'default',
+}: ModalProps) {
   const [mounted, setMounted] = useState(false)
   useRegisterModal(isOpen)
 
@@ -27,7 +36,7 @@ export default function Modal({ isOpen, onClose, size = 'md', children, footer, 
 
   return createPortal(
     <div
-      className={overlayStyle}
+      className={`${overlayStyle}${overlay === 'dim' ? ` ${overlayDimStyle}` : ''}`}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}

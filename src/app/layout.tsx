@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import './not-found.css'
 import AppProviders from '@/components/providers/AppProviders'
 import { SITE_DEFINITION, SITE_NAME, SITE_ORIGIN } from '@/lib/site'
 

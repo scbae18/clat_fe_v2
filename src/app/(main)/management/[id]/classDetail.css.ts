@@ -83,7 +83,8 @@ export const editButtonStyle = style({
   backgroundColor: colors.primary50,
   color: colors.primary500,
   selectors: {
-    '&:hover': { backgroundColor: colors.primary100 },
+    '&:hover': { backgroundColor: colors.primary200 },
+    '&:active': { backgroundColor: colors.primary300 },
   },
 })
 
@@ -94,7 +95,8 @@ export const cancelButtonStyle = style({
   backgroundColor: colors.gray50,
   color: colors.gray700,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.gray75 },
+    '&:hover:not(:disabled)': { backgroundColor: colors.gray100 },
+    '&:active:not(:disabled)': { backgroundColor: colors.gray200 },
     '&:disabled': { cursor: 'not-allowed', color: colors.gray300 },
   },
 })
@@ -107,6 +109,7 @@ export const saveButtonStyle = style({
   color: colors.white,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': { cursor: 'not-allowed', backgroundColor: colors.gray300 },
   },
 })

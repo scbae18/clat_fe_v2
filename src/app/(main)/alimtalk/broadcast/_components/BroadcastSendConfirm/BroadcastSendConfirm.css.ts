@@ -205,6 +205,12 @@ export const backButton = style({
   color: colors.gray900,
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
 })
 
 export const tabs = style({

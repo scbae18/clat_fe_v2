@@ -16,7 +16,7 @@ const TABS = [
   },
   {
     href: '/ai',
-    label: 'AI 조교',
+    label: 'AI 피드백',
     match: (pathname: string) => pathname === '/ai' || pathname === '/ai/',
   },
   {
@@ -40,7 +40,6 @@ export function LessonToolsHeader({ action }: { action?: ReactNode }) {
     <header className={tools.pageHeader}>
       <div className={tools.titleRow}>
         <h1 className={tools.title}>수업 도구</h1>
-        {action}
       </div>
       <div className={`${tools.tabBar} ${tabBarMotion}`} ref={barRef}>
         {TABS.map((tab) => (
@@ -53,6 +52,7 @@ export function LessonToolsHeader({ action }: { action?: ReactNode }) {
             {tab.label}
           </Link>
         ))}
+        {action ? <div className={tools.saveWrap}>{action}</div> : null}
         <TabIndicator ready={ready} />
       </div>
     </header>

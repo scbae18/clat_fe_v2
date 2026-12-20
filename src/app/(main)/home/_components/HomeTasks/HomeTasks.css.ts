@@ -23,6 +23,14 @@ export const chip = style({
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.14px',
+  selectors: {
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:active': {
+      background: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -103,11 +111,6 @@ export const task = style({
   flex: '1 1 0',
   minWidth: 0,
   height: '142px',
-  selectors: {
-    '[data-paged="true"] &': {
-      flex: '0 0 calc((100% - 24px) / 3)',
-    },
-  },
   borderRadius: '12px',
   background: colors.white,
   boxShadow: '0 2px 10px rgba(20, 30, 70, 0.05)',
@@ -118,6 +121,17 @@ export const task = style({
   overflow: 'hidden',
   textDecoration: 'none',
   color: 'inherit',
+  selectors: {
+    '[data-paged="true"] &': {
+      flex: '0 0 calc((100% - 24px) / 3)',
+    },
+    '&:is(a):hover': {
+      background: colors.gray50,
+    },
+    '&:is(a):active': {
+      background: colors.gray100,
+    },
+  },
 })
 
 export const cardTop = style({
@@ -186,6 +200,14 @@ export const next = style({
   paddingLeft: '3px',
   cursor: 'pointer',
   color: colors.gray700,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
 })
 
 export const pager = style({

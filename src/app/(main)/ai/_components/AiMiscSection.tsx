@@ -5,13 +5,16 @@ import * as styles from '../aiSettings.css'
 
 type AiMiscSectionProps = {
   settings: AiSettings
+  disabled?: boolean
   onUpdate: <K extends keyof AiSettings>(key: K, value: AiSettings[K]) => void
 }
 
-/** Preserves existing UI: “이모지 사용” toggles include_praise. */
-export function AiMiscSection({ settings, onUpdate }: AiMiscSectionProps) {
+export function AiMiscSection({ settings, disabled = false, onUpdate }: AiMiscSectionProps) {
   return (
-    <section className={styles.card}>
+    <section
+      className={`${styles.card}${disabled ? ` ${styles.sectionDisabled}` : ''}`}
+      aria-disabled={disabled || undefined}
+    >
       <h2 className={styles.sectionTitle}>기타 설정</h2>
       <div className={styles.emojiBlock}>
         <div className={styles.emojiLabelRow}>
@@ -19,15 +22,16 @@ export function AiMiscSection({ settings, onUpdate }: AiMiscSectionProps) {
           <button
             type="button"
             className={`${styles.toggle} ${
-              settings.include_praise ? styles.toggleOn : styles.toggleOff
+              settings.include_emoji ? styles.toggleOn : styles.toggleOff
             }`}
-            onClick={() => onUpdate('include_praise', !settings.include_praise)}
+            disabled={disabled}
+            onClick={() => onUpdate('include_emoji', !settings.include_emoji)}
             aria-label="이모지 사용"
-            aria-pressed={settings.include_praise}
+            aria-pressed={settings.include_emoji}
           >
             <span
               className={`${styles.toggleKnob} ${
-                settings.include_praise ? styles.toggleKnobOn : styles.toggleKnobOff
+                settings.include_emoji ? styles.toggleKnobOn : styles.toggleKnobOff
               }`}
             />
           </button>

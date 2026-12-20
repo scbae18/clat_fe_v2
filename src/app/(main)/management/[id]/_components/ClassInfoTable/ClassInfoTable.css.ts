@@ -164,6 +164,12 @@ export const pencilButtonStyle = style({
   color: colors.gray500,
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -281,6 +287,11 @@ export const dayButtonRecipe = recipe({
         backgroundColor: colors.white,
         border: `1px solid ${colors.gray100}`,
         color: colors.gray700,
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+        },
       },
     },
   },

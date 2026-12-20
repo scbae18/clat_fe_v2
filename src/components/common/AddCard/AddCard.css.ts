@@ -18,7 +18,7 @@ export const addCardStyle = style({
   transition: 'background-color 0.2s',
   selectors: {
     '&:hover:not(:disabled)': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
     },
     '&:disabled': {
       cursor: 'not-allowed',

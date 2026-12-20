@@ -257,7 +257,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     if (!showWithdrawal || !withdrawalQuery.data?.items.length) return
-    document.getElementById('withdrawal-requests')?.scrollIntoView({ block: 'start' })
+    document.getElementById('withdrawal-requests')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [showWithdrawal, withdrawalQuery.data])
 
   function replaceQuery(next: { tab?: AdminUserTab; q?: string }) {

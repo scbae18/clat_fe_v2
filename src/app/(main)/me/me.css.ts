@@ -1,5 +1,5 @@
 import { style, globalStyle } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
+import { colors, hoverDim } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { zIndex } from '@/styles/tokens/zIndex'
@@ -329,6 +329,15 @@ export const primaryPill = style({
   backgroundColor: colors.primary500,
   color: colors.white,
   fontWeight: 700,
+  selectors: {
+    ...pillBase.selectors,
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.primary600,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.primary800,
+    },
+  },
 })
 
 export const quietPill = style({
@@ -337,6 +346,15 @@ export const quietPill = style({
   backgroundColor: colors.gray50,
   color: colors.gray600,
   fontWeight: 500,
+  selectors: {
+    ...pillBase.selectors,
+    '&:hover:not(:disabled)': {
+      backgroundColor: colors.gray100,
+    },
+    '&:active:not(:disabled)': {
+      backgroundColor: colors.gray200,
+    },
+  },
 })
 
 export const iconPill = style({
@@ -353,6 +371,14 @@ export const iconPill = style({
   cursor: 'pointer',
   padding: 0,
   flexShrink: 0,
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -557,6 +583,14 @@ export const dangerPill = style({
   backgroundColor: colors.error50,
   color: colors.error500,
   fontWeight: 700,
+  selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundImage: hoverDim[8],
+    },
+    '&:active:not(:disabled)': {
+      backgroundImage: hoverDim[16],
+    },
+  },
 })
 
 export const iconButton = style({
@@ -570,6 +604,15 @@ export const iconButton = style({
   background: 'none',
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+    '&:active': {
+      backgroundColor: colors.gray100,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -720,7 +763,7 @@ export const cardMenuItem = style({
       backgroundColor: colors.gray50,
     },
     '&:active': {
-      backgroundColor: colors.gray50,
+      backgroundColor: colors.gray100,
     },
     '&:disabled': {
       color: colors.gray300,
@@ -815,6 +858,14 @@ export const cycleOff = style({
   ...cycleBtn,
   background: 'transparent',
   color: colors.gray500,
+  selectors: {
+    '&:hover': {
+      background: colors.gray100,
+    },
+    '&:active': {
+      background: colors.gray200,
+    },
+  },
 })
 
 export const planBack = style({
@@ -831,6 +882,15 @@ export const planBack = style({
   fontWeight: 700,
   lineHeight: 1.4,
   letterSpacing: '-0.01em',
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      background: colors.gray50,
+    },
+    '&:active': {
+      background: colors.gray100,
+    },
+  },
 })
 
 export const planModalTitle = style({
@@ -862,6 +922,13 @@ export const planModalClose = style({
   background: 'transparent',
   cursor: 'pointer',
   flexShrink: 0,
+  borderRadius: '8px',
+  ':hover': {
+    backgroundColor: colors.gray50,
+  },
+  ':active': {
+    backgroundColor: colors.gray100,
+  },
   '@media': {
     [media.phone]: {
       width: '44px',
@@ -1020,6 +1087,9 @@ export const planBtnDown = style({
   ':hover': {
     background: colors.gray50,
   },
+  ':active': {
+    background: colors.gray100,
+  },
   ':disabled': {
     ...planActionBase[':disabled'],
     background: colors.white,
@@ -1039,7 +1109,10 @@ export const planBtnUp = style({
   background: colors.white,
   color: colors.primary500,
   ':hover': {
-    background: colors.primary50,
+    background: colors.gray50,
+  },
+  ':active': {
+    background: colors.gray100,
   },
   ':disabled': {
     ...planActionBase[':disabled'],
@@ -1054,6 +1127,11 @@ export const planBtnSolid = style({
   color: colors.white,
   ':hover': {
     background: colors.primary600,
+  },
+  selectors: {
+    '&:active:not(:disabled)': {
+      background: colors.primary800,
+    },
   },
   ':disabled': {
     ...planActionBase[':disabled'],
@@ -1301,6 +1379,12 @@ export const cycleChoiceOn = style({
   border: `1.5px solid ${colors.primary500}`,
   background: colors.primary50,
   selectors: {
+    '&:hover:not(:disabled)': {
+      background: colors.primary50,
+    },
+    '&:active:not(:disabled)': {
+      background: colors.primary100,
+    },
     '&:disabled': cycleChoiceDisabled,
   },
 })
@@ -1309,6 +1393,12 @@ export const cycleChoiceOff = style({
   ...cycleChoiceBase,
   border: `1px solid ${colors.gray100}`,
   selectors: {
+    '&:hover:not(:disabled)': {
+      background: colors.gray50,
+    },
+    '&:active:not(:disabled)': {
+      background: colors.gray100,
+    },
     '&:disabled': cycleChoiceDisabled,
   },
 })

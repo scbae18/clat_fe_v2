@@ -106,7 +106,13 @@ export const typeCardRecipe = recipe({
         backgroundColor: colors.primary50,
         border: `1.5px solid ${colors.primary500}`,
       },
-      false: {},
+      false: {
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+        },
+      },
     },
   },
   defaultVariants: {
@@ -188,7 +194,13 @@ export const modalTypeCardRecipe = recipe({
         backgroundColor: colors.primary50,
         border: `1.5px solid ${colors.primary500}`,
       },
-      false: {},
+      false: {
+        selectors: {
+          '&:hover': {
+            backgroundColor: colors.gray50,
+          },
+        },
+      },
     },
   },
   defaultVariants: {
@@ -333,6 +345,12 @@ export const tagRemoveButtonStyle = style({
   cursor: 'pointer',
   padding: 0,
   color: colors.primary500,
+  borderRadius: '8px',
+  selectors: {
+    '&:hover': {
+      backgroundColor: colors.gray50,
+    },
+  },
   '@media': {
     [media.phone]: {
       width: '44px',

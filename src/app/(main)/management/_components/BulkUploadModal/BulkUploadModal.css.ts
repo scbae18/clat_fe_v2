@@ -75,7 +75,7 @@ export const dropzoneStyle = style({
   selectors: {
     '&:hover': {
       borderColor: colors.primary500,
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.gray50,
     },
   },
 })
@@ -149,6 +149,7 @@ export const fileDeleteButtonStyle = style({
   selectors: {
     '&:hover': {
       color: colors.gray500,
+      backgroundColor: colors.gray50,
     },
   },
 })

@@ -154,7 +154,7 @@ export const recipientButtonStyle = style({
   transition: 'background-color 0.2s, color 0.2s',
   selectors: {
     '&:hover:not(:disabled)': {
-      backgroundColor: colors.gray75,
+      backgroundColor: colors.gray100,
     },
     '&[data-pressed="true"]': {
       backgroundColor: colors.primary100,

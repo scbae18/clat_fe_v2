@@ -142,8 +142,8 @@ export const resetStyle = style({
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: fontStyles.titleSm.fontWeight,
   selectors: {
-    '&:hover:not(:disabled)': { backgroundColor: colors.primary50, color: colors.primary700 },
-    '&:active:not(:disabled)': { backgroundColor: colors.primary50, color: colors.primary700 },
+    '&:hover:not(:disabled)': { backgroundColor: colors.gray50, color: colors.primary700 },
+    '&:active:not(:disabled)': { backgroundColor: colors.gray100, color: colors.primary700 },
     '&:disabled': { cursor: 'not-allowed', color: colors.gray300 },
   },
   '@media': {
@@ -172,8 +172,8 @@ export const closeStyle = style({
   justifyContent: 'center',
   flexShrink: 0,
   selectors: {
-    '&:hover': { backgroundColor: colors.primary50, color: colors.primary600 },
-    '&:active': { backgroundColor: colors.primary50, color: colors.primary600 },
+    '&:hover': { backgroundColor: colors.gray50, color: colors.primary600 },
+    '&:active': { backgroundColor: colors.gray100, color: colors.primary600 },
   },
 })
 
@@ -230,10 +230,12 @@ export const chipStyle = style({
     '&:hover:not(:disabled)': {
       borderColor: colors.primary300,
       color: colors.primary700,
+      backgroundColor: colors.gray50,
     },
     '&:active:not(:disabled)': {
       borderColor: colors.primary300,
       color: colors.primary700,
+      backgroundColor: colors.gray100,
     },
     '&:disabled': { cursor: 'not-allowed', opacity: 0.6 },
   },
@@ -339,8 +341,8 @@ export const ratingButtonStyle = style({
   fontWeight: fontStyles.labelSm.fontWeight,
   cursor: 'pointer',
   selectors: {
-    '&:hover:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
-    '&:active:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
+    '&:hover:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.gray50 },
+    '&:active:not(:disabled)': { borderColor: colors.primary300, backgroundColor: colors.gray100 },
     '&:disabled': { cursor: 'default' },
   },
 })
@@ -349,6 +351,16 @@ export const ratingButtonOnStyle = style({
   borderColor: colors.primary500,
   backgroundColor: colors.primary50,
   color: colors.primary700,
+  selectors: {
+    '&&:hover:not(:disabled)': {
+      borderColor: colors.primary500,
+      backgroundColor: colors.primary50,
+    },
+    '&&:active:not(:disabled)': {
+      borderColor: colors.primary500,
+      backgroundColor: colors.primary100,
+    },
+  },
 })
 
 export const ratingNoteStyle = style({
@@ -394,8 +406,8 @@ export const linkStyle = style({
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: fontStyles.bodyMd.fontWeight,
   selectors: {
-    '&:hover': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
-    '&:active': { borderColor: colors.primary300, backgroundColor: colors.primary50 },
+    '&:hover': { borderColor: colors.primary300, backgroundColor: colors.gray50 },
+    '&:active': { borderColor: colors.primary300, backgroundColor: colors.gray100 },
   },
 })
 
@@ -496,7 +508,7 @@ export const sendStyle = style({
   flexShrink: 0,
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
-    '&:active:not(:disabled)': { backgroundColor: colors.primary600 },
+    '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': {
       cursor: 'not-allowed',
       backgroundColor: colors.primary200,
@@ -528,16 +540,19 @@ export const launcherStyle = style({
       backgroundColor: colors.primary600,
       transform: 'translateY(-2px)',
     },
+    '&:active': {
+      backgroundColor: colors.primary800,
+    },
   },
   '@media': {
     [media.phone]: {
       selectors: {
         '&:hover': {
-          backgroundColor: colors.primary500,
+          backgroundColor: colors.primary600,
           transform: 'none',
         },
         '&:active': {
-          backgroundColor: colors.primary600,
+          backgroundColor: colors.primary800,
           transform: 'none',
         },
       },
