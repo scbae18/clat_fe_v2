@@ -383,7 +383,7 @@ export const saveButton = style({
       color: colors.white,
     },
     '&&:disabled': {
-      color: colors.gray100,
+      color: colors.gray300,
     },
   },
   '@media': {

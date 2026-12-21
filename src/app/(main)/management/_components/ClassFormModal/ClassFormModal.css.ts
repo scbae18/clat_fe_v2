@@ -402,8 +402,8 @@ export const confirmButtonRecipe = recipe({
         },
       },
       false: {
-        backgroundColor: colors.primary50,
-        color: colors.primary200,
+        backgroundColor: colors.disabledBg,
+        color: colors.gray300,
         cursor: 'not-allowed',
       },
     },

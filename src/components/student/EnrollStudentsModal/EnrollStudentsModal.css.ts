@@ -181,8 +181,8 @@ export const classConfirmButtonStyle = style({
     '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
     '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': {
-      backgroundColor: colors.primary50,
-      color: colors.primary200,
+      backgroundColor: colors.disabledBg,
+      color: colors.gray300,
       cursor: 'not-allowed',
     },
   },

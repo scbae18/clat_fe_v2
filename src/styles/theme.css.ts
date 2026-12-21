@@ -14,6 +14,7 @@ export const vars = createGlobalTheme(':root', {
       700: colors.primary700,
       800: colors.primary800,
     },
+    disabled: colors.disabledBg,
     gray: {
       50: colors.gray50,
       75: colors.gray75,

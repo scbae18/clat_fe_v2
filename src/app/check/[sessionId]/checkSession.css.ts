@@ -165,8 +165,10 @@ export const confirmBtn = style({
   cursor: 'pointer',
   selectors: {
     '&:disabled': {
-      opacity: 0.45,
+      opacity: 1,
       cursor: 'not-allowed',
+      backgroundColor: colors.disabledBg,
+      color: colors.gray300,
     },
   },
 })

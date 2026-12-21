@@ -789,7 +789,7 @@ export const formSaveRecipe = recipe({
         },
       },
       false: {
-        backgroundColor: '#EDEDF2',
+        backgroundColor: colors.disabledBg,
         color: colors.gray300,
         cursor: 'not-allowed',
         selectors: {

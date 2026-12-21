@@ -159,8 +159,8 @@ export const createConfirmRecipe = recipe({
       },
       false: {
         cursor: 'not-allowed',
-        backgroundColor: colors.primary50,
-        color: colors.primary200,
+        backgroundColor: colors.disabledBg,
+        color: colors.gray300,
       },
     },
   },

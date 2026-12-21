@@ -231,7 +231,10 @@ export const socialButtonStyle = style({
   selectors: {
     '&:disabled': {
       cursor: 'not-allowed',
-      opacity: 0.6,
+      opacity: 1,
+      backgroundColor: colors.disabledBg,
+      backgroundImage: 'none',
+      color: colors.gray300,
     },
   },
 })
@@ -241,6 +244,10 @@ export const kakaoButtonStyle = style({
   selectors: {
     '&:hover:not(:disabled)': { backgroundImage: hoverDim[8] },
     '&:active:not(:disabled)': { backgroundImage: hoverDim[16] },
+    '&:disabled': {
+      backgroundColor: colors.disabledBg,
+      backgroundImage: 'none',
+    },
   },
 })
 
@@ -249,6 +256,9 @@ export const googleButtonStyle = style({
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.gray100 },
     '&:active:not(:disabled)': { backgroundColor: colors.gray200 },
+    '&:disabled': {
+      backgroundColor: colors.disabledBg,
+    },
   },
 })
 
@@ -383,7 +393,7 @@ export const submitButtonStyle = style({
     },
     '&&&:disabled': {
       boxShadow: 'none',
-      color: colors.gray100,
+      color: colors.gray300,
     },
   },
 })

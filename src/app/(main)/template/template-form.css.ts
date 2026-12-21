@@ -117,6 +117,9 @@ export const saveButtonStyle = style({
       padding: '8px 12px',
       color: colors.white,
     },
+    '&&:disabled': {
+      color: colors.gray300,
+    },
   },
   '@media': {
     [media.phone]: {

@@ -760,9 +760,15 @@ export const ghostBtn = style({
   color: vars.color.gray[700],
   cursor: 'pointer',
   selectors: {
-    '&:hover': { backgroundColor: vars.color.gray[100] },
-    '&:active': { backgroundColor: vars.color.gray[100] },
-    '&:disabled': { opacity: 0.4, cursor: 'not-allowed' },
+    '&:hover:not(:disabled)': { backgroundColor: vars.color.gray[100] },
+    '&:active:not(:disabled)': { backgroundColor: vars.color.gray[100] },
+    '&:disabled': {
+      opacity: 1,
+      cursor: 'not-allowed',
+      backgroundColor: vars.color.disabled,
+      color: vars.color.gray[300],
+      borderColor: 'transparent',
+    },
   },
   '@media': {
     [media.phone]: {

@@ -12,6 +12,7 @@ export const colors = {
   white: '#FFFFFF',
   background: '#FAFAFA',
   dark: '#2C2D37',
+  disabledBg: '#EDEDF2',
   gray50: '#F3F4F5',
   gray75: '#E5E6EC',
   gray80: '#E0E0E8',

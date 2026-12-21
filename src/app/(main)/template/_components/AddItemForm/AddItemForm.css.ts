@@ -295,6 +295,9 @@ export const modalSubmitStyle = style({
       padding: '0 20px',
       color: colors.white,
     },
+    '&&:disabled': {
+      color: colors.gray300,
+    },
   },
 })
 

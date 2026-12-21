@@ -144,7 +144,11 @@ export const resetStyle = style({
   selectors: {
     '&:hover:not(:disabled)': { backgroundColor: colors.gray50, color: colors.primary700 },
     '&:active:not(:disabled)': { backgroundColor: colors.gray100, color: colors.primary700 },
-    '&:disabled': { cursor: 'not-allowed', color: colors.gray300 },
+    '&:disabled': {
+      cursor: 'not-allowed',
+      color: colors.gray300,
+      backgroundColor: 'transparent',
+    },
   },
   '@media': {
     [media.phone]: {
@@ -511,8 +515,8 @@ export const sendStyle = style({
     '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
     '&:disabled': {
       cursor: 'not-allowed',
-      backgroundColor: colors.primary200,
-      color: colors.white,
+      backgroundColor: colors.disabledBg,
+      color: colors.gray300,
     },
   },
 })

@@ -18,6 +18,8 @@ export const buttonRecipe = recipe({
     selectors: {
       '&:disabled': {
         cursor: 'not-allowed',
+        opacity: 1,
+        boxShadow: 'none',
       },
     },
   },
@@ -29,7 +31,7 @@ export const buttonRecipe = recipe({
         selectors: {
           '&:hover:not(:disabled)': { backgroundColor: colors.primary600 },
           '&:active:not(:disabled)': { backgroundColor: colors.primary800 },
-          '&:disabled': { backgroundColor: colors.gray300, color: colors.gray100 },
+          '&:disabled': { backgroundColor: colors.disabledBg, color: colors.gray300 },
         },
       },
       secondary: {
@@ -38,7 +40,7 @@ export const buttonRecipe = recipe({
         selectors: {
           '&:hover:not(:disabled)': { backgroundColor: colors.primary200 },
           '&:active:not(:disabled)': { backgroundColor: colors.primary300 },
-          '&:disabled': { backgroundColor: colors.gray50, color: colors.gray200 },
+          '&:disabled': { backgroundColor: colors.disabledBg, color: colors.gray300 },
         },
       },
       ghost: {
@@ -47,7 +49,7 @@ export const buttonRecipe = recipe({
         selectors: {
           '&:hover:not(:disabled)': { backgroundColor: colors.gray100 },
           '&:active:not(:disabled)': { backgroundColor: colors.gray200 },
-          '&:disabled': { backgroundColor: colors.gray50, color: colors.gray100 },
+          '&:disabled': { backgroundColor: colors.disabledBg, color: colors.gray300 },
         },
       },
       outlined: {
@@ -61,7 +63,11 @@ export const buttonRecipe = recipe({
           '&:active:not(:disabled)': {
             backgroundColor: colors.gray100,
           },
-          '&:disabled': { color: colors.gray100, outline: `1px solid ${colors.gray100}` },
+          '&:disabled': {
+            backgroundColor: colors.disabledBg,
+            color: colors.gray300,
+            outline: 'none',
+          },
         },
       },
       danger: {
@@ -70,7 +76,11 @@ export const buttonRecipe = recipe({
         selectors: {
           '&:hover:not(:disabled)': { backgroundImage: hoverDim[8] },
           '&:active:not(:disabled)': { backgroundImage: hoverDim[16] },
-          '&:disabled': { backgroundColor: colors.gray300, color: colors.gray100 },
+          '&:disabled': {
+            backgroundColor: colors.disabledBg,
+            color: colors.gray300,
+            backgroundImage: 'none',
+          },
         },
       },
       endClass: {

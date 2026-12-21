@@ -768,8 +768,8 @@ export const scheduleButton = style({
       backgroundColor: colors.primary300,
     },
     '&:disabled': {
-      backgroundColor: colors.gray50,
-      color: colors.gray200,
+      backgroundColor: colors.disabledBg,
+      color: colors.gray300,
       cursor: 'not-allowed',
     },
     '&:focus-visible': {

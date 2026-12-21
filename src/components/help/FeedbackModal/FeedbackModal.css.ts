@@ -96,9 +96,3 @@ export const actionButton = style({
   flex: '1 1 0',
   minWidth: 0,
 })
-
-globalStyle(`${actions} button:disabled`, {
-  opacity: 0.5,
-  backgroundColor: colors.gray50,
-  color: colors.gray700,
-})

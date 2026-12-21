@@ -163,8 +163,11 @@ export const todayButtonStyle = style({
       backgroundColor: colors.gray50,
     },
     '&:disabled': {
-      opacity: 0.4,
+      opacity: 1,
       cursor: 'default',
+      backgroundColor: colors.disabledBg,
+      color: colors.gray300,
+      borderColor: 'transparent',
     },
   },
   '@media': {

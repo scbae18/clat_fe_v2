@@ -147,9 +147,9 @@ export const reserveButton = style({
       backgroundColor: colors.gray100,
     },
     '&&:disabled': {
-      backgroundColor: colors.gray75,
+      backgroundColor: colors.disabledBg,
       color: colors.gray300,
-      outlineColor: 'transparent',
+      outline: 'none',
       cursor: 'not-allowed',
     },
   },
@@ -177,7 +177,7 @@ export const sendButton = style({
       backgroundColor: colors.primary800,
     },
     '&&:disabled': {
-      backgroundColor: colors.gray75,
+      backgroundColor: colors.disabledBg,
       color: colors.gray300,
     },
   },
