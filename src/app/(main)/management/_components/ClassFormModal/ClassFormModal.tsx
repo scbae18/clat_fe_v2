@@ -37,6 +37,7 @@ import {
   studentsStyle,
   studentButtonRecipe,
   checkOffStyle,
+  checkOnStyle,
   studentNameStyle,
   studentMetaStyle,
   studentSchoolStyle,
@@ -405,7 +406,7 @@ export default function ClassFormModal({
                       onClick={() => toggleStudent(student.id)}
                     >
                       {selected ? (
-                        <CheckboxOnIcon width={16} height={16} />
+                        <CheckboxOnIcon width={16} height={16} className={checkOnStyle} />
                       ) : (
                         <span className={checkOffStyle} />
                       )}

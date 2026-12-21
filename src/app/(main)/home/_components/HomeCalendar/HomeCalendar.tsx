@@ -1134,7 +1134,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
                           aria-pressed={selected}
                           onClick={() => toggleClass(group.id, group.studentIds)}
                         >
-                          {selected ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
+                          {selected ? <CheckboxOnIcon width={16} height={16} className={styles.checkOn} /> : <span className={styles.checkOff} />}
                           <Text variant="titleSm" className={styles.studentName}>
                             {group.name}
                           </Text>
@@ -1166,7 +1166,7 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
                         aria-pressed={selected}
                         onClick={() => toggleStudent(student.id)}
                       >
-                        {selected ? <CheckboxOnIcon width={16} height={16} /> : <span className={styles.checkOff} />}
+                        {selected ? <CheckboxOnIcon width={16} height={16} className={styles.checkOn} /> : <span className={styles.checkOff} />}
                         <Text variant="titleSm" className={styles.studentName}>
                           {student.name}
                         </Text>

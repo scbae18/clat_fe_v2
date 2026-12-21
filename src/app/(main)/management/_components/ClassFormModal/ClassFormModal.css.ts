@@ -276,7 +276,6 @@ export const studentButtonRecipe = recipe({
     selected: {
       true: {
         backgroundColor: colors.primary50,
-        padding: '9px 8px',
         selectors: {
           '&:hover': {
             backgroundColor: colors.primary50,
@@ -308,6 +307,13 @@ export const checkOffStyle = style({
   border: '1.5px solid #C8CAD6',
   borderRadius: '4px',
   backgroundColor: colors.white,
+})
+
+export const checkOnStyle = style({
+  flexShrink: 0,
+  display: 'block',
+  width: '16px',
+  height: '16px',
 })
 
 export const studentNameStyle = style({

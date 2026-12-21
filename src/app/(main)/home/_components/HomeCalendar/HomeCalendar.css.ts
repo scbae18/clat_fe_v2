@@ -1205,7 +1205,6 @@ export const studentButton = style({
   },
   selectors: {
     '&[aria-pressed="true"]': {
-      padding: '9px 8px',
       backgroundColor: colors.primary50,
     },
   },
@@ -1253,6 +1252,13 @@ export const checkOff = style({
   border: `1.5px solid ${colors.gray200}`,
   borderRadius: '4px',
   backgroundColor: colors.white,
+})
+
+export const checkOn = style({
+  flexShrink: 0,
+  display: 'block',
+  width: '16px',
+  height: '16px',
 })
 
 export const dialogFooter = style({

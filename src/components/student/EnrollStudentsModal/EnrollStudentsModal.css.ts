@@ -75,6 +75,7 @@ export const classCheckStyle = style({
 })
 
 export const classCheckOnStyle = style({
+  display: 'block',
   width: '16px',
   height: '16px',
   flexShrink: 0,
