@@ -25,6 +25,8 @@ import {
   percentTextStyle,
   noRecordTextStyle,
   remainingTextStyle,
+  gradeHeaderStyle,
+  gradeBumpButtonStyle,
   deleteButtonStyle,
   nameWithCheckStyle,
   nameTextStyle,
@@ -52,6 +54,8 @@ interface StudentTableProps {
   selectedIds?: number[]
   onToggleSelect?: (id: number) => void
   separateSchoolGrade?: boolean
+  onBumpGrades?: () => void
+  bumpingGrades?: boolean
 }
 
 function getProgressColor(rate: number, totalIncomplete: number): string {
@@ -71,7 +75,10 @@ export default function StudentTable({
   selectedIds = [],
   onToggleSelect,
   separateSchoolGrade = false,
+  onBumpGrades,
+  bumpingGrades = false,
 }: StudentTableProps) {
+  const showGradeBump = Boolean(selectionMode && onBumpGrades)
   const tour = useTutorial()
 
   return (
@@ -90,7 +97,23 @@ export default function StudentTable({
             {separateSchoolGrade ? (
               <>
                 <th className={thStyle}>학교</th>
-                <th className={thStyle}>학년</th>
+                <th className={thStyle}>
+                  {showGradeBump ? (
+                    <span className={gradeHeaderStyle}>
+                      학년
+                      <button
+                        type="button"
+                        className={gradeBumpButtonStyle}
+                        onClick={onBumpGrades}
+                        disabled={bumpingGrades}
+                      >
+                        학년 올리기
+                      </button>
+                    </span>
+                  ) : (
+                    '학년'
+                  )}
+                </th>
               </>
             ) : (
               <th className={thStyle}>학교/학년</th>

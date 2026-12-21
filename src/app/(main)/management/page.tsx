@@ -52,6 +52,7 @@ import type { Student } from '@/types/student'
 import { useToastStore } from '@/stores/toastStore'
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import { sortStudents, type StudentSortKey } from '@/lib/sortStudents'
+import { nextDisplayedGrade } from '@/lib/studentGrade'
 import { billingService } from '@/services/billing'
 import { isEnforcedBilling } from '@/lib/billingView'
 import useToggleArray from '@/hooks/useToggleArray'
@@ -137,6 +138,8 @@ function ManagementContent() {
   const addStudent = useDisclosure()
   const bulkUpload = useDisclosure()
   const [bulkDeletePending, setBulkDeletePending] = useState(false)
+  const [gradeBumpPending, setGradeBumpPending] = useState(false)
+  const [isBumpingGrades, setIsBumpingGrades] = useState(false)
   const [isStudentSelectionMode, setIsStudentSelectionMode] = useState(false)
   const {
     items: selectedStudentIds,
@@ -155,6 +158,7 @@ function ManagementContent() {
   useEffect(() => {
     if (tab === 'students') return
     setIsStudentSelectionMode(false)
+    setGradeBumpPending(false)
     setSelectedStudentIds((prev) => (prev.length === 0 ? prev : []))
   }, [tab, setSelectedStudentIds])
 
@@ -169,6 +173,65 @@ function ManagementContent() {
       return
     }
     setSelectedStudentIds(filteredStudents.map((s) => s.id))
+  }
+
+  const bumpableStudents = students.filter(
+    (student) => !student.locked && nextDisplayedGrade(student.grade) != null,
+  )
+
+  const handleBumpGrades = async () => {
+    if (isBumpingGrades) return
+    if (bumpableStudents.length === 0) {
+      setGradeBumpPending(false)
+      addToast({ variant: 'warning', message: '올릴 학년이 없어요.' })
+      return
+    }
+    setIsBumpingGrades(true)
+    try {
+      const results = await Promise.allSettled(
+        bumpableStudents.map((student) => {
+          const nextGrade = nextDisplayedGrade(student.grade)
+          if (!nextGrade) return Promise.resolve(student)
+          return studentService.updateStudent(student.id, { grade: nextGrade })
+        }),
+      )
+      const updatedById = new Map<number, Student>()
+      let failedCount = 0
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          updatedById.set(bumpableStudents[index].id, result.value)
+          return
+        }
+        failedCount += 1
+      })
+      if (updatedById.size > 0) {
+        setStudents((prev) =>
+          prev.map((student) => {
+            const updated = updatedById.get(student.id)
+            return updated ? { ...student, grade: updated.grade } : student
+          }),
+        )
+      }
+      if (failedCount === 0) {
+        addToast({
+          variant: 'success',
+          message: `${updatedById.size}명의 학년을 올렸어요.`,
+        })
+      } else if (updatedById.size > 0) {
+        addToast({
+          variant: 'warning',
+          message: `${updatedById.size}명의 학년을 올렸고, ${failedCount}명은 올리지 못했어요.`,
+        })
+      } else {
+        addToast({ variant: 'error', message: '학년을 올리지 못했어요.' })
+      }
+    } catch (err) {
+      console.error('학년 올리기 실패', err)
+      addToast({ variant: 'error', message: '학년을 올리지 못했어요.' })
+    } finally {
+      setIsBumpingGrades(false)
+      setGradeBumpPending(false)
+    }
   }
 
   const handleBulkDeleteStudents = async () => {
@@ -427,6 +490,14 @@ function ManagementContent() {
               showCheckbox={isStudentSelectionMode}
               selectedIds={selectedStudentIds}
               onToggleSelect={toggleStudentSelect}
+              onBumpGrades={() => {
+                if (bumpableStudents.length === 0) {
+                  addToast({ variant: 'warning', message: '올릴 학년이 없어요.' })
+                  return
+                }
+                setGradeBumpPending(true)
+              }}
+              bumpingGrades={isBumpingGrades}
               middleColumns={[
                 {
                   header: '소속 반',
@@ -441,6 +512,22 @@ function ManagementContent() {
               }
             />
           )}
+
+          <ConfirmModal
+            isOpen={gradeBumpPending}
+            onClose={() => {
+              if (!isBumpingGrades) setGradeBumpPending(false)
+            }}
+            onConfirm={() => {
+              void handleBumpGrades()
+            }}
+            title="학년을 올릴까요?"
+            descriptions={[
+              'n학년으로 저장된 학생만 1학년씩 올라가요.',
+              '다르게 저장된 학년은 그대로 둬요.',
+            ]}
+            confirmLabel="올리기"
+          />
 
           <ConfirmModal
             isOpen={bulkDeletePending}

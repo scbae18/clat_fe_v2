@@ -221,6 +221,34 @@ export const remainingTextStyle = style({
   whiteSpace: 'nowrap',
 })
 
+export const gradeHeaderStyle = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '8px',
+})
+
+export const gradeBumpButtonStyle = style({
+  border: 'none',
+  background: 'none',
+  padding: 0,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 700,
+  letterSpacing: '-0.03em',
+  lineHeight: '140%',
+  color: colors.primary500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      color: colors.primary600,
+    },
+    '&:disabled': {
+      color: colors.gray300,
+      cursor: 'not-allowed',
+    },
+  },
+})
+
 export const nameWithCheckStyle = style({
   display: 'inline-flex',
   alignItems: 'center',
