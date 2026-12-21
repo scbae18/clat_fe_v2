@@ -207,6 +207,7 @@ export const tabActiveStyle = style([tabBase, {
 
 export const gridStyle = style({
   ...cardGridResponsive,
+  overflow: 'visible',
   gridAutoRows: 'minmax(190px, auto)',
   '@media': {
     [media.tablet]: { gridTemplateColumns: 'repeat(2, 1fr)' },

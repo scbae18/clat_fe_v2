@@ -14,6 +14,7 @@ interface ModalProps {
   footer?: ReactNode
   tour?: string
   overlay?: 'default' | 'dim'
+  dialogClassName?: string
 }
 
 export default function Modal({
@@ -24,6 +25,7 @@ export default function Modal({
   footer,
   tour,
   overlay = 'default',
+  dialogClassName,
 }: ModalProps) {
   const [mounted, setMounted] = useState(false)
   useRegisterModal(isOpen)
@@ -43,7 +45,7 @@ export default function Modal({
       role="presentation"
     >
       <div
-        className={modalRecipe({ size })}
+        className={`${modalRecipe({ size })}${dialogClassName ? ` ${dialogClassName}` : ''}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

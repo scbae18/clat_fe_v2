@@ -1,6 +1,23 @@
-import { style } from '@vanilla-extract/css'
+import { keyframes, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
+
+const shimmerSweep = keyframes({
+  '0%, 4.167%': { transform: 'translateX(-70px)' },
+  '50%': { transform: 'translateX(calc(100% + 70px))' },
+  '50.417%': { transform: 'translateX(-70px)' },
+  '95.833%, 100%': { transform: 'translateX(calc(100% + 70px))' },
+})
+
+const fadeIn = keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+})
+
+const fadeOut = keyframes({
+  from: { opacity: 1 },
+  to: { opacity: 0 },
+})
 
 export const chips = style({
   display: 'flex',
@@ -95,6 +112,112 @@ export const empty = style({
   fontSize: '14px',
   fontWeight: 500,
   color: 'rgba(255, 255, 255, 0.85)',
+})
+
+export const srOnly = style({
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  padding: 0,
+  margin: '-1px',
+  overflow: 'hidden',
+  clip: 'rect(0, 0, 0, 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+})
+
+export const stage = style({
+  position: 'relative',
+})
+
+export const stageBusy = style({
+  minHeight: '142px',
+})
+
+export const overlay = style({
+  position: 'absolute',
+  inset: 0,
+  pointerEvents: 'none',
+})
+
+export const fadeEnter = style({
+  animation: `${fadeIn} 0.2s ease-out both`,
+})
+
+export const fadeLeave = style({
+  animation: `${fadeOut} 0.2s ease-out both`,
+})
+
+export const skeletonCard = style({
+  position: 'relative',
+})
+
+export const skeletonSubject = style({
+  display: 'block',
+  width: '72px',
+  height: '14px',
+  borderRadius: '7px',
+  background: colors.gray50,
+})
+
+export const skeletonBadge = style({
+  display: 'block',
+  width: '36px',
+  height: '22px',
+  borderRadius: '999px',
+  background: colors.gray50,
+  flexShrink: 0,
+})
+
+export const skeletonTitle = style({
+  display: 'block',
+  width: '88px',
+  height: '18px',
+  borderRadius: '9px',
+  background: colors.gray50,
+})
+
+export const skeletonBody = style({
+  display: 'block',
+  width: '88px',
+  height: '9px',
+  borderRadius: '4.5px',
+  background: colors.gray50,
+})
+
+export const skeletonBodyShort = style({
+  display: 'block',
+  width: '64px',
+  height: '9px',
+  borderRadius: '4.5px',
+  background: colors.gray50,
+})
+
+export const shimmerTrack = style({
+  position: 'absolute',
+  inset: 0,
+  pointerEvents: 'none',
+  animation: `${shimmerSweep} 2.4s linear infinite`,
+  selectors: {
+    [`${skeletonCard}:nth-child(2) &`]: {
+      animationDelay: '80ms',
+    },
+    [`${skeletonCard}:nth-child(3) &`]: {
+      animationDelay: '160ms',
+    },
+  },
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      display: 'none',
+    },
+  },
+})
+
+export const shimmer = style({
+  display: 'block',
+  width: '70px',
+  height: '100%',
+  background: 'linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0) 100%)',
 })
 
 export const scroller = style({

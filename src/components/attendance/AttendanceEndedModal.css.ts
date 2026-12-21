@@ -1,6 +1,37 @@
-import { style } from '@vanilla-extract/css'
+import { keyframes, style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+
+const reduceMotion = {
+  '(prefers-reduced-motion: reduce)': {
+    animation: 'none',
+  },
+} as const
+
+const modalEnter = keyframes({
+  from: { opacity: 0, transform: 'translateY(16px)' },
+  to: { opacity: 1, transform: 'translateY(0)' },
+})
+
+const circlePop = keyframes({
+  from: { transform: 'scale(0.6)' },
+  to: { transform: 'scale(1)' },
+})
+
+const checkDraw = keyframes({
+  from: { strokeDashoffset: 1 },
+  to: { strokeDashoffset: 0 },
+})
+
+const statEnter = keyframes({
+  from: { opacity: 0, transform: 'translateY(8px)' },
+  to: { opacity: 1, transform: 'translateY(0)' },
+})
+
+export const dialogEnterStyle = style({
+  animation: `${modalEnter} 220ms ease-out both`,
+  '@media': reduceMotion,
+})
 
 export const rootStyle = style({
   display: 'flex',
@@ -14,6 +45,30 @@ export const iconWrapStyle = style({
   height: '60px',
   marginBottom: '20px',
   alignSelf: 'center',
+})
+
+export const circleStyle = style({
+  transformOrigin: 'center',
+  transformBox: 'fill-box',
+  animation: `${circlePop} 200ms ease-out 200ms both`,
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+      transform: 'none',
+    },
+  },
+})
+
+export const checkStyle = style({
+  strokeDasharray: 1,
+  strokeDashoffset: 1,
+  animation: `${checkDraw} 300ms ease-out 400ms both`,
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+      strokeDashoffset: 0,
+    },
+  },
 })
 
 export const titleStyle = style({
@@ -41,6 +96,28 @@ export const summaryCardStyle = style({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      animation: 'none',
+      opacity: 1,
+      transform: 'none',
+    },
+  },
+})
+
+export const summaryCardDelay0Style = style({
+  animation: `${statEnter} 250ms ease-out 700ms both`,
+  '@media': reduceMotion,
+})
+
+export const summaryCardDelay1Style = style({
+  animation: `${statEnter} 250ms ease-out 780ms both`,
+  '@media': reduceMotion,
+})
+
+export const summaryCardDelay2Style = style({
+  animation: `${statEnter} 250ms ease-out 860ms both`,
+  '@media': reduceMotion,
 })
 
 export const summaryInnerStyle = style({

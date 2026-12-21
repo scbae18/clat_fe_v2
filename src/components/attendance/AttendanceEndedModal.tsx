@@ -7,14 +7,20 @@ import Button from '@/components/common/Button'
 import {
   rootStyle,
   iconWrapStyle,
+  circleStyle,
+  checkStyle,
   titleStyle,
   summaryRowStyle,
   summaryCardStyle,
+  summaryCardDelay0Style,
+  summaryCardDelay1Style,
+  summaryCardDelay2Style,
   summaryInnerStyle,
   summaryLabelPrimaryStyle,
   summaryLabelMutedStyle,
   summaryValuePrimaryStyle,
   summaryValueMutedStyle,
+  dialogEnterStyle,
 } from './AttendanceEndedModal.css'
 
 type Props = {
@@ -37,8 +43,15 @@ function CheckIcon() {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <circle cx="30" cy="30" r="30" fill={colors.primary500} />
-      <path d="M17 31L26 40L43 23" stroke={colors.white} strokeWidth="5" strokeLinecap="round" />
+      <circle className={circleStyle} cx="30" cy="30" r="30" fill={colors.primary500} />
+      <path
+        className={checkStyle}
+        d="M17 31L26 40L43 23"
+        pathLength={1}
+        stroke={colors.white}
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
     </svg>
   )
 }
@@ -59,6 +72,7 @@ export default function AttendanceEndedModal({
       isOpen={isOpen}
       onClose={onClose}
       size="md"
+      dialogClassName={dialogEnterStyle}
       footer={
         <Button
           type="button"
@@ -80,19 +94,19 @@ export default function AttendanceEndedModal({
         <h2 className={titleStyle}>{'\uCD9C\uACB0\uC774 \uC885\uB8CC\uB410\uC5B4\uC694'}</h2>
 
         <div className={summaryRowStyle}>
-          <div className={summaryCardStyle}>
+          <div className={`${summaryCardStyle} ${summaryCardDelay0Style}`}>
             <div className={summaryInnerStyle}>
               <p className={summaryLabelPrimaryStyle}>{'\uCD9C\uC11D'}</p>
               <p className={summaryValuePrimaryStyle}>{presentCount}</p>
             </div>
           </div>
-          <div className={summaryCardStyle}>
+          <div className={`${summaryCardStyle} ${summaryCardDelay1Style}`}>
             <div className={summaryInnerStyle}>
               <p className={summaryLabelMutedStyle}>{'\uC9C0\uAC01'}</p>
               <p className={summaryValueMutedStyle}>{lateCount}</p>
             </div>
           </div>
-          <div className={summaryCardStyle}>
+          <div className={`${summaryCardStyle} ${summaryCardDelay2Style}`}>
             <div className={summaryInnerStyle}>
               <p className={summaryLabelMutedStyle}>{'\uACB0\uC11D'}</p>
               <p className={summaryValueMutedStyle}>{absentCount}</p>

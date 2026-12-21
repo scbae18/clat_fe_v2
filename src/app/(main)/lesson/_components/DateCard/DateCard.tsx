@@ -9,7 +9,7 @@ import {
 } from './DateCard.css'
 import Chip from '@/components/common/Chip'
 
-type DateStatus = 'done' | 'inProgress' | 'none'
+export type DateStatus = 'done' | 'inProgress' | 'none'
 
 interface DateCardProps {
   day: string

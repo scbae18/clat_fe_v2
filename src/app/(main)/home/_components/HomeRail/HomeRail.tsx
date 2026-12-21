@@ -22,6 +22,8 @@ const POSTS = [
   { title: '클랫과 함께하실 강사님을 모집합니다', meta: '11.05 · 강사 모집' },
 ]
 
+const NEWS_SLIDE_MS = 5000
+
 function RailLink({
   label,
   children,
@@ -100,6 +102,15 @@ export default function HomeRail({ collapsed, onToggle }: { collapsed: boolean; 
   useEffect(() => {
     if (slide >= slides.length) setSlide(0)
   }, [slide, slides.length])
+
+  useEffect(() => {
+    if (collapsed || slides.length < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setTimeout(() => {
+      setSlide((current) => (current === slide ? (current + 1) % slides.length : current))
+    }, NEWS_SLIDE_MS)
+    return () => window.clearTimeout(timer)
+  }, [collapsed, slide, slides.length])
 
   return (
     <aside className={styles.rail} data-collapsed={collapsed ? 'true' : 'false'}>

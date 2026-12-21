@@ -9,6 +9,7 @@ import HomeTasks, { HomeQuickLinks, useHomeTasks } from './_components/HomeTasks
 import HomeRail from './_components/HomeRail/HomeRail'
 import HomeWeekBoard from './_components/HomeWeekBoard/HomeWeekBoard'
 import HomeWeekReport from './_components/HomeWeekReport/HomeWeekReport'
+import HomeCountReel from './_components/HomeCountReel/HomeCountReel'
 import * as styles from './home.css'
 
 const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일']
@@ -53,7 +54,12 @@ export default function HomePage() {
                 <>
                   안녕하세요 {name} 선생님,
                   <br />
-                  오늘 할 일이 {ready ? <span className={styles.heroCount}>{count}건</span> : null}
+                  오늘 할 일이{' '}
+                  {ready ? (
+                    <span className={styles.heroCount}>
+                      <HomeCountReel value={count} />건
+                    </span>
+                  ) : null}
                   {ready ? ' 있어요' : ''}
                 </>
               )}

@@ -1,11 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import { homeService } from '@/services/home'
 import type { BriefingItem } from '@/types/home'
 import * as styles from './HomeTasks.css'
+
+const SKELETON_CARDS = [0, 1, 2] as const
+const FADE_MS = 200
 
 const LINKS = [
   { href: '/lesson', label: '수업 입력', icon: 'lesson', src: '/home/quick/lesson.svg' },
@@ -94,13 +97,38 @@ export default function HomeTasks({
   const [page, setPage] = useState(0)
   const current = Math.min(page, pages - 1)
   const visible = items.slice(current * pageSize, current * pageSize + pageSize)
+  const [exiting, setExiting] = useState(false)
+  const wasLoading = useRef(status === 'loading')
+  const revealing = exiting || (wasLoading.current && status !== 'loading')
+  const showSkeleton = status === 'loading' || revealing
 
   const showPage = (index: number) => {
     setPage((index + pages) % pages)
   }
 
+  useEffect(() => {
+    if (status === 'loading') {
+      wasLoading.current = true
+      setExiting(false)
+      return
+    }
+    if (!wasLoading.current) return
+    wasLoading.current = false
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      wasLoading.current = false
+      setExiting(false)
+      return
+    }
+    setExiting(true)
+    const timer = window.setTimeout(() => {
+      wasLoading.current = false
+      setExiting(false)
+    }, FADE_MS)
+    return () => window.clearTimeout(timer)
+  }, [status])
+
   return (
-    <section className={styles.card} aria-label="할 일">
+    <section className={styles.card} aria-label="할 일" aria-busy={status === 'loading'}>
       <div>
         <h2 className={styles.title}>✦  AI 조교가 추천하는 할 일</h2>
         <p className={styles.meta}>
@@ -113,36 +141,66 @@ export default function HomeTasks({
           )}
         </p>
       </div>
-      {status === 'loading' ? <p className={styles.empty}>불러오는 중</p> : null}
-      {status === 'error' ? <p className={styles.empty}>할 일을 불러오지 못했어요.</p> : null}
-      {status === 'ready' && items.length === 0 ? <p className={styles.empty}>오늘 할 일을 모두 마쳤어요</p> : null}
-      {status === 'ready' && items.length > 0 ? (
-        <div className={styles.scroller} data-paged={items.length > pageSize ? 'true' : 'false'}>
-          {visible.map((item) => {
-            const copy = taskCopy(item)
-            const body = (
-              <>
+      <div className={`${styles.stage}${showSkeleton ? ` ${styles.stageBusy}` : ''}`}>
+        {showSkeleton ? (
+          <div
+            className={`${styles.scroller}${revealing ? ` ${styles.overlay} ${styles.fadeLeave}` : ''}`}
+            aria-hidden="true"
+          >
+            {SKELETON_CARDS.map((card) => (
+              <div key={card} className={`${styles.task} ${styles.skeletonCard}`}>
                 <span className={styles.cardTop}>
-                  <span className={styles.subject}>{subjectOf(item.title)}</span>
-                  <span className={styles.badge}>오늘</span>
+                  <span className={styles.skeletonSubject} />
+                  <span className={styles.skeletonBadge} />
                 </span>
-                <span className={styles.cardTitle}>{copy.title}</span>
-                <span className={styles.cardBody}>{copy.body}</span>
-              </>
-            )
-            return item.href ? (
-              <Link key={`${item.kind}-${item.lesson_id ?? item.class_id ?? item.title}`} href={item.href} className={styles.task}>
-                {body}
-              </Link>
-            ) : (
-              <div key={`${item.kind}-${item.title}`} className={styles.task}>
-                {body}
+                <span className={styles.skeletonTitle} />
+                <span className={styles.skeletonBody} />
+                <span className={styles.skeletonBodyShort} />
+                <span className={styles.shimmerTrack}>
+                  <span className={styles.shimmer} />
+                </span>
               </div>
-            )
-          })}
-        </div>
-      ) : null}
-      {status === 'ready' && pages > 1 ? (
+            ))}
+          </div>
+        ) : null}
+        {status === 'loading' ? <p className={styles.srOnly}>불러오는 중</p> : null}
+        {status === 'error' ? (
+          <p className={`${styles.empty}${revealing ? ` ${styles.fadeEnter}` : ''}`}>할 일을 불러오지 못했어요.</p>
+        ) : null}
+        {status === 'ready' && items.length === 0 ? (
+          <p className={`${styles.empty}${revealing ? ` ${styles.fadeEnter}` : ''}`}>오늘 할 일을 모두 마쳤어요</p>
+        ) : null}
+        {status === 'ready' && items.length > 0 ? (
+          <div
+            className={`${styles.scroller}${revealing ? ` ${styles.fadeEnter}` : ''}`}
+            data-paged={items.length > pageSize ? 'true' : 'false'}
+          >
+            {visible.map((item) => {
+              const copy = taskCopy(item)
+              const body = (
+                <>
+                  <span className={styles.cardTop}>
+                    <span className={styles.subject}>{subjectOf(item.title)}</span>
+                    <span className={styles.badge}>오늘</span>
+                  </span>
+                  <span className={styles.cardTitle}>{copy.title}</span>
+                  <span className={styles.cardBody}>{copy.body}</span>
+                </>
+              )
+              return item.href ? (
+                <Link key={`${item.kind}-${item.lesson_id ?? item.class_id ?? item.title}`} href={item.href} className={styles.task}>
+                  {body}
+                </Link>
+              ) : (
+                <div key={`${item.kind}-${item.title}`} className={styles.task}>
+                  {body}
+                </div>
+              )
+            })}
+          </div>
+        ) : null}
+      </div>
+      {status === 'ready' && pages > 1 && !revealing ? (
         <>
           <button type="button" className={styles.next} aria-label="다음 할 일" onClick={() => showPage(current + 1)}>
             <ChevronRightIcon width={24} height={24} aria-hidden />

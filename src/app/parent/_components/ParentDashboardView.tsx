@@ -144,6 +144,7 @@ interface ParentDashboardViewProps {
   embed?: boolean
   feedbackExtra?: ReactNode
   feedbackBody?: ReactNode
+  feedbackContent?: ReactNode
   memoEditor?: ReactNode
   onEditFeedback?: () => void
   header?: ReactNode
@@ -156,6 +157,7 @@ export default function ParentDashboardView({
   embed = false,
   feedbackExtra,
   feedbackBody,
+  feedbackContent,
   memoEditor,
   onEditFeedback,
   header,
@@ -277,11 +279,11 @@ export default function ParentDashboardView({
           {feedbackBody ??
             (onEditFeedback ? (
               <button type="button" className={styles.feedbackField} onClick={onEditFeedback}>
-                <span className={styles.feedbackText}>{feedbackText(data)}</span>
+                {feedbackContent ?? <span className={styles.feedbackText}>{feedbackText(data)}</span>}
                 <span className={styles.feedbackEditMark}>눌러서 수정</span>
               </button>
             ) : (
-              <p className={styles.feedbackText}>{feedbackText(data)}</p>
+              feedbackContent ?? <p className={styles.feedbackText}>{feedbackText(data)}</p>
             ))}
           {!feedbackBody && data.show_ai_label ? (
             <p className={styles.aiHint}>

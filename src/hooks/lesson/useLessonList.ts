@@ -21,10 +21,15 @@ const lessonListQuery = {
   refetchOnWindowFocus: 'always' as const,
 }
 
-export function useLessonList(selectedDate: Date, currentWeek: Date) {
+export function useLessonList(
+  selectedDate: Date,
+  currentWeek: Date,
+  options?: { prefetchAdjacentWeeks?: boolean },
+) {
   const queryClient = useQueryClient()
   const addToast = useToastStore((s) => s.addToast)
   const setActiveAttendance = useAttendanceSessionStore((s) => s.setActive)
+  const prefetchAdjacentWeeks = options?.prefetchAdjacentWeeks ?? false
 
   const [deleteTarget, setDeleteTarget] = useState<LessonSummary | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -32,10 +37,19 @@ export function useLessonList(selectedDate: Date, currentWeek: Date) {
   const weekStartKey = format(startOfWeek(currentWeek, { weekStartsOn: 1 }), 'yyyy-MM-dd')
   const weekStart = useMemo(() => new Date(`${weekStartKey}T00:00:00`), [weekStartKey])
   const selectedDateKey = format(selectedDate, 'yyyy-MM-dd')
-  const weekDates = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => format(addDays(weekStart, i), 'yyyy-MM-dd')),
-    [weekStart],
-  )
+  const weekDates = useMemo(() => {
+    const currentWeekDates = Array.from({ length: 7 }, (_, i) =>
+      format(addDays(weekStart, i), 'yyyy-MM-dd'),
+    )
+    if (!prefetchAdjacentWeeks) return currentWeekDates
+    const previousWeekDates = Array.from({ length: 7 }, (_, i) =>
+      format(addDays(weekStart, i - 7), 'yyyy-MM-dd'),
+    )
+    const nextWeekDates = Array.from({ length: 7 }, (_, i) =>
+      format(addDays(weekStart, i + 7), 'yyyy-MM-dd'),
+    )
+    return [...previousWeekDates, ...currentWeekDates, ...nextWeekDates]
+  }, [weekStart, prefetchAdjacentWeeks])
 
   const weekQueries = useQueries({
     queries: weekDates.map((date) => ({

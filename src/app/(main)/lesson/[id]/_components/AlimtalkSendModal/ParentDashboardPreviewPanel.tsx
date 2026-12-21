@@ -8,7 +8,15 @@ import { lessonService, type ParentPreviewResult } from '@/services/lesson'
 import type { ParentDashboardData } from '@/services/parentDashboard'
 import ParentDashboardView from '@/app/parent/_components/ParentDashboardView'
 import * as parentStyles from '@/app/parent/[token]/parentDashboard.css'
+import FeedbackWriting from './FeedbackWriting'
 import * as styles from './AlimtalkSendModal.css'
+
+function previewFeedbackFallback(preview: ParentPreviewResult) {
+  if (preview.ai_feedback) return preview.ai_feedback
+  if (preview.ai_feedback_status === 'pending') return '피드백을 준비 중이에요.'
+  if (preview.ai_feedback_status === 'failed') return '피드백을 불러오지 못했어요.'
+  return '아직 피드백이 없어요.'
+}
 
 function toDashboardData(preview: ParentPreviewResult): ParentDashboardData {
   return {
@@ -168,6 +176,17 @@ export default function ParentDashboardPreviewPanel({
         data={toDashboardData(preview)}
         embed
         onEditFeedback={editing ? undefined : () => setEditing(true)}
+        feedbackContent={
+          editing ? undefined : (
+            <FeedbackWriting
+              identity={`${preview.student_id}|${preview.lesson_date}|${preview.class_name}`}
+              status={preview.ai_feedback_status}
+              text={preview.ai_feedback}
+              fallback={previewFeedbackFallback(preview)}
+              textClassName={parentStyles.feedbackText}
+            />
+          )
+        }
         feedbackExtra={
           <div className={parentStyles.feedbackActions}>
             {preview.edited_at ? (

@@ -1,11 +1,21 @@
 'use client'
 
-import { Suspense, useState, useEffect, useCallback } from 'react'
+import { Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { addWeeks, subWeeks, format, addDays, isSameDay } from 'date-fns'
+import { motion, useReducedMotion } from 'framer-motion'
+import {
+  addWeeks,
+  subWeeks,
+  format,
+  addDays,
+  isSameDay,
+  differenceInCalendarWeeks,
+} from 'date-fns'
 import Text from '@/components/common/Text'
 import ConfirmModal from '@/components/common/ConfirmModal'
-import DateCard from './_components/DateCard/DateCard'
+import LessonWeekStrip, {
+  type WeekDayItem,
+} from './_components/LessonWeekStrip/LessonWeekStrip'
 import LessonDatePicker from './_components/LessonDatePicker/LessonDatePicker'
 import LessonCard from './_components/LessonCard/LessonCard'
 import LessonDayEvents from './_components/LessonDayEvents/LessonDayEvents'
@@ -17,7 +27,6 @@ import ArrowRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import {
   pageStyle,
   pageTitleStyle,
-  dateGridStyle,
   lessonGridStyle,
   sectionTitleStyle,
   navButtonStyle,
@@ -30,6 +39,7 @@ import {
 import { useLessonList } from '@/hooks/lesson/useLessonList'
 import { formatCompletionRatePercent } from '@/lib/completionRate'
 import { formatParentMessageDate } from '@/lib/formatLessonDate'
+import type { LessonSummary } from '@/services/lesson'
 
 const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일']
 type DateStatus = 'done' | 'inProgress' | 'none'
@@ -54,6 +64,39 @@ function lessonCardAction(
   return 'continue'
 }
 
+function getDateStatus(
+  date: Date,
+  weekLessons: Record<string, LessonSummary[]>,
+): DateStatus {
+  const key = format(date, 'yyyy-MM-dd')
+  const dayLessons = weekLessons[key] ?? []
+  if (dayLessons.length === 0) return 'none'
+  if (dayLessons.every((l) => l.progress_rate === 1)) return 'done'
+  if (dayLessons.some((l) => l.lesson_record_id !== null)) return 'inProgress'
+  return 'none'
+}
+
+function buildWeekDays(
+  weekStart: Date,
+  weekLessons: Record<string, LessonSummary[]>,
+): WeekDayItem[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(weekStart, i)
+    return {
+      date: date.getDate(),
+      day: DAYS_KO[i],
+      fullDate: date,
+      status: getDateStatus(date, weekLessons),
+    }
+  })
+}
+
+interface WeekSlideState {
+  direction: -1 | 1
+  outgoingDays: WeekDayItem[]
+  outgoingSelectedDate: Date
+}
+
 function LessonPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -62,6 +105,10 @@ function LessonPageContent() {
   const [currentWeek, setCurrentWeek] = useState(initialDate)
   const [selectedDate, setSelectedDate] = useState(initialDate)
   const [isAddLessonOpen, setIsAddLessonOpen] = useState(false)
+  const [weekSlide, setWeekSlide] = useState<WeekSlideState | null>(null)
+  const selectedDateRef = useRef(selectedDate)
+  const reduceMotion = useReducedMotion()
+  selectedDateRef.current = selectedDate
 
   const replaceDateInUrl = useCallback(
     (date: Date) => {
@@ -75,54 +122,68 @@ function LessonPageContent() {
   useEffect(() => {
     const parsed = parseDateParam(dateParam)
     if (parsed) {
-      setSelectedDate(parsed)
-      setCurrentWeek(parsed)
+      if (!isSameDay(parsed, selectedDateRef.current)) {
+        setWeekSlide(null)
+        setSelectedDate(parsed)
+        setCurrentWeek(parsed)
+      }
       return
     }
     const today = new Date()
+    setWeekSlide(null)
     setSelectedDate(today)
     setCurrentWeek(today)
     replaceDateInUrl(today)
   }, [dateParam, replaceDateInUrl])
 
-  const selectDate = (date: Date) => {
+  const list = useLessonList(selectedDate, currentWeek, { prefetchAdjacentWeeks: true })
+  const isTodaySelected = isSameDay(selectedDate, new Date())
+  const weekDays = useMemo(
+    () => buildWeekDays(list.weekStart, list.weekLessons),
+    [list.weekStart, list.weekLessons],
+  )
+
+  const applyDate = (date: Date) => {
+    const weekDelta = differenceInCalendarWeeks(date, currentWeek, { weekStartsOn: 1 })
+    const shouldSlide =
+      weekSlide == null &&
+      !reduceMotion &&
+      (weekDelta === 1 || weekDelta === -1)
+
+    if (shouldSlide) {
+      setWeekSlide({
+        direction: weekDelta,
+        outgoingDays: weekDays,
+        outgoingSelectedDate: selectedDate,
+      })
+    } else if (weekDelta !== 0) {
+      setWeekSlide(null)
+    }
+
     setSelectedDate(date)
     setCurrentWeek(date)
     replaceDateInUrl(date)
   }
 
+  const selectDate = (date: Date) => {
+    applyDate(date)
+  }
+
   const shiftWeek = (delta: -1 | 1) => {
+    if (weekSlide != null) return
     const nextSelected = delta < 0 ? subWeeks(selectedDate, 1) : addWeeks(selectedDate, 1)
-    setSelectedDate(nextSelected)
-    setCurrentWeek(nextSelected)
-    replaceDateInUrl(nextSelected)
+    applyDate(nextSelected)
   }
 
   const goToday = () => {
     selectDate(new Date())
   }
 
-  const list = useLessonList(selectedDate, currentWeek)
-  const isTodaySelected = isSameDay(selectedDate, new Date())
-
-  const getDateStatus = (date: Date): DateStatus => {
-    const key = format(date, 'yyyy-MM-dd')
-    const dayLessons = list.weekLessons[key] ?? []
-    if (dayLessons.length === 0) return 'none'
-    if (dayLessons.every((l) => l.progress_rate === 1)) return 'done'
-    if (dayLessons.some((l) => l.lesson_record_id !== null)) return 'inProgress'
-    return 'none'
-  }
-
-  const weekDays = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(list.weekStart, i)
-    return {
-      date: date.getDate(),
-      day: DAYS_KO[i],
-      fullDate: date,
-      status: getDateStatus(date),
-    }
-  })
+  useEffect(() => {
+    if (weekSlide == null) return
+    const timeoutId = window.setTimeout(() => setWeekSlide(null), 250)
+    return () => window.clearTimeout(timeoutId)
+  }, [weekSlide])
 
   const selectedLabel = `${format(selectedDate, 'M월 d일')}(${DAYS_KO[selectedDate.getDay() === 0 ? 6 : selectedDate.getDay() - 1]}) 수업`
 
@@ -134,14 +195,16 @@ function LessonPageContent() {
 
       <div className={weekNavStyle}>
         <div className={weekNavSideStyle}>
-          <button
+          <motion.button
             type="button"
             className={navButtonStyle}
             onClick={() => shiftWeek(-1)}
             aria-label="이전 주"
+            whileTap={reduceMotion ? undefined : { scale: 0.8 }}
+            transition={{ duration: 0.1, ease: 'easeOut' }}
           >
             <ArrowLeftIcon width={24} height={24} />
-          </button>
+          </motion.button>
         </div>
         <div className={weekLabelStyle}>
           <LessonDatePicker selectedDate={selectedDate} onSelect={selectDate} />
@@ -155,30 +218,29 @@ function LessonPageContent() {
           >
             오늘
           </button>
-          <button
+          <motion.button
             type="button"
             className={navButtonStyle}
             onClick={() => shiftWeek(1)}
             aria-label="다음 주"
+            whileTap={reduceMotion ? undefined : { scale: 0.8 }}
+            transition={{ duration: 0.1, ease: 'easeOut' }}
           >
             <ArrowRightIcon width={24} height={24} />
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      <div className={dateGridStyle}>
-        {weekDays.map((item) => (
-          <DateCard
-            key={format(item.fullDate, 'yyyy-MM-dd')}
-            day={item.day}
-            date={item.date}
-            status={item.status}
-            isSelected={isSameDay(item.fullDate, selectedDate)}
-            dataTour={isSameDay(item.fullDate, new Date()) ? 'lesson-today' : undefined}
-            onClick={() => selectDate(item.fullDate)}
-          />
-        ))}
-      </div>
+      <LessonWeekStrip
+        weekKey={format(list.weekStart, 'yyyy-MM-dd')}
+        days={weekDays}
+        selectedDate={selectedDate}
+        outgoingDays={weekSlide?.outgoingDays ?? null}
+        outgoingSelectedDate={weekSlide?.outgoingSelectedDate ?? null}
+        direction={weekSlide?.direction ?? 1}
+        onSelect={selectDate}
+        onSlideComplete={() => setWeekSlide(null)}
+      />
 
       <div className={sectionTitleStyle}>
         <Text variant="headingMd">{selectedLabel}</Text>

@@ -334,11 +334,6 @@ export const updateHit = style({
   textAlign: 'left',
   cursor: 'pointer',
   color: 'inherit',
-  selectors: {
-    '&:hover': {
-      backgroundColor: colors.gray50,
-    },
-  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -377,7 +372,12 @@ export const chevron = style({
   height: '18px',
   color: colors.gray500,
   display: 'flex',
-  transition: 'transform 0.15s ease',
+  transition: 'transform 0.15s ease-out',
+  '@media': {
+    '(prefers-reduced-motion: reduce)': {
+      transition: 'none',
+    },
+  },
 })
 
 export const chevronOpen = style({
@@ -626,9 +626,12 @@ export const faqFilter = style({
 export const faqBlock = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '10px',
   padding: '16px 0',
   borderTop: `1px solid ${line}`,
+})
+
+export const faqAnswerMotion = style({
+  paddingTop: '10px',
 })
 
 export const faqHit = style({
@@ -641,11 +644,6 @@ export const faqHit = style({
   padding: 0,
   textAlign: 'left',
   cursor: 'pointer',
-  selectors: {
-    '&:hover': {
-      backgroundColor: colors.gray50,
-    },
-  },
   '@media': {
     [media.phone]: {
       minHeight: '44px',

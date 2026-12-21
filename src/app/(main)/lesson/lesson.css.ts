@@ -70,19 +70,6 @@ export const navButtonStyle = style({
   },
 })
 
-export const dateGridStyle = style({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(7, 1fr)',
-  gap: '12px',
-  '@media': {
-    [media.phone]: {
-      display: 'flex',
-      gap: '6px',
-      overflow: 'visible',
-    },
-  },
-})
-
 export const lessonGridStyle = style({
   ...cardGridResponsive,
 })

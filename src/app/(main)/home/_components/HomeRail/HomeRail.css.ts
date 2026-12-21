@@ -312,6 +312,7 @@ export const dot = style({
           height: '6px',
           borderRadius: '3px',
           background: colors.gray200,
+          transition: 'width 350ms ease-out, background-color 350ms ease-out',
         },
         '&[data-active="true"]': {
           width: '44px',
@@ -325,9 +326,14 @@ export const dot = style({
     },
     '(prefers-reduced-motion: reduce)': {
       transition: 'none',
+      selectors: {
+        '&::after': {
+          transition: 'none',
+        },
+      },
     },
   },
-  transition: 'width 220ms ease, background-color 220ms ease',
+  transition: 'width 350ms ease-out, background-color 350ms ease-out',
   selectors: {
     '&[data-active="true"]': {
       width: '20px',
@@ -345,7 +351,7 @@ export const viewport = style({
 export const track = style({
   display: 'flex',
   width: '100%',
-  transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+  transition: 'transform 350ms ease-in-out',
   '@media': {
     '(prefers-reduced-motion: reduce)': {
       transition: 'none',

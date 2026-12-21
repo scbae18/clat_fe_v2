@@ -5,11 +5,36 @@ import { fontStyles } from '@/styles/tokens/typography'
 import { interactiveCardStyleRule } from '@/styles/tokens/card'
 import { truncateRules } from '@/styles/tokens/textOverflow'
 
+const hoverEase = '150ms ease-out'
+const hoverShadow = '0px 8px 18px 0px rgba(51, 56, 77, 0.1)'
+
 export const cardRecipe = recipe({
   base: {
     ...interactiveCardStyleRule,
     display: 'flex',
     flexDirection: 'column',
+    transform: 'translateY(0)',
+    boxShadow: '0px 0px 0px 0px rgba(51, 56, 77, 0)',
+    transition: `background-color ${hoverEase}, transform ${hoverEase}, box-shadow ${hoverEase}`,
+    selectors: {
+      '&:hover': {
+        backgroundColor: colors.gray50,
+        transform: 'translateY(-2px)',
+        boxShadow: hoverShadow,
+        zIndex: 1,
+      },
+    },
+    '@media': {
+      '(prefers-reduced-motion: reduce)': {
+        transition: 'background-color 0.2s',
+        selectors: {
+          '&:hover': {
+            transform: 'none',
+            boxShadow: 'none',
+          },
+        },
+      },
+    },
   },
   variants: {
     ended: {

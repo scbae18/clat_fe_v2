@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation'
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
-import SaveIcon from '@/assets/icons/icon-save.svg'
 import ChevronDownIcon from '@/assets/icons/icon-chevron-down.svg'
 import ClockStopwatchIcon from '@/assets/icons/icon-clock-stopwatch.svg'
 import MessageIcon from '@/assets/icons/icon-message.svg'
+import LessonSaveButton from './_components/LessonSaveButton/LessonSaveButton'
 import LessonTable from './_components/LessonTableSection/LessonTableSection'
 import LessonSectionHeading from './_components/LessonSectionHeading/LessonSectionHeading'
 import CommonContent from './_components/CommonContent/CommonContent'
@@ -329,14 +329,10 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
               {attendanceButtonLabel}
             </Button>
           )}
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={<SaveIcon width={20} height={20} />}
-            onClick={() => void saveDirtyChanges()}
-          >
-            저장
-          </Button>
+          <LessonSaveButton
+            hasUnsavedChanges={hasUnsavedChanges}
+            onSave={() => saveDirtyChanges()}
+          />
         </div>
       </div>
 

@@ -11,6 +11,7 @@ import { format, parseISO } from 'date-fns'
 import FeedbackModal from '@/components/help/FeedbackModal/FeedbackModal'
 import ChevronDown from '@/assets/icons/icon-chevron-down.svg'
 import ChevronRight from '@/assets/icons/icon-chevron-right.svg'
+import HelpAccordionPanel from './HelpAccordionPanel/HelpAccordionPanel'
 import { resolveNoticeImageUrl, type UpdateNotice } from '@/lib/whatsNew'
 import { updateNotices } from '@/services/updateNotices'
 import { helpCenter, type HelpNotice } from '@/services/helpCenter'
@@ -93,21 +94,23 @@ function UpdateRows({ notices, focusId }: { notices: UpdateNotice[]; focusId?: n
               <span className={styles.updateCopy}>
                 <span className={styles.updateTitle}>{notice.title}</span>
                 {notice.subtitle ? <span className={styles.updateSub}>{notice.subtitle}</span> : null}
-                {open && notice.items.length > 0 ? (
-                  <span className={styles.updateDetails}>
-                    {notice.items.map((item, index) => (
-                      <span key={`${item.title}-${index}`} className={styles.updateItem}>
-                        <span className={styles.updateIndex}>{index + 1}</span>
-                        <span className={styles.updateItemBody}>
-                          {item.title ? <span className={styles.updateItemTitle}>{item.title}</span> : null}
-                          {item.description ? <span className={styles.updateItemDesc}>{item.description}</span> : null}
-                          {item.image_url ? (
-                            <UpdateImage src={resolveNoticeImageUrl(item.image_url)} alt={item.title} />
-                          ) : null}
+                {notice.items.length > 0 ? (
+                  <HelpAccordionPanel open={open}>
+                    <span className={styles.updateDetails}>
+                      {notice.items.map((item, index) => (
+                        <span key={`${item.title}-${index}`} className={styles.updateItem}>
+                          <span className={styles.updateIndex}>{index + 1}</span>
+                          <span className={styles.updateItemBody}>
+                            {item.title ? <span className={styles.updateItemTitle}>{item.title}</span> : null}
+                            {item.description ? <span className={styles.updateItemDesc}>{item.description}</span> : null}
+                            {item.image_url ? (
+                              <UpdateImage src={resolveNoticeImageUrl(item.image_url)} alt={item.title} />
+                            ) : null}
+                          </span>
                         </span>
-                      </span>
-                    ))}
-                  </span>
+                      ))}
+                    </span>
+                  </HelpAccordionPanel>
                 ) : null}
               </span>
               <span className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}>
@@ -186,37 +189,39 @@ function FaqRows({
                 <ChevronDown width={18} height={18} />
               </span>
             </button>
-            {open ? (
-              <div className={styles.answer}>
-                <p className={styles.answerText}>{item.answer}</p>
-                {item.table ? (
-                  <div className={styles.planTableWrap}>
-                    <table className={styles.planTable}>
-                      <thead>
-                        <tr>
-                          {item.table.headers.map((header) => (
-                            <th key={header} className={styles.planTh} scope="col">
-                              {header}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {item.table.rows.map((row) => (
-                          <tr key={row[0]}>
-                            {row.map((cell, cellIndex) => (
-                              <td key={`${row[0]}-${cellIndex}`} className={styles.planTd}>
-                                {cell}
-                              </td>
+            <HelpAccordionPanel open={open}>
+              <div className={styles.faqAnswerMotion}>
+                <div className={styles.answer}>
+                  <p className={styles.answerText}>{item.answer}</p>
+                  {item.table ? (
+                    <div className={styles.planTableWrap}>
+                      <table className={styles.planTable}>
+                        <thead>
+                          <tr>
+                            {item.table.headers.map((header) => (
+                              <th key={header} className={styles.planTh} scope="col">
+                                {header}
+                              </th>
                             ))}
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : null}
+                        </thead>
+                        <tbody>
+                          {item.table.rows.map((row) => (
+                            <tr key={row[0]}>
+                              {row.map((cell, cellIndex) => (
+                                <td key={`${row[0]}-${cellIndex}`} className={styles.planTd}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
+            </HelpAccordionPanel>
           </div>
         )
       })}
