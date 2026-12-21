@@ -17,6 +17,7 @@ import AlimtalkSendModal from './_components/AlimtalkSendModal/AlimtalkSendModal
 import ConfirmModal from '@/components/common/ConfirmModal'
 import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import TemplateSelectModal from '../_components/TemplateSelectModal/TemplateSelectModal'
+import TemplateChangeModal from './_components/TemplateChangeModal/TemplateChangeModal'
 import {
   pageStyle,
   headerStyle,
@@ -115,6 +116,7 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
   const templateModal = useDisclosure()
   const removeItemConfirmModal = useDisclosure()
   const [removeTarget, setRemoveTarget] = useState<LessonItemDetail | null>(null)
+  const [templateChangeBusy, setTemplateChangeBusy] = useState(false)
 
   const {
     hasAttendanceItem,
@@ -159,6 +161,22 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
     attendanceStartModal.close()
     alimtalkSendModal.close()
   }, [alimtalkSendModal, attendanceStartModal, tour.dismissTick])
+
+  const handleResolveTemplateChange = async (action: 'keep' | 'switch') => {
+    if (templateChangeBusy) return
+    setTemplateChangeBusy(true)
+    try {
+      await lessonService.resolveTemplateChange(lessonId, action)
+      refetch()
+    } catch {
+      addToast({
+        variant: 'error',
+        message: action === 'switch' ? '템플릿 전환에 실패했어요.' : '이전 항목 유지에 실패했어요.',
+      })
+    } finally {
+      setTemplateChangeBusy(false)
+    }
+  }
 
   const handleTemplateChange = async (templateId?: number) => {
     if (!lesson || !templateId) return
@@ -381,6 +399,14 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
           알림톡 보내기
         </Button>
       </div>
+
+      <TemplateChangeModal
+        isOpen={Boolean(lesson.template_change?.pending)}
+        change={lesson.template_change}
+        busy={templateChangeBusy}
+        onKeep={() => void handleResolveTemplateChange('keep')}
+        onSwitch={() => void handleResolveTemplateChange('switch')}
+      />
 
       <TemplateSelectModal
         isOpen={templateModal.isOpen}

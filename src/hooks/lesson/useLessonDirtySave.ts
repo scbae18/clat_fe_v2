@@ -282,6 +282,7 @@ export function useLessonDirtySave(lessonId: number) {
     }): Promise<boolean> => {
       const currentLesson = lessonRef.current
       if (!currentLesson) return false
+      if (currentLesson.template_change?.pending) return false
 
       const commonIds = options.commonIds ?? []
       const studentCells = options.studentCells ?? []
@@ -426,6 +427,7 @@ export function useLessonDirtySave(lessonId: number) {
   const saveDirtyChanges = useCallback(async (options?: { silent?: boolean }): Promise<boolean> => {
     const lesson = lessonRef.current
     if (!lesson) return false
+    if (lesson.template_change?.pending) return false
 
     clearAllDebounceTimers()
 
@@ -481,6 +483,7 @@ export function useLessonDirtySave(lessonId: number) {
   const ensureSavedForAlimtalk = useCallback(async (): Promise<boolean> => {
     const lesson = lessonRef.current
     if (!lesson) return false
+    if (lesson.template_change?.pending) return false
 
     clearAllDebounceTimers()
 

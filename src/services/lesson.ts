@@ -55,6 +55,19 @@ export interface LessonDetail {
   send_schedule_cancel_notice?: boolean
   send_schedule_cancelled?: boolean
   updated_at?: string
+  template_change?: LessonTemplateChange
+}
+
+export interface LessonTemplateChangeItem {
+  id: number
+  name: string
+}
+
+export interface LessonTemplateChange {
+  pending: boolean
+  removed: LessonTemplateChangeItem[]
+  added: LessonTemplateChangeItem[]
+  kept: LessonTemplateChangeItem[]
 }
 
 export interface LessonListResponse {
@@ -292,6 +305,14 @@ export const lessonService = {
 
   async saveLesson(id: number): Promise<void> {
     await axiosInstance.post(`/lessons/${id}/save`)
+  },
+
+  async resolveTemplateChange(
+    lessonId: number,
+    action: 'keep' | 'switch',
+  ): Promise<LessonDetail> {
+    const { data } = await axiosInstance.post(`/lessons/${lessonId}/template-change`, { action })
+    return data.data
   },
 
   async lastSendChannel(): Promise<LessonSendChannel> {
