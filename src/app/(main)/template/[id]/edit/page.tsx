@@ -13,7 +13,6 @@ import {
   formHeaderStyle,
   formHeaderLeftStyle,
   formBackButtonStyle,
-  saveButtonStyle,
 } from '../../template-form.css'
 import useTemplateEditor from '@/hooks/useTemplateEditor'
 import { templateService, toEditorItems } from '@/services/template'
@@ -47,7 +46,6 @@ function TemplateEditHeader({
         leftIcon={<SaveIcon width={20} height={20} />}
         onClick={onSave}
         disabled={isSaving}
-        className={saveButtonStyle}
         data-tour="template-save"
       >
         {isSaving ? '저장 중...' : '저장'}

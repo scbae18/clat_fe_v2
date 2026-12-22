@@ -54,7 +54,7 @@ export default function SocialLinkOfferModal() {
           onKakao={() => link('kakao')}
           onGoogle={() => link('google')}
         />
-        <Button variant="ghost" size="md" shape="capsule" fullWidth type="button" disabled={isLoading} onClick={skip}>
+        <Button variant="ghost" size="md" fullWidth type="button" disabled={isLoading} onClick={skip}>
           안할래요
         </Button>
         {error && <Text variant="bodyMd" color="error500">{error}</Text>}

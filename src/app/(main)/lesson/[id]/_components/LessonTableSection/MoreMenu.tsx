@@ -3,10 +3,12 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import DotsIcon from '@/assets/icons/icon-dots-vertical.svg'
+import CheckboxOnIcon from './checkbox-on.svg'
 import {
   moreButtonStyle,
+  moreMenuCheckOffStyle,
+  moreMenuCheckOnStyle,
   moreMenuDangerStyle,
-  moreMenuItemOnStyle,
   moreMenuItemStyle,
   moreMenuStyle,
 } from './LessonTable.css'
@@ -101,19 +103,18 @@ export function MoreMenu({ label, items, buttonClassName }: MoreMenuProps) {
                   type="button"
                   role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
                   aria-checked={item.checked}
-                  className={
-                    item.tone === 'danger'
-                      ? moreMenuDangerStyle
-                      : item.checked
-                        ? moreMenuItemOnStyle
-                        : moreMenuItemStyle
-                  }
+                  className={item.tone === 'danger' ? moreMenuDangerStyle : moreMenuItemStyle}
                   onClick={() => {
                     item.onSelect()
                     setOpen(false)
                   }}
                 >
                   <span>{item.label}</span>
+                  {item.checked === undefined ? null : item.checked ? (
+                    <CheckboxOnIcon className={moreMenuCheckOnStyle} width={16} height={16} />
+                  ) : (
+                    <span className={moreMenuCheckOffStyle} aria-hidden="true" />
+                  )}
                 </button>
               ))}
             </div>,

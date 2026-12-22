@@ -31,7 +31,6 @@ import {
   headerButtonGroupStyle,
   autoSaveHintStyle,
   templateChipButtonStyle,
-  attendanceButtonStyle,
 } from './lessonDetail.css'
 import useLessonDetail from '@/hooks/useLessonDetail'
 import useDisclosure from '@/hooks/useDisclosure'
@@ -319,7 +318,6 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
             <Button
               variant={attendanceButtonVariant}
               size="sm"
-              className={attendanceButtonStyle}
               leftIcon={
                 showAttendanceClock ? <ClockStopwatchIcon width={20} height={20} /> : undefined
               }

@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import ScheduleListClockIcon from '@/assets/icons/icon-schedule-clock-list.svg'
+import ScheduleChevronIcon from '@/assets/icons/icon-schedule-chevron.svg'
+import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 import { KAKAO_URL } from './content'
 import * as s from './landing.css'
 
@@ -42,10 +45,16 @@ export function Hero() {
             <div className={s.reserveHead}>
               예약된 알림톡
               <span className={s.count}>2</span>
+              <span className={s.reserveClose}>
+                <CloseIcon width={24} height={24} />
+              </span>
             </div>
             <div>
               <div className={s.reserveItem}>
-                <div>
+                <span className={s.reserveClock}>
+                  <ScheduleListClockIcon width={16} height={16} />
+                </span>
+                <div className={s.reserveText}>
                   <p className={s.reserveTitle}>23:21 발송 예약</p>
                   <p className={s.reserveMeta}>
                     <span className={s.reserveClass}>중등2학년반</span>
@@ -53,9 +62,13 @@ export function Hero() {
                     <span>(12명)</span>
                   </p>
                 </div>
+                <ScheduleChevronIcon className={s.reserveChevron} width={16} height={16} />
               </div>
               <div className={s.reserveItem}>
-                <div>
+                <span className={s.reserveClock}>
+                  <ScheduleListClockIcon width={16} height={16} />
+                </span>
+                <div className={s.reserveText}>
                   <p className={s.reserveTitle}>22:23 발송 예약</p>
                   <p className={s.reserveMeta}>
                     <span className={s.reserveClass}>중등2학년반</span>
@@ -63,6 +76,7 @@ export function Hero() {
                     <span>(24명)</span>
                   </p>
                 </div>
+                <ScheduleChevronIcon className={s.reserveChevron} width={16} height={16} />
               </div>
             </div>
           </aside>

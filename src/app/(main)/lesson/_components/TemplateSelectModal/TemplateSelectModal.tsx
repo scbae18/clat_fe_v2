@@ -17,7 +17,6 @@ import {
   actionsStyle,
   splitButtonStyle,
   templateCompareStyle,
-  changeConfirmStyle,
   compareArrowStyle,
   compareDropdownStyle,
   compareChipStyle,
@@ -145,7 +144,7 @@ export default function TemplateSelectModal({
               <Button
                 variant="primary"
                 size="form"
-                className={currentTemplateId ? `${splitButtonStyle} ${changeConfirmStyle}` : splitButtonStyle}
+                className={splitButtonStyle}
                 onClick={handleConfirm}
                 disabled={!selectedId || isLoading}
                 data-tour="lesson-create"

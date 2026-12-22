@@ -378,26 +378,6 @@ export const lineButtonStyle = style({
   },
 })
 
-export const submitButtonStyle = style({
-  selectors: {
-    '&&&': {
-      height: '46px',
-      borderRadius: '8px',
-      padding: '12px 20px',
-      fontSize: '16px',
-      fontWeight: 700,
-      lineHeight: 1.4,
-      letterSpacing: '-0.16px',
-      color: colors.white,
-      boxShadow: '0 10px 12px rgba(59, 82, 204, 0.28)',
-    },
-    '&&&:disabled': {
-      boxShadow: 'none',
-      color: colors.gray300,
-    },
-  },
-})
-
 export const footerStyle = style({
   width: '100%',
   display: 'flex',

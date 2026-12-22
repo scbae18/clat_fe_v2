@@ -11,7 +11,6 @@ import {
   formHeaderStyle,
   formHeaderLeftStyle,
   formBackButtonStyle,
-  saveButtonStyle,
 } from '../template-form.css'
 import useTemplateEditor from '@/hooks/useTemplateEditor'
 
@@ -36,7 +35,6 @@ export default function TemplateNewPage() {
           leftIcon={<SaveIcon width={20} height={20} />}
           onClick={editor.handleSave}
           disabled={editor.isSaving}
-          className={saveButtonStyle}
         >
           {editor.isSaving ? '저장 중...' : '저장'}
         </Button>

@@ -82,14 +82,13 @@ export default function IdentityVerificationModal() {
       size="sm"
       footer={
         <div className={footerStackStyle}>
-          <Button variant="primary" size="md" shape="capsule" fullWidth type="button" disabled={code.length !== 6 || !consentReady || isLoading} onClick={confirm}>
+          <Button variant="primary" size="md" fullWidth type="button" disabled={code.length !== 6 || !consentReady || isLoading} onClick={confirm}>
             전화번호 인증
           </Button>
           {error && <Text variant="bodyMd" color="error500">{error}</Text>}
           <Button
             variant="ghost"
             size="md"
-            shape="capsule"
             fullWidth
             type="button"
             disabled={isLoggingOut}
@@ -137,7 +136,7 @@ export default function IdentityVerificationModal() {
             </Text>
           )}
         </div>
-        <Button variant="secondary" size="md" shape="capsule" fullWidth type="button" disabled={!normalized || isLoading} onClick={sendCode}>
+        <Button variant="secondary" size="md" fullWidth type="button" disabled={!normalized || isLoading} onClick={sendCode}>
           인증 문자 받기
         </Button>
         <Input

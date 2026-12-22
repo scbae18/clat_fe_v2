@@ -374,27 +374,3 @@ export const toggleHelp = style({
   color: colors.gray600,
 })
 
-export const saveButton = style({
-  selectors: {
-    '&&': {
-      height: '36px',
-      borderRadius: '6px',
-      padding: '8px 12px',
-      color: colors.white,
-    },
-    '&&:disabled': {
-      color: colors.gray300,
-    },
-  },
-  '@media': {
-    [media.phone]: {
-      selectors: {
-        '&&': {
-          height: '44px',
-          minHeight: '44px',
-        },
-      },
-    },
-  },
-})
-

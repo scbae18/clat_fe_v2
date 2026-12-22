@@ -88,11 +88,6 @@ export const headerTitleStyle = style({
   },
 })
 
-export const attendanceButtonStyle = style({
-  letterSpacing: '-0.03em',
-  lineHeight: '1.4',
-})
-
 export const headerButtonGroupStyle = style({
   display: 'flex',
   alignItems: 'center',

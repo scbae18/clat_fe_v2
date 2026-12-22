@@ -41,7 +41,6 @@ export default function AiSettingsPage() {
                   variant="primary"
                   size="sm"
                   leftIcon={<SaveIcon width={20} height={20} />}
-                  className={styles.saveButton}
                   onClick={() => void form.onSave()}
                   disabled={!form.dirty || form.saving}
                   data-tour="ai-save"

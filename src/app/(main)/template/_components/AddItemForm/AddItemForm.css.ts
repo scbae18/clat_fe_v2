@@ -271,36 +271,6 @@ export const modalLabelStyle = style({
   lineHeight: '140%',
 })
 
-export const modalCancelStyle = style({
-  selectors: {
-    '&&': {
-      height: '46px',
-      borderRadius: '8px',
-      backgroundColor: colors.gray50,
-      color: colors.gray700,
-      fontSize: '16px',
-      fontWeight: '700',
-      padding: '0 20px',
-    },
-  },
-})
-
-export const modalSubmitStyle = style({
-  selectors: {
-    '&&': {
-      height: '46px',
-      borderRadius: '8px',
-      fontSize: '16px',
-      fontWeight: '700',
-      padding: '0 20px',
-      color: colors.white,
-    },
-    '&&:disabled': {
-      color: colors.gray300,
-    },
-  },
-})
-
 export const actionsStyle = style({
   display: 'flex',
   gap: '8px',

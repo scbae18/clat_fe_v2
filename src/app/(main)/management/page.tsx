@@ -28,10 +28,8 @@ import {
   tabGroupStyle,
   tabMetaStyle,
   filterRowStyle,
-  addClassButtonStyle,
   studentToolbarActionsStyle,
   excelAddButtonStyle,
-  studentAddButtonStyle,
   gridStyle,
 } from './management.css'
 import ClassFormModal from './_components/ClassFormModal/ClassFormModal'
@@ -305,7 +303,6 @@ function ManagementContent() {
             <Button
               variant="primary"
               size="sm"
-              className={addClassButtonStyle}
               leftIcon={<PlusIcon width={20} height={20} />}
               onClick={addClass.open}
             >
@@ -465,7 +462,6 @@ function ManagementContent() {
                 <Button
                   variant="primary"
                   size="sm"
-                  className={studentAddButtonStyle}
                   leftIcon={<PlusIcon width={20} height={20} />}
                   onClick={() => (atStudentLimit ? setLimitOpen(true) : addStudent.open())}
                   data-tour="students-register"

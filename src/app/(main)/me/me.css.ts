@@ -734,36 +734,38 @@ export const cardMenu = style({
   top: 'calc(100% + 4px)',
   right: 0,
   zIndex: zIndex.tooltip,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
   minWidth: '196px',
   padding: '6px',
-  borderRadius: '12px',
-  border: `1px solid ${colors.gray100}`,
+  borderRadius: '8px',
+  border: `1px solid ${colors.gray200}`,
   backgroundColor: colors.white,
-  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+  boxShadow: '0 10px 12px rgba(20, 24, 60, 0.14)',
+  boxSizing: 'border-box',
 })
 
 export const cardMenuItem = style({
   display: 'flex',
   width: '100%',
   alignItems: 'center',
-  padding: '10px 12px',
+  height: '36px',
+  padding: '0 10px',
   border: 'none',
   borderRadius: '8px',
   backgroundColor: 'transparent',
-  color: colors.gray700,
+  color: colors.gray900,
   fontFamily: 'Pretendard, sans-serif',
   fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: 500,
+  fontWeight: fontStyles.bodyMd.fontWeight,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   textAlign: 'left',
   cursor: 'pointer',
   selectors: {
-    '&:hover': {
+    '&:hover:not(:disabled)': {
       backgroundColor: colors.gray50,
-    },
-    '&:active': {
-      backgroundColor: colors.gray100,
     },
     '&:disabled': {
       color: colors.gray300,
@@ -773,6 +775,7 @@ export const cardMenuItem = style({
   },
   '@media': {
     [media.phone]: {
+      height: '44px',
       minHeight: '44px',
     },
   },
@@ -784,11 +787,11 @@ export const cardMenuDanger = style({
 
 export const cardMenuHint = style({
   margin: 0,
-  padding: '4px 12px 8px',
+  padding: '4px 10px 8px',
   fontSize: fontStyles.labelSm.fontSize,
   fontWeight: 500,
   lineHeight: '140%',
-  letterSpacing: '-0.03em',
+  letterSpacing: '-0.01em',
   color: colors.gray500,
 })
 

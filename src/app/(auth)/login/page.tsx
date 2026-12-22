@@ -19,7 +19,6 @@ import {
   labelStyle,
   noticeStyle,
   spacerStyle,
-  submitButtonStyle,
   subtitleStyle,
   titleStyle,
 } from '../auth.css'
@@ -132,11 +131,9 @@ function LoginContent() {
         </label>
         <Button
           variant="primary"
-          size="md"
-          shape="square"
+          size="form"
           fullWidth
           type="submit"
-          className={submitButtonStyle}
           disabled={!email || !password || isLoading}
         >
           {isLoading ? '로그인 중...' : '로그인'}

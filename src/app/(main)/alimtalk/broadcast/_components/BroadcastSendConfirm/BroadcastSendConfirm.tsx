@@ -298,7 +298,6 @@ function Actions({
           variant="primary"
           size="form"
           fullWidth
-          className={styles.sendButton}
           onClick={onConfirm}
           data-tour={confirmTour}
         >

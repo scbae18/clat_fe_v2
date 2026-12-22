@@ -16,7 +16,6 @@ import CloseIcon from '@/assets/icons/plan/icon-x-close.svg'
 import {
   scheduleActionButtons,
   scheduleActionCalendar,
-  scheduleActionCaret,
   scheduleActionClass,
   scheduleActionDate,
   scheduleActionPicker,
@@ -136,16 +135,11 @@ export default function ScheduleActionPopover({ target, anchorEl, onClose, onTim
         top = Math.max(8, window.innerHeight - height - 8)
       }
       let left = host.right + gap
-      let caret: 'left' | 'right' = 'left'
       if (left + width > window.innerWidth - 8) {
         left = Math.max(8, host.left - gap - width)
-        caret = 'right'
       }
-      const caretY = Math.min(Math.max(rect.top + rect.height / 2 - top, 28), Math.max(28, height - 28))
-      panel.dataset.caret = caret
       panel.style.setProperty('--schedule-popover-x', `${left}px`)
       panel.style.setProperty('--schedule-popover-y', `${top}px`)
-      panel.style.setProperty('--schedule-caret-y', `${caretY}px`)
     }
 
     place()
@@ -191,10 +185,8 @@ export default function ScheduleActionPopover({ target, anchorEl, onClose, onTim
       className={scheduleActionPopover}
       role="dialog"
       data-schedule-layer=""
-      data-caret="left"
       aria-label="알림톡 발송 예약"
     >
-      <span className={scheduleActionCaret} aria-hidden="true" />
       <ScheduleActionForm
         key={target.key}
         target={target}

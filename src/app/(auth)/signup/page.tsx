@@ -20,7 +20,6 @@ import {
   noticeStyle,
   okStyle,
   spacerStyle,
-  submitButtonStyle,
   subtitleStyle,
   titleCompactStyle,
 } from '../auth.css'
@@ -262,11 +261,9 @@ function SignupContent() {
         />
         <Button
           variant="primary"
-          size="md"
-          shape="square"
+          size="form"
           fullWidth
           type="submit"
-          className={submitButtonStyle}
           disabled={!canSubmit}
         >
           {pending === 'submit' ? '가입 중...' : '회원가입'}

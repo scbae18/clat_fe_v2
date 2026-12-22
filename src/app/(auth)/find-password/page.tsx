@@ -16,7 +16,6 @@ import {
   lineButtonStyle,
   noticeStyle,
   spacerStyle,
-  submitButtonStyle,
   subtitleStyle,
   titleCompactStyle,
 } from '../auth.css'
@@ -134,11 +133,9 @@ export default function FindPasswordPage() {
         )}
         <Button
           variant="primary"
-          size="md"
-          shape="square"
+          size="form"
           fullWidth
           type="submit"
-          className={submitButtonStyle}
           disabled={!sent || code.length !== 6 || password.length < MIN_PASSWORD_LEN || isLoading}
         >
           {isLoading && sent ? '변경 중...' : '비밀번호 변경'}

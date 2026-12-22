@@ -17,7 +17,6 @@ import {
   headerStyle,
   titleStyle,
   footerStyle,
-  saveButtonStyle,
 } from './LessonMessageOrderModal.css'
 
 interface LessonMessageOrderModalProps {
@@ -109,7 +108,6 @@ export default function LessonMessageOrderModal({
             variant="primary"
             size="form"
             fullWidth
-            className={saveButtonStyle}
             onClick={() => void handleSave()}
             disabled={saving}
           >

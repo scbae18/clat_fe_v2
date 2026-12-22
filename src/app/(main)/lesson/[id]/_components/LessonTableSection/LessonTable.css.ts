@@ -1152,12 +1152,22 @@ export const moreMenuItemStyle = style({
   },
 })
 
-export const moreMenuItemOnStyle = style([
-  moreMenuItemStyle,
-  {
-    color: colors.primary500,
-  },
-])
+export const moreMenuCheckOffStyle = style({
+  flexShrink: 0,
+  width: '16px',
+  height: '16px',
+  boxSizing: 'border-box',
+  border: `1.5px solid ${colors.gray200}`,
+  borderRadius: '4px',
+  backgroundColor: colors.white,
+})
+
+export const moreMenuCheckOnStyle = style({
+  flexShrink: 0,
+  display: 'block',
+  width: '16px',
+  height: '16px',
+})
 
 export const moreMenuDangerStyle = style([
   moreMenuItemStyle,

@@ -187,10 +187,10 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
         {linkToken && (
           <form className={formStyle} onSubmit={complete}>
             <Text variant="headingMd" color="gray700">계정을 어떻게 쓸까요?</Text>
-            <Button variant={mode === 'signup' ? 'primary' : 'outlined'} size="md" shape="capsule" type="button" onClick={() => chooseMode('signup')}>
+            <Button variant={mode === 'signup' ? 'primary' : 'outlined'} size="md" type="button" onClick={() => chooseMode('signup')}>
               새로 가입
             </Button>
-            <Button variant={mode === 'connect' ? 'primary' : 'outlined'} size="md" shape="capsule" type="button" onClick={() => chooseMode('connect')}>
+            <Button variant={mode === 'connect' ? 'primary' : 'outlined'} size="md" type="button" onClick={() => chooseMode('connect')}>
               기존 계정 연결
             </Button>
             {mode === 'signup' && (
@@ -227,7 +227,7 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
                   inputMode="tel"
                   trailing={codeTimer.label}
                 />
-                <Button variant="secondary" size="md" shape="capsule" type="button" disabled={!normalizedPhone || isLoading} onClick={sendSignupCode}>
+                <Button variant="secondary" size="md" type="button" disabled={!normalizedPhone || isLoading} onClick={sendSignupCode}>
                   {isLoading && !codeSent ? '보내는 중...' : '인증번호 받기'}
                 </Button>
                 {codeSent && (
@@ -238,7 +238,7 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
             {mode === 'connect' && !smsMode && (
               <>
                 <Input placeholder="비밀번호" shape="capsule" value={password} onChange={(e) => setPassword(e.target.value)} type="password" />
-                <Button variant="secondary" size="md" shape="capsule" type="button" onClick={() => { setSmsMode(true); setPassword('') }}>
+                <Button variant="secondary" size="md" type="button" onClick={() => { setSmsMode(true); setPassword('') }}>
                   비밀번호 대신 문자 인증
                 </Button>
               </>
@@ -259,13 +259,13 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
                   inputMode="tel"
                   trailing={codeTimer.label}
                 />
-                <Button variant="secondary" size="md" shape="capsule" type="button" disabled={!email.trim() || !normalizedPhone || isLoading} onClick={sendLinkCode}>
+                <Button variant="secondary" size="md" type="button" disabled={!email.trim() || !normalizedPhone || isLoading} onClick={sendLinkCode}>
                   {isLoading && !codeSent ? '보내는 중...' : '인증번호 받기'}
                 </Button>
                 {codeSent && (
                   <Input placeholder="인증번호 6자리" shape="capsule" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" />
                 )}
-                <Button variant="outlined" size="md" shape="capsule" type="button" onClick={() => { setSmsMode(false); setPhone(''); setCode(''); setCodeSent(false); codeTimer.clear() }}>
+                <Button variant="outlined" size="md" type="button" onClick={() => { setSmsMode(false); setPhone(''); setCode(''); setCodeSent(false); codeTimer.clear() }}>
                   비밀번호로 연결
                 </Button>
               </>
@@ -282,7 +282,7 @@ export default function OauthCallback({ provider }: { provider: OauthProvider })
                 onAge={setAgreeAge}
               />
             )}
-            <Button variant="primary" size="lg" shape="capsule" fullWidth type="submit" className={submitButtonStyle} disabled={!canContinue}>
+            <Button variant="primary" size="lg" fullWidth type="submit" className={submitButtonStyle} disabled={!canContinue}>
               {isLoading ? '확인 중...' : '계속'}
             </Button>
             {error && (

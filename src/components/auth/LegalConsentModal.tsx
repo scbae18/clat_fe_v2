@@ -45,14 +45,13 @@ export default function LegalConsentModal() {
       size="sm"
       footer={
         <div className={footerStackStyle}>
-          <Button variant="primary" size="md" shape="capsule" fullWidth type="button" disabled={!consentReady || isLoading} onClick={confirm}>
+          <Button variant="primary" size="md" fullWidth type="button" disabled={!consentReady || isLoading} onClick={confirm}>
             동의하고 시작
           </Button>
           {error && <Text variant="bodyMd" color="error500">{error}</Text>}
           <Button
             variant="ghost"
             size="md"
-            shape="capsule"
             fullWidth
             type="button"
             disabled={isLoggingOut}

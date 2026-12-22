@@ -433,7 +433,7 @@ export const reserve = style({
   left: 90,
   top: 420,
   width: 340,
-  border: '1px solid #e4e6ec',
+  border: `1px solid ${colors.disabledBg}`,
   borderRadius: 16,
   padding: 20,
   boxShadow: '0 10px 12px rgba(20, 24, 60, 0.14)',
@@ -452,6 +452,16 @@ export const reserveHead = style({
   color: colors.gray900,
 })
 
+export const reserveClose = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+  width: 24,
+  height: 24,
+  marginLeft: 'auto',
+})
+
 export const count = style({
   marginLeft: 6,
   background: colors.primary50,
@@ -468,6 +478,27 @@ export const reserveItem = style({
   gap: 6,
   alignItems: 'center',
   padding: '14px 2px',
+})
+
+export const reserveClock = style({
+  display: 'flex',
+  alignItems: 'flex-start',
+  flexShrink: 0,
+  height: 37,
+  padding: '1px 8px',
+  borderRadius: 8,
+})
+
+export const reserveText = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+  flex: '1 1 auto',
+  minWidth: 0,
+})
+
+export const reserveChevron = style({
+  flexShrink: 0,
 })
 
 export const reserveTitle = style({

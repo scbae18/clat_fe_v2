@@ -104,14 +104,6 @@ export const templateCompareStyle = style({
   },
 })
 
-export const changeConfirmStyle = style({
-  selectors: {
-    '&&:not(:disabled)': {
-      color: colors.white,
-    },
-  },
-})
-
 export const compareArrowStyle = style({
   color: colors.gray500,
   flexShrink: 0,

@@ -859,7 +859,6 @@ export default function AlimtalkBroadcastPage() {
           <div className={styles.previewFooter}>
             <div className={styles.summaryActions}>
               <Button
-                className={styles.reserveButton}
                 variant="outlined"
                 size="form"
                 onClick={() => {
@@ -875,7 +874,6 @@ export default function AlimtalkBroadcastPage() {
                 {pickingTime ? '예약 닫기' : '예약'}
               </Button>
               <Button
-                className={styles.sendButton}
                 variant="primary"
                 size="form"
                 onClick={requestSend}

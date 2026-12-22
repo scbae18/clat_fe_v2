@@ -45,4 +45,14 @@ export const hoverDim = {
   16: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
 } as const
 
+/** Figma V5 버튼 상태 레이어 */
+export const buttonStateOverlay = {
+  white12: 'linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12))',
+  black18: 'linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18))',
+  primary12: `linear-gradient(${colors.primary500}1F, ${colors.primary500}1F)`,
+  primary24: `linear-gradient(${colors.primary500}3D, ${colors.primary500}3D)`,
+  gray12: `linear-gradient(${colors.gray700}1F, ${colors.gray700}1F)`,
+  gray24: `linear-gradient(${colors.gray700}3D, ${colors.gray700}3D)`,
+} as const
+
 export type ColorsType = typeof colors

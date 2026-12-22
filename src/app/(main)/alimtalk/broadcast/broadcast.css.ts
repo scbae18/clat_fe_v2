@@ -124,65 +124,6 @@ export const searchInput = style({
   },
 })
 
-export const reserveButton = style({
-  selectors: {
-    '&&': {
-      height: '46px',
-      padding: '0 20px',
-      borderRadius: '8px',
-      boxSizing: 'border-box',
-      fontFamily: pretendard,
-      fontSize: '16px',
-      fontWeight: 700,
-      lineHeight: 1.4,
-      letterSpacing: tracking,
-      backgroundColor: colors.white,
-      color: colors.gray700,
-      outline: `1px solid ${colors.gray100}`,
-    },
-    '&&:hover:not(:disabled)': {
-      backgroundColor: colors.gray50,
-    },
-    '&&:active:not(:disabled)': {
-      backgroundColor: colors.gray100,
-    },
-    '&&:disabled': {
-      backgroundColor: colors.disabledBg,
-      color: colors.gray300,
-      outline: 'none',
-      cursor: 'not-allowed',
-    },
-  },
-})
-
-export const sendButton = style({
-  selectors: {
-    '&&': {
-      height: '46px',
-      padding: '0 30px',
-      borderRadius: '8px',
-      boxSizing: 'border-box',
-      fontFamily: pretendard,
-      fontSize: '16px',
-      fontWeight: 700,
-      lineHeight: 1.4,
-      letterSpacing: tracking,
-      backgroundColor: colors.primary500,
-      color: colors.white,
-    },
-    '&&:hover:not(:disabled)': {
-      backgroundColor: colors.primary600,
-    },
-    '&&:active:not(:disabled)': {
-      backgroundColor: colors.primary800,
-    },
-    '&&:disabled': {
-      backgroundColor: colors.disabledBg,
-      color: colors.gray300,
-    },
-  },
-})
-
 export const previewTitleType = style({
   selectors: {
     '&&': {

@@ -1,5 +1,4 @@
 import { style } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
 
 export const headerStyle = style({
   display: 'flex',
@@ -22,15 +21,4 @@ export const footerStyle = style({
   display: 'flex',
   gap: '8px',
   marginTop: '24px',
-})
-
-export const saveButtonStyle = style({
-  selectors: {
-    '&&': {
-      color: colors.white,
-    },
-    '&&:disabled': {
-      color: colors.gray300,
-    },
-  },
 })

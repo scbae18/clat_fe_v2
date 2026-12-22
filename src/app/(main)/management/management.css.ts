@@ -134,11 +134,6 @@ export const filterRowStyle = style({
   marginBottom: '20px',
 })
 
-export const addClassButtonStyle = style({
-  borderRadius: '6px',
-  color: colors.white,
-})
-
 export const studentToolbarActionsStyle = style({
   display: 'flex',
   alignItems: 'center',
@@ -155,28 +150,7 @@ export const studentToolbarActionsStyle = style({
 })
 
 export const excelAddButtonStyle = style({
-  selectors: {
-    '&&': {
-      width: '112px',
-      height: '36px',
-      padding: 0,
-      borderRadius: '8px',
-    },
-  },
-})
-
-export const studentAddButtonStyle = style({
-  selectors: {
-    '&&': {
-      height: '36px',
-      padding: '8px 12px',
-      borderRadius: '6px',
-      gap: '4px',
-      lineHeight: '1.4',
-      letterSpacing: '-0.14px',
-      color: colors.white,
-    },
-  },
+  width: '112px',
 })
 
 export const tabMetaStyle = style({

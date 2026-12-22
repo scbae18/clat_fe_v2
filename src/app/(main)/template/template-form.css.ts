@@ -109,30 +109,6 @@ export const formHeaderLeftStyle = style({
   gap: '12px',
 })
 
-export const saveButtonStyle = style({
-  selectors: {
-    '&&': {
-      height: '36px',
-      borderRadius: '6px',
-      padding: '8px 12px',
-      color: colors.white,
-    },
-    '&&:disabled': {
-      color: colors.gray300,
-    },
-  },
-  '@media': {
-    [media.phone]: {
-      selectors: {
-        '&&': {
-          height: '44px',
-          minHeight: '44px',
-        },
-      },
-    },
-  },
-})
-
 export const formBackButtonStyle = style({
   background: 'none',
   border: 'none',

@@ -1,9 +1,23 @@
 import { ReactNode, ButtonHTMLAttributes } from 'react'
 import { buttonRecipe } from './Button.css'
 
+type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'soft'
+  | 'ghost'
+  | 'gray'
+  | 'outlined'
+  | 'text'
+  | 'danger'
+  | 'endClass'
+  | 'deleteClass'
+
+type ButtonSize = 'l' | 'm' | 's' | 'sm' | 'md' | 'lg' | 'form'
+
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'outlined' | 'danger' | 'endClass' | 'deleteClass'
-  size?: 'sm' | 'md' | 'lg' | 'form'
+  variant?: ButtonVariant
+  size?: ButtonSize
   shape?: 'square' | 'capsule'
   fullWidth?: boolean
   leftIcon?: ReactNode

@@ -180,12 +180,6 @@ export const actionSlot = style({
   minWidth: 0,
 })
 
-export const sendButton = style({
-  selectors: {
-    '&&': { color: colors.white },
-  },
-})
-
 export const header = style({
   display: 'flex',
   alignItems: 'center',

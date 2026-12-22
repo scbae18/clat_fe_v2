@@ -1,5 +1,5 @@
 import { style, styleVariants } from '@vanilla-extract/css'
-import { colors } from '@/styles/tokens/colors'
+import { buttonStateOverlay, colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { zIndex } from '@/styles/tokens/zIndex'
@@ -660,30 +660,9 @@ export const scheduleActionPopover = style([
     maxWidth: 'calc(100vw - 16px)',
     padding: '24px',
     overflow: 'visible',
+    border: `1px solid ${colors.disabledBg}`,
   },
 ])
-
-export const scheduleActionCaret = style({
-  position: 'absolute',
-  top: 'var(--schedule-caret-y, 40px)',
-  width: '12px',
-  height: '12px',
-  backgroundColor: colors.white,
-  transform: 'translateY(-50%) rotate(45deg)',
-  pointerEvents: 'none',
-  selectors: {
-    '[data-caret="left"] &': {
-      left: '-7px',
-      borderLeft: `1px solid ${colors.gray75}`,
-      borderBottom: `1px solid ${colors.gray75}`,
-    },
-    '[data-caret="right"] &': {
-      right: '-7px',
-      borderTop: `1px solid ${colors.gray75}`,
-      borderRight: `1px solid ${colors.gray75}`,
-    },
-  },
-})
 
 export const scheduleCloseButton = style({
   display: 'inline-flex',
@@ -927,38 +906,42 @@ const scheduleActionButtonBase = {
 export const scheduleCancelButton = style({
   ...scheduleActionButtonBase,
   minWidth: '88px',
-  border: `1px solid ${colors.error200}`,
-  backgroundColor: colors.white,
-  color: colors.error500,
+  border: 'none',
+  backgroundColor: colors.error500,
+  backgroundImage: 'none',
+  color: colors.white,
   selectors: {
     '&:hover:not(:disabled)': {
-      backgroundColor: colors.gray50,
+      backgroundImage: buttonStateOverlay.white12,
     },
     '&:active:not(:disabled)': {
-      backgroundColor: colors.gray100,
+      backgroundImage: buttonStateOverlay.black18,
     },
     '&:disabled': {
       cursor: 'not-allowed',
-      opacity: 0.5,
+      backgroundColor: colors.gray75,
+      color: colors.gray300,
     },
   },
 })
 
 export const scheduleSendButton = style({
   ...scheduleActionButtonBase,
-  border: `1.5px solid ${colors.primary500}`,
-  backgroundColor: colors.white,
+  border: 'none',
+  backgroundColor: colors.primary100,
+  backgroundImage: 'none',
   color: colors.primary500,
   selectors: {
     '&:hover:not(:disabled)': {
-      backgroundColor: colors.gray50,
+      backgroundImage: buttonStateOverlay.primary12,
     },
     '&:active:not(:disabled)': {
-      backgroundColor: colors.gray100,
+      backgroundImage: buttonStateOverlay.primary24,
     },
     '&:disabled': {
       cursor: 'not-allowed',
-      opacity: 0.5,
+      backgroundColor: colors.gray75,
+      color: colors.gray300,
     },
   },
 })

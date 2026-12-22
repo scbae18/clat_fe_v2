@@ -44,8 +44,6 @@ import {
   scoreInfoStyle,
   scoreInfoLineStyle,
   actionsStyle,
-  modalCancelStyle,
-  modalSubmitStyle,
 } from './AddItemForm.css'
 
 type ItemTypeId = 'number' | 'text' | 'choice' | 'completion'
@@ -243,7 +241,6 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
           variant="ghost"
           size="form"
           fullWidth
-          className={modalCancelStyle}
           onClick={onCancel}
         >
           취소
@@ -252,7 +249,6 @@ export default function AddItemForm({ onAdd, onCancel, appearance = 'panel' }: A
           variant="primary"
           size="form"
           fullWidth
-          className={modalSubmitStyle}
           onClick={handleAdd}
           disabled={!label.trim() || !selectedType}
           data-tour="template-individual-submit"

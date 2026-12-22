@@ -317,30 +317,6 @@ export const insertChip = style({
 
 export const saveButton = style({
   alignSelf: 'flex-start',
-  selectors: {
-    '&&': {
-      boxSizing: 'border-box',
-      height: '36px',
-      minHeight: '36px',
-      padding: '8px 12px',
-      borderRadius: '6px',
-      letterSpacing: '-0.14px',
-      lineHeight: 1.4,
-    },
-    '&&:not(:disabled)': {
-      color: colors.white,
-    },
-  },
-  '@media': {
-    [media.phone]: {
-      selectors: {
-        '&&': {
-          height: '44px',
-          minHeight: '44px',
-        },
-      },
-    },
-  },
 })
 
 export const templateBox = style({
