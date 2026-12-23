@@ -8,6 +8,9 @@ export const rootStyle = style({
   alignItems: 'stretch',
   gap: '32px',
   width: '100%',
+  minWidth: 0,
+  boxSizing: 'border-box',
+  padding: '1px',
 })
 
 export const introStyle = style({
@@ -91,6 +94,8 @@ export const fieldStyle = style({
   alignItems: 'stretch',
   gap: '10px',
   width: '100%',
+  minWidth: 0,
+  boxSizing: 'border-box',
 })
 
 export const sectionLabelStyle = style({
@@ -146,14 +151,37 @@ export const chipSelectedStyle = style({
 })
 
 export const directInputStyle = style({
+  display: 'block',
   width: '100%',
+  maxWidth: '100%',
+  minWidth: 0,
   height: '40px',
   padding: '0 12px',
   borderRadius: '8px',
   border: `1px solid ${colors.gray100}`,
+  backgroundColor: colors.white,
+  color: colors.gray900,
   fontSize: fontStyles.bodyMd.fontSize,
   letterSpacing: '-0.01em',
   boxSizing: 'border-box',
+  appearance: 'textfield',
+  selectors: {
+    '&::-webkit-outer-spin-button': {
+      appearance: 'none',
+      margin: 0,
+    },
+    '&::-webkit-inner-spin-button': {
+      appearance: 'none',
+      margin: 0,
+    },
+    '&:focus': {
+      outline: 'none',
+      borderColor: colors.primary500,
+    },
+    '&::placeholder': {
+      color: colors.gray300,
+    },
+  },
 })
 
 export const infoBoxStyle = style({

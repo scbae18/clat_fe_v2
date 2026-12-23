@@ -122,7 +122,6 @@ export const addRowButtonStyle = style({
   selectors: {
     '&:hover': {
       color: colors.primary500,
-      backgroundColor: colors.gray50,
     },
   },
 })

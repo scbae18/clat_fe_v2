@@ -295,20 +295,14 @@ export default function HomeCalendar({ onTodayOpenCount }: { onTodayOpenCount?: 
   }
 
   const rangeLabel = () => {
-    if (view === 'month') return `${cursor.getFullYear()}년 ${cursor.getMonth() + 1}월`
     if (view === 'week') {
       const start = weekDays[0]
-      const end = weekDays[6]
-      const startText = `${start.getFullYear()}년 ${start.getMonth() + 1}월 ${start.getDate()}일`
-      const endText =
-        end.getFullYear() !== start.getFullYear()
-          ? `${end.getFullYear()}년 ${end.getMonth() + 1}월 ${end.getDate()}일`
-          : end.getMonth() !== start.getMonth()
-            ? `${end.getMonth() + 1}월 ${end.getDate()}일`
-            : `${end.getDate()}일`
-      return `${startText}–${endText}`
+      return `${start.getFullYear()}년 ${start.getMonth() + 1}월`
     }
-    return `${longDate(cursor)} (${WEEKDAY_LABELS[cursor.getDay()]})`
+    if (view === 'day') {
+      return `${longDate(cursor)} (${WEEKDAY_LABELS[cursor.getDay()]})`
+    }
+    return `${cursor.getFullYear()}년 ${cursor.getMonth() + 1}월`
   }
 
   const canSave = !saving && body.trim() !== '' && eventDate !== ''

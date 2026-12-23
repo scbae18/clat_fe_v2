@@ -1455,7 +1455,8 @@ export const scheduleNavIcon = style({
 
 export const scheduleRange = style({
   margin: 0,
-  width: '276px',
+  minWidth: '108px',
+  padding: '0 4px',
   fontSize: '18px',
   fontWeight: 700,
   lineHeight: 1.4,
@@ -1463,8 +1464,6 @@ export const scheduleRange = style({
   color: colors.gray900,
   textAlign: 'center',
   whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
 })
 
 export const scheduleToday = style({

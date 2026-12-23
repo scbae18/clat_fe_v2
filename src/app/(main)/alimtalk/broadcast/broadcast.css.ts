@@ -216,7 +216,7 @@ export const panel = style({
   boxSizing: 'border-box',
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
+  gap: '20px',
   fontFamily: pretendard,
   '@media': {
     [media.phone]: {
@@ -318,10 +318,11 @@ export const filterChip = style({
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: tracking,
-  border: `1.5px solid ${colors.gray100}`,
+  border: `1px solid ${colors.gray100}`,
   borderRadius: '999px',
   padding: '6px 12px',
   boxSizing: 'border-box',
+  height: '34px',
   '@media': {
     [media.phone]: {
       minHeight: '44px',
@@ -335,15 +336,15 @@ export const filterChip = style({
 })
 
 export const filterChipActive = style({
-  backgroundColor: colors.primary50,
-  color: colors.primary500,
+  backgroundColor: colors.primary500,
+  color: colors.white,
   borderColor: colors.primary500,
   selectors: {
     '&:hover': {
-      backgroundColor: colors.primary50,
+      backgroundColor: colors.primary600,
     },
     '&:active': {
-      backgroundColor: colors.primary100,
+      backgroundColor: colors.primary800,
     },
   },
 })
@@ -369,7 +370,7 @@ export const filterChipCount = style({
   color: colors.gray500,
   selectors: {
     [`${filterChipActive} &`]: {
-      color: colors.primary500,
+      color: colors.white,
     },
   },
 })
@@ -439,10 +440,12 @@ export const studentList = style({
   display: 'flex',
   flexDirection: 'column',
   backgroundColor: colors.white,
-  borderRadius: '12px',
+  border: `1px solid ${colors.gray100}`,
+  borderRadius: '8px',
   maxHeight: '240px',
   overflowX: 'hidden',
   overflowY: 'auto',
+  isolation: 'isolate',
 })
 
 export const studentRow = style({
@@ -451,18 +454,24 @@ export const studentRow = style({
   gap: '12px',
   width: '100%',
   flexShrink: 0,
-  height: '48px',
-  padding: '0 16px',
+  minHeight: '48px',
+  padding: '14px 16px',
   border: 'none',
-  borderBottom: `1px solid ${colors.gray100}`,
+  borderBottom: `1px solid ${colors.gray50}`,
   backgroundColor: colors.white,
   textAlign: 'left',
   cursor: 'pointer',
   boxSizing: 'border-box',
   fontFamily: pretendard,
   selectors: {
+    '&:first-child': {
+      borderTopLeftRadius: '7px',
+      borderTopRightRadius: '7px',
+    },
     '&:last-child': {
       borderBottom: 'none',
+      borderBottomLeftRadius: '7px',
+      borderBottomRightRadius: '7px',
     },
     '&:hover': {
       backgroundColor: colors.gray50,
@@ -472,8 +481,6 @@ export const studentRow = style({
 
 export const studentRowSelected = style({
   backgroundColor: colors.primary50,
-  outline: `1.5px solid ${colors.primary500}`,
-  outlineOffset: '-1.5px',
   selectors: {
     '&:hover': {
       backgroundColor: colors.primary50,
@@ -547,7 +554,7 @@ export const studentMeta = style({
   fontWeight: 500,
   lineHeight: 1.4,
   letterSpacing: tracking,
-  color: colors.gray500,
+  color: colors.gray700,
   textAlign: 'right',
 })
 
