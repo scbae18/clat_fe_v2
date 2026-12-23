@@ -17,6 +17,7 @@ export interface CreateAttendanceSessionBody {
   lesson_record_id: number
   duration_minutes: number
   method?: AttendanceMethod
+  notify_parent_on_checkin?: boolean
 }
 
 export interface CreateAttendanceSessionResult {
@@ -90,6 +91,12 @@ function parseSessionBase(raw: AnyRecord) {
 }
 
 export const attendanceService = {
+  async getParentNotifyDefault(): Promise<boolean> {
+    const { data } = await axiosInstance.get('/attendance/sessions/parent-notify-default')
+    const raw = unwrapApiData(data)
+    return raw.notify_parent_on_checkin === true || raw.notifyParentOnCheckin === true
+  },
+
   async getSessionByLesson(lessonRecordId: number): Promise<AttendanceSessionByLesson> {
     const { data } = await axiosInstance.get(`/attendance/sessions/by-lesson/${lessonRecordId}`)
     const raw = unwrapApiData(data)

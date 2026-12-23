@@ -284,6 +284,33 @@ export const infoLineStyle = style({
   color: colors.gray700,
 })
 
+export const notifyRowStyle = style({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '8px',
+  width: '100%',
+  margin: 0,
+  cursor: 'pointer',
+})
+
+export const notifyCheckboxStyle = style({
+  flexShrink: 0,
+  width: '16px',
+  height: '16px',
+  margin: '2px 0 0',
+  accentColor: colors.primary500,
+  cursor: 'pointer',
+})
+
+export const notifyLabelStyle = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+})
+
 export const actionsRowStyle = style({
   display: 'flex',
   gap: '8px',

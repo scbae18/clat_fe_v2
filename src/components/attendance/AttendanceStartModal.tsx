@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Modal from '@/components/common/Modal'
 import {
@@ -18,6 +18,9 @@ import {
   directInputStyle,
   infoBoxStyle,
   infoLineStyle,
+  notifyRowStyle,
+  notifyCheckboxStyle,
+  notifyLabelStyle,
   unreachableBoxStyle,
   unreachableTitleStyle,
   unreachableNamesStyle,
@@ -46,7 +49,7 @@ import {
   type AttendanceStudentRef,
 } from '@/hooks/attendance/useStartAttendanceSession'
 import { splitAttendanceRecipients } from '@/lib/attendanceReach'
-import type { AttendanceMethod } from '@/services/attendance'
+import { attendanceService, type AttendanceMethod } from '@/services/attendance'
 
 const PRESETS = [5, 10, 15, 20] as const
 
@@ -67,6 +70,7 @@ const MSG = {
   li1: '시간이 지나면 확인하지 않은 학생은 자동으로 결석 처리돼요.',
   liPhone: '출결이 끝난 뒤에도 수업 입력 표에서 직접 바꿀 수 있어요.',
   liShared: "출석 화면은 '출석 화면 닫기'를 누르거나 시간이 끝나면 닫혀요.",
+  notifyParent: '학생 출결시, 학부모에게 알림톡을 발송할까요',
   cancel: '취소',
   startBtn: '출결 시작',
 } as const
@@ -92,11 +96,30 @@ export default function AttendanceStartModal({
   const [preset, setPreset] = useState<number | 'direct'>(15)
   const [directVal, setDirectVal] = useState('')
   const [method, setMethod] = useState<AttendanceMethod>('PHONE')
+  const [notifyParent, setNotifyParent] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    setNotifyParent(false)
+    void attendanceService
+      .getParentNotifyDefault()
+      .then((checked) => {
+        if (!cancelled) setNotifyParent(checked)
+      })
+      .catch(() => {
+        if (!cancelled) setNotifyParent(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen])
 
   const resetAndClose = () => {
     setPreset(15)
     setDirectVal('')
     setMethod('PHONE')
+    setNotifyParent(false)
     onClose()
   }
 
@@ -143,7 +166,7 @@ export default function AttendanceStartModal({
           <button
             type="button"
             className={`${actionButtonStyle} ${primaryBtnStyle}`}
-            onClick={() => void start(effectiveMinutes, method)}
+            onClick={() => void start(effectiveMinutes, method, notifyParent)}
             disabled={submitting}
             data-tour="attendance-start"
           >
@@ -264,6 +287,15 @@ export default function AttendanceStartModal({
             <p className={infoLineStyle}>{MSG.li1}</p>
             <p className={infoLineStyle}>{method === 'SHARED' ? MSG.liShared : MSG.liPhone}</p>
           </div>
+          <label className={notifyRowStyle}>
+            <input
+              type="checkbox"
+              className={notifyCheckboxStyle}
+              checked={notifyParent}
+              onChange={(e) => setNotifyParent(e.target.checked)}
+            />
+            <span className={notifyLabelStyle}>{MSG.notifyParent}</span>
+          </label>
         </div>
       </div>
     </Modal>

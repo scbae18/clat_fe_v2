@@ -33,13 +33,18 @@ export function useStartAttendanceSession({
   const setActive = useAttendanceSessionStore((s) => s.setActive)
   const addToast = useToastStore((s) => s.addToast)
 
-  const start = async (durationMinutes: number, method: AttendanceMethod = 'PHONE') => {
+  const start = async (
+    durationMinutes: number,
+    method: AttendanceMethod = 'PHONE',
+    notifyParentOnCheckin = false,
+  ) => {
     setSubmitting(true)
     try {
       const res = await attendanceService.createSession({
         lesson_record_id: lessonRecordId,
         duration_minutes: durationMinutes,
         method,
+        notify_parent_on_checkin: notifyParentOnCheckin,
       })
       if (!res.session_id || !res.expires_at) throw new Error('INVALID_SESSION')
       const studentLinks: ResolvedStudentCheckLink[] =
