@@ -145,8 +145,8 @@ export const feedbackText = style({
   margin: 0,
   fontSize: fontStyles.bodyLg.fontSize,
   color: colors.gray900,
-  lineHeight: '160%',
-  letterSpacing: '-0.03em',
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
   fontWeight: fontStyles.bodyLg.fontWeight,
   whiteSpace: 'pre-wrap',
 })
@@ -506,6 +506,52 @@ export const frameEmbed = style({
   borderRadius: '16px',
 })
 
+export const frameEmbedFigma = style({
+  width: '390px',
+  maxWidth: '100%',
+  padding: '24px 24px 40px',
+  boxSizing: 'border-box',
+  position: 'relative',
+  isolation: 'isolate',
+  margin: '0 auto',
+  backgroundColor: colors.background,
+})
+
+export const heroFigma = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '10px',
+  padding: '12px 0',
+  position: 'relative',
+})
+
+export const greetFigma = style({
+  margin: 0,
+  textAlign: 'center',
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  color: colors.gray700,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+})
+
+export const titleFigma = style({
+  margin: 0,
+  textAlign: 'center',
+  fontSize: '28px',
+  fontWeight: 700,
+  color: colors.gray900,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+})
+
+export const icon20 = style({
+  display: 'block',
+  width: '20px',
+  height: '20px',
+})
+
 export const topHaloEmbed = style({
   position: 'absolute',
   top: '0',
@@ -733,6 +779,63 @@ export const noticeType = style({
   fontWeight: fontStyles.bodyMd.fontWeight,
   lineHeight: '140%',
   letterSpacing: '-0.03em',
+})
+
+export const trendSummary = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  color: colors.gray700,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+})
+
+export const chart = style({
+  width: '100%',
+  height: '150px',
+  display: 'block',
+})
+
+export const emptyCardLine = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  color: colors.gray500,
+  lineHeight: '140%',
+})
+
+export const attendValue = style({
+  display: 'flex',
+  alignItems: 'baseline',
+  gap: '8px',
+})
+
+export const attendPercent = style({
+  fontSize: '28px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.primary500,
+})
+
+export const attendCaption = style({
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: fontStyles.bodyMd.fontWeight,
+  color: colors.gray700,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+})
+
+export const attendTrack = style({
+  height: '8px',
+  borderRadius: '4px',
+  backgroundColor: colors.disabledBg,
+  overflow: 'hidden',
+})
+
+export const attendFill = style({
+  height: '100%',
+  borderRadius: '4px',
+  backgroundColor: colors.primary500,
 })
 
 export const noticeNew = style({

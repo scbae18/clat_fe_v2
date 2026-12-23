@@ -30,6 +30,9 @@ function toDashboardData(preview: ParentPreviewResult): ParentDashboardData {
     show_ai_label: preview.show_ai_label,
     incomplete_items: preview.incomplete_items ?? [],
     recent_lessons: preview.recent_lessons ?? [],
+    dashboard_layout: preview.dashboard_layout,
+    score_trend: preview.score_trend,
+    attendance_rate: preview.attendance_rate,
   }
 }
 

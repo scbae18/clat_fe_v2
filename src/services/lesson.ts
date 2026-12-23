@@ -1,4 +1,5 @@
 import axiosInstance from '@/lib/api/axiosInstance'
+import type { ParentAttendanceRate, ParentScoreTrend } from '@/services/parentDashboard'
 import type { CommonSuggestionsResponse } from '@/types/commonSuggestion'
 
 export interface LessonSummary {
@@ -224,6 +225,14 @@ export interface ParentPreviewResult {
     attendance: string | null
     scores: Array<{ item_name: string; value: string }>
   }>
+  dashboard_layout?: {
+    sections: Array<{
+      id: 'feedback' | 'incomplete' | 'score_trend' | 'recent' | 'attendance_rate'
+      enabled: boolean
+    }>
+  }
+  score_trend?: ParentScoreTrend
+  attendance_rate?: ParentAttendanceRate
 }
 
 export interface CreateLessonAdhocItemBody {
