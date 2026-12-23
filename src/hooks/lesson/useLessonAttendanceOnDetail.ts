@@ -57,6 +57,7 @@ export function useLessonAttendanceOnDetail({
             className: lesson.class_name,
             code: r.code ?? '',
             expiresAt: r.expires_at,
+            method: r.method ?? 'PHONE',
           })
         } else {
           const cur = useAttendanceSessionStore.getState().active

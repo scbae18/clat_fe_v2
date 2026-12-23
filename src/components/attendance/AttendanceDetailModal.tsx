@@ -146,7 +146,9 @@ export default function AttendanceDetailModal({
         {detailSession.detail && (
           <>
             <div className={metaRowStyle}>
-              <span className={codePillStyle}># {detailSession.detail.code}</span>
+              {detailSession.detail.method === 'SHARED' ? null : (
+                <span className={codePillStyle}># {detailSession.detail.code}</span>
+              )}
               <span className={metaTextStyle}>남은 시간 {detailSession.remainingLabel}</span>
               <span className={metaTextStyle}>전체 {detailSession.detail.total_count}명</span>
             </div>

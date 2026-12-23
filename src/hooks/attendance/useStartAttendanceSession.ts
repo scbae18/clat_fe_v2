@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { attendanceService } from '@/services/attendance'
+import { attendanceService, type AttendanceMethod } from '@/services/attendance'
 import { useAttendanceSessionStore } from '@/stores/attendanceSessionStore'
 import { useToastStore } from '@/stores/toastStore'
 import {
@@ -20,7 +20,7 @@ type UseStartAttendanceSessionParams = {
   lessonRecordId: number
   className: string
   students: AttendanceStudentRef[]
-  onStarted?: () => void
+  onStarted?: (method: AttendanceMethod, sessionId: number) => void
 }
 
 export function useStartAttendanceSession({
@@ -33,38 +33,39 @@ export function useStartAttendanceSession({
   const setActive = useAttendanceSessionStore((s) => s.setActive)
   const addToast = useToastStore((s) => s.addToast)
 
-  const start = async (durationMinutes: number) => {
+  const start = async (durationMinutes: number, method: AttendanceMethod = 'PHONE') => {
     setSubmitting(true)
     try {
       const res = await attendanceService.createSession({
         lesson_record_id: lessonRecordId,
         duration_minutes: durationMinutes,
+        method,
       })
       if (!res.session_id || !res.expires_at) throw new Error('INVALID_SESSION')
-      const studentLinks: ResolvedStudentCheckLink[] = resolveStudentCheckLinks(
-        res.session_id,
-        students,
-        res.student_links,
-      )
+      const studentLinks: ResolvedStudentCheckLink[] =
+        method === 'SHARED'
+          ? []
+          : resolveStudentCheckLinks(res.session_id, students, res.student_links)
       setActive({
         sessionId: res.session_id,
         lessonRecordId,
         className,
         code: res.code,
         expiresAt: res.expires_at,
+        method,
         studentLinks,
       })
       addToast({ variant: 'success', message: '출결이 시작됐어요.' })
-      if (res.alimtalk_blocked === 'QUOTA') {
+      if (method === 'PHONE' && res.alimtalk_blocked === 'QUOTA') {
         addToast({
           variant: 'warning',
           message: '알림톡이 모자라 출결 안내를 보내지 못했어요.',
         })
       }
-      if (reportTutorialAction('attendance-opened')) {
+      if (method === 'PHONE' && reportTutorialAction('attendance-opened')) {
         useAttendanceSessionStore.getState().bumpAttendanceDetail()
       }
-      onStarted?.()
+      onStarted?.(method, res.session_id)
       return true
     } catch {
       addToast({ variant: 'error', message: '출결 시작에 실패했어요.' })

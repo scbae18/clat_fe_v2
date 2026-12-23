@@ -105,6 +105,45 @@ export const statValueStyle = style({
   width: '100%',
 })
 
+export const rollWrapStyle = style({
+  position: 'relative',
+  width: '100%',
+  height: '40px',
+  overflow: 'hidden',
+})
+
+export const rollValueStyle = style({
+  margin: 0,
+  fontSize: '28px',
+  fontWeight: 600,
+  lineHeight: '40px',
+  letterSpacing: '-0.03em',
+  textAlign: 'center',
+  width: '100%',
+  height: '40px',
+  transformOrigin: '50% 50%',
+})
+
+export const rollItemStyle = style({
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  margin: 0,
+  fontSize: '28px',
+  fontWeight: 600,
+  lineHeight: '40px',
+  letterSpacing: '-0.03em',
+  textAlign: 'center',
+  width: '100%',
+  height: '40px',
+  transformOrigin: '50% 50%',
+})
+
+export const barMotionStyle = style({
+  width: '100%',
+  transformOrigin: '50% 50%',
+})
+
 export const dividerStyle = style({
   width: '1px',
   height: '44px',

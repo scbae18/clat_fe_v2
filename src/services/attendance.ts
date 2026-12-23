@@ -3,17 +3,20 @@ import publicAxios from '@/lib/api/publicAxios'
 import type { ApiStudentCheckLink } from '@/lib/attendanceUrls'
 
 export type AttendanceCheckStatus = 'PRESENT' | 'LATE' | 'ABSENT'
+export type AttendanceMethod = 'PHONE' | 'SHARED'
 
 export interface AttendanceSessionByLesson {
   session_id: number | null
   code?: string
   expires_at?: string
   is_active?: boolean
+  method?: AttendanceMethod
 }
 
 export interface CreateAttendanceSessionBody {
   lesson_record_id: number
   duration_minutes: number
+  method?: AttendanceMethod
 }
 
 export interface CreateAttendanceSessionResult {
@@ -21,6 +24,7 @@ export interface CreateAttendanceSessionResult {
   code: string
   expires_at: string
   student_count: number
+  method?: AttendanceMethod
   alimtalk_blocked?: string | null
   /** Optional: server-built per-student URLs for Alimtalk; FE falls back if omitted. */
   student_links?: ApiStudentCheckLink[]
@@ -44,6 +48,7 @@ export interface AttendanceSessionDetail {
   started_at: string
   expires_at: string
   is_active: boolean
+  method?: AttendanceMethod
   total_count: number
   present_count: number
   late_count: number
@@ -80,6 +85,7 @@ function parseSessionBase(raw: AnyRecord) {
     code: String(codeRaw ?? ''),
     expires_at: expiresRaw ? String(expiresRaw) : '',
     is_active: typeof isActiveRaw === 'boolean' ? isActiveRaw : undefined,
+    method: raw.method === 'SHARED' ? 'SHARED' as const : raw.method === 'PHONE' ? 'PHONE' as const : undefined,
   }
 }
 
@@ -93,6 +99,7 @@ export const attendanceService = {
       code: base.code || undefined,
       expires_at: base.expires_at || undefined,
       is_active: base.is_active,
+      method: base.method,
     }
   },
 
@@ -108,6 +115,7 @@ export const attendanceService = {
       code: base.code,
       expires_at: base.expires_at,
       student_count: Number(raw.student_count ?? raw.studentCount ?? 0),
+      method: raw.method === 'SHARED' ? 'SHARED' : 'PHONE',
       alimtalk_blocked: typeof raw.alimtalk_blocked === 'string' ? raw.alimtalk_blocked : null,
       student_links: (raw.student_links ?? raw.studentLinks ?? []) as ApiStudentCheckLink[],
     }
@@ -123,6 +131,7 @@ export const attendanceService = {
       started_at: String(raw.started_at ?? raw.startedAt ?? ''),
       expires_at: base.expires_at,
       is_active: base.is_active ?? true,
+      method: base.method,
       total_count: Number(raw.total_count ?? raw.totalCount ?? 0),
       present_count: Number(raw.present_count ?? raw.presentCount ?? 0),
       late_count: Number(raw.late_count ?? raw.lateCount ?? 0),
@@ -142,6 +151,87 @@ export const attendanceService = {
       present_count: Number(raw.present_count ?? raw.presentCount ?? 0),
       late_count: Number(raw.late_count ?? raw.lateCount ?? 0),
       absent_count: Number(raw.absent_count ?? raw.absentCount ?? 0),
+    }
+  },
+
+  async getKioskSession(sessionId: number): Promise<{
+    session_id: number
+    lesson_record_id: number
+    method: AttendanceMethod
+    class_name: string
+    lesson_date: string
+    expires_at: string
+    is_active: boolean
+    present_count: number
+    late_count: number
+    unchecked_count: number
+    recent: Array<{
+      student_name: string
+      checked_at: string
+      status: AttendanceCheckStatus
+    }>
+  }> {
+    const { data } = await axiosInstance.get(`/attendance/sessions/${sessionId}/kiosk`)
+    const raw = unwrapApiData(data)
+    return {
+      session_id: Number(raw.session_id ?? 0),
+      lesson_record_id: Number(raw.lesson_record_id ?? 0),
+      method: raw.method === 'SHARED' ? 'SHARED' : 'PHONE',
+      class_name: String(raw.class_name ?? ''),
+      lesson_date: String(raw.lesson_date ?? ''),
+      expires_at: String(raw.expires_at ?? ''),
+      is_active: raw.is_active !== false,
+      present_count: Number(raw.present_count ?? 0),
+      late_count: Number(raw.late_count ?? 0),
+      unchecked_count: Number(raw.unchecked_count ?? 0),
+      recent: Array.isArray(raw.recent)
+        ? (raw.recent as Array<{
+            student_name: string
+            checked_at: string
+            status: AttendanceCheckStatus
+          }>)
+        : [],
+    }
+  },
+
+  async submitKioskCheck(
+    sessionId: number,
+    last4: string,
+    studentId?: number
+  ): Promise<
+    | {
+        need_pick: true
+        last4: string
+        candidates: Array<{ student_id: number; student_name: string }>
+      }
+    | {
+        need_pick: false
+        status: AttendanceCheckStatus
+        student_name: string
+        class_name: string
+        checked_at: string
+      }
+  > {
+    const { data } = await axiosInstance.post(`/attendance/sessions/${sessionId}/kiosk/check`, {
+      last4,
+      ...(studentId != null ? { student_id: studentId } : {}),
+    })
+    const raw = unwrapApiData(data)
+    if (raw.need_pick === true) {
+      return {
+        need_pick: true,
+        last4: String(raw.last4 ?? last4),
+        candidates: Array.isArray(raw.candidates)
+          ? (raw.candidates as Array<{ student_id: number; student_name: string }>)
+          : [],
+      }
+    }
+    return {
+      need_pick: false,
+      status: (raw.status as AttendanceCheckStatus) ?? 'PRESENT',
+      student_name: String(raw.student_name ?? ''),
+      class_name: String(raw.class_name ?? ''),
+      checked_at: String(raw.checked_at ?? ''),
     }
   },
 
