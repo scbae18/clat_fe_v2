@@ -29,8 +29,8 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
     setOpeningParent(true)
     try {
       const { token } = await studentService.openParentDashboard(studentId)
-      const opened = window.open(`/parent/${token}`, '_blank', 'noopener,noreferrer')
-      if (!opened) addToast({ variant: 'error', message: MSG.parentViewFail })
+      const opened = window.open(`/parent/${token}`, '_blank')
+      if (opened) opened.opener = null
     } catch {
       addToast({ variant: 'error', message: MSG.parentViewFail })
     } finally {
