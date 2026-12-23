@@ -1166,7 +1166,7 @@ export default function AlimtalkSendModal({
               {alreadySent.text || '이미 보낸 수업이에요. 다시 보내면 통수가 또 들어요.'}
             </p>
           ) : null}
-          <Button variant="ghost" size="md" onClick={handleClose} disabled={sending || scheduling}>
+          <Button variant="ghost" size="l" onClick={handleClose} disabled={sending || scheduling}>
             {'\uCDE8\uC18C'}
           </Button>
           <button
@@ -1194,7 +1194,7 @@ export default function AlimtalkSendModal({
           </button>
           <Button
             variant="primary"
-            size="md"
+            size="l"
             onClick={() => void requestSend()}
             disabled={sending || loading || selected.size === 0 || !sendChannel}
             data-tour="alimtalk-send-open"
