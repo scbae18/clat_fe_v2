@@ -164,7 +164,7 @@ function ParentSlide({ hidden }: { hidden: boolean }) {
       <div className={`${toastStyle} ${parentToastStyle}`}>
         <img src="/images/auth/slides/clat-icon.png" alt="" className={toastIconStyle} />
         <div className={toastCopyStyle}>
-          <p className={toastTitleStyle}>학습 대시보드 보기</p>
+          <p className={toastTitleStyle}>학습 대시보드</p>
           <p className={toastBodyStyle}>알림톡 버튼으로 바로 열려요</p>
         </div>
       </div>
@@ -173,7 +173,7 @@ function ParentSlide({ hidden }: { hidden: boolean }) {
         <span className={titleLineStyle}>학습 대시보드로 확인해요</span>
       </h2>
       <p className={bodyStyle}>
-        알림톡의 학습 대시보드 보기 버튼을 누르면 이번 수업 결과와
+        알림톡의 학습 대시보드 버튼을 누르면 이번 수업 결과와
         <br />
         지난 수업 기록, 공지를 휴대폰에서 바로 확인할 수 있어요.
       </p>

@@ -138,7 +138,7 @@ function ParentDashboardPage({ params }: { params: Promise<{ token: string }> })
           (e as { response?: { data?: { error?: { message?: string }; message?: string } } })?.response
             ?.data?.error?.message ||
           (e as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-          '학부모 대시보드 정보를 불러오지 못했어요.'
+          '학습 대시보드 정보를 불러오지 못했어요.'
         setErrorMsg(msg)
       })
       .finally(() => {

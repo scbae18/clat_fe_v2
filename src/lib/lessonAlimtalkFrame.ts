@@ -3,7 +3,7 @@ export const LESSON_ALIMTALK_FRAME_HEADER =
 
 export const LESSON_ALIMTALK_FRAME_FOOTER = '자세한 내용은 아래 링크에서 확인해주세요.'
 
-export const LESSON_ALIMTALK_CTA_LABEL = '학습 대시보드 보기'
+export const LESSON_ALIMTALK_CTA_LABEL = '학습 대시보드'
 
 export function fillLessonAlimtalkFrameHeader(vars: {
   academyName: string

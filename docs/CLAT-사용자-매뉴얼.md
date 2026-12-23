@@ -61,7 +61,7 @@
 
 - **설정:** 인트로·아웃트로 문구 저장. 변수 `{강사명}`, `{학원명}`, `{학생이름}`, `{날짜}`, `{반이름}` 사용.
 - **전달 모드 표시:** 서버의 `delivery_mode`가 **mock**(모의)이면 실제 카카오 API 없이 DB·내역만 기록됩니다. **`live`일 때 실연동**입니다.
-- **발송 내역:** 배치 목록·상세, 건별 성공/실패·학부모 대시보드용 토큰·AI 피드백 포함 여부 확인.
+- **발송 내역:** 배치 목록·상세, 건별 성공/실패·학습 대시보드용 토큰·AI 피드백 포함 여부 확인.
 
 ### 2.7 출결(코드 입력) 흐름
 
@@ -261,7 +261,7 @@ v2 정책상 출결 세션은 살아 있을 수 있으니, **링크/코드를 �
 | 출결 세션 | `POST /attendance/sessions`, `GET …/sessions/:id`, `POST …/end`, `PATCH …/students/:sid` |
 | 학생 출결(공개) | `GET/POST /attendance/public/sessions/:sessionId…` |
 | 알림톡 설정·내역 | `GET/PUT /alimtalk/settings`, `GET /alimtalk/batches…` |
-| 학부모 대시보드(공개) | `GET /parent/:token` |
+| 학습 대시보드(공개) | `GET /parent/:token` |
 | AI 조교 | `GET/PUT /ai-settings`, `POST /ai-settings/analyze-tone` |
 | 학생 대시보드 확장 | `GET /students/:id`, `…/score-history`, `…/lesson-history`, `…/alimtalk`, `POST …/ai-analysis` |
 
