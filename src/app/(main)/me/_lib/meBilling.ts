@@ -58,6 +58,11 @@ export function nextPayLine(me: EnforcedBilling): string {
   const billing = me.billing
   if (!billing) return ''
   if (me.checkout_mode === 'one_time') {
+    const hold = benefitFreeUntil(me)
+    if (hold) {
+      const day = kstDateLabel(hold, 'ymd')
+      return day ? `이용 종료 ${day}` : ''
+    }
     const day = kstDateLabel(billing.next_billing_at, 'ymd')
     return day ? `이용 종료 ${day}` : ''
   }

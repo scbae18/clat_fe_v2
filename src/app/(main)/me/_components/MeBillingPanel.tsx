@@ -295,6 +295,11 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                 </div>
               ) : null}
               {freeUntil ? <p className={styles.rowHint}>{freeUntil}</p> : null}
+              {enforced?.status === 'FREE' && enforced.pending_benefit ? (
+                <p className={styles.rowHint}>
+                  무료 {enforced.pending_benefit.months}개월이 적용되어 있어요. 요금제를 고르면 바로 쓸 수 있어요.
+                </p>
+              ) : null}
               {enforced?.status === 'PAST_DUE' ? (
                 <>
                   {dueLines.map((line) => (
@@ -328,7 +333,11 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                     setPlanOpen(true)
                   }}
                 >
-                  {enforced?.status === 'ACTIVE' ? '연장하기' : '요금제 결제'}
+                  {enforced?.status === 'ACTIVE'
+                    ? '연장하기'
+                    : enforced?.pending_benefit
+                      ? '요금제 시작'
+                      : '요금제 결제'}
                 </Pill>
               ) : (
                 <>
