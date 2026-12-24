@@ -127,6 +127,7 @@ export function invoiceTitle(row: BillingInvoice): string {
   if (row.kind === 'UPGRADE') return `${row.plan_name} 변경`
   if (row.kind === 'FINAL_OVERAGE') return `${row.plan_name} 초과 사용`
   if (row.kind === 'SUBSCRIPTION') return `${row.plan_name} 월 구독`
+  if (row.kind === 'TEST') return '일반결제 확인 1,000원'
   return row.plan_name
 }
 

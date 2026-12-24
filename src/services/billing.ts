@@ -205,6 +205,18 @@ export const billingService = {
     return data.data
   },
 
+  async createTestOrder() {
+    const { data } = await axiosInstance.post<
+      Envelope<{
+        order_id: string
+        amount: number
+        order_name: string
+        customer_key: string
+      }>
+    >('/billing/orders/test', { agreed: true })
+    return data.data
+  },
+
   async startOneTimeBenefit(planCode: string) {
     const { data } = await axiosInstance.post<Envelope<BillingMe>>('/billing/benefits/start', {
       plan_code: planCode,

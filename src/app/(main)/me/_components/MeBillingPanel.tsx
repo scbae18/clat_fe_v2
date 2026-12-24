@@ -327,14 +327,14 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               {oneTime ? (
                 <Pill
                   tone="primary"
-                  disabled={!enforced || busy || enforced.status === 'GRANT' || enforced.status === 'ACTIVE'}
+                  disabled={!enforced || busy || enforced.status === 'GRANT'}
                   onClick={() => {
-                    if (!enforced || enforced.status === 'ACTIVE' || enforced.status === 'GRANT') return
+                    if (!enforced || enforced.status === 'GRANT') return
                     setPlanOpen(true)
                   }}
                 >
                   {enforced?.status === 'ACTIVE'
-                    ? '연장하기'
+                    ? '요금제'
                     : enforced?.pending_benefit
                       ? '요금제 시작'
                       : '요금제 결제'}

@@ -1238,6 +1238,11 @@ export const planFoot = style({
   gap: '2px',
 })
 
+export const planTestPay = style({
+  alignSelf: 'flex-start',
+  marginBottom: '8px',
+})
+
 export const planHelpLink = style({
   alignSelf: 'flex-start',
   fontSize: '12px',

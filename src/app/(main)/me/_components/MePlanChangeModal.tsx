@@ -52,6 +52,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
   const [agreed, setAgreed] = useState(false)
   const [benefitCode, setBenefitCode] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState('')
+  const [testPayOpen, setTestPayOpen] = useState(false)
   const oneTime = isOneTimeCheckout(enforced)
 
   const plansQuery = useQuery({
@@ -70,6 +71,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     setAgreed(false)
     setBenefitCode('')
     setAppliedCoupon('')
+    setTestPayOpen(false)
     onClose()
   }
 
@@ -277,6 +279,54 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       close()
     } catch (err) {
       if (isCardCancel(err)) return
+      error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const payTest = async () => {
+    setTestPayOpen(false)
+    setBusy(true)
+    try {
+      const clientKey = process.env.NEXT_PUBLIC_TOSS_PAYMENTS_ONETIME_CLIENT_KEY
+      if (!clientKey) {
+        error('결제 키가 없습니다.')
+        return
+      }
+      const order = await billingService.createTestOrder()
+      sessionStorage.setItem('clat.billing.orderId', order.order_id)
+      sessionStorage.setItem('clat.billing.orderAmount', String(order.amount))
+      const toss = await loadTossPayments(clientKey)
+      const widgets = toss.widgets({ customerKey: order.customer_key })
+      await widgets.setAmount({ currency: 'KRW', value: order.amount })
+      const origin = window.location.origin
+      const paymentWindow = await widgets.renderPaymentWindow({
+        orderName: order.order_name,
+        variantKey: { paymentMethod: 'DEFAULT', agreement: 'AGREEMENT' },
+      })
+      await new Promise<void>((resolve, reject) => {
+        paymentWindow.on('cancel', async () => {
+          await paymentWindow.destroy()
+          resolve()
+        })
+        paymentWindow.on('paymentRequest', async () => {
+          try {
+            await widgets.requestPayment({
+              orderId: order.order_id,
+              orderName: order.order_name,
+              successUrl: `${origin}/billing/checkout/success`,
+              failUrl: `${origin}/billing/checkout/fail`,
+              customerEmail: email || user?.email || undefined,
+              customerName: name || user?.name || undefined,
+            })
+            resolve()
+          } catch (err) {
+            reject(err)
+          }
+        })
+      })
+    } catch (err) {
       error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
     } finally {
       setBusy(false)
@@ -597,6 +647,19 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                 </div>
               ) : null}
               <div className={styles.planFoot}>
+                {oneTime ? (
+                  <div className={styles.planTestPay}>
+                    <Button
+                      type="button"
+                      variant="outlined"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => setTestPayOpen(true)}
+                    >
+                      1,000원 결제
+                    </Button>
+                  </div>
+                ) : null}
                 <Link href="/help" className={styles.planHelpLink}>
                   결제 관련 도움말 ›
                 </Link>
@@ -777,6 +840,16 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
           ) : null}
         </div>
       </Modal>
+      <ConfirmModal
+        isOpen={testPayOpen}
+        onClose={() => setTestPayOpen(false)}
+        onConfirm={() => {
+          void payTest()
+        }}
+        title="1,000원을 결제할까요?"
+        descriptions={['일반결제창이 열려요. 결제해도 요금제와 이용 기간은 바뀌지 않아요.']}
+        confirmLabel="결제하기"
+      />
       <ConfirmModal
         isOpen={downCopy != null}
         onClose={() => setDownPreview(null)}

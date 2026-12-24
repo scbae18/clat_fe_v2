@@ -39,7 +39,7 @@ function CheckoutSuccess() {
         sessionStorage.removeItem('clat.billing.orderId')
         sessionStorage.removeItem('clat.billing.orderAmount')
         await queryClient.invalidateQueries({ queryKey: ['billing'] })
-        router.replace('/me')
+        router.replace('/billing')
       })
       .catch((err: unknown) => {
         setFailed(true)
@@ -52,8 +52,8 @@ function CheckoutSuccess() {
       <h1 className={styles.pageTitle}>{failed ? '결제를 마치지 못했어요' : '결제 확인'}</h1>
       <p className={styles.pageDesc}>{message}</p>
       {failed ? (
-        <Button variant="primary" size="sm" onClick={() => router.push('/me')}>
-          내 정보로 돌아가기
+        <Button variant="primary" size="sm" onClick={() => router.push('/billing')}>
+          요금제로 돌아가기
         </Button>
       ) : null}
     </>
