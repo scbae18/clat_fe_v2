@@ -13,8 +13,8 @@ function CheckoutFail() {
     <>
       <h1 className={styles.pageTitle}>결제를 마치지 못했어요</h1>
       <p className={styles.pageDesc}>{message}</p>
-      <Button variant="primary" size="sm" onClick={() => router.push('/billing')}>
-        요금제로 돌아가기
+      <Button variant="primary" size="sm" onClick={() => router.push('/me')}>
+        내 정보로 돌아가기
       </Button>
     </>
   )
@@ -23,7 +23,7 @@ function CheckoutFail() {
 export default function CheckoutFailPage() {
   return (
     <div className={styles.pageRoot}>
-      <Suspense fallback={<p className={styles.pageDesc}>요금제 화면으로 돌아가는 중…</p>}>
+      <Suspense fallback={<p className={styles.pageDesc}>내 정보 화면으로 돌아가는 중…</p>}>
         <CheckoutFail />
       </Suspense>
     </div>

@@ -21,13 +21,13 @@ export function rememberBillingReturn(path: BillingReturnPath) {
   sessionStorage.setItem('clat.billing.returnTo', path)
 }
 
-export function billingReturnPath(fallback: BillingReturnPath = '/billing'): BillingReturnPath {
+export function billingReturnPath(fallback: BillingReturnPath = '/me'): BillingReturnPath {
   const value = sessionStorage.getItem('clat.billing.returnTo')
   if (value === '/me' || value === '/billing') return value
   return fallback
 }
 
-export function takeBillingReturn(fallback: BillingReturnPath = '/billing'): BillingReturnPath {
+export function takeBillingReturn(fallback: BillingReturnPath = '/me'): BillingReturnPath {
   const path = billingReturnPath(fallback)
   sessionStorage.removeItem('clat.billing.returnTo')
   return path
@@ -79,7 +79,7 @@ export async function beginBillingCard(input: {
   else sessionStorage.removeItem(BILLING_PLAN_NAME_KEY)
   if (input.cycle === 'YEAR') sessionStorage.setItem(BILLING_CYCLE_KEY, 'YEAR')
   else sessionStorage.removeItem(BILLING_CYCLE_KEY)
-  rememberBillingReturn(input.returnTo ?? (window.location.pathname === '/me' ? '/me' : '/billing'))
+  rememberBillingReturn(input.returnTo ?? '/me')
   const toss = await loadTossPayments(clientKey)
   const here = new URL(window.location.pathname, window.location.origin)
   const fail = new URL(window.location.pathname, window.location.origin)
@@ -113,7 +113,7 @@ export function completeBillingCard(authKey: string, customerKey: string): Promi
       )
       if (intent === 'subscribe') {
         if (!planCode) {
-          return { ok: false, message: '결제할 요금제를 찾지 못했어요. 요금제 화면에서 다시 결제해 주세요.' }
+          return { ok: false, message: '결제할 요금제를 찾지 못했어요. 내 정보에서 다시 결제해 주세요.' }
         }
         const storedCycle = sessionStorage.getItem(BILLING_CYCLE_KEY)
         const result = await billingService.subscribe(planCode, storedCycle === 'YEAR' ? 'YEAR' : 'MONTH')

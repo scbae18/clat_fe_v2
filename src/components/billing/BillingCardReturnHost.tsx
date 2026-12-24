@@ -73,7 +73,7 @@ export default function BillingCardReturnHost() {
         }
         await queryClient.invalidateQueries({ queryKey: ['billing'] })
         success(result.message)
-        const back = takeBillingReturn(window.location.pathname === '/me' ? '/me' : '/billing')
+        const back = takeBillingReturn('/me')
         router.replace(back === window.location.pathname ? withoutBillingQuery(window.location.search) : back)
       })
       .catch(() => {

@@ -324,8 +324,8 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                   tone="primary"
                   disabled={!enforced || busy || enforced.status === 'GRANT' || enforced.status === 'ACTIVE'}
                   onClick={() => {
-                    if (!enforced || enforced.status === 'ACTIVE') return
-                    window.location.assign('/billing')
+                    if (!enforced || enforced.status === 'ACTIVE' || enforced.status === 'GRANT') return
+                    setPlanOpen(true)
                   }}
                 >
                   {enforced?.status === 'ACTIVE' ? '연장하기' : '요금제 결제'}
@@ -566,7 +566,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
         ) : null}
       </section>
 
-      {enforced && !oneTime ? (
+      {enforced ? (
         <MePlanChangeModal
           open={planOpen}
           onClose={() => setPlanOpen(false)}
