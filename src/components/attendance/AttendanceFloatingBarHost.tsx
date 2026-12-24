@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import { motion, useReducedMotion } from 'framer-motion'
 import AttendanceFloatingBar from './AttendanceFloatingBar'
 import AttendanceDetailModal from './AttendanceDetailModal'
 import AttendanceEndedModal from './AttendanceEndedModal'
@@ -8,6 +10,8 @@ import ConfirmModal from '@/components/common/ConfirmModal'
 import { useAttendanceFloatingBar } from '@/hooks/attendance/useAttendanceFloatingBar'
 import { attendanceBarGapVar } from '@/styles/layoutVars.css'
 import { breakpoint } from '@/styles/tokens/breakpoints'
+import { BAR_ENTER_Y, barEnterTransition } from './attendanceBarMotion'
+import { barMotionStyle } from './AttendanceFloatingBar.css'
 import { slotInnerStyle, slotStyle } from './AttendanceFloatingBarHost.css'
 
 function syncAttendanceClearance(slot: HTMLElement | null) {
@@ -29,6 +33,9 @@ function syncAttendanceClearance(slot: HTMLElement | null) {
 export default function AttendanceFloatingBarHost() {
   const bar = useAttendanceFloatingBar()
   const slotRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
+  const shared = bar.active?.method === 'SHARED'
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     const slot = slotRef.current
@@ -52,7 +59,12 @@ export default function AttendanceFloatingBarHost() {
     <>
       {bar.active ? (
         <div className={slotStyle} ref={slotRef}>
-          <div className={slotInnerStyle}>
+          <motion.div
+            className={`${slotInnerStyle} ${barMotionStyle}`}
+            initial={reduceMotion ? false : { opacity: 0, y: BAR_ENTER_Y }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : barEnterTransition}
+          >
             <AttendanceFloatingBar
               classLabel={bar.active.className}
               code={bar.active.code}
@@ -60,10 +72,16 @@ export default function AttendanceFloatingBarHost() {
               lateCount={bar.late}
               absentCount={bar.absent}
               remainingLabel={bar.remainingLabel}
+              hideCode={shared}
               onDetail={() => bar.setDetailOpen(true)}
               onEnd={() => bar.setEndConfirmOpen(true)}
+              onReopenKiosk={
+                shared
+                  ? () => router.push(`/attendance/kiosk/${bar.active!.sessionId}`)
+                  : undefined
+              }
             />
-          </div>
+          </motion.div>
         </div>
       ) : null}
 

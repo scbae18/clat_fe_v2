@@ -25,6 +25,11 @@ const TABS = [
     match: (pathname: string) => pathname.startsWith('/tools/greeting'),
   },
   {
+    href: '/tools/dashboard',
+    label: '학습 대시보드',
+    match: (pathname: string) => pathname.startsWith('/tools/dashboard'),
+  },
+  {
     href: '/alimtalk/test',
     label: '테스트',
     match: (pathname: string) => pathname.startsWith('/alimtalk/test'),

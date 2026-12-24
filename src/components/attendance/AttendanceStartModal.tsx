@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Modal from '@/components/common/Modal'
 import {
   rootStyle,
@@ -17,6 +18,9 @@ import {
   directInputStyle,
   infoBoxStyle,
   infoLineStyle,
+  notifyRowStyle,
+  notifyCheckboxStyle,
+  notifyLabelStyle,
   unreachableBoxStyle,
   unreachableTitleStyle,
   unreachableNamesStyle,
@@ -24,25 +28,49 @@ import {
   actionButtonStyle,
   cancelBtnStyle,
   primaryBtnStyle,
+  methodRowStyle,
+  methodCardStyle,
+  methodCardSelectedStyle,
+  methodTopStyle,
+  methodSpacerStyle,
+  methodTitleStyle,
+  methodTitleSelectedStyle,
+  methodDescStyle,
+  methodIconStyle,
+  radioIconStyle,
 } from './AttendanceStartModal.css'
 import TimerIllustration from './icons/TimerIllustration'
+import PhoneIcon from '@/assets/icons/attendance/icon-phone.svg'
+import MonitorIcon from '@/assets/icons/attendance/icon-monitor.svg'
+import RadioOnIcon from '@/assets/icons/attendance/radio-on.svg'
+import RadioOffIcon from '@/assets/icons/attendance/radio-off.svg'
 import {
   useStartAttendanceSession,
   type AttendanceStudentRef,
 } from '@/hooks/attendance/useStartAttendanceSession'
 import { splitAttendanceRecipients } from '@/lib/attendanceReach'
+import { attendanceService, type AttendanceMethod } from '@/services/attendance'
 
 const PRESETS = [5, 10, 15, 20] as const
 
 const MSG = {
   title: '출결을 시작할까요?',
-  subtitleTail: '명에게 알림톡이 발송되고 출결이 시작돼요.',
+  method: '출결 방식',
+  phoneTitle: '학생 휴대폰',
+  phoneDesc1: '알림톡 링크를 열어',
+  phoneDesc2: '각자 출결 코드를 입력해요',
+  sharedTitle: '공용 화면',
+  sharedDesc1: '이 컴퓨터에 띄운 화면에서',
+  sharedDesc2: '전화번호 끝자리를 눌러요',
+  sharedSubtitle: '출결을 시작하면 이 컴퓨터에 출석 화면이 바로 떠요. 알림톡은 보내지 않아요.',
   limit: '제한 시간',
   min: '분',
   direct: '직접 입력',
   directPh: '분 단위 숫자',
-  li1: '시작 10분 안에 넣으면 출석, 그 뒤부터 제한 시간이 끝날 때까지 넣으면 지각이 돼요. 지각·결석·추가 출결로 적어 둔 값은 안 넣으면 그대로예요.',
-  li2: '출결이 끝난 뒤에도 수업 입력 표에서 직접 바꿀 수 있어요.',
+  li1: '시간이 지나면 확인하지 않은 학생은 자동으로 결석 처리돼요.',
+  liPhone: '출결이 끝난 뒤에도 수업 입력 표에서 직접 바꿀 수 있어요.',
+  liShared: "출석 화면은 '출석 화면 닫기'를 누르거나 시간이 끝나면 닫혀요.",
+  notifyParent: '학생 출결시, 학부모에게 알림톡을 발송할까요',
   cancel: '취소',
   startBtn: '출결 시작',
 } as const
@@ -64,12 +92,34 @@ export default function AttendanceStartModal({
   className,
   students = [],
 }: AttendanceStartModalProps) {
+  const router = useRouter()
   const [preset, setPreset] = useState<number | 'direct'>(15)
   const [directVal, setDirectVal] = useState('')
+  const [method, setMethod] = useState<AttendanceMethod>('PHONE')
+  const [notifyParent, setNotifyParent] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    setNotifyParent(false)
+    void attendanceService
+      .getParentNotifyDefault()
+      .then((checked) => {
+        if (!cancelled) setNotifyParent(checked)
+      })
+      .catch(() => {
+        if (!cancelled) setNotifyParent(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen])
 
   const resetAndClose = () => {
     setPreset(15)
     setDirectVal('')
+    setMethod('PHONE')
+    setNotifyParent(false)
     onClose()
   }
 
@@ -77,7 +127,12 @@ export default function AttendanceStartModal({
     lessonRecordId,
     className,
     students,
-    onStarted: resetAndClose,
+    onStarted: (startedMethod, sessionId) => {
+      resetAndClose()
+      if (startedMethod === 'SHARED') {
+        router.push(`/attendance/kiosk/${sessionId}`)
+      }
+    },
   })
 
   const effectiveMinutes =
@@ -85,9 +140,13 @@ export default function AttendanceStartModal({
   const { reachable, unreachable } = splitAttendanceRecipients(students)
   const rosterCount = reachable.length + unreachable.length
   const subtitle =
-    unreachable.length > 0
-      ? `${className} ${rosterCount}명 중 ${reachable.length}명에게 알림톡이 발송되고 출결이 시작돼요.`
-      : `${className} ${reachable.length}${MSG.subtitleTail}`
+    method === 'SHARED'
+      ? MSG.sharedSubtitle
+      : `${className} ${rosterCount}명 중 ${reachable.length}명에게 알림톡이 발송되고 출결이 시작돼요.`
+  const unreachableTitle =
+    method === 'SHARED'
+      ? `전화번호가 등록되지 않은 학생 ${unreachable.length}명`
+      : `알림톡을 받을 수 없는 학생 ${unreachable.length}명`
 
   return (
     <Modal
@@ -107,7 +166,7 @@ export default function AttendanceStartModal({
           <button
             type="button"
             className={`${actionButtonStyle} ${primaryBtnStyle}`}
-            onClick={() => void start(effectiveMinutes)}
+            onClick={() => void start(effectiveMinutes, method, notifyParent)}
             disabled={submitting}
             data-tour="attendance-start"
           >
@@ -127,14 +186,68 @@ export default function AttendanceStartModal({
             <p className={subtitleStyle}>{subtitle}</p>
             {unreachable.length > 0 ? (
               <div className={unreachableBoxStyle}>
-                <p className={unreachableTitleStyle}>
-                  알림톡을 받을 수 없는 학생 {unreachable.length}명
-                </p>
+                <p className={unreachableTitleStyle}>{unreachableTitle}</p>
                 <p className={unreachableNamesStyle}>
                   {unreachable.map((student) => student.name).filter(Boolean).join(', ')}
                 </p>
               </div>
             ) : null}
+          </div>
+        </div>
+
+        <div className={fieldStyle}>
+          <p className={sectionLabelStyle}>{MSG.method}</p>
+          <div className={methodRowStyle}>
+            <button
+              type="button"
+              className={`${methodCardStyle}${method === 'PHONE' ? ` ${methodCardSelectedStyle}` : ''}`}
+              onClick={() => setMethod('PHONE')}
+            >
+              <div className={methodTopStyle}>
+                <PhoneIcon className={methodIconStyle} />
+                <span className={methodSpacerStyle} />
+                {method === 'PHONE' ? (
+                  <RadioOnIcon className={radioIconStyle} />
+                ) : (
+                  <RadioOffIcon className={radioIconStyle} />
+                )}
+              </div>
+              <div>
+                <p className={`${methodTitleStyle}${method === 'PHONE' ? ` ${methodTitleSelectedStyle}` : ''}`}>
+                  {MSG.phoneTitle}
+                </p>
+                <p className={methodDescStyle}>
+                  {MSG.phoneDesc1}
+                  <br />
+                  {MSG.phoneDesc2}
+                </p>
+              </div>
+            </button>
+            <button
+              type="button"
+              className={`${methodCardStyle}${method === 'SHARED' ? ` ${methodCardSelectedStyle}` : ''}`}
+              onClick={() => setMethod('SHARED')}
+            >
+              <div className={methodTopStyle}>
+                <MonitorIcon className={methodIconStyle} />
+                <span className={methodSpacerStyle} />
+                {method === 'SHARED' ? (
+                  <RadioOnIcon className={radioIconStyle} />
+                ) : (
+                  <RadioOffIcon className={radioIconStyle} />
+                )}
+              </div>
+              <div>
+                <p className={`${methodTitleStyle}${method === 'SHARED' ? ` ${methodTitleSelectedStyle}` : ''}`}>
+                  {MSG.sharedTitle}
+                </p>
+                <p className={methodDescStyle}>
+                  {MSG.sharedDesc1}
+                  <br />
+                  {MSG.sharedDesc2}
+                </p>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -172,8 +285,17 @@ export default function AttendanceStartModal({
           )}
           <div className={infoBoxStyle}>
             <p className={infoLineStyle}>{MSG.li1}</p>
-            <p className={infoLineStyle}>{MSG.li2}</p>
+            <p className={infoLineStyle}>{method === 'SHARED' ? MSG.liShared : MSG.liPhone}</p>
           </div>
+          <label className={notifyRowStyle}>
+            <input
+              type="checkbox"
+              className={notifyCheckboxStyle}
+              checked={notifyParent}
+              onChange={(e) => setNotifyParent(e.target.checked)}
+            />
+            <span className={notifyLabelStyle}>{MSG.notifyParent}</span>
+          </label>
         </div>
       </div>
     </Modal>

@@ -10,7 +10,6 @@ import {
   statsRowStyle,
   statBlockStyle,
   statLabelStyle,
-  statValueStyle,
   dividerStyle,
   rightClusterStyle,
   timeTextStyle,
@@ -19,6 +18,7 @@ import {
   btnPrimaryStyle,
   timerIconStyle,
 } from './AttendanceFloatingBar.css'
+import AttendanceCountRoll from './AttendanceCountRoll'
 
 function TimerIcon() {
   return (
@@ -45,8 +45,10 @@ export interface AttendanceFloatingBarProps {
   lateCount: number
   absentCount: number
   remainingLabel: string
+  hideCode?: boolean
   onDetail: () => void
   onEnd: () => void
+  onReopenKiosk?: () => void
 }
 
 export default function AttendanceFloatingBar({
@@ -56,8 +58,10 @@ export default function AttendanceFloatingBar({
   lateCount,
   absentCount,
   remainingLabel,
+  hideCode,
   onDetail,
   onEnd,
+  onReopenKiosk,
 }: AttendanceFloatingBarProps) {
   return (
     <div className={barWrapStyle} role="status" aria-live="polite">
@@ -69,26 +73,28 @@ export default function AttendanceFloatingBar({
               {classLabel}
               {' \uCD9C\uC11D\uCCB4\uD06C'}
             </p>
-            <p className={codeTextStyle}>
-              {'\uCD9C\uACB0 \uCF54\uB4DC '}
-              {code || '----'}
-            </p>
+            {hideCode ? null : (
+              <p className={codeTextStyle}>
+                {'\uCD9C\uACB0 \uCF54\uB4DC '}
+                {code || '----'}
+              </p>
+            )}
           </div>
         </div>
         <div className={statsRowStyle}>
           <div className={statBlockStyle}>
             <p className={statLabelStyle}>{'\uCD9C\uC11D'}</p>
-            <p className={statValueStyle}>{presentCount}</p>
+            <AttendanceCountRoll value={presentCount} />
           </div>
           <div className={dividerStyle} />
           <div className={statBlockStyle}>
             <p className={statLabelStyle}>{'\uC9C0\uAC01'}</p>
-            <p className={statValueStyle}>{lateCount}</p>
+            <AttendanceCountRoll value={lateCount} />
           </div>
           <div className={dividerStyle} />
           <div className={statBlockStyle}>
             <p className={statLabelStyle}>{'\uACB0\uC11D'}</p>
-            <p className={statValueStyle}>{absentCount}</p>
+            <AttendanceCountRoll value={absentCount} />
           </div>
         </div>
       </div>
@@ -98,6 +104,11 @@ export default function AttendanceFloatingBar({
           {remainingLabel}
         </p>
         <div className={actionsStyle}>
+          {onReopenKiosk ? (
+            <button type="button" className={btnSecondaryStyle} onClick={onReopenKiosk}>
+              {'\uCD9C\uC11D \uD654\uBA74'}
+            </button>
+          ) : null}
           <button type="button" className={btnSecondaryStyle} onClick={onDetail}>
             {'\uC0C1\uC138 \uBCF4\uAE30'}
           </button>

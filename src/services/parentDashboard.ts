@@ -6,6 +6,39 @@ type ParentLessonSummary = {
   extra_items: Array<{ name: string; value: string }>
 }
 
+export type ParentDashboardSectionId =
+  | 'feedback'
+  | 'incomplete'
+  | 'score_trend'
+  | 'recent'
+  | 'attendance_rate'
+
+export type ParentDashboardSection = {
+  id: ParentDashboardSectionId
+  enabled: boolean
+}
+
+export const DEFAULT_PARENT_DASHBOARD_SECTIONS: ParentDashboardSection[] = [
+  { id: 'feedback', enabled: true },
+  { id: 'incomplete', enabled: true },
+  { id: 'recent', enabled: true },
+  { id: 'score_trend', enabled: false },
+  { id: 'attendance_rate', enabled: false },
+]
+
+export type ParentScoreTrend = {
+  item_name: string | null
+  summary: string
+  points: Array<{ lesson_date: string; value: string; earned: number }>
+}
+
+export type ParentAttendanceRate = {
+  percent: number | null
+  attended_count: number
+  total_count: number
+  month: string
+}
+
 export type ParentDashboardData = {
   legacy_redirect?: boolean
   token?: string
@@ -32,6 +65,9 @@ export type ParentDashboardData = {
     attendance: string | null
     scores: Array<{ item_name: string; value: string }>
   }>
+  dashboard_layout?: { sections: ParentDashboardSection[] }
+  score_trend?: ParentScoreTrend
+  attendance_rate?: ParentAttendanceRate
 }
 
 export type ParentLessonListItem = {

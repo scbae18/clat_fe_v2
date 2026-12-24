@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
+import { media } from '@/styles/tokens/breakpoints'
 
 export const rootStyle = style({
   display: 'flex',
@@ -25,7 +26,7 @@ export const copyStyle = style({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'stretch',
-  gap: '10px',
+  gap: '12px',
   width: '100%',
 })
 
@@ -86,6 +87,85 @@ export const unreachableNamesStyle = style({
   lineHeight: '20px',
   letterSpacing: '-0.01em',
   color: colors.error500,
+})
+
+export const methodRowStyle = style({
+  display: 'flex',
+  gap: '10px',
+  width: '100%',
+  '@media': {
+    'screen and (max-width: 560px)': {
+      flexDirection: 'column',
+    },
+  },
+})
+
+export const methodCardStyle = style({
+  flex: '1 1 0',
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '10px',
+  padding: '16px',
+  borderRadius: '12px',
+  border: `1px solid ${colors.gray100}`,
+  backgroundColor: colors.white,
+  cursor: 'pointer',
+  textAlign: 'left',
+  boxSizing: 'border-box',
+})
+
+export const methodCardSelectedStyle = style({
+  backgroundColor: colors.primary50,
+  border: `2px solid ${colors.primary500}`,
+  padding: '15px',
+})
+
+export const methodTopStyle = style({
+  display: 'flex',
+  alignItems: 'center',
+  width: '100%',
+})
+
+export const methodSpacerStyle = style({
+  flex: '1 1 0',
+  minWidth: 0,
+  height: '1px',
+})
+
+export const methodTitleStyle = style({
+  margin: 0,
+  fontSize: '18px',
+  fontWeight: 700,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+})
+
+export const methodTitleSelectedStyle = style({
+  color: colors.gray900,
+})
+
+export const methodDescStyle = style({
+  margin: 0,
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray500,
+})
+
+export const methodIconStyle = style({
+  width: '24px',
+  height: '24px',
+  flexShrink: 0,
+})
+
+export const radioIconStyle = style({
+  width: '20px',
+  height: '20px',
+  flexShrink: 0,
 })
 
 export const fieldStyle = style({
@@ -196,6 +276,33 @@ export const infoBoxStyle = style({
 })
 
 export const infoLineStyle = style({
+  margin: 0,
+  fontSize: fontStyles.bodyMd.fontSize,
+  fontWeight: 500,
+  lineHeight: '140%',
+  letterSpacing: '-0.01em',
+  color: colors.gray700,
+})
+
+export const notifyRowStyle = style({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '8px',
+  width: '100%',
+  margin: 0,
+  cursor: 'pointer',
+})
+
+export const notifyCheckboxStyle = style({
+  flexShrink: 0,
+  width: '16px',
+  height: '16px',
+  margin: '2px 0 0',
+  accentColor: colors.primary500,
+  cursor: 'pointer',
+})
+
+export const notifyLabelStyle = style({
   margin: 0,
   fontSize: fontStyles.bodyMd.fontSize,
   fontWeight: 500,

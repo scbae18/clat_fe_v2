@@ -2,12 +2,15 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { ResolvedStudentCheckLink } from '@/lib/attendanceUrls'
 
+export type AttendanceMethod = 'PHONE' | 'SHARED'
+
 export interface ActiveAttendanceSession {
   sessionId: number
   lessonRecordId: number
   className: string
   code: string
   expiresAt: string
+  method?: AttendanceMethod
   /** Resolved per-student URLs (server student_links or client-built). */
   studentLinks?: ResolvedStudentCheckLink[]
 }
