@@ -519,11 +519,6 @@ export const agreeLink = style({
   textDecoration: 'underline',
 })
 
-export const widgetBox = style({
-  width: '100%',
-  minHeight: '120px',
-})
-
 export const agreeRow = style({
   display: 'flex',
   alignItems: 'center',

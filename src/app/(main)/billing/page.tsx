@@ -2,9 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadTossPayments } from '@tosspayments/tosspayments-sdk'
 import { BILLING_PLAN_KEY, beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
@@ -14,7 +12,6 @@ import PlanCompare from '@/components/billing/PlanCompare'
 import BusinessInfo from '@/components/legal/BusinessInfo'
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { isEnforcedBilling, kstHourLabel, moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
-import { isOneTimeCheckout } from '@/lib/oneTimeCheckout'
 import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
 import { billingService, type BillingInvoice, type PlanPreview } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
@@ -22,7 +19,6 @@ import useToast from '@/hooks/useToast'
 import * as styles from './billing.css'
 
 export default function BillingPage() {
-  const router = useRouter()
   const queryClient = useQueryClient()
   const { success, error } = useToast()
   const [confirmOn, setConfirmOn] = useState(false)
@@ -43,7 +39,6 @@ export default function BillingPage() {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [benefitCode, setBenefitCode] = useState('')
-  const [testPayOpen, setTestPayOpen] = useState(false)
   const user = useUserStore((state) => state.user)
   const meQuery = useQuery({
     queryKey: ['billing', 'me'],
@@ -168,10 +163,6 @@ export default function BillingPage() {
   }
 
   const openSubscribe = (planCode: string) => {
-    if (isEnforcedBilling(meQuery.data) && isOneTimeCheckout(meQuery.data)) {
-      router.push(`/billing/checkout?plan=${planCode}`)
-      return
-    }
     if (payPanel?.mode === 'subscribe' && payPanel.code === planCode) {
       setPayPanel(null)
       return
@@ -263,54 +254,6 @@ export default function BillingPage() {
     }
   }
 
-  const payTest = async () => {
-    setTestPayOpen(false)
-    setBusy(true)
-    try {
-      const clientKey = process.env.NEXT_PUBLIC_TOSS_PAYMENTS_ONETIME_CLIENT_KEY
-      if (!clientKey) {
-        error('결제 키가 없습니다.')
-        return
-      }
-      const order = await billingService.createTestOrder()
-      sessionStorage.setItem('clat.billing.orderId', order.order_id)
-      sessionStorage.setItem('clat.billing.orderAmount', String(order.amount))
-      const toss = await loadTossPayments(clientKey)
-      const widgets = toss.widgets({ customerKey: order.customer_key })
-      await widgets.setAmount({ currency: 'KRW', value: order.amount })
-      const origin = window.location.origin
-      const paymentWindow = await widgets.renderPaymentWindow({
-        orderName: order.order_name,
-        variantKey: { paymentMethod: 'DEFAULT', agreement: 'AGREEMENT' },
-      })
-      await new Promise<void>((resolve, reject) => {
-        paymentWindow.on('cancel', async () => {
-          await paymentWindow.destroy()
-          resolve()
-        })
-        paymentWindow.on('paymentRequest', async () => {
-          try {
-            await widgets.requestPayment({
-              orderId: order.order_id,
-              orderName: order.order_name,
-              successUrl: `${origin}/billing/checkout/success`,
-              failUrl: `${origin}/billing/checkout/fail`,
-              customerEmail: user?.email || undefined,
-              customerName: user?.name || undefined,
-            })
-            resolve()
-          } catch (err) {
-            reject(err)
-          }
-        })
-      })
-    } catch (err) {
-      error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const selectedPlan =
     payPanel?.mode === 'subscribe'
       ? plansQuery.data?.plans.find((plan) => plan.code === payPanel.code) ?? null
@@ -325,7 +268,6 @@ export default function BillingPage() {
       me.billing?.no_charge_until &&
       Date.parse(me.billing.no_charge_until) > Date.now(),
   )
-  const oneTime = isOneTimeCheckout(me)
   const invoiceRows = invoicesQuery.data?.pages.flatMap((page) => page.invoices) ?? []
   const pendingPayment = invoiceRows.some((row) => row.status === 'PENDING')
   const savedPlan = me.saved_benefit_plan
@@ -394,13 +336,10 @@ export default function BillingPage() {
     <div className={styles.pageRoot}>
       <h1 className={styles.pageTitle}>요금제</h1>
       <p className={styles.pageDesc}>
-        {oneTime
-          ? '사용량과 다섯 요금제를 한눈에 볼 수 있어요. 한 달을 결제하면 그 기간만 쓰고, 끝나면 무료 요금제로 바뀝니다.'
-          : `사용량과 다섯 요금제를 한눈에 볼 수 있어요. 더 높은 요금제는 남은 기간만큼 바로 결제되고, ${
-              me.billing_cycle === 'YEAR'
-                ? '연간에서 내리거나 해지하면 다음 연 결제일까지예요.'
-                : '내리기와 해지는 다음 결제일부터예요.'
-            }`}
+        사용량과 다섯 요금제를 한눈에 볼 수 있어요. 더 높은 요금제는 남은 기간만큼 바로 결제되고,{' '}
+        {me.billing_cycle === 'YEAR'
+          ? '연간에서 내리거나 해지하면 다음 연 결제일까지예요.'
+          : '내리기와 해지는 다음 결제일부터예요.'}
       </p>
 
       <div className={styles.cardStack}>
@@ -458,13 +397,9 @@ export default function BillingPage() {
           <h2 className={styles.sectionTitle}>결제</h2>
           <div className={styles.factGrid}>
             <div>
-              <p className={styles.factLabel}>{oneTime ? '결제 방식' : '결제 카드'}</p>
+              <p className={styles.factLabel}>결제 카드</p>
               <p className={styles.factValue}>
-                {oneTime
-                  ? '일반결제 · 1개월'
-                  : me.card
-                    ? `${me.card.company} ${me.card.last4}`
-                    : '등록된 카드가 없어요.'}
+                {me.card ? `${me.card.company} ${me.card.last4}` : '등록된 카드가 없어요.'}
               </p>
               {me.banners.some((banner) => banner.type === 'WITHDRAWAL_CARD') ? (
                 <p className={styles.sectionDesc}>
@@ -473,23 +408,19 @@ export default function BillingPage() {
               ) : null}
             </div>
             <div>
-              <p className={styles.factLabel}>{oneTime ? '이용 종료' : '다음 결제'}</p>
+              <p className={styles.factLabel}>다음 결제</p>
               <p className={styles.factValue}>
-                {oneTime
-                  ? me.billing
-                    ? `${resetDayLabel(me.billing.next_billing_at)} · 이후 자동 결제 없음`
-                    : '예정된 이용 기간이 없어요.'
-                  : me.billing
-                    ? benefitHoldsBilling
-                      ? `${resetDayLabel(me.billing.no_charge_until ?? me.billing.next_billing_at)}까지 청구 없음`
-                      : `${resetDayLabel(me.billing.next_billing_at)} · ${moneyLabel(me.billing.next_amount)}${nextMixed ? ` · 구독료 ${moneyLabel(me.billing.next_plan_amount)} + 초과 ${moneyLabel(nextExtra)}` : ''}`
-                    : me.status === 'PAST_DUE'
-                      ? ''
-                      : '예정된 결제가 없어요.'}
+                {me.billing
+                  ? benefitHoldsBilling
+                    ? `${resetDayLabel(me.billing.no_charge_until ?? me.billing.next_billing_at)}까지 청구 없음`
+                    : `${resetDayLabel(me.billing.next_billing_at)} · ${moneyLabel(me.billing.next_amount)}${nextMixed ? ` · 구독료 ${moneyLabel(me.billing.next_plan_amount)} + 초과 ${moneyLabel(nextExtra)}` : ''}`
+                  : me.status === 'PAST_DUE'
+                    ? ''
+                    : '예정된 결제가 없어요.'}
               </p>
             </div>
           </div>
-          {!oneTime && (me.billing?.cancel_at_period_end || me.saved_benefit_months > 0 || me.billing?.pending_plan_code) ? (
+          {me.billing?.cancel_at_period_end || me.saved_benefit_months > 0 || me.billing?.pending_plan_code ? (
             <div className={styles.chipRow}>
               {me.billing?.cancel_at_period_end ? <span className={styles.infoChip}>해지 예약</span> : null}
               {me.saved_benefit_months > 0 ? (
@@ -502,14 +433,7 @@ export default function BillingPage() {
               ) : null}
             </div>
           ) : null}
-          {me.status === 'ACTIVE' && oneTime ? (
-            <div className={styles.noticeActions}>
-              <Button type="button" size="sm" variant="primary" disabled>
-                같은 요금제 연장
-              </Button>
-            </div>
-          ) : null}
-          {me.status === 'ACTIVE' && !oneTime ? (
+          {me.status === 'ACTIVE' ? (
             <div className={styles.noticeActions}>
               {me.customer_key ? (
                 <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void changeCard()}>
@@ -540,7 +464,7 @@ export default function BillingPage() {
               )}
             </>
           ) : null}
-          {me.status === 'FREE' && !oneTime && me.card && me.customer_key ? (
+          {me.status === 'FREE' && me.card && me.customer_key ? (
             <div className={styles.noticeActions}>
               <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void changeCard()}>
                 카드 바꾸기
@@ -579,7 +503,7 @@ export default function BillingPage() {
             onMore={() => void invoicesQuery.fetchNextPage()}
             onRefund={setRefundRow}
           />
-          {me.status === 'PAST_DUE' && !oneTime ? (
+          {me.status === 'PAST_DUE' ? (
             <div className={styles.warn}>
               <p className={styles.sectionDesc}>
                 {me.past_due
@@ -630,13 +554,11 @@ export default function BillingPage() {
             <div>
               <h2 className={styles.sectionTitle}>초과 사용</h2>
               <p className={styles.sectionDesc}>
-                {oneTime
-                  ? '포함 통수에 닿으면 발송이 멈춰요.'
-                  : me.status === 'GRANT' || inFreePeriod
-                    ? '무료 기간에는 요금이 없고 한 달 500통까지예요.'
-                    : me.billing_cycle === 'YEAR'
-                      ? '통당 20원, 한 달 최대 1만 원. 매달 기준일에 결제되고, 연 요금 내는 날이면 연 요금과 함께 결제돼요.'
-                      : '통당 20원, 한 달 최대 1만 원. 다음 결제일에 구독료와 함께 결제돼요.'}
+                {me.status === 'GRANT' || inFreePeriod
+                  ? '무료 기간에는 요금이 없고 한 달 500통까지예요.'
+                  : me.billing_cycle === 'YEAR'
+                    ? '통당 20원, 한 달 최대 1만 원. 매달 기준일에 결제되고, 연 요금 내는 날이면 연 요금과 함께 결제돼요.'
+                    : '통당 20원, 한 달 최대 1만 원. 다음 결제일에 구독료와 함께 결제돼요.'}
               </p>
               {me.messages.overage_used > 0 && me.status !== 'FREE' ? (
                 <p className={styles.sectionDesc}>
@@ -667,9 +589,7 @@ export default function BillingPage() {
           <div>
             <h2 className={styles.sectionTitle}>요금제 비교</h2>
             <p className={styles.sectionDesc}>
-              {oneTime
-                ? '금액은 부가세 포함입니다. 한 달을 결제하면 그 기간만 쓰고, 끝나면 무료 요금제로 바뀝니다.'
-                : '금액은 부가세 포함입니다. 초과 사용은 통당 20원, 한 달 최대 500통(1만 원)이고 자동으로 다음 달에 이어집니다.'}
+              금액은 부가세 포함입니다. 초과 사용은 통당 20원, 한 달 최대 500통(1만 원)이고 자동으로 다음 달에 이어집니다.
             </p>
           </div>
           {plansQuery.isLoading ? <Text variant="bodyMd" color="gray500">요금제를 불러오는 중…</Text> : null}
@@ -703,16 +623,9 @@ export default function BillingPage() {
                     disabled={busy}
                     onClick={() => openSubscribe(plan.code)}
                   >
-                    {me.pending_benefit || me.saved_benefit_months > 0 ? `${plan.name} 시작` : `${plan.name} 결제`}
+                    {plan.name} 결제
                   </Button>
                 ))}
-            </div>
-          ) : null}
-          {oneTime ? (
-            <div className={styles.noticeActions}>
-              <Button type="button" variant="outlined" size="sm" disabled={busy} onClick={() => setTestPayOpen(true)}>
-                1,000원 결제
-              </Button>
             </div>
           ) : null}
           {me.status === 'GRANT' ? (
@@ -720,7 +633,7 @@ export default function BillingPage() {
               무료 적용 중에는 직접 요금제를 바꿀 수 없어요.
             </Text>
           ) : null}
-          {me.status === 'ACTIVE' && !oneTime && plansQuery.data ? (
+          {me.status === 'ACTIVE' && plansQuery.data ? (
             <div className={styles.noticeActions}>
               {plansQuery.data.plans
                 .filter((plan) => plan.monthly_price > 0 && plan.code !== me.plan.code)
@@ -883,16 +796,6 @@ export default function BillingPage() {
         title="초과 사용을 켤까요?"
         descriptions={overageEnableCopy(me)}
         confirmLabel="켜기"
-      />
-      <ConfirmModal
-        isOpen={testPayOpen}
-        onClose={() => setTestPayOpen(false)}
-        onConfirm={() => {
-          void payTest()
-        }}
-        title="1,000원을 결제할까요?"
-        descriptions={['일반결제창이 열려요. 결제해도 요금제와 이용 기간은 바뀌지 않아요.']}
-        confirmLabel="결제하기"
       />
       <ConfirmModal
         isOpen={planAction != null}
@@ -1082,7 +985,7 @@ function InvoiceList({
           <div key={row.id} className={styles.invoiceRow}>
             <div className={styles.invoiceMain}>
               <div className={styles.invoiceTitle}>
-                <span className={styles.invoiceName}>{row.kind === 'TEST' ? '일반결제 확인 1,000원' : row.plan_name}</span>
+                <span className={styles.invoiceName}>{row.plan_name}</span>
                 <span className={`${styles.pill} ${invoicePill(row.refund_status === 'REQUESTED' ? 'PENDING' : row.status)}`}>{invoiceStatus(row)}</span>
               </div>
               <p className={styles.invoiceMeta}>

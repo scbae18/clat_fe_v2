@@ -10,7 +10,6 @@ import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Toggle from '@/components/common/Toggle/Toggle'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
-import { isOneTimeCheckout } from '@/lib/oneTimeCheckout'
 import { moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
 import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
@@ -73,7 +72,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
   const students = enforced ? studentUsage(enforced) : null
   const overage = enforced ? overageSummary(enforced) : null
   const dueLines = enforced ? pastDueLines(enforced) : []
-  const oneTime = isOneTimeCheckout(enforced)
   const scheduledCancel = Boolean(enforced?.billing?.cancel_at_period_end)
   const inFreePeriod = Boolean(
     enforced?.status === 'ACTIVE' &&
@@ -295,11 +293,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                 </div>
               ) : null}
               {freeUntil ? <p className={styles.rowHint}>{freeUntil}</p> : null}
-              {enforced?.status === 'FREE' && enforced.pending_benefit ? (
-                <p className={styles.rowHint}>
-                  무료 {enforced.pending_benefit.months}개월이 적용되어 있어요. 요금제를 고르면 바로 쓸 수 있어요.
-                </p>
-              ) : null}
               {enforced?.status === 'PAST_DUE' ? (
                 <>
                   {dueLines.map((line) => (
@@ -324,32 +317,13 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               ) : null}
             </div>
             <div className={styles.pillRow}>
-              {oneTime ? (
-                <Pill
-                  tone="primary"
-                  disabled={!enforced || busy || enforced.status === 'GRANT'}
-                  onClick={() => {
-                    if (!enforced || enforced.status === 'GRANT') return
-                    setPlanOpen(true)
-                  }}
-                >
-                  {enforced?.status === 'ACTIVE'
-                    ? '요금제'
-                    : enforced?.pending_benefit
-                      ? '요금제 시작'
-                      : '요금제 결제'}
+              <Pill tone="primary" disabled={!enforced || busy} onClick={() => setPlanOpen(true)}>
+                요금제 변경
+              </Pill>
+              {inFreePeriod && !scheduledCancel ? null : (
+                <Pill tone="quiet" disabled={!enforced || busy} onClick={onCancelClick}>
+                  {scheduledCancel ? '해지 취소' : '구독 해지'}
                 </Pill>
-              ) : (
-                <>
-                  <Pill tone="primary" disabled={!enforced || busy} onClick={() => setPlanOpen(true)}>
-                    요금제 변경
-                  </Pill>
-                  {inFreePeriod && !scheduledCancel ? null : (
-                    <Pill tone="quiet" disabled={!enforced || busy} onClick={onCancelClick}>
-                      {scheduledCancel ? '해지 취소' : '구독 해지'}
-                    </Pill>
-                  )}
-                </>
               )}
             </div>
           </div>
@@ -402,7 +376,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
               ) : null}
             </div>
             <Toggle
-              checked={Boolean(enforced?.messages.overage_enabled) && !oneTime}
+              checked={Boolean(enforced?.messages.overage_enabled)}
               disabled={!enforced?.messages.overage_available || busy}
               onChange={() => {
                 if (!enforced) return
@@ -414,7 +388,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
         </div>
       </section>
 
-      {oneTime ? null : (
       <section className={styles.section}>
         <div className={styles.sectionHead}>
           <h2 className={styles.sectionTitle}>결제 수단</h2>
@@ -483,7 +456,6 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
           </div>
         ) : null}
       </section>
-      )}
 
       <section className={styles.section}>
         <div className={styles.sectionHead}>

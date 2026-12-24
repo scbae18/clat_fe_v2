@@ -41,7 +41,6 @@ export type BillingMe =
       card: { company: string; last4: string } | null
       cards: Array<{ id: number; company: string; last4: string; is_default: boolean }>
       customer_key: string | null
-      checkout_mode?: 'billing' | 'one_time'
       pending_benefit: { months: number; plan_code: string | null; plan_name: string | null } | null
       saved_benefit_months: number
       saved_benefit_plan: { code: string; name: string; monthly_price: number } | null
@@ -188,49 +187,6 @@ export const billingService = {
 
   async retryPastDue() {
     const { data } = await axiosInstance.post<Envelope<BillingMe>>('/billing/retry')
-    return data.data
-  },
-
-  async createOrder(planCode: string) {
-    const { data } = await axiosInstance.post<
-      Envelope<{
-        order_id: string
-        amount: number
-        order_name: string
-        customer_key: string
-        plan_code: string
-        plan_name: string
-      }>
-    >('/billing/orders', { plan_code: planCode, agreed: true })
-    return data.data
-  },
-
-  async createTestOrder() {
-    const { data } = await axiosInstance.post<
-      Envelope<{
-        order_id: string
-        amount: number
-        order_name: string
-        customer_key: string
-      }>
-    >('/billing/orders/test', { agreed: true })
-    return data.data
-  },
-
-  async startOneTimeBenefit(planCode: string) {
-    const { data } = await axiosInstance.post<Envelope<BillingMe>>('/billing/benefits/start', {
-      plan_code: planCode,
-      agreed: true,
-    })
-    return data.data
-  },
-
-  async confirmOrder(paymentKey: string, orderId: string, amount: number) {
-    const { data } = await axiosInstance.post<Envelope<BillingMe>>('/billing/orders/confirm', {
-      payment_key: paymentKey,
-      order_id: orderId,
-      amount,
-    })
     return data.data
   },
 

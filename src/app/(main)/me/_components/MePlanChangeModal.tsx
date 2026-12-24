@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { loadTossPayments } from '@tosspayments/tosspayments-sdk'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Input from '@/components/common/Input'
@@ -17,9 +16,7 @@ import PlusCircleIcon from '@/assets/icons/plan/icon-plus-circle.svg'
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import { kstDateLabel, moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
-import { isOneTimeCheckout } from '@/lib/oneTimeCheckout'
 import { billingService, type BillingPlans, type PlanPreview } from '@/services/billing'
-import { useUserStore } from '@/stores/userStore'
 import useToast from '@/hooks/useToast'
 import * as billingStyles from '../../billing/billing.css'
 import * as styles from '../me.css'
@@ -43,7 +40,6 @@ type MePlanChangeModalProps = {
 export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email, name }: MePlanChangeModalProps) {
   const queryClient = useQueryClient()
   const { success, error } = useToast()
-  const user = useUserStore((state) => state.user)
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState<'plans' | 'checkout'>('plans')
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('month')
@@ -52,8 +48,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
   const [agreed, setAgreed] = useState(false)
   const [benefitCode, setBenefitCode] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState('')
-  const [testPayOpen, setTestPayOpen] = useState(false)
-  const oneTime = isOneTimeCheckout(enforced)
 
   const plansQuery = useQuery({
     queryKey: ['billing', 'plans'],
@@ -71,7 +65,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     setAgreed(false)
     setBenefitCode('')
     setAppliedCoupon('')
-    setTestPayOpen(false)
     onClose()
   }
 
@@ -180,64 +173,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     const couponApplied = appliedCoupon.length > 0 && appliedCoupon === benefitCode.trim()
     setBusy(true)
     try {
-      if (oneTime) {
-        const plan = plansQuery.data?.plans.find((row) => row.code === (payPanel.mode === 'subscribe' ? payPanel.code : ''))
-        if (!plan) {
-          error('결제할 요금제를 찾지 못했어요.')
-          return
-        }
-        if (freeMonthsFirst) {
-          if (couponApplied) await billingService.redeemBenefit(appliedCoupon, plan.code)
-          const result = await billingService.startOneTimeBenefit(plan.code)
-          success(
-            result.enforced && result.billing?.no_charge_until
-              ? `${plan.name} 요금제를 시작했어요. 무료 개월 동안은 결제되지 않아요.`
-              : `${plan.name} 요금제를 시작했어요.`,
-          )
-          await queryClient.invalidateQueries({ queryKey: ['billing'] })
-          close()
-          return
-        }
-        const clientKey = process.env.NEXT_PUBLIC_TOSS_PAYMENTS_ONETIME_CLIENT_KEY
-        if (!clientKey) {
-          error('결제 키가 없습니다.')
-          return
-        }
-        const order = await billingService.createOrder(plan.code)
-        sessionStorage.setItem('clat.billing.orderId', order.order_id)
-        sessionStorage.setItem('clat.billing.orderAmount', String(order.amount))
-        const toss = await loadTossPayments(clientKey)
-        const widgets = toss.widgets({ customerKey: order.customer_key })
-        await widgets.setAmount({ currency: 'KRW', value: order.amount })
-        const orderName = `클랫 ${plan.name} 1개월`
-        const origin = window.location.origin
-        const paymentWindow = await widgets.renderPaymentWindow({
-          orderName,
-          variantKey: { paymentMethod: 'DEFAULT', agreement: 'AGREEMENT' },
-        })
-        await new Promise<void>((resolve, reject) => {
-          paymentWindow.on('cancel', async () => {
-            await paymentWindow.destroy()
-            resolve()
-          })
-          paymentWindow.on('paymentRequest', async () => {
-            try {
-              await widgets.requestPayment({
-                orderId: order.order_id,
-                orderName,
-                successUrl: `${origin}/billing/checkout/success`,
-                failUrl: `${origin}/billing/checkout/fail`,
-                customerEmail: email || user?.email || undefined,
-                customerName: name || user?.name || undefined,
-              })
-              resolve()
-            } catch (err) {
-              reject(err)
-            }
-          })
-        })
-        return
-      }
       if (payPanel.mode === 'upgrade') {
         await withBillingProgress('요금제를 바꾸는 중…', () =>
           billingService.changePlan(payPanel.preview.plan_code, payPanel.preview.cycle),
@@ -285,61 +220,13 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     }
   }
 
-  const payTest = async () => {
-    setTestPayOpen(false)
-    setBusy(true)
-    try {
-      const clientKey = process.env.NEXT_PUBLIC_TOSS_PAYMENTS_ONETIME_CLIENT_KEY
-      if (!clientKey) {
-        error('결제 키가 없습니다.')
-        return
-      }
-      const order = await billingService.createTestOrder()
-      sessionStorage.setItem('clat.billing.orderId', order.order_id)
-      sessionStorage.setItem('clat.billing.orderAmount', String(order.amount))
-      const toss = await loadTossPayments(clientKey)
-      const widgets = toss.widgets({ customerKey: order.customer_key })
-      await widgets.setAmount({ currency: 'KRW', value: order.amount })
-      const origin = window.location.origin
-      const paymentWindow = await widgets.renderPaymentWindow({
-        orderName: order.order_name,
-        variantKey: { paymentMethod: 'DEFAULT', agreement: 'AGREEMENT' },
-      })
-      await new Promise<void>((resolve, reject) => {
-        paymentWindow.on('cancel', async () => {
-          await paymentWindow.destroy()
-          resolve()
-        })
-        paymentWindow.on('paymentRequest', async () => {
-          try {
-            await widgets.requestPayment({
-              orderId: order.order_id,
-              orderName: order.order_name,
-              successUrl: `${origin}/billing/checkout/success`,
-              failUrl: `${origin}/billing/checkout/fail`,
-              customerEmail: email || user?.email || undefined,
-              customerName: name || user?.name || undefined,
-            })
-            resolve()
-          } catch (err) {
-            reject(err)
-          }
-        })
-      })
-    } catch (err) {
-      error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const plans = plansQuery.data?.plans ?? []
   const currentCode = plansQuery.data?.current_plan_code ?? enforced.plan.code
   const currentCycle: BillingCycle = enforced.billing_cycle === 'YEAR' ? 'year' : 'month'
   const recommendedCode = plansQuery.data?.recommended_plan_code
   const currentPrice =
     plans.find((plan) => plan.code === currentCode)?.monthly_price ?? enforced.plan.monthly_price
-  const changeLocked = enforced.status === 'GRANT' || enforced.status === 'PAST_DUE' || (oneTime && enforced.status !== 'FREE')
+  const changeLocked = enforced.status === 'GRANT' || enforced.status === 'PAST_DUE'
   const studentRemain =
     enforced.students.limit == null
       ? '학생 제한 없음'
@@ -368,14 +255,12 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       return
     }
     if (enforced.status === 'FREE') {
-      if (plan.monthly_price <= 0) return
       setDownPreview(null)
       setPayPanel({ mode: 'subscribe', code: plan.code })
       setAgreed(false)
       setStep('checkout')
       return
     }
-    if (oneTime) return
     void openPlanChange(plan.code)
   }
 
@@ -420,11 +305,8 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         ? payPanel.preview.catalog_amount
         : payPanel.preview.charge_amount
       : annualPrice(priceBasis, billingCycle) + carried
-  const todayCharge = oneTime
-    ? freeMonthsFirst
-      ? 0
-      : (selectedPlan?.monthly_price ?? 0)
-    : freeMonthsFirst || lockedBenefitPlan
+  const todayCharge =
+    freeMonthsFirst || lockedBenefitPlan
       ? 0
       : payPanel?.mode === 'upgrade'
         ? payPanel.preview.charge_amount
@@ -437,11 +319,8 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     billingCycle === 'year'
       ? `지금은 결제되지 않고 고른 요금제를 바로 이용합니다. 무료 개월이 끝나는 날 오전 10시부터 매년 그 날 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 혜택이 이어지는 달은 초과분도 청구하지 않고, 끝난 뒤 그 사이 달에는 초과 알림톡이 있을 때만 결제되는 것에 동의합니다.`
       : `지금은 결제되지 않고 고른 요금제를 바로 이용합니다. 무료 개월이 끝나는 날 오전 10시부터 매달 그 날 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 혜택이 이어지는 달은 초과분도 청구하지 않고, 끝난 뒤에는 초과 알림톡이 구독료와 함께 결제되는 것에 동의합니다.`
-  const consentText = oneTime
-    ? freeMonthsFirst
-      ? `지금은 결제되지 않고 고른 요금제를 바로 이용합니다. 무료 개월이 끝나면 자동으로 결제되지 않고 무료 요금제로 바뀌는 것에 동의합니다.`
-      : `오늘 ${moneyLabel(selectedPlan?.monthly_price ?? 0)}이 결제되고, 한 달 동안 ${selectedPlan?.name ?? '요금제'}${objectParticle(selectedPlan?.name ?? '요금제')} 씁니다. 기간이 끝나면 자동으로 결제되지 않고 무료 요금제로 바뀌는 것에 동의합니다.`
-    : payPanel?.mode === 'subscribe' && todayCharge === 0
+  const consentText =
+    payPanel?.mode === 'subscribe' && todayCharge === 0
       ? benefitConsent
       : payPanel?.mode === 'upgrade' && billingCycle === 'year' && renewsLabel
         ? todayCharge === 0
@@ -455,18 +334,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
             ? `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 매년 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제됩니다. 그 사이 달에 초과 알림톡이 있으면 매달 기준일에 그것만 결제되는 것에 동의합니다.`
             : `오늘 ${moneyLabel(todayCharge)}이 결제되고 그때부터 유료 요금제를 이용할 수 있으며, 이후 매달 이 날 오전 10시에 ${moneyLabel(monthlyAfter)}이 자동 결제되는 것에 동의합니다.`
   const noticeLines = payPanel
-    ? oneTime
-      ? freeMonthsFirst
-        ? [
-            '무료 개월 동안은 결제되지 않고 고른 요금제를 바로 써요.',
-            '무료 개월이 끝나면 무료 요금제로 바뀌어요.',
-          ]
-        : [
-          '부가세 포함 · 한 달만 결제되고 다음 달 요금은 자동으로 빠지지 않아요.',
-          '기간이 끝나면 무료 요금제로 바뀌어요. 이용 중에는 연장하지 않아요.',
-          '환불은 문의로 받아요.',
-        ]
-      : checkoutNotices({
+    ? checkoutNotices({
         cycle: billingCycle,
         todayCharge,
         monthlyAfter,
@@ -489,7 +357,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
             {step === 'checkout' ? (
               <button type="button" className={styles.planBack} onClick={backToPlans}>
                 <ArrowLeftIcon width={24} height={24} />
-                {oneTime && (enforced.pending_benefit || enforced.saved_benefit_months > 0) ? '시작하기' : '결제하기'}
+                결제하기
               </button>
             ) : (
               <div>
@@ -498,7 +366,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
               </div>
             )}
             <div className={styles.planHeadActions}>
-              {step === 'plans' && !oneTime ? (
+              {step === 'plans' ? (
                 <div className={styles.cycleToggle} role="tablist" aria-label="결제 주기">
                   <button
                     type="button"
@@ -555,11 +423,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                     const shownPrice = annualPrice(plan.monthly_price, billingCycle)
                     const actionLabel = current
                       ? '현재 요금제'
-                        : oneTime
-                        ? enforced.pending_benefit
-                          ? `${plan.name} 시작`
-                          : `${plan.name} 결제`
-                        : leaveForFree
+                      : leaveForFree
                         ? '해지하기'
                         : samePlan
                           ? billingCycle === 'year'
@@ -625,9 +489,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                               <PlusCircleIcon width={16} height={16} />
                             </span>
                             <span className={styles.planFeatureMuted}>
-                              {oneTime
-                                ? '포함 통수에 닿으면 발송이 멈춰요'
-                                : `초과 알림톡 통당 ${plan.overage_unit_price.toLocaleString('ko-KR')}원`}
+                              초과 알림톡 통당 {plan.overage_unit_price.toLocaleString('ko-KR')}원
                             </span>
                           </li>
                         </ul>
@@ -647,28 +509,12 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                 </div>
               ) : null}
               <div className={styles.planFoot}>
-                {oneTime ? (
-                  <div className={styles.planTestPay}>
-                    <Button
-                      type="button"
-                      variant="outlined"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => setTestPayOpen(true)}
-                    >
-                      1,000원 결제
-                    </Button>
-                  </div>
-                ) : null}
                 <Link href="/help" className={styles.planHelpLink}>
                   결제 관련 도움말 ›
                 </Link>
                 <p className={styles.planFootNote}>
-                  {oneTime
-                    ? enforced.pending_benefit
-                      ? `무료 ${enforced.pending_benefit.months}개월이 적용되어 있어요. 요금제를 고르면 결제 없이 바로 쓸 수 있어요.`
-                      : '한 달을 결제하면 그 기간만 쓰고, 끝나면 무료 요금제로 바뀝니다. 포함 통수에 닿으면 발송이 멈춰요.'
-                    : `초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. 올리기는 바로 적용돼요. ${changeTimingNote(enforced.status !== 'FREE' && enforced.billing_cycle === 'YEAR' ? 'year' : 'month')}`}
+                  초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. 올리기는 바로 적용돼요.{' '}
+                  {changeTimingNote(enforced.status !== 'FREE' && enforced.billing_cycle === 'YEAR' ? 'year' : 'month')}
                 </p>
               </div>
             </>
@@ -696,7 +542,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                   </div>
                 </section>
 
-                {oneTime ? null : (
                 <section>
                   <p className={styles.checkoutLabel}>결제 주기</p>
                   <div className={styles.cycleChoices}>
@@ -730,7 +575,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                     </button>
                   </div>
                 </section>
-                )}
 
                 {enforced.status === 'FREE' ? (
                   <section>
@@ -738,9 +582,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                     {enforced.pending_benefit ? (
                       <div className={styles.planBenefit}>
                         <p className={styles.couponHint}>
-                          {oneTime
-                            ? `대기 중인 혜택은 ${enforced.pending_benefit.months}개월이에요. 시작하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.`
-                            : `대기 중인 혜택은 ${enforced.pending_benefit.months}개월이에요. 카드를 등록하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.`}
+                          대기 중인 혜택은 {enforced.pending_benefit.months}개월이에요. 결제하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.
                         </p>
                         <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
                           코드 빼기
@@ -759,19 +601,11 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                       </Button>
                     </div>
                     <p className={styles.couponHint}>
-                      {oneTime
-                        ? '코드를 적용하면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 끝난 뒤에는 무료 요금제로 바뀌어요.'
-                        : '코드를 적용하면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 끝난 뒤에 고른 주기로 결제돼요.'}
+                      코드를 적용하면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 끝난 뒤에 고른 주기로 결제돼요.
                     </p>
                   </section>
                 ) : null}
 
-                {oneTime && freeMonthsFirst ? (
-                  <section>
-                    <p className={styles.checkoutLabel}>결제 수단</p>
-                    <p className={styles.couponHint}>무료 개월이라 오늘은 결제하지 않아요.</p>
-                  </section>
-                ) : (
                 <section>
                   <p className={styles.checkoutLabel}>결제 수단</p>
                   <button type="button" className={styles.payMethod} aria-pressed="true">
@@ -779,21 +613,15 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                     일반결제
                   </button>
                 </section>
-                )}
-                {oneTime && !freeMonthsFirst ? (
-                  <p className={styles.planFootNote}>
-                    테스트라 돈이 나가지 않아요. 국내 카드 번호 앞 6자리만 실제와 같으면 되고, 나머지는 아무 숫자예요. 휴대폰 인증번호는 000000이에요. 해외카드는 안 돼요.
-                  </p>
-                ) : null}
               </div>
 
               <aside className={styles.summaryCard}>
                 <h3 className={styles.summaryTitle}>결제 금액</h3>
                 <div className={styles.summaryLine}>
                   <span>
-                    {selectedPlan.name} · {oneTime ? '1개월' : billingCycle === 'year' ? '연간' : '월간'}
+                    {selectedPlan.name} · {billingCycle === 'year' ? '연간' : '월간'}
                   </span>
-                  <span>{moneyLabel(oneTime ? todayCharge : catalog)}</span>
+                  <span>{moneyLabel(catalog)}</span>
                 </div>
                 {credit > 0 ? (
                   <div className={styles.summaryLine}>
@@ -833,23 +661,13 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                   disabled={busy || !agreed}
                   onClick={() => void pay()}
                 >
-                  {todayCharge === 0 ? '시작하기' : '결제하기'}
+                  결제하기
                 </Button>
               </aside>
             </div>
           ) : null}
         </div>
       </Modal>
-      <ConfirmModal
-        isOpen={testPayOpen}
-        onClose={() => setTestPayOpen(false)}
-        onConfirm={() => {
-          void payTest()
-        }}
-        title="1,000원을 결제할까요?"
-        descriptions={['일반결제창이 열려요. 결제해도 요금제와 이용 기간은 바뀌지 않아요.']}
-        confirmLabel="결제하기"
-      />
       <ConfirmModal
         isOpen={downCopy != null}
         onClose={() => setDownPreview(null)}
@@ -881,12 +699,6 @@ function planParticle(name: string) {
   const last = name.charCodeAt(name.length - 1)
   const hasBatchim = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0
   return hasBatchim ? '으로' : '로'
-}
-
-function objectParticle(name: string) {
-  const last = name.charCodeAt(name.length - 1)
-  const hasBatchim = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0
-  return hasBatchim ? '을' : '를'
 }
 
 function downgradeCopy(preview: Extract<PlanPreview, { direction: 'DOWN' }>, cancelScheduled: boolean) {
