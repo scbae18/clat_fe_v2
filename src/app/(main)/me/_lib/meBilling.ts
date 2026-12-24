@@ -22,7 +22,7 @@ export function planChips(me: EnforcedBilling): string[] {
   const chips: string[] = []
   if (me.billing?.cancel_at_period_end) chips.push('해지 예약')
   else if (me.status === 'PAST_DUE') chips.push('결제 대기')
-  else if (me.status === 'ACTIVE') chips.push('자동 갱신')
+  else if (me.status === 'ACTIVE') chips.push(me.checkout_mode === 'one_time' ? '이용 중' : '자동 갱신')
   if (me.status === 'GRANT' || me.status === 'FREE' || benefitFreeUntil(me)) chips.push('무료')
   return chips
 }
@@ -57,6 +57,10 @@ export function nextPayLine(me: EnforcedBilling): string {
   }
   const billing = me.billing
   if (!billing) return ''
+  if (me.checkout_mode === 'one_time') {
+    const day = kstDateLabel(billing.next_billing_at, 'ymd')
+    return day ? `이용 종료 ${day}` : ''
+  }
   const hold = benefitFreeUntil(me)
   if (hold) {
     const day = kstDateLabel(hold, 'ymd')
@@ -95,11 +99,18 @@ export function studentUsage(me: EnforcedBilling): { left: string; ratio: string
 export function overageSummary(me: EnforcedBilling): { policy: string; usage: string } {
   const inGrant = me.status === 'GRANT'
   const inBenefit = benefitFreeUntil(me) != null
-  const policy = inGrant || inBenefit
+  const policy = me.checkout_mode === 'one_time'
+    ? '포함 통수에 닿으면 발송이 멈춰요.'
+    : inGrant || inBenefit
     ? '무료 적용 중에는 요금이 없고 한 달 500통까지예요.'
     : '통당 20원, 한 달 최대 1만 원이에요.'
   const count = me.messages.overage_used
-  const billable = !inGrant && !inBenefit && me.messages.overage_billable && me.status !== 'FREE'
+  const billable =
+    me.checkout_mode !== 'one_time' &&
+    !inGrant &&
+    !inBenefit &&
+    me.messages.overage_billable &&
+    me.status !== 'FREE'
   const amount = billable ? me.billing?.next_overage_amount || count * 20 : 0
   return {
     policy,

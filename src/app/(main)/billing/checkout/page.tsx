@@ -1,17 +1,18 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BILLING_PLAN_KEY, beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
+import { loadTossPayments, type TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk'
 import Button from '@/components/common/Button'
 import BusinessInfo from '@/components/legal/BusinessInfo'
-import Text from '@/components/common/Text'
 import { actionErrorMessage } from '@/lib/api/http'
 import { isEnforcedBilling, moneyLabel } from '@/lib/billingView'
+import { isOneTimeCheckout } from '@/lib/oneTimeCheckout'
 import { billingService } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
 import useToast from '@/hooks/useToast'
+import { BILLING_PLAN_KEY, beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
 import * as styles from '../billing.css'
 
 function CheckoutForm() {
@@ -22,6 +23,8 @@ function CheckoutForm() {
   const { error } = useToast()
   const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [widgetReady, setWidgetReady] = useState(false)
+  const widgetsRef = useRef<TossPaymentsWidgets | null>(null)
   const planCode = params.get('plan') ?? ''
   const meQuery = useQuery({
     queryKey: ['billing', 'me'],
@@ -35,18 +38,130 @@ function CheckoutForm() {
     refetchOnWindowFocus: false,
     retry: false,
   })
+  const me = meQuery.data
+  const plan = plansQuery.data?.plans.find((row) => row.code === planCode)
+  const oneTime = isEnforcedBilling(me) && isOneTimeCheckout(me)
+  const canPay =
+    isEnforcedBilling(me) &&
+    Boolean(plan && plan.monthly_price > 0) &&
+    me.status !== 'GRANT' &&
+    me.status === 'FREE'
+
+  useEffect(() => {
+    if (!oneTime || !canPay || !agreed || !plan) return
+    let cancelled = false
+    const start = async () => {
+      try {
+        const order = await billingService.createOrder(plan.code)
+        const clientKey = process.env.NEXT_PUBLIC_TOSS_PAYMENTS_ONETIME_CLIENT_KEY
+        if (!clientKey) throw new Error('결제 키가 없습니다.')
+        const toss = await loadTossPayments(clientKey)
+        const widgets = toss.widgets({ customerKey: order.customer_key })
+        await widgets.setAmount({ currency: 'KRW', value: order.amount })
+        await widgets.renderPaymentMethods({ selector: '#clat-payment-method', variantKey: 'DEFAULT' })
+        await widgets.renderAgreement({ selector: '#clat-payment-agreement', variantKey: 'AGREEMENT' })
+        if (cancelled) return
+        widgetsRef.current = widgets
+        sessionStorage.setItem('clat.billing.orderId', order.order_id)
+        sessionStorage.setItem('clat.billing.orderAmount', String(order.amount))
+        setWidgetReady(true)
+      } catch (err) {
+        if (!cancelled) error(actionErrorMessage(err, '결제창을 열지 못했어요.'))
+      }
+    }
+    void start()
+    return () => {
+      cancelled = true
+      widgetsRef.current = null
+      setWidgetReady(false)
+    }
+  }, [agreed, canPay, oneTime, plan])
 
   if (meQuery.isLoading || plansQuery.isLoading) {
     return <p className={styles.pageDesc}>결제 내용을 불러오는 중…</p>
   }
-  const me = meQuery.data
-  const plan = plansQuery.data?.plans.find((row) => row.code === planCode)
   if (!isEnforcedBilling(me) || !plan || plan.monthly_price <= 0) {
     return <p className={styles.pageDesc}>결제할 요금제가 없어요.</p>
   }
   if (me.status === 'GRANT') {
     return <p className={styles.pageDesc}>무료 적용 중에는 요금제를 바꿀 수 없어요.</p>
   }
+  if (oneTime) {
+    if (me.status === 'ACTIVE') {
+      return <p className={styles.pageDesc}>이용 중에는 연장할 수 없어요.</p>
+    }
+    if (me.status !== 'FREE') {
+      return <p className={styles.pageDesc}>지금은 결제할 수 없어요.</p>
+    }
+    const payWidget = async () => {
+      if (!agreed) {
+        error('결제 내용에 동의해 주세요.')
+        return
+      }
+      const widgets = widgetsRef.current
+      if (!widgets) {
+        error('결제창을 아직 준비하지 못했어요.')
+        return
+      }
+      setBusy(true)
+      try {
+        const origin = window.location.origin
+        await widgets.requestPayment({
+          orderId: sessionStorage.getItem('clat.billing.orderId') ?? '',
+          orderName: `클랫 ${plan.name} 1개월`,
+          successUrl: `${origin}/billing/checkout/success`,
+          failUrl: `${origin}/billing/checkout/fail`,
+          customerEmail: user?.email || undefined,
+          customerName: user?.name || undefined,
+        })
+      } catch (err) {
+        if (!isCardCancel(err)) error(actionErrorMessage(err, '결제를 시작하지 못했어요.'))
+      } finally {
+        setBusy(false)
+      }
+    }
+    return (
+      <>
+        <h1 className={styles.pageTitle}>{plan.name} 결제</h1>
+        <p className={styles.pageDesc}>
+          {`오늘 ${moneyLabel(plan.monthly_price)}이 결제되고, 한 달 동안 ${plan.name} 요금제를 씁니다. 기간이 끝나면 자동으로 결제되지 않고 무료 요금제로 바뀝니다.`}
+        </p>
+        <section className={styles.card}>
+          <div>
+            <h2 className={styles.sectionTitle}>오늘 결제</h2>
+            <p className={styles.sectionDesc}>{`${plan.name} · 1개월 ${moneyLabel(plan.monthly_price)} · 부가세 포함`}</p>
+            <p className={styles.sectionDesc}>다음 달 요금은 자동으로 빠지지 않습니다. 이어 쓰려면 기간이 끝나기 전에 다시 결제하면 됩니다.</p>
+          </div>
+          <div>
+            <h2 className={styles.sectionTitle}>해지와 환불</h2>
+            <p className={styles.sectionDesc}>
+              결제가 되면 그때부터 유료 요금제를 이용할 수 있습니다. 기간이 끝나면 무료 요금제로 바뀝니다. 환불은 문의로 받습니다.
+            </p>
+          </div>
+          <div>
+            <h2 className={styles.sectionTitle}>사업자 정보</h2>
+            <BusinessInfo tone="light" />
+          </div>
+          <label className={`${styles.sectionDesc} ${styles.agreeTouch}`}>
+            <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} /> 위 내용을 확인했고 결제에 동의합니다.
+          </label>
+          {agreed ? (
+            <>
+              <div id="clat-payment-method" className={styles.widgetBox} />
+              <div id="clat-payment-agreement" className={styles.widgetBox} />
+            </>
+          ) : null}
+          <p className={styles.testNote}>
+            테스트라 돈이 나가지 않아요. 국내 카드 번호 앞 6자리만 실제와 같으면 되고, 나머지는 아무 숫자예요. 휴대폰 인증번호는 000000이에요. 해외카드는 안 돼요.
+          </p>
+          <Button variant="primary" size="md" disabled={busy || !agreed || !widgetReady} onClick={() => void payWidget()}>
+            결제하기
+          </Button>
+        </section>
+      </>
+    )
+  }
+
   if (me.status !== 'FREE') {
     return <p className={styles.pageDesc}>이미 유료 요금제를 쓰고 있어요.</p>
   }
