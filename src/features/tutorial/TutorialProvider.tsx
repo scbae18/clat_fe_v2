@@ -18,6 +18,10 @@ import Text from '@/components/common/Text'
 import ConfirmModal from '@/components/common/ConfirmModal'
 import { useToastStore } from '@/stores/toastStore'
 import { useUserStore } from '@/stores/userStore'
+import {
+  firstRunNoticesBlockScreenTour,
+  useFirstRunNoticeStore,
+} from '@/stores/firstRunNoticeStore'
 import { isTutorialGateOpen, setTutorialActionHandler, type TutorialAction } from './tutorialEvents'
 import { tutorialApi, type TutorialScreen, type TutorialState } from './tutorialApi'
 import {
@@ -36,6 +40,24 @@ import * as styles from './tutorial.css'
 
 const DISMISS_KEY = 'clat-tutorial-start-dismissed'
 const INTRO_CLOSED_KEY = 'clat-tutorial-intro-closed'
+
+function isTeacherAppPath(pathname: string) {
+  return (
+    pathname === '/home' ||
+    pathname.startsWith('/home/') ||
+    pathname === '/me' ||
+    pathname.startsWith('/lesson') ||
+    pathname.startsWith('/management') ||
+    pathname.startsWith('/template') ||
+    pathname.startsWith('/alimtalk') ||
+    pathname.startsWith('/help') ||
+    pathname.startsWith('/students') ||
+    pathname.startsWith('/ai') ||
+    pathname.startsWith('/tools') ||
+    pathname.startsWith('/billing') ||
+    pathname === '/check'
+  )
+}
 
 interface TutorialContextValue {
   status: TutorialState['status']
@@ -98,6 +120,8 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   const router = useRouter()
   const pathname = usePathname() ?? ''
   const user = useUserStore((s) => s.user)
+  const noticeReady = useFirstRunNoticeStore((s) => s.ready)
+  const noticeOpen = useFirstRunNoticeStore((s) => s.open)
   const authGateOpen = Boolean(user?.needs_identity_verification || user?.needs_social_prompt || user?.needs_legal_consent)
   const addToast = useToastStore((s) => s.addToast)
   const [state, setState] = useState<TutorialState>(tutorialApi.empty)
@@ -141,6 +165,18 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       : []
   const screenBeat = screenBeats[screenIndex] ?? null
   const screenTour = screenBeat && screen ? screen : null
+  const holdWhatsNew =
+    !ready ||
+    doneOpen ||
+    state.status === 'in_progress' ||
+    (state.status === 'none' && state.auto_open && !introDismissed)
+  const blockScreenTour = firstRunNoticesBlockScreenTour({
+    hasUser: Boolean(user),
+    holdWhatsNew,
+    authGateOpen,
+    ready: noticeReady,
+    open: noticeOpen,
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -174,7 +210,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   }, [screen])
 
   useEffect(() => {
-    if (state.status !== 'completed' || !screenBeat?.href) return
+    if (state.status !== 'completed' || !screenBeat?.href || blockScreenTour) return
     const href = screenBeat.href
     const sync = () => {
       if (isOnPlace(window.location.pathname, window.location.search, href)) return
@@ -187,7 +223,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
     sync()
     const timer = window.setInterval(sync, 400)
     return () => window.clearInterval(timer)
-  }, [router, screenBeat, state.status])
+  }, [blockScreenTour, router, screenBeat, state.status])
 
   const dismissIntro = useCallback(() => {
     sessionStorage.setItem(DISMISS_KEY, '1')
@@ -197,7 +233,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   }, [])
 
   useEffect(() => {
-    if (!ready || state.status !== 'none' || !state.auto_open || pathname !== '/home') return
+    if (!ready || state.status !== 'none' || !state.auto_open || !isTeacherAppPath(pathname)) return
     if (introDismissed || sessionStorage.getItem(DISMISS_KEY) === '1') return
     if (!user || authGateOpen) {
       setStartOpen(false)
@@ -490,11 +526,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       anchor: beat?.anchor ?? null,
       screenTour,
       ready,
-      holdWhatsNew:
-        !ready ||
-        doneOpen ||
-        state.status === 'in_progress' ||
-        (state.status === 'none' && state.auto_open && !introDismissed),
+      holdWhatsNew,
       requestReopen: () => setReopenTick((tick) => tick + 1),
       markSeen: dismissScreen,
       replay,
@@ -521,6 +553,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       dismissTick,
       doneOpen,
       hidden,
+      holdWhatsNew,
       introDismissed,
       ready,
       reopenTick,
@@ -532,7 +565,8 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
   )
 
   const showLayer = state.status === 'in_progress' && !hidden && located && Boolean(beat) && !leaveOpen && !forceKind
-  const showScreen = Boolean(screenBeat) && state.status === 'completed' && !leaveOpen && !forceKind
+  const showScreen =
+    Boolean(screenBeat) && state.status === 'completed' && !leaveOpen && !forceKind && !blockScreenTour
 
   return (
     <TutorialContext.Provider value={value}>

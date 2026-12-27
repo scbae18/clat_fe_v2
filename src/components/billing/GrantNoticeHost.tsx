@@ -1,18 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useTutorial } from '@/features/tutorial/TutorialProvider'
+import { useFirstRunNoticeGate } from '@/hooks/useFirstRunNoticeGate'
 import { billingService, type GrantNotice } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
 import GrantNoticeModal from './GrantNoticeModal'
 
 export default function GrantNoticeHost() {
   const user = useUserStore((s) => s.user)
-  const hold = useTutorial().holdWhatsNew
+  const { canOpen, markReady, setOpen } = useFirstRunNoticeGate('grant')
   const [notice, setNotice] = useState<GrantNotice | null>(null)
+  const open = Boolean(canOpen && notice)
 
   useEffect(() => {
-    if (!user || hold) return
+    setNotice(null)
+    if (!user) return
     let cancelled = false
     ;(async () => {
       try {
@@ -20,12 +22,18 @@ export default function GrantNoticeHost() {
         if (!cancelled) setNotice(current)
       } catch {
         // 안내가 없어도 앱은 그대로 쓴다.
+      } finally {
+        if (!cancelled) markReady('grant')
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [user, hold])
+  }, [markReady, user])
 
-  return <GrantNoticeModal notice={hold ? null : notice} onDone={() => setNotice(null)} />
+  useEffect(() => {
+    setOpen('grant', open)
+  }, [open, setOpen])
+
+  return <GrantNoticeModal notice={open ? notice : null} onDone={() => setNotice(null)} />
 }

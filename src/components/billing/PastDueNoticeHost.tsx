@@ -9,6 +9,7 @@ import useToast from '@/hooks/useToast'
 import { isEnforcedBilling, kstHourLabel, moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { billingService } from '@/services/billing'
+import { useFirstRunNoticeGate } from '@/hooks/useFirstRunNoticeGate'
 import { useUserStore } from '@/stores/userStore'
 import { actionButton, actions } from './PastDueNoticeHost.css'
 
@@ -16,23 +17,30 @@ const DISMISS_KEY = 'clat.billing.pastDueDismissed'
 
 export default function PastDueNoticeHost() {
   const user = useUserStore((state) => state.user)
+  const { canOpen, markReady, setOpen } = useFirstRunNoticeGate('pastDue')
   const { success, error } = useToast()
   const [me, setMe] = useState<EnforcedBilling | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (!user || sessionStorage.getItem(DISMISS_KEY) === '1') return
+    setMe(null)
+    if (!user) return
+    if (sessionStorage.getItem(DISMISS_KEY) === '1') {
+      markReady('pastDue')
+      return
+    }
     let cancelled = false
     void billingService.me().then((current) => {
-      if (cancelled || !isEnforcedBilling(current) || current.status !== 'PAST_DUE') return
-      setMe(current)
+      if (cancelled) return
+      if (isEnforcedBilling(current) && current.status === 'PAST_DUE') setMe(current)
+      markReady('pastDue')
     }).catch(() => {
-      // 요금제 정보를 못 읽어도 다른 화면은 그대로 둔다.
+      if (!cancelled) markReady('pastDue')
     })
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [markReady, user])
 
   const close = () => {
     sessionStorage.setItem(DISMISS_KEY, '1')
@@ -74,6 +82,11 @@ export default function PastDueNoticeHost() {
 
   const dueMe = me?.status === 'PAST_DUE' ? me : null
   const due = dueMe?.past_due
+  const open = Boolean(canOpen && dueMe)
+
+  useEffect(() => {
+    setOpen('pastDue', open)
+  }, [open, setOpen])
   const amount = due
     ? due.carried_amount > 0
       ? `결제할 금액은 ${moneyLabel(due.amount)}이에요. 구독료 ${moneyLabel(due.plan_amount)} + 지난 초과 사용 ${moneyLabel(due.carried_amount)}.`
@@ -81,7 +94,7 @@ export default function PastDueNoticeHost() {
     : '결제가 되지 않았어요.'
 
   return (
-    <Modal isOpen={dueMe != null} onClose={close} size="sm">
+    <Modal isOpen={open} onClose={close} size="sm">
       <Text variant="headingMd" as="h2">결제가 되지 않았어요</Text>
       <p>{amount}</p>
       {due?.failure_message ? <p>거절 사유: {due.failure_message}</p> : null}

@@ -16,6 +16,7 @@ import PastDueNoticeHost from '@/components/billing/PastDueNoticeHost'
 import BillingProgressHost from '@/components/billing/BillingProgressHost'
 import BillingCardReturnHost from '@/components/billing/BillingCardReturnHost'
 import HelpChat from '@/components/help/HelpChat/HelpChat'
+import FirstRunNoticeSync from './FirstRunNoticeSync'
 import { useUiStore } from '@/stores/uiStore'
 import { useUserStore } from '@/stores/userStore'
 import { useAttendanceSessionStore } from '@/stores/attendanceSessionStore'
@@ -49,6 +50,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
       data-attendance-bar={attendanceActive ? 'true' : 'false'}
     >
       <UserInitializer />
+      <FirstRunNoticeSync />
       <Sidebar />
       <MobileTopBar />
       <main className={mainStyle}>{needsLegalConsent ? null : children}</main>

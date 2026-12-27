@@ -8,7 +8,7 @@ import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
 import { actionsStyle, contentStyle, titleStyle } from '@/components/common/ConfirmModal/ConfirmModal.css'
-import { useTutorial } from '@/features/tutorial/TutorialProvider'
+import { useFirstRunNoticeGate } from '@/hooks/useFirstRunNoticeGate'
 import { isEnforcedBilling } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import { useUserStore } from '@/stores/userStore'
@@ -17,23 +17,33 @@ const DISMISS_KEY = 'clat.billing.benefitCardDismissed'
 
 export default function BenefitNoticeHost() {
   const user = useUserStore((state) => state.user)
-  const hold = useTutorial().holdWhatsNew
+  const { canOpen, markReady, setOpen } = useFirstRunNoticeGate('benefit')
   const router = useRouter()
   const [dismissed, setDismissed] = useState(false)
-  const [ready, setReady] = useState(false)
+  const [sessionReady, setSessionReady] = useState(false)
   useEffect(() => {
     setDismissed(sessionStorage.getItem(DISMISS_KEY) === '1')
-    setReady(true)
+    setSessionReady(true)
   }, [])
   const meQuery = useQuery({
     queryKey: ['billing', 'me'],
     queryFn: () => billingService.me(),
-    enabled: Boolean(user) && !hold,
+    enabled: Boolean(user),
     refetchOnWindowFocus: false,
   })
   const me = isEnforcedBilling(meQuery.data) ? meQuery.data : null
   const months = me?.pending_benefit?.months ?? 0
-  const open = Boolean(ready && user && !hold && !dismissed && me && months > 0 && !me.card)
+  const eligible = Boolean(sessionReady && user && !dismissed && me && months > 0 && !me.card)
+  const open = Boolean(canOpen && eligible)
+
+  useEffect(() => {
+    if (!sessionReady) return
+    if (!user || dismissed || meQuery.isFetched || meQuery.isError) markReady('benefit')
+  }, [dismissed, markReady, meQuery.isError, meQuery.isFetched, sessionReady, user])
+
+  useEffect(() => {
+    setOpen('benefit', open)
+  }, [open, setOpen])
 
   const close = () => {
     sessionStorage.setItem(DISMISS_KEY, '1')
