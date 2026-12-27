@@ -5,6 +5,8 @@ export function batchTypeLabel(type: AdminAlimtalkBatchType | string): string {
   if (type === 'ATTENDANCE') return '출결'
   if (type === 'BROADCAST') return '공지'
   if (type === 'TEST') return '테스트'
+  if (type === 'BILLING') return '요금'
+  if (type === 'ADMIN_NOTICE') return '안내'
   return type
 }
 

@@ -364,6 +364,23 @@ export const kpiGrid = style({
   },
 })
 
+export const kpiGrid5 = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: '16px',
+  '@media': {
+    [media.phone]: {
+      gap: '12px',
+    },
+    '(min-width: 1024px)': {
+      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    },
+    '(min-width: 1280px)': {
+      gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    },
+  },
+})
+
 export const kpiGrid3 = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',

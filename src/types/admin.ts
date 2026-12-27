@@ -22,6 +22,7 @@ export type AdminDashboard = {
     total_students: number
     total_lessons: number
     today_lessons: number
+    today_signups: number
   }
   today: {
     pending_approvals: number

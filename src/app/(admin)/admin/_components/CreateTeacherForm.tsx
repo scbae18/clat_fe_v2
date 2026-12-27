@@ -59,7 +59,7 @@ export default function CreateTeacherForm() {
       {open ? (
         <form className={styles.formBody} onSubmit={handleSubmit}>
           <p className={styles.dangerNote}>
-            만들면 바로 승인됩니다. 비밀번호는 이 화면을 닫으면 다시 볼 수 없으니 선생님에게 직접 전달하세요.
+            만들면 바로 로그인할 수 있습니다. 첫 로그인에서 약관 동의가 필요합니다. 비밀번호는 이 화면을 닫으면 다시 볼 수 없으니 선생님에게 직접 전달하세요.
           </p>
           <div className={styles.formGrid}>
             <label className={styles.field}>

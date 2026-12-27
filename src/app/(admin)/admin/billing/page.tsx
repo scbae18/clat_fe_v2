@@ -701,10 +701,10 @@ export default function AdminBillingPage() {
           <Text variant="bodyMd" color="gray700" as="p">
             {enforced
               ? `전체 적용 시작 ${data?.enforced_at ? formatMdHm(data.enforced_at) : ''}. 결제 전이면 학생 10명, 알림톡 30통입니다.`
-              : '1월에 켭니다. 그 전에는 표의 이 계정만 적용으로 확인합니다. 통수는 이번 달 기준으로 쌓이고, 학생 추가와 알림톡은 막지 않습니다.'}
+              : '한도가 꺼져 있습니다. 켜기 전에는 표의 이 계정만 적용으로 확인할 수 있습니다. 통수는 이번 달 기준으로 쌓이고, 학생 추가와 알림톡은 막지 않습니다.'}
           </Text>
           <Text variant="bodyMd" color="gray500" as="p">
-            승인된 선생님 {data?.teachers ?? 0}명 · 한도를 적용하면 잠길 학생 {data?.will_lock_total ?? 0}명
+            선생님 {data?.teachers ?? 0}명 · 한도를 적용하면 잠길 학생 {data?.will_lock_total ?? 0}명
           </Text>
           <div className={styles.formActions}>
             {enforced ? (

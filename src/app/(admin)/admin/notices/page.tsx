@@ -150,7 +150,7 @@ function AlimtalkNoticePanel() {
       } else {
         success(
           kind === 'test'
-            ? '내 번호로 시험 발송했습니다.'
+            ? '내 번호로 보냈습니다.'
             : `${settled.success_count}명에게 안내 알림톡을 보냈습니다.`,
         )
       }
@@ -174,7 +174,7 @@ function AlimtalkNoticePanel() {
     <div className={styles.stack}>
       {deliveryMode === 'live' ? (
         <section className={styles.warnBox}>
-          지금은 실제 카카오 알림톡으로 나갑니다. 보내기 전에 미리보기를 확인하고, 처음이면 내 번호로 시험 발송하세요.
+          지금은 실제 카카오 알림톡으로 나갑니다. 보내기 전에 미리보기를 확인하고, 필요하면 내 번호로 먼저 보내 보세요.
         </section>
       ) : (
         <section className={styles.healthCard.info}>
@@ -212,7 +212,7 @@ function AlimtalkNoticePanel() {
                   disabled={!body.trim() || overLimit || sending}
                   onClick={() => setTestConfirmOpen(true)}
                 >
-                  내 번호로 시험 발송
+                  내 번호로 미리 보내기
                 </Button>
                 <Button
                   type="button"
@@ -380,13 +380,13 @@ function AlimtalkNoticePanel() {
         isOpen={testConfirmOpen}
         onClose={() => setTestConfirmOpen(false)}
         onConfirm={() => void runSend('test')}
-        title="내 번호로 시험 발송할까요?"
+        title="내 번호로 미리 보낼까요?"
         descriptions={
           deliveryMode === 'live'
             ? ['관리자 계정에 등록된 번호로 실제 알림톡 1통이 갑니다.']
             : ['모의 모드라 실제 카톡에는 도착하지 않습니다.']
         }
-        confirmLabel="시험 발송"
+        confirmLabel="미리 보내기"
       />
     </div>
   )
@@ -405,7 +405,7 @@ export default function AdminNoticesPage() {
     <div className={styles.stack}>
       <AdminHeader
         title="안내 알림톡"
-        subtitle="승인된 선생님 번호로 안내를 보냅니다. 업데이트 모달과는 따로입니다."
+        subtitle="선생님 가입 번호로 안내를 보냅니다. 업데이트 모달과는 따로입니다."
       />
       <AlimtalkNoticePanel />
     </div>

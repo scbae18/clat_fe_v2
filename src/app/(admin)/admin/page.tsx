@@ -4,7 +4,7 @@ import { FormEvent, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { Users, TrendingUp, FileText, Activity, Trophy } from 'lucide-react'
+import { Users, TrendingUp, FileText, Activity, Trophy, UserPlus } from 'lucide-react'
 import { admin, adminErrorMessage } from '@/services/admin'
 import type { AdminUserListItem } from '@/types/admin'
 import Input from '@/components/common/Input/Input'
@@ -82,13 +82,7 @@ export default function AdminDashboardPage() {
   const reviewCount = reviewQuery.data?.items.length
   const inbox = [
     {
-      href: '/admin/users?tab=pending',
-      label: '승인 대기',
-      value: data.today.pending_approvals,
-      hint: '가입 승인',
-    },
-    {
-      href: '/admin/users?tab=pending&withdrawal=1',
+      href: '/admin/users?withdrawal=1',
       label: '탈퇴 요청',
       value: data.today.withdrawal_requests,
       hint: '삭제일은 목록에 있습니다',
@@ -111,7 +105,7 @@ export default function AdminDashboardPage() {
     <div className={styles.stack}>
       <AdminHeader title="대시보드" subtitle={`${formatLong(data.generated_at)} · 집계는 1–3분 전일 수 있습니다`} />
 
-      <div className={styles.kpiGrid}>
+      <div className={styles.kpiGrid3}>
         {inbox.map((item) => (
           <Link
             key={item.label}
@@ -136,7 +130,14 @@ export default function AdminDashboardPage() {
         </button>
       </form>
 
-      <div className={styles.kpiGrid}>
+      <div className={styles.kpiGrid5}>
+        <StatCard
+          label="오늘 가입"
+          value={k.today_signups}
+          sub={`이번 주 ${data.wow.this_week_signups}명`}
+          icon={UserPlus}
+          iconTone="primary50"
+        />
         <StatCard
           label="7일 활성 선생님"
           value={k.active_users_7d}
@@ -147,7 +148,7 @@ export default function AdminDashboardPage() {
         <StatCard
           label="이번 달 발송량"
           value={data.month.message_count}
-          sub={`테스트 ${data.month.test_message_count}건`}
+          sub="수업·출결·공지"
           icon={FileText}
           iconTone="primary50"
         />

@@ -38,7 +38,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
   const router = useRouter()
   const searchParams = useSearchParams()
   const tabParam = searchParams.get('tab')
-  const backTab = tabParam === 'active' || tabParam === 'inactive' || tabParam === 'pending' ? tabParam : 'pending'
+  const backTab = tabParam === 'inactive' ? 'inactive' : 'active'
   const [alimtalkPage, setAlimtalkPage] = useState(1)
   const queryClient = useQueryClient()
   const addToast = useToastStore((s) => s.addToast)
@@ -70,8 +70,8 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
           : status === 'APPROVED' && data?.suspended_at
             ? '정지를 해제했습니다.'
             : status === 'APPROVED'
-              ? '가입을 승인했습니다.'
-              : '가입을 거절했습니다.'
+              ? '이용을 열었습니다.'
+              : '이용을 막았습니다.'
       addToast({
         variant: 'success',
         message,
@@ -136,7 +136,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             ) : data.withdrawal_requested_at ? (
               <span className={styles.badge.red}>탈퇴 요청 중</span>
             ) : data.approval_status === 'PENDING' ? (
-              <span className={styles.badge.yellow}>승인 대기</span>
+              <span className={styles.badge.yellow}>로그인 불가</span>
             ) : data.approval_status === 'REJECTED' ? (
               <span className={styles.badge.red}>거절</span>
             ) : data.is_active_7d ? (
@@ -152,7 +152,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   disabled={setApproval.isPending}
                   onClick={() => setApproval.mutate('APPROVED')}
                 >
-                  승인
+                  이용 열기
                 </button>
                 <button
                   type="button"
@@ -160,7 +160,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
                   disabled={setApproval.isPending}
                   onClick={() => setApproval.mutate('REJECTED')}
                 >
-                  거절
+                  이용 막기
                 </button>
               </>
             ) : data.approval_status === 'APPROVED' && data.suspended_at ? (
@@ -233,7 +233,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <StatCard
           label="이번 달 발송량"
           value={data.month?.message_count ?? 0}
-          sub={`테스트 ${data.month?.test_message_count ?? 0}건`}
+          sub="수업·출결·공지"
           icon={FileText}
           iconTone="primary50"
         />

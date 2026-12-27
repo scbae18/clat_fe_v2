@@ -69,7 +69,7 @@ export default function AdminAlimtalkPage() {
     <div className={styles.stack}>
       <AdminHeader
         title="알림톡 발송 내역"
-        subtitle="수업·출결·공지를 한 번 보낸 단위로 보여 줍니다. 상세에서는 실패한 건만 이름과 본문을 엽니다."
+        subtitle="수업·출결·공지·요금·테스트를 한 번 보낸 단위로 보여 줍니다. 상세에서는 실패한 건만 이름과 본문을 엽니다."
       />
       <DeliveryWarning />
       {teacherId ? (
@@ -81,7 +81,7 @@ export default function AdminAlimtalkPage() {
         <StatCard
           label="발송 횟수"
           value={data.summary.batch_total}
-          sub="수업·출결·공지 묶음"
+          sub="전체 발송 묶음"
           icon={Send}
           iconTone="primary50"
           accent="primary"
