@@ -15,7 +15,7 @@ import MessageIcon from '@/assets/icons/plan/icon-message-circle.svg'
 import PlusCircleIcon from '@/assets/icons/plan/icon-plus-circle.svg'
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
 import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
-import { kstDateLabel, moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
+import { isEnforcedBilling, kstDateLabel, moneyLabel, resetDayLabel, type EnforcedBilling } from '@/lib/billingView'
 import { billingService, type BillingPlans, type PlanPreview } from '@/services/billing'
 import useToast from '@/hooks/useToast'
 import * as billingStyles from '../../billing/billing.css'
@@ -47,7 +47,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
   const [downPreview, setDownPreview] = useState<Extract<PlanPreview, { direction: 'DOWN' }> | null>(null)
   const [agreed, setAgreed] = useState(false)
   const [benefitCode, setBenefitCode] = useState('')
-  const [appliedCoupon, setAppliedCoupon] = useState('')
 
   const plansQuery = useQuery({
     queryKey: ['billing', 'plans'],
@@ -64,7 +63,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     setDownPreview(null)
     setAgreed(false)
     setBenefitCode('')
-    setAppliedCoupon('')
     onClose()
   }
 
@@ -141,27 +139,24 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
     }
   }
 
-  const removePendingBenefit = async () => {
-    setBusy(true)
-    try {
-      await billingService.clearBenefit()
-      success('대기 중인 혜택 코드를 뺐어요.')
-      await queryClient.invalidateQueries({ queryKey: ['billing'] })
-    } catch (err) {
-      error(apiErrorMessage(err, '혜택 코드를 빼지 못했어요.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const applyCoupon = () => {
+  const applyCoupon = async () => {
     const typed = benefitCode.trim()
     if (!typed) {
       error('쿠폰 코드를 입력해 주세요.')
       return
     }
-    setAppliedCoupon(typed)
-    setAgreed(false)
+    setBusy(true)
+    try {
+      const result = await billingService.redeemBenefit(typed, selectedPlan?.code)
+      setAgreed(false)
+      await queryClient.invalidateQueries({ queryKey: ['billing'] })
+      const months = isEnforcedBilling(result) ? result.pending_benefit?.months : null
+      success(months ? `무료 ${months}개월이 적용됐어요.` : '혜택 코드를 적용했어요.')
+    } catch (err) {
+      error(apiErrorMessage(err, '혜택 코드를 적용하지 못했어요.'))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const pay = async () => {
@@ -170,7 +165,10 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       error('결제 내용에 동의해 주세요.')
       return
     }
-    const couponApplied = appliedCoupon.length > 0 && appliedCoupon === benefitCode.trim()
+    if (benefitCode.trim() && !enforced.pending_benefit) {
+      error('쿠폰 코드를 적용해 주세요.')
+      return
+    }
     setBusy(true)
     try {
       if (payPanel.mode === 'upgrade') {
@@ -187,7 +185,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         error('결제 정보를 만들지 못했어요. 화면을 다시 열어 주세요.')
         return
       }
-      if (couponApplied) await billingService.redeemBenefit(appliedCoupon, plan.code)
       if (!enforced.card) {
         const opening = beginBillingCard({
           customerKey: enforced.customer_key,
@@ -270,17 +267,14 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       : payPanel?.mode === 'upgrade'
         ? plans.find((plan) => plan.code === payPanel.preview.plan_code) ?? null
         : null
-  const couponApplied = appliedCoupon.length > 0 && appliedCoupon === benefitCode.trim()
   const pendingMatches = Boolean(selectedPlan && enforced.pending_benefit)
   const savedPlan = enforced.saved_benefit_plan
   const freeMonthsFirst = Boolean(
-    couponApplied ||
-      pendingMatches ||
+    pendingMatches ||
       (selectedPlan && enforced.saved_benefit_months > 0 && (!savedPlan || savedPlan.code === selectedPlan.code)),
   )
   const lockedBenefitPlan = Boolean(
     selectedPlan &&
-      !couponApplied &&
       !enforced.pending_benefit &&
       enforced.saved_benefit_months > 0 &&
       savedPlan &&
@@ -584,9 +578,6 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                         <p className={styles.couponHint}>
                           대기 중인 혜택은 {enforced.pending_benefit.months}개월이에요. 결제하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.
                         </p>
-                        <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
-                          코드 빼기
-                        </Button>
                       </div>
                     ) : null}
                     <div className={styles.couponRow}>
@@ -596,7 +587,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                         onChange={(event) => setBenefitCode(event.target.value)}
                         placeholder="쿠폰 코드를 입력하세요"
                       />
-                      <Button type="button" variant="outlined" size="md" disabled={busy} onClick={applyCoupon}>
+                      <Button type="button" variant="outlined" size="md" disabled={busy} onClick={() => void applyCoupon()}>
                         적용
                       </Button>
                     </div>

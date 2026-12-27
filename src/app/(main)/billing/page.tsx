@@ -179,6 +179,10 @@ export default function BillingPage() {
       error('결제 내용에 동의해 주세요.')
       return
     }
+    if (payPanel.mode !== 'upgrade' && benefitCode.trim() && !me.pending_benefit) {
+      error('혜택 코드를 적용해 주세요.')
+      return
+    }
     setBusy(true)
     try {
       if (payPanel.mode === 'upgrade') {
@@ -192,10 +196,6 @@ export default function BillingPage() {
       if (!plan || !me.customer_key) {
         error('결제 정보를 만들지 못했어요. 화면을 다시 열어 주세요.')
         return
-      }
-      const typedCode = benefitCode.trim()
-      if (typedCode) {
-        await billingService.redeemBenefit(typedCode, plan.code)
       }
       if (!me.card) {
         await beginBillingCard({
@@ -272,13 +272,11 @@ export default function BillingPage() {
   const pendingPayment = invoiceRows.some((row) => row.status === 'PENDING')
   const savedPlan = me.saved_benefit_plan
   const freeMonthsFirst = Boolean(
-    benefitCode.trim() ||
-      pendingMatches ||
+    pendingMatches ||
       (selectedPlan && me.saved_benefit_months > 0 && (!savedPlan || savedPlan.code === selectedPlan.code)),
   )
   const lockedBenefitPlan = Boolean(
     selectedPlan &&
-      !benefitCode.trim() &&
       !me.pending_benefit &&
       me.saved_benefit_months > 0 &&
       savedPlan &&
@@ -319,14 +317,22 @@ export default function BillingPage() {
     Boolean(me.billing?.cancel_at_period_end),
   )
 
-  const removePendingBenefit = async () => {
+  const applyBenefitCode = async () => {
+    if (!isEnforcedBilling(me)) return
+    const typed = benefitCode.trim()
+    if (!typed) {
+      error('혜택 코드를 입력해 주세요.')
+      return
+    }
     setBusy(true)
     try {
-      await billingService.clearBenefit()
-      success('대기 중인 혜택 코드를 뺐어요.')
+      const result = await billingService.redeemBenefit(typed, selectedPlan?.code)
+      setAgreed(false)
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
+      const months = isEnforcedBilling(result) ? result.pending_benefit?.months : null
+      success(months ? `무료 ${months}개월이 적용됐어요.` : '혜택 코드를 적용했어요.')
     } catch (err) {
-      error(apiErrorMessage(err, '혜택 코드를 빼지 못했어요.'))
+      error(apiErrorMessage(err, '혜택 코드를 적용하지 못했어요.'))
     } finally {
       setBusy(false)
     }
@@ -750,22 +756,20 @@ export default function BillingPage() {
                     혜택 코드
                   </Text>
                   {me.pending_benefit ? (
-                    <div>
-                      <p className={styles.sectionDesc}>
-                        대기 중인 혜택은 {me.pending_benefit.months}개월이에요. 결제하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.
-                      </p>
-                      <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void removePendingBenefit()}>
-                        코드 빼기
-                      </Button>
-                    </div>
+                    <p className={styles.sectionDesc}>
+                      대기 중인 혜택은 {me.pending_benefit.months}개월이에요. 결제하면 고른 요금제를 바로 쓰고, 그 개월은 청구되지 않아요.
+                    </p>
                   ) : null}
                   <Input
                     value={benefitCode}
                     onChange={(event) => setBenefitCode(event.target.value)}
                     placeholder="없으면 비워 두세요"
                   />
+                  <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void applyBenefitCode()}>
+                    적용
+                  </Button>
                   <p className={styles.sectionDesc}>
-                    코드를 적으면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 혜택이 끝나면 같은 날부터 결제돼요.
+                    코드를 적용하면 그 개월 동안은 고른 요금제를 바로 쓰고 요금은 청구되지 않아요. 혜택이 끝나면 같은 날부터 결제돼요.
                   </p>
                 </div>
               ) : null}
