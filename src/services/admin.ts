@@ -371,6 +371,16 @@ export const admin = {
     return unwrap(data)
   },
 
+  async applyBillingBenefits(payload: { user_ids: number[]; plan_code: AdminBenefitPlanCode; months: number }) {
+    const { data } = await axiosInstance.post<
+      Envelope<{
+        applied: Array<{ user_id: number; name: string }>
+        failed: Array<{ user_id: number; name: string; message: string }>
+      }>
+    >('/admin/billing/benefits', payload, { timeout: ADMIN_TIMEOUT })
+    return unwrap(data)
+  },
+
   async billingSales() {
     const { data } = await axiosInstance.get<Envelope<AdminBillingSales>>('/admin/billing/sales')
     return unwrap(data)

@@ -65,7 +65,8 @@ export default function AdminBillingPage() {
   const [refundName, setRefundName] = useState('')
   const [refundAsk, setRefundAsk] = useState(false)
   const [timelineUserId, setTimelineUserId] = useState<number | null>(null)
-  const [benefitAsk, setBenefitAsk] = useState<{ userId: number; name: string } | null>(null)
+  const [selectedIds, setSelectedIds] = useState<number[]>([])
+  const [benefitAsk, setBenefitAsk] = useState<number[] | null>(null)
   const [earlyAsk, setEarlyAsk] = useState<{ userId: number; name: string; on: boolean } | null>(null)
 
   const precheckQuery = useQuery({
@@ -138,19 +139,57 @@ export default function AdminBillingPage() {
     })
   }
 
-  const giveBenefit = (userId: number, name: string) => {
+  const giveBenefits = (userIds: number[]) => {
     const months = parseMonths(benefitMonths)
     if (months == null) {
       error('개월 수는 1부터 36까지입니다.')
       return
     }
+    if (userIds.length === 0) {
+      error('혜택을 넣을 선생님을 골라 주세요.')
+      return
+    }
+    if (userIds.length > 200) {
+      error('한 번에 200명까지입니다.')
+      return
+    }
     void run(async () => {
-      await admin.applyBillingBenefit(userId, { plan_code: 'ANY', months })
-      success(`${name}에게 ${months}개월 혜택을 넣었습니다. 무료이면 카드를 등록하고 요금제를 고를 때 적용됩니다.`)
+      const result = await admin.applyBillingBenefits({
+        user_ids: userIds,
+        plan_code: 'ANY',
+        months,
+      })
+      const applied = new Set(result.applied.map((row) => row.user_id))
+      setSelectedIds((current) => current.filter((id) => !applied.has(id)))
+      if (result.applied.length > 0) {
+        success(
+          `${result.applied.length}명에게 ${months}개월 혜택을 넣었습니다. 무료이면 카드를 등록하고 요금제를 고를 때 적용됩니다.`,
+        )
+      }
+      if (result.failed.length > 0) {
+        const shown = result.failed
+          .slice(0, 5)
+          .map((row) => `${row.name || '이름 없음'}: ${row.message}`)
+          .join(' ')
+        const rest = result.failed.length > 5 ? ` 외 ${result.failed.length - 5}명` : ''
+        error(`${result.failed.length}명은 넣지 못했습니다. ${shown}${rest}`)
+      }
     })
   }
 
+  const toggleSelected = (userId: number) => {
+    setSelectedIds((current) =>
+      current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId],
+    )
+  }
+
   const data = precheckQuery.data
+  const rows = data?.rows ?? []
+  const visibleIds = rows.map((row) => row.user_id)
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id))
+  const benefitNames = (benefitAsk ?? []).map(
+    (id) => rows.find((row) => row.user_id === id)?.name ?? `계정 ${id}`,
+  )
   const enforced = data?.enforced ?? false
   const sales = salesQuery.data
   const codeItems = [...(codesQuery.data?.items ?? [])].sort((a, b) => {
@@ -480,6 +519,24 @@ export default function AdminBillingPage() {
             <Button type="submit" variant="secondary">
               찾기
             </Button>
+            <Button
+              type="button"
+              disabled={busy || selectedIds.length === 0}
+              onClick={() => setBenefitAsk(selectedIds)}
+            >
+              선택한 {selectedIds.length}명에게 넣기
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={visibleIds.length === 0}
+              onClick={() => setSelectedIds((current) => [...new Set([...current, ...visibleIds])])}
+            >
+              이 목록 선택
+            </Button>
+            <Button type="button" variant="ghost" disabled={selectedIds.length === 0} onClick={() => setSelectedIds([])}>
+              선택 해제
+            </Button>
           </div>
           <Text variant="bodyMd" color="gray500" as="p">
             이용 중이고 카드가 있으면 다음 결제일부터 그 개월만큼 청구하지 않습니다. 이미 무료 개월이 있으면 그 끝이 늘어납니다. 아직 무료이면 요금제를 결제할 때 적용되고, 카드만 등록해서는 시작하지 않습니다.
@@ -494,6 +551,21 @@ export default function AdminBillingPage() {
             <table className={`${styles.table} ${styles.tableWide}`}>
               <thead>
                 <tr>
+                  <th className={styles.th}>
+                    <input
+                      type="checkbox"
+                      className={styles.noticeCheckbox}
+                      aria-label="이 목록 전체 선택"
+                      checked={allVisibleSelected}
+                      onChange={() =>
+                        setSelectedIds((current) =>
+                          allVisibleSelected
+                            ? current.filter((id) => !visibleIds.includes(id))
+                            : [...new Set([...current, ...visibleIds])],
+                        )
+                      }
+                    />
+                  </th>
                   <th className={styles.th}>선생님</th>
                   <th className={styles.th}>현재 요금제</th>
                   <th className={styles.th}>다음 결제일</th>
@@ -504,8 +576,17 @@ export default function AdminBillingPage() {
                 </tr>
               </thead>
               <tbody>
-                {(data?.rows ?? []).map((row) => (
+                {rows.map((row) => (
                   <tr key={row.user_id}>
+                    <td className={styles.td}>
+                      <input
+                        type="checkbox"
+                        className={styles.noticeCheckbox}
+                        aria-label={`${row.name} 선택`}
+                        checked={selectedIds.includes(row.user_id)}
+                        onChange={() => toggleSelected(row.user_id)}
+                      />
+                    </td>
                     <td className={styles.td}>
                       <Link href={`/admin/users/${row.user_id}`} className={styles.nameLink}>
                         {row.name}
@@ -545,7 +626,7 @@ export default function AdminBillingPage() {
                         size="sm"
                         variant="secondary"
                         disabled={busy}
-                        onClick={() => setBenefitAsk({ userId: row.user_id, name: row.name })}
+                        onClick={() => setBenefitAsk([row.user_id])}
                       >
                         혜택 넣기
                       </Button>
@@ -673,13 +754,21 @@ export default function AdminBillingPage() {
           if (!benefitAsk) return
           const target = benefitAsk
           setBenefitAsk(null)
-          giveBenefit(target.userId, target.name)
+          giveBenefits(target)
         }}
-        title={`${benefitAsk?.name ?? ''}에게 혜택을 넣을까요?`}
+        title={
+          benefitNames.length === 1
+            ? `${benefitNames[0]}에게 혜택을 넣을까요?`
+            : `${benefitNames.length}명에게 혜택을 넣을까요?`
+        }
         descriptions={[
           `${benefitMonths}개월입니다. 요금제는 바꾸지 않습니다.`,
+          benefitNames.length <= 8
+            ? benefitNames.join(', ')
+            : `${benefitNames.slice(0, 6).join(', ')} 외 ${benefitNames.length - 6}명`,
           '이용 중이고 카드가 있으면 다음 결제일부터 그 개월은 청구하지 않습니다. 이미 무료 개월이 있으면 그 끝이 늘어납니다.',
           '아직 무료이면 요금제를 결제할 때 적용됩니다. 카드만 등록해서는 시작하지 않습니다.',
+          '한 명이 실패해도 나머지는 넣습니다.',
         ]}
         confirmLabel="혜택 넣기"
       />
