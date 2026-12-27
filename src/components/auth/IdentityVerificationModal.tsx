@@ -11,7 +11,7 @@ import { useLogout } from '@/hooks/useLogout'
 import { useUserStore } from '@/stores/userStore'
 import { formatPhoneInput, normalizeKoreanMobile } from '@/lib/phone'
 import { useCodeTimer } from '@/hooks/useCodeTimer'
-import { SIGNUP_APPROVAL_PHONE } from './PendingApprovalModal'
+import { SIGNUP_APPROVAL_EMAIL, SIGNUP_APPROVAL_PHONE } from './PendingApprovalModal'
 import SignupConsent, { signupConsentReady } from './SignupConsent'
 import { footerStackStyle, phoneBlockStyle, phoneChangeButtonStyle, phoneHelpStyle, stackStyle } from './IdentityVerificationModal.css'
 
@@ -132,7 +132,7 @@ export default function IdentityVerificationModal() {
           )}
           {storedPhone && showPhoneHelp && (
             <Text variant="labelSm" color="gray500" className={phoneHelpStyle}>
-              운영자에게 문의하세요 {SIGNUP_APPROVAL_PHONE}
+              운영자에게 문의하세요 {SIGNUP_APPROVAL_PHONE} · {SIGNUP_APPROVAL_EMAIL}
             </Text>
           )}
         </div>

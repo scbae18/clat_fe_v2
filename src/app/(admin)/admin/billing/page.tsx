@@ -146,7 +146,7 @@ export default function AdminBillingPage() {
     }
     void run(async () => {
       await admin.applyBillingBenefit(userId, { plan_code: 'ANY', months })
-      success(`${name}에게 ${months}개월 혜택을 넣었습니다. 카드가 없으면 등록할 때 적용됩니다.`)
+      success(`${name}에게 ${months}개월 혜택을 넣었습니다. 무료이면 카드를 등록하고 요금제를 고를 때 적용됩니다.`)
     })
   }
 
@@ -526,9 +526,16 @@ export default function AdminBillingPage() {
                       {row.plan_name !== '무료' && !row.has_card ? <span className={styles.mutedInline}> · 카드 없음</span> : null}
                     </td>
                     <td className={styles.td}>
-                      {row.next_billing_at ? formatMdHm(row.next_billing_at) : '-'}
+                      {row.next_billing_at
+                        ? formatMdHm(row.next_billing_at)
+                        : row.pending_benefit_months
+                          ? `대기 ${row.pending_benefit_months}개월`
+                          : '-'}
                       {row.no_charge_until ? (
                         <span className={styles.mutedInline}> · {formatMdHm(row.no_charge_until)}까지 청구 없음</span>
+                      ) : null}
+                      {row.next_billing_at && row.pending_benefit_months ? (
+                        <span className={styles.mutedInline}> · 대기 {row.pending_benefit_months}개월</span>
                       ) : null}
                     </td>
                     <td className={styles.td}>{row.student_count}</td>

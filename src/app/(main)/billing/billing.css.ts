@@ -266,19 +266,6 @@ export const payPanel = style({
   backgroundColor: colors.white,
 })
 
-export const testNote = style({
-  margin: 0,
-  padding: '12px 14px',
-  borderRadius: '12px',
-  backgroundColor: colors.primary50,
-  fontFamily: 'Pretendard, sans-serif',
-  fontSize: fontStyles.bodyMd.fontSize,
-  fontWeight: fontStyles.bodyMd.fontWeight,
-  letterSpacing: tracking,
-  lineHeight: '160%',
-  color: colors.gray700,
-})
-
 export const detailToggle = style({
   margin: 0,
   padding: 0,

@@ -769,9 +769,6 @@ export default function BillingPage() {
                   </p>
                 </div>
               ) : null}
-              <p className={styles.testNote}>
-                테스트라 돈이 나가지 않아요. 국내 카드 번호 앞 6자리만 실제와 같으면 되고, 나머지는 아무 숫자예요. 휴대폰 인증번호는 000000이에요. 해외카드는 안 돼요.
-              </p>
               <label className={styles.agreeRow}>
                 <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
                 <span>

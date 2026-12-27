@@ -1,5 +1,5 @@
 export const SIGNUP_APPROVAL_PHONE = '010-7324-7708'
-export const SIGNUP_APPROVAL_INSTAGRAM = '@clat.official'
+export const SIGNUP_APPROVAL_EMAIL = 'scbae18@gmail.com'
 
 export const ACCOUNT_PENDING_MESSAGE =
-  `관리자 승인 후 로그인할 수 있어요.\n전화 ${SIGNUP_APPROVAL_PHONE} 또는 인스타 ${SIGNUP_APPROVAL_INSTAGRAM} 로 승인을 요청해 주세요.`
+  `아직 로그인할 수 없는 계정이에요.\n전화 ${SIGNUP_APPROVAL_PHONE} 또는 이메일 ${SIGNUP_APPROVAL_EMAIL} 로 문의해 주세요.`

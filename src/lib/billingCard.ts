@@ -8,6 +8,8 @@ export const BILLING_PLAN_NAME_KEY = 'clat.billing.planName'
 export const BILLING_CYCLE_KEY = 'clat.billing.cycle'
 export const BILLING_INTENT_KEY = 'clat.billing.cardIntent'
 export const BILLING_POPUP_KEY = 'clat.billing.popup'
+export const BILLING_OPEN_PLAN_KEY = 'clat.billing.openPlanFromBenefit'
+export const BILLING_OPEN_PLAN_EVENT = 'clat.billing.openPlanFromBenefit'
 export const BILLING_CARD_SOURCE = 'clat-billing-card'
 
 export type CardIntent = 'subscribe' | 'past_due' | 'change' | 'add'
@@ -31,6 +33,23 @@ export function takeBillingReturn(fallback: BillingReturnPath = '/billing'): Bil
   const path = billingReturnPath(fallback)
   sessionStorage.removeItem('clat.billing.returnTo')
   return path
+}
+
+export function rememberOpenPlanFromBenefit() {
+  sessionStorage.setItem(BILLING_OPEN_PLAN_KEY, '1')
+}
+
+export function peekOpenPlanFromBenefit(): boolean {
+  return sessionStorage.getItem(BILLING_OPEN_PLAN_KEY) === '1'
+}
+
+export function clearOpenPlanFromBenefit() {
+  sessionStorage.removeItem(BILLING_OPEN_PLAN_KEY)
+}
+
+export function requestOpenPlanFromBenefit() {
+  rememberOpenPlanFromBenefit()
+  window.dispatchEvent(new Event(BILLING_OPEN_PLAN_EVENT))
 }
 
 export function readCardIntent(stored: string | null, planCode: string | null): CardIntent {

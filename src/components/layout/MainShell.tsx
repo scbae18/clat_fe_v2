@@ -11,6 +11,7 @@ import IdentityVerificationModal from '@/components/auth/IdentityVerificationMod
 import LegalConsentModal from '@/components/auth/LegalConsentModal'
 import SocialLinkOfferModal from '@/components/auth/SocialLinkOfferModal'
 import GrantNoticeHost from '@/components/billing/GrantNoticeHost'
+import BenefitNoticeHost from '@/components/billing/BenefitNoticeHost'
 import PastDueNoticeHost from '@/components/billing/PastDueNoticeHost'
 import BillingProgressHost from '@/components/billing/BillingProgressHost'
 import BillingCardReturnHost from '@/components/billing/BillingCardReturnHost'
@@ -61,6 +62,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
       <LegalConsentModal />
       <SocialLinkOfferModal />
       <GrantNoticeHost />
+      <BenefitNoticeHost />
       <PastDueNoticeHost />
       <BillingProgressHost />
       <BillingCardReturnHost />

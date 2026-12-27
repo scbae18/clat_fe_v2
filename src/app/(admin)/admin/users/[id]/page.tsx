@@ -208,6 +208,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
             {' · '}학생 {billingRow.student_count}명 · 이번 달 성공 {billingRow.this_month_messages}통
             {billingRow.next_billing_at ? ` · 다음 결제 ${formatMd(billingRow.next_billing_at)}` : ''}
             {billingRow.no_charge_until ? ` · ${formatMd(billingRow.no_charge_until)}까지 청구 없음` : ''}
+            {billingRow.pending_benefit_months ? ` · 대기 ${billingRow.pending_benefit_months}개월` : ''}
           </p>
         </section>
       ) : null}

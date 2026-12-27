@@ -430,6 +430,7 @@ export type AdminBillingPrecheckRow = {
   cancel_at_period_end: boolean
   has_card: boolean
   will_lock_count: number
+  pending_benefit_months: number | null
 }
 
 export type AdminBillingPrecheck = {

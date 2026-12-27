@@ -139,7 +139,7 @@ function LoginContent() {
           {isLoading ? '로그인 중...' : '로그인'}
         </Button>
         {joined && !error && (
-          <p className={joinedStyle}>{`가입 신청이 완료됐어요.\n${ACCOUNT_PENDING_MESSAGE}`}</p>
+          <p className={joinedStyle}>가입이 완료됐어요. 로그인해 주세요.</p>
         )}
         {error && <p className={noticeStyle}>{error}</p>}
       </form>

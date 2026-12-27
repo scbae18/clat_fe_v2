@@ -9,7 +9,14 @@ import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import Button from '@/components/common/Button'
 import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
 import Toggle from '@/components/common/Toggle/Toggle'
-import { beginBillingCard, isCardCancel, withBillingProgress } from '@/lib/billingCard'
+import {
+  beginBillingCard,
+  BILLING_OPEN_PLAN_EVENT,
+  clearOpenPlanFromBenefit,
+  isCardCancel,
+  peekOpenPlanFromBenefit,
+  withBillingProgress,
+} from '@/lib/billingCard'
 import { moneyLabel, overageEnableCopy, resetDayLabel } from '@/lib/billingView'
 import { httpsUrlOrNull } from '@/lib/safeHttpsUrl'
 import { actionErrorMessage, apiErrorMessage } from '@/lib/api/http'
@@ -88,6 +95,17 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
     : []
   const deleteTarget = cards.find((card) => card.id === deleteCardId) ?? null
   const cancelCopy = enforced && cancelMode ? cancelDescriptions(enforced, cancelMode) : null
+
+  useEffect(() => {
+    const openIfRequested = () => {
+      if (!enforced?.pending_benefit) return
+      if (!peekOpenPlanFromBenefit()) return
+      setPlanOpen(true)
+    }
+    openIfRequested()
+    window.addEventListener(BILLING_OPEN_PLAN_EVENT, openIfRequested)
+    return () => window.removeEventListener(BILLING_OPEN_PLAN_EVENT, openIfRequested)
+  }, [enforced])
 
   useEffect(() => {
     if (menuCardId == null) return
@@ -293,6 +311,13 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
                 </div>
               ) : null}
               {freeUntil ? <p className={styles.rowHint}>{freeUntil}</p> : null}
+              {enforced?.pending_benefit ? (
+                <p className={styles.rowHint}>
+                  {enforced.card
+                    ? `무료 ${enforced.pending_benefit.months}개월이 대기 중이에요. 요금제를 고르면 시작돼요.`
+                    : `무료 ${enforced.pending_benefit.months}개월이 대기 중이에요. 카드를 등록하고 요금제를 고르면 시작돼요.`}
+                </p>
+              ) : null}
               {enforced?.status === 'PAST_DUE' ? (
                 <>
                   {dueLines.map((line) => (
@@ -550,7 +575,10 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
       {enforced ? (
         <MePlanChangeModal
           open={planOpen}
-          onClose={() => setPlanOpen(false)}
+          onClose={() => {
+            clearOpenPlanFromBenefit()
+            setPlanOpen(false)
+          }}
           onAskCancel={onCancelClick}
           enforced={enforced}
           email={user.email}
