@@ -370,6 +370,14 @@ export const admin = {
     return unwrap(data)
   },
 
+  async setBenefitCodeHandedOut(id: number, handedOut: boolean) {
+    const { data } = await axiosInstance.patch<Envelope<{ id: number; code: string; handed_out: boolean }>>(
+      `/admin/billing/benefit-codes/${id}`,
+      { handed_out: handedOut },
+    )
+    return unwrap(data)
+  },
+
   async applyBillingBenefit(userId: number, payload: { plan_code: AdminBenefitPlanCode; months: number }) {
     const { data } = await axiosInstance.post<Envelope<{ user_id: number; months: number; plan_code: string }>>(
       `/admin/billing/users/${userId}/benefit`,
@@ -484,6 +492,7 @@ export type AdminBenefitCode = {
   plan_name: string
   months: number
   used_by_name?: string | null
+  handed_out?: boolean
   created_at?: string
 }
 

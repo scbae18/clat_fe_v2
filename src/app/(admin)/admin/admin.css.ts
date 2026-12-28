@@ -1474,6 +1474,12 @@ export const noticeCheckbox = style({
   accentColor: vars.color.primary[500],
 })
 
+export const codeHanded = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '8px',
+})
+
 const phoneControl = {
   '@media': {
     [media.phone]: {

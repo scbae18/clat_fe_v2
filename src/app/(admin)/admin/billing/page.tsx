@@ -511,7 +511,23 @@ export default function AdminBillingPage() {
               <tbody>
                 {codeItems.map((row) => (
                   <tr key={row.id}>
-                    <td className={styles.td}>{row.code}</td>
+                    <td className={styles.td}>
+                      <label className={styles.codeHanded}>
+                        <input
+                          type="checkbox"
+                          className={styles.noticeCheckbox}
+                          aria-label={`${row.code} 지급`}
+                          checked={row.handed_out === true}
+                          disabled={busy}
+                          onChange={() => {
+                            void run(async () => {
+                              await admin.setBenefitCodeHandedOut(row.id, row.handed_out !== true)
+                            })
+                          }}
+                        />
+                        {row.code}
+                      </label>
+                    </td>
                     <td className={styles.td}>{row.months}</td>
                     <td className={styles.td}>{row.used_by_name ?? '—'}</td>
                   </tr>
