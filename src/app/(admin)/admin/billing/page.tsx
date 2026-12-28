@@ -48,16 +48,23 @@ function parseMonths(raw: string): number | null {
   return months
 }
 
+function parseCount(raw: string): number | null {
+  const count = Number(raw)
+  if (!Number.isInteger(count) || count < 1 || count > 100) return null
+  return count
+}
+
 export default function AdminBillingPage() {
   const queryClient = useQueryClient()
   const { success, error } = useToast()
   const [q, setQ] = useState('')
   const [search, setSearch] = useState('')
   const [codeMonths, setCodeMonths] = useState('1')
+  const [codeCount, setCodeCount] = useState('1')
   const [benefitMonths, setBenefitMonths] = useState('1')
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState<'on' | 'off' | null>(null)
-  const [latestCode, setLatestCode] = useState<string | null>(null)
+  const [latestCodes, setLatestCodes] = useState<string[]>([])
   const [refundInvoiceId, setRefundInvoiceId] = useState<number | null>(null)
   const [refundAmount, setRefundAmount] = useState('')
   const [refundReason, setRefundReason] = useState('')
@@ -68,6 +75,7 @@ export default function AdminBillingPage() {
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [benefitAsk, setBenefitAsk] = useState<number[] | null>(null)
   const [earlyAsk, setEarlyAsk] = useState<{ userId: number; name: string; on: boolean } | null>(null)
+  const [exemptAsk, setExemptAsk] = useState<{ userId: number; name: string; on: boolean } | null>(null)
 
   const precheckQuery = useQuery({
     queryKey: ['admin', 'billing', 'precheck', search],
@@ -132,10 +140,16 @@ export default function AdminBillingPage() {
       error('개월 수는 1부터 36까지입니다.')
       return
     }
+    const count = parseCount(codeCount)
+    if (count == null) {
+      error('코드 개수는 1부터 100까지입니다.')
+      return
+    }
     void run(async () => {
-      const created = await admin.createBenefitCode({ plan_code: 'ANY', months })
-      setLatestCode(created.code)
-      success(`코드 ${created.code}를 만들었습니다.`)
+      const created = await admin.createBenefitCode({ plan_code: 'ANY', months, count })
+      const codes = (created.items?.length ? created.items : [created]).map((row) => row.code)
+      setLatestCodes(codes)
+      success(codes.length === 1 ? `코드 ${codes[0]}를 만들었습니다.` : `코드 ${codes.length}개를 만들었습니다.`)
     })
   }
 
@@ -436,30 +450,47 @@ export default function AdminBillingPage() {
               </Text>
               <Input value={codeMonths} onChange={(event) => setCodeMonths(event.target.value)} inputMode="numeric" />
             </label>
+            <label className={styles.field}>
+              <Text variant="labelSm" color="gray700" as="span">
+                개수
+              </Text>
+              <Input value={codeCount} onChange={(event) => setCodeCount(event.target.value)} inputMode="numeric" />
+            </label>
           </div>
           <div className={styles.formActions}>
             <Button type="submit" disabled={busy}>
               코드 만들기
             </Button>
-            {latestCode ? (
+            {latestCodes.length > 0 ? (
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() => {
-                  void navigator.clipboard.writeText(latestCode).then(
-                    () => success(`코드 ${latestCode}를 복사했습니다.`),
+                  const text = latestCodes.join('\n')
+                  void navigator.clipboard.writeText(text).then(
+                    () =>
+                      success(
+                        latestCodes.length === 1
+                          ? `코드 ${latestCodes[0]}를 복사했습니다.`
+                          : `코드 ${latestCodes.length}개를 복사했습니다.`,
+                      ),
                     () => error('코드를 복사하지 못했습니다.'),
                   )
                 }}
               >
-                {latestCode} 복사
+                {latestCodes.length === 1 ? `${latestCodes[0]} 복사` : `${latestCodes.length}개 복사`}
               </Button>
             ) : (
               <Text variant="bodyMd" color="gray500" as="span">
-                한 사람이 쓰면 그 코드는 끝입니다. 요금제와 상관없이, 고른 유료 요금제 그대로 그 개월만 청구하지 않습니다.
+                한 사람이 쓰면 그 코드는 끝입니다. 요금제와 상관없이, 고른 유료 요금제 그대로 그 개월만 청구하지 않습니다. 한 번에 100개까지 만들 수 있습니다.
               </Text>
             )}
           </div>
+          {latestCodes.length > 1 ? (
+            <Text variant="bodyMd" color="gray700" as="p">
+              {latestCodes.join(' · ')}
+            </Text>
+          ) : null}
         </form>
         {codesQuery.isLoading ? (
           <p className={styles.loading}>코드를 불러오는 중…</p>
@@ -597,25 +628,27 @@ export default function AdminBillingPage() {
                       </Button>
                     </td>
                     <td className={styles.td}>
-                      {row.plan_name}
-                      {row.subscription_status === 'PAST_DUE' ? (
+                      {row.billing_exempt ? '한도 없음' : row.plan_name}
+                      {!row.billing_exempt && row.subscription_status === 'PAST_DUE' ? (
                         <span className={styles.mutedInline}>
                           {' '}· 결제 대기{row.past_due_until ? `, ${formatMd(row.past_due_until)}까지` : ''}
                         </span>
                       ) : null}
-                      {row.cancel_at_period_end ? <span className={styles.mutedInline}> · 해지 예약</span> : null}
-                      {row.plan_name !== '무료' && !row.has_card ? <span className={styles.mutedInline}> · 카드 없음</span> : null}
+                      {!row.billing_exempt && row.cancel_at_period_end ? <span className={styles.mutedInline}> · 해지 예약</span> : null}
+                      {!row.billing_exempt && row.plan_name !== '무료' && !row.has_card ? <span className={styles.mutedInline}> · 카드 없음</span> : null}
                     </td>
                     <td className={styles.td}>
-                      {row.next_billing_at
-                        ? formatMdHm(row.next_billing_at)
-                        : row.pending_benefit_months
-                          ? `대기 ${row.pending_benefit_months}개월`
-                          : '-'}
-                      {row.no_charge_until ? (
+                      {row.billing_exempt
+                        ? '-'
+                        : row.next_billing_at
+                          ? formatMdHm(row.next_billing_at)
+                          : row.pending_benefit_months
+                            ? `대기 ${row.pending_benefit_months}개월`
+                            : '-'}
+                      {!row.billing_exempt && row.no_charge_until ? (
                         <span className={styles.mutedInline}> · {formatMdHm(row.no_charge_until)}까지 청구 없음</span>
                       ) : null}
-                      {row.next_billing_at && row.pending_benefit_months ? (
+                      {!row.billing_exempt && row.next_billing_at && row.pending_benefit_months ? (
                         <span className={styles.mutedInline}> · 대기 {row.pending_benefit_months}개월</span>
                       ) : null}
                     </td>
@@ -633,7 +666,16 @@ export default function AdminBillingPage() {
                     </td>
                     <td className={styles.td}>
                       {enforced ? (
-                        <span className={styles.badge.green}>전체 적용</span>
+                        <Button
+                          size="sm"
+                          variant={row.billing_exempt ? 'danger' : 'secondary'}
+                          disabled={busy}
+                          onClick={() =>
+                            setExemptAsk({ userId: row.user_id, name: row.name, on: !row.billing_exempt })
+                          }
+                        >
+                          {row.billing_exempt ? '한도 적용' : '한도 없이 쓰기'}
+                        </Button>
                       ) : (
                         <Button
                           size="sm"
@@ -799,6 +841,39 @@ export default function AdminBillingPage() {
             : ['이 계정은 다시 한도 검사 없이 이용합니다.']
         }
         confirmLabel={earlyAsk?.on ? '이 계정만 적용' : '미리 켜기 끄기'}
+        confirmVariant="danger"
+      />
+      <ConfirmModal
+        isOpen={exemptAsk != null}
+        onClose={() => setExemptAsk(null)}
+        onConfirm={() => {
+          if (!exemptAsk) return
+          const target = exemptAsk
+          setExemptAsk(null)
+          void run(async () => {
+            await admin.setBillingExempt(target.userId, target.on)
+            success(
+              target.on
+                ? `${target.name} 계정을 한도 없이 쓰게 했습니다.`
+                : `${target.name} 계정에 한도를 다시 적용했습니다.`,
+            )
+          })
+        }}
+        title={exemptAsk?.on ? `${exemptAsk.name} 계정을 한도 없이 쓸까요?` : `${exemptAsk?.name ?? ''} 계정에 한도를 다시 적용할까요?`}
+        descriptions={
+          exemptAsk?.on
+            ? [
+                '전체 적용 전과 같이 요금제 없이 씁니다.',
+                '학생 수와 알림톡 통수를 막지 않습니다.',
+                '이 계정은 정기 결제하지 않습니다.',
+                '이미 낸 결제는 그대로 둡니다.',
+              ]
+            : [
+                '이 계정에 다시 요금제 한도가 적용됩니다.',
+                '한도를 넘는 학생은 잠깁니다.',
+              ]
+        }
+        confirmLabel={exemptAsk?.on ? '한도 없이 쓰기' : '한도 적용'}
         confirmVariant="danger"
       />
       <ConfirmModal

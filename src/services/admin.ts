@@ -345,8 +345,15 @@ export const admin = {
 
   async setBillingEarly(userId: number, enforcedEarly: boolean) {
     const { data } = await axiosInstance.patch<
-      Envelope<{ user_id: number; enforced_early: boolean }>
+      Envelope<{ user_id: number; enforced_early: boolean; billing_exempt: boolean }>
     >(`/admin/billing/users/${userId}`, { enforced_early: enforcedEarly })
+    return unwrap(data)
+  },
+
+  async setBillingExempt(userId: number, billingExempt: boolean) {
+    const { data } = await axiosInstance.patch<
+      Envelope<{ user_id: number; enforced_early: boolean; billing_exempt: boolean }>
+    >(`/admin/billing/users/${userId}`, { billing_exempt: billingExempt })
     return unwrap(data)
   },
 
@@ -355,8 +362,8 @@ export const admin = {
     return unwrap(data)
   },
 
-  async createBenefitCode(payload: { plan_code: AdminBenefitPlanCode; months: number }) {
-    const { data } = await axiosInstance.post<Envelope<AdminBenefitCode>>(
+  async createBenefitCode(payload: { plan_code: AdminBenefitPlanCode; months: number; count?: number }) {
+    const { data } = await axiosInstance.post<Envelope<AdminBenefitCodeCreateResult>>(
       '/admin/billing/benefit-codes',
       payload,
     )
@@ -431,6 +438,7 @@ export type AdminBillingPrecheckRow = {
   recommended_plan_code: string | null
   grant: AdminBillingGrant | null
   enforced_early: boolean
+  billing_exempt: boolean
   subscription_status: string | null
   plan_code: string
   plan_name: string
@@ -480,6 +488,8 @@ export type AdminBenefitCode = {
 }
 
 export type AdminBenefitCodeList = { items: AdminBenefitCode[] }
+
+export type AdminBenefitCodeCreateResult = AdminBenefitCode & { items: AdminBenefitCode[] }
 
 export type AdminBillingSales = {
   month_total: number

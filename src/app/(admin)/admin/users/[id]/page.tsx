@@ -200,15 +200,15 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
         <section className={styles.card}>
           <h2 className={styles.cardTitle}>구독</h2>
           <p className={styles.statHint}>
-            {billingRow.plan_name}
-            {billingRow.subscription_status === 'PAST_DUE' ? ' · 결제 대기' : ''}
-            {billingRow.cancel_at_period_end ? ' · 해지 예약' : ''}
-            {billingRow.plan_name !== '무료' && !billingRow.has_card ? ' · 카드 없음' : ''}
-            {billingRow.has_card ? ' · 카드 등록' : ''}
+            {billingRow.billing_exempt ? '한도 없음' : billingRow.plan_name}
+            {!billingRow.billing_exempt && billingRow.subscription_status === 'PAST_DUE' ? ' · 결제 대기' : ''}
+            {!billingRow.billing_exempt && billingRow.cancel_at_period_end ? ' · 해지 예약' : ''}
+            {!billingRow.billing_exempt && billingRow.plan_name !== '무료' && !billingRow.has_card ? ' · 카드 없음' : ''}
+            {!billingRow.billing_exempt && billingRow.has_card ? ' · 카드 등록' : ''}
             {' · '}학생 {billingRow.student_count}명 · 이번 달 성공 {billingRow.this_month_messages}통
-            {billingRow.next_billing_at ? ` · 다음 결제 ${formatMd(billingRow.next_billing_at)}` : ''}
-            {billingRow.no_charge_until ? ` · ${formatMd(billingRow.no_charge_until)}까지 청구 없음` : ''}
-            {billingRow.pending_benefit_months ? ` · 대기 ${billingRow.pending_benefit_months}개월` : ''}
+            {!billingRow.billing_exempt && billingRow.next_billing_at ? ` · 다음 결제 ${formatMd(billingRow.next_billing_at)}` : ''}
+            {!billingRow.billing_exempt && billingRow.no_charge_until ? ` · ${formatMd(billingRow.no_charge_until)}까지 청구 없음` : ''}
+            {!billingRow.billing_exempt && billingRow.pending_benefit_months ? ` · 대기 ${billingRow.pending_benefit_months}개월` : ''}
           </p>
         </section>
       ) : null}
