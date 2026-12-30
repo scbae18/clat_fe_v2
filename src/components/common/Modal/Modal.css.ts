@@ -68,6 +68,23 @@ export const modalRecipe = recipe({
           },
         },
       },
+      promo: {
+        width: '400px',
+        maxWidth: 'calc(100vw - 32px)',
+        borderRadius: '24px',
+        padding: 0,
+        overflow: 'hidden',
+        boxShadow: '0 16px 48px rgba(26, 31, 64, 0.16)',
+        '@media': {
+          [media.phone]: {
+            width: '100%',
+            maxWidth: '100%',
+            borderRadius: '20px 20px 0 0',
+            padding: 0,
+            boxShadow: 'none',
+          },
+        },
+      },
       leave: {
         width: '400px',
         maxWidth: 'calc(100vw - 32px)',
