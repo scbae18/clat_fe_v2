@@ -119,6 +119,7 @@ export type PlanPreview =
       cycle: 'MONTH' | 'YEAR'
       catalog_amount: number
       recurring_amount: number
+      immediate?: boolean
       effective_at: string
       new_monthly_price: number
       locked_students: Array<{ id: number; name: string }>

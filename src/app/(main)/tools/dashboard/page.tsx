@@ -99,13 +99,13 @@ const SAMPLE: ParentDashboardData = {
   ],
   score_trend: {
     item_name: '단원평가',
-    summary: '최근 5번 단원평가 · 지난번보다 3점 올랐어요',
+    summary: '최근 5번 단원평가 · 지난번보다 3%p 올랐어요',
     points: [
-      { lesson_date: '2026-03-09', value: '72', earned: 72 },
-      { lesson_date: '2026-03-16', value: '78', earned: 78 },
-      { lesson_date: '2026-03-23', value: '75', earned: 75 },
-      { lesson_date: '2026-03-30', value: '84', earned: 84 },
-      { lesson_date: '2026-04-06', value: '87', earned: 87 },
+      { lesson_date: '2026-03-09', value: '72/100', earned: 72, max: 100, percent: 72 },
+      { lesson_date: '2026-03-16', value: '78/100', earned: 78, max: 100, percent: 78 },
+      { lesson_date: '2026-03-23', value: '75/100', earned: 75, max: 100, percent: 75 },
+      { lesson_date: '2026-03-30', value: '84/100', earned: 84, max: 100, percent: 84 },
+      { lesson_date: '2026-04-06', value: '87/100', earned: 87, max: 100, percent: 87 },
     ],
   },
   attendance_rate: {

@@ -126,9 +126,11 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
       const hadCancel = Boolean(enforced.billing?.cancel_at_period_end)
       await billingService.changePlan(downPreview.plan_code, downPreview.cycle)
       success(
-        hadCancel
-          ? `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요. 해지 예약은 취소됐어요.`
-          : `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요.`,
+        downPreview.immediate
+          ? `${downPreview.plan_name} 요금제로 바꿨어요.`
+          : hadCancel
+            ? `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요. 해지 예약은 취소됐어요.`
+            : `${downPreview.plan_name} 요금제로 바꾸는 날을 예약했어요.`,
       )
       await queryClient.invalidateQueries({ queryKey: ['billing'] })
       close()
@@ -224,6 +226,11 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
   const currentPrice =
     plans.find((plan) => plan.code === currentCode)?.monthly_price ?? enforced.plan.monthly_price
   const changeLocked = enforced.status === 'GRANT' || enforced.status === 'PAST_DUE'
+  const inFreePeriod = Boolean(
+    enforced.status === 'ACTIVE' &&
+      enforced.billing?.no_charge_until &&
+      Date.parse(enforced.billing.no_charge_until) > Date.now(),
+  )
   const studentRemain =
     enforced.students.limit == null
       ? '학생 제한 없음'
@@ -507,8 +514,10 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
                   결제 관련 도움말 ›
                 </Link>
                 <p className={styles.planFootNote}>
-                  초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. 올리기는 바로 적용돼요.{' '}
-                  {changeTimingNote(enforced.status !== 'FREE' && enforced.billing_cycle === 'YEAR' ? 'year' : 'month')}
+                  초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요.{' '}
+                  {inFreePeriod
+                    ? '무료 기간에는 유료 요금제를 바로 올리고 내릴 수 있어요. Free는 해지로 바꿔요.'
+                    : `올리기는 바로 적용돼요. ${changeTimingNote(enforced.status !== 'FREE' && enforced.billing_cycle === 'YEAR' ? 'year' : 'month')}`}
                 </p>
               </div>
             </>
@@ -665,7 +674,7 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         onConfirm={() => void confirmDown()}
         title={downCopy?.title ?? ''}
         descriptions={downCopy?.descriptions}
-        confirmLabel="내리기 예약"
+        confirmLabel={downPreview?.immediate ? '내리기' : '내리기 예약'}
       />
     </>
   )
@@ -695,6 +704,18 @@ function planParticle(name: string) {
 function downgradeCopy(preview: Extract<PlanPreview, { direction: 'DOWN' }>, cancelScheduled: boolean) {
   const names = preview.locked_students.map((student) => student.name)
   const shown = names.slice(0, 4).join(', ')
+  if (preview.immediate) {
+    return {
+      title: `${preview.plan_name} 요금제로 내릴까요?`,
+      descriptions: [
+        '오늘은 결제하지 않고 바로 바뀌어요.',
+        `학생 한도와 알림톡 한도도 바로 ${preview.plan_name} 기준이 돼요.`,
+        names.length === 0
+          ? '잠기는 학생은 없어요.'
+          : `잠기는 학생은 ${shown}${names.length > 4 ? ` 외 ${names.length - 4}명` : ''}이에요.`,
+      ],
+    }
+  }
   return {
     title: `${preview.plan_name} 요금제로 내릴까요?`,
     descriptions: [

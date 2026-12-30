@@ -29,7 +29,13 @@ export const DEFAULT_PARENT_DASHBOARD_SECTIONS: ParentDashboardSection[] = [
 export type ParentScoreTrend = {
   item_name: string | null
   summary: string
-  points: Array<{ lesson_date: string; value: string; earned: number }>
+  points: Array<{
+    lesson_date: string
+    value: string
+    earned: number
+    max?: number | null
+    percent?: number | null
+  }>
 }
 
 export type ParentAttendanceRate = {

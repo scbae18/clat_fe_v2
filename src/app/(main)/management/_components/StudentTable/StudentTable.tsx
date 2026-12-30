@@ -27,6 +27,8 @@ import {
   remainingTextStyle,
   gradeHeaderStyle,
   gradeBumpButtonStyle,
+  gradeBumpWrapStyle,
+  gradeBumpTooltipStyle,
   deleteButtonStyle,
   nameWithCheckStyle,
   nameTextStyle,
@@ -101,14 +103,21 @@ export default function StudentTable({
                   {showGradeBump ? (
                     <span className={gradeHeaderStyle}>
                       학년
-                      <button
-                        type="button"
-                        className={gradeBumpButtonStyle}
-                        onClick={onBumpGrades}
-                        disabled={bumpingGrades}
-                      >
-                        학년 올리기
-                      </button>
+                      <span className={gradeBumpWrapStyle}>
+                        <button
+                          type="button"
+                          className={gradeBumpButtonStyle}
+                          onClick={onBumpGrades}
+                          disabled={bumpingGrades}
+                        >
+                          학년 올리기
+                        </button>
+                        {selectedIds.length === 0 ? (
+                          <span className={gradeBumpTooltipStyle} role="tooltip">
+                            학생을 선택해주세요
+                          </span>
+                        ) : null}
+                      </span>
                     </span>
                   ) : (
                     '학년'

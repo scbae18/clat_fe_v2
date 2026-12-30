@@ -174,7 +174,10 @@ function ManagementContent() {
   }
 
   const bumpableStudents = students.filter(
-    (student) => !student.locked && nextDisplayedGrade(student.grade) != null,
+    (student) =>
+      selectedStudentIds.includes(student.id) &&
+      !student.locked &&
+      nextDisplayedGrade(student.grade) != null,
   )
 
   const handleBumpGrades = async () => {
@@ -229,6 +232,7 @@ function ManagementContent() {
     } finally {
       setIsBumpingGrades(false)
       setGradeBumpPending(false)
+      exitStudentSelectionMode()
     }
   }
 
@@ -487,6 +491,7 @@ function ManagementContent() {
               selectedIds={selectedStudentIds}
               onToggleSelect={toggleStudentSelect}
               onBumpGrades={() => {
+                if (selectedStudentIds.length === 0) return
                 if (bumpableStudents.length === 0) {
                   addToast({ variant: 'warning', message: '올릴 학년이 없어요.' })
                   return
@@ -519,7 +524,7 @@ function ManagementContent() {
             }}
             title="학년을 올릴까요?"
             descriptions={[
-              'n학년으로 저장된 학생만 1학년씩 올라가요.',
+              '선택한 학생 중 n학년으로 저장된 학년만 1학년씩 올라가요.',
               '다르게 저장된 학년은 그대로 둬요.',
             ]}
             confirmLabel="올리기"

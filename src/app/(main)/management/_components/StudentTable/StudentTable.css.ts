@@ -227,6 +227,37 @@ export const gradeHeaderStyle = style({
   gap: '8px',
 })
 
+export const gradeBumpWrapStyle = style({
+  position: 'relative',
+  display: 'inline-flex',
+})
+
+export const gradeBumpTooltipStyle = style({
+  position: 'absolute',
+  left: '50%',
+  top: 'calc(100% + 8px)',
+  transform: 'translateX(-50%)',
+  padding: '6px 8px',
+  borderRadius: '6px',
+  backgroundColor: colors.gray900,
+  color: colors.white,
+  fontSize: fontStyles.labelSm.fontSize,
+  fontWeight: 500,
+  letterSpacing: '-0.03em',
+  lineHeight: '140%',
+  whiteSpace: 'nowrap',
+  pointerEvents: 'none',
+  opacity: 0,
+  visibility: 'hidden',
+  zIndex: 2,
+  selectors: {
+    [`${gradeBumpWrapStyle}:hover &`]: {
+      opacity: 1,
+      visibility: 'visible',
+    },
+  },
+})
+
 export const gradeBumpButtonStyle = style({
   border: 'none',
   background: 'none',

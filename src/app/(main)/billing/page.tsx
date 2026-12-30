@@ -137,7 +137,8 @@ export default function BillingPage() {
         const hadCancel = Boolean(me.billing?.cancel_at_period_end)
         await billingService.changePlan(planAction.preview.plan_code)
         success(
-          planAction.preview.direction === 'UP'
+          planAction.preview.direction === 'UP' ||
+          (planAction.preview.direction === 'DOWN' && planAction.preview.immediate)
             ? `${planAction.preview.plan_name} 요금제로 바꿨어요.`
             : hadCancel
               ? `${planAction.preview.plan_name} 요금제로 바꾸는 날을 예약했어요. 해지 예약은 취소됐어요.`
@@ -342,10 +343,12 @@ export default function BillingPage() {
     <div className={styles.pageRoot}>
       <h1 className={styles.pageTitle}>요금제</h1>
       <p className={styles.pageDesc}>
-        사용량과 다섯 요금제를 한눈에 볼 수 있어요. 더 높은 요금제는 남은 기간만큼 바로 결제되고,{' '}
-        {me.billing_cycle === 'YEAR'
-          ? '연간에서 내리거나 해지하면 다음 연 결제일까지예요.'
-          : '내리기와 해지는 다음 결제일부터예요.'}
+        사용량과 다섯 요금제를 한눈에 볼 수 있어요.{' '}
+        {inFreePeriod
+          ? '무료 기간에는 유료 요금제를 바로 올리고 내릴 수 있어요. Free는 해지로 바꿔요.'
+          : me.billing_cycle === 'YEAR'
+            ? '더 높은 요금제는 남은 기간만큼 바로 결제되고, 연간에서 내리거나 해지하면 다음 연 결제일까지예요.'
+            : '더 높은 요금제는 남은 기간만큼 바로 결제되고, 내리기와 해지는 다음 결제일부터예요.'}
       </p>
 
       <div className={styles.cardStack}>
@@ -921,6 +924,19 @@ function planActionCopy(
   }
   const names = preview.locked_students.map((student) => student.name)
   const shown = names.slice(0, 4).join(', ')
+  if (preview.immediate) {
+    return {
+      title: `${preview.plan_name} 요금제로 내릴까요?`,
+      descriptions: [
+        '오늘은 결제하지 않고 바로 바뀌어요.',
+        `학생 한도와 알림톡 한도도 바로 ${preview.plan_name} 기준이 돼요.`,
+        names.length === 0
+          ? '잠기는 학생은 없어요.'
+          : `잠기는 학생은 ${shown}${names.length > 4 ? ` 외 ${names.length - 4}명` : ''}이에요.`,
+      ],
+      confirmLabel: '내리기',
+    }
+  }
   return {
     title: `${preview.plan_name} 요금제로 내릴까요?`,
     descriptions: [

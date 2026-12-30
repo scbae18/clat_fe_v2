@@ -19,6 +19,7 @@ import {
 import { useTutorial } from '@/features/tutorial/TutorialProvider'
 import { colors } from '@/styles/tokens/colors'
 import { isCoreAttendanceLabel } from '@/lib/attendanceLabels'
+import { parseLessonScoreValue } from '@/lib/lessonScore'
 import * as styles from '../[token]/parentDashboard.css'
 
 function formatKoreanDate(dateStr: string) {
@@ -98,8 +99,13 @@ function SparkleIcon() {
   )
 }
 
+function trendPercent(point: ParentScoreTrend['points'][number]) {
+  if (point.percent != null) return point.percent
+  return parseLessonScoreValue(point.value)?.percent ?? null
+}
+
 function ScoreTrendCard({ trend }: { trend: ParentScoreTrend }) {
-  const points = trend.points
+  const points = trend.points.filter((point) => trendPercent(point) != null)
   const width = 300
   const height = 150
   const padX = 18
@@ -107,13 +113,10 @@ function ScoreTrendCard({ trend }: { trend: ParentScoreTrend }) {
   const padBottom = 28
   const plotW = width - padX * 2
   const plotH = height - padTop - padBottom
-  const values = points.map((point) => point.earned)
-  const min = values.length ? Math.min(...values) : 0
-  const max = values.length ? Math.max(...values) : 1
-  const span = max - min || 1
   const coords = points.map((point, index) => {
+    const percent = Math.max(0, Math.min(100, trendPercent(point) ?? 0))
     const x = points.length === 1 ? width / 2 : padX + (plotW * index) / (points.length - 1)
-    const y = padTop + plotH - ((point.earned - min) / span) * plotH
+    const y = padTop + plotH - (percent / 100) * plotH
     return { x, y, point }
   })
   const line = coords.map((coord) => `${coord.x},${coord.y}`).join(' ')
