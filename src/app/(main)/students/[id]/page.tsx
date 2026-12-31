@@ -15,11 +15,14 @@ import { StudentIncompleteList } from './_components/StudentIncompleteList'
 import { StudentDashboardTabs } from './_components/StudentDashboardTabs'
 import { studentService } from '@/services/student'
 import { useToastStore } from '@/stores/toastStore'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileStudentDashboard, { MobileStudentLoading } from './_components/MobileStudent/MobileStudentDashboard'
 
 export default function StudentDashboardPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: idStr } = use(params)
   const studentId = Number(idStr)
   const router = useRouter()
+  const isPhone = useIsPhone()
 
   const dash = useStudentDashboard(studentId)
   const addToast = useToastStore((s) => s.addToast)
@@ -38,7 +41,9 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
     }
   }
 
+  if (isPhone == null) return null
   if (dash.loading || !dash.detail) {
+    if (isPhone) return <MobileStudentLoading />
     return (
       <div className={styles.pageRoot}>
         <p className={styles.emptyState}>{MSG.loading}</p>
@@ -47,6 +52,17 @@ export default function StudentDashboardPage({ params }: { params: Promise<{ id:
   }
 
   const { detail } = dash
+
+  if (isPhone) {
+    return (
+      <MobileStudentDashboard
+        dash={dash}
+        detail={detail}
+        openingParent={openingParent}
+        onOpenParent={() => void openParentDashboard()}
+      />
+    )
+  }
 
   return (
     <div className={styles.pageRoot}>

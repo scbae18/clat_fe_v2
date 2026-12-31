@@ -32,7 +32,7 @@ import {
   excelAddButtonStyle,
   gridStyle,
 } from './management.css'
-import ClassFormModal from './_components/ClassFormModal/ClassFormModal'
+import ClassFormModal, { type ClassFormData } from './_components/ClassFormModal/ClassFormModal'
 import StudentTable, {
   renderStudentClasses,
   studentClassesTitle,
@@ -42,9 +42,13 @@ import StudentNameSearchBar, {
   emptyStateStyle,
 } from '@/components/common/StudentNameSearchBar'
 import UsersIcon from '@/assets/icons/icon-users.svg'
-import AddStudentFormModal from '@/components/student/AddStudentFormModal/AddStudentFormModal'
+import AddStudentFormModal, { type StudentFormData } from '@/components/student/AddStudentFormModal/AddStudentFormModal'
 import BulkUploadModal from './_components/BulkUploadModal/BulkUploadModal'
-import ConfirmModal from '@/components/common/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import { MobileDialog } from '@/components/mobile/MobileUi'
+import { MobileSmallButton } from '@/components/mobile/MobileKit'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileClassList, MobileManagement, MobileStudentList } from './_components/MobileManagement/MobileManagement'
 import { bulkResultMessage, studentService } from '@/services/student'
 import type { Student } from '@/types/student'
 import { useToastStore } from '@/stores/toastStore'
@@ -82,6 +86,7 @@ function formatClassDate(iso: string) {
 
 function ManagementContent() {
   const router = useRouter()
+  const isPhone = useIsPhone()
   const searchParams = useSearchParams()
   const tab = searchParams.get('tab') ?? 'class'
   const { barRef, ready } = useTabIndicator(tab, 'management-tabs')
@@ -255,6 +260,217 @@ function ManagementContent() {
     }
   }
 
+  const handleCreateClass = async (data: ClassFormData) => {
+    try {
+      const created = await classService.createClass({
+        academy_name: data.academyName,
+        name: data.name,
+        day_of_week: data.dayOfWeek,
+        ...(data.defaultTemplateId != null
+          ? { default_template_id: data.defaultTemplateId }
+          : {}),
+      })
+      if (data.studentIds.length > 0) {
+        await classService.addStudents(created.id, data.studentIds)
+      }
+      const res = await classService.getClasses(
+        filter === 'all' ? undefined : { status: filter as 'active' | 'ended' }
+      )
+      setClasses(res.data)
+      addClass.close()
+      addToast({
+        variant: 'success',
+        message: '\uBC18\uC774 \uCD94\uAC00\uB418\uC5C8\uC5B4\uC694.',
+      })
+    } catch (err) {
+      console.error('반 생성 실패', err)
+      addToast({ variant: 'error', message: '반 생성에 실패했어요.' })
+    }
+}
+
+  const handleBulkUpload = async (file: File) => {
+  try {
+    const bulkRes = await studentService.bulkCreateStudents(file)
+    addToast({
+      variant: 'success',
+      message: bulkResultMessage(bulkRes),
+    })
+    await queryClient.invalidateQueries({ queryKey: ['billing', 'me'] })
+    studentService
+      .getStudents()
+      .then((r) => setStudents(r.data))
+  } catch (err) {
+    addToast({
+      variant: 'error',
+      message: apiErrorMessage(err, '엑셀 업로드에 실패했어요.'),
+    })
+  }
+}
+
+  const handleCreateStudent = async (data: StudentFormData) => {
+  const newStudent = await studentService.createStudent(data)
+  setStudents((prev) => [...prev, newStudent])
+  await queryClient.invalidateQueries({ queryKey: ['billing', 'me'] })
+  addToast({ variant: 'success', message: '학생이 등록됐어요.' })
+}
+
+const requestGradeBump = () => {
+    if (selectedStudentIds.length === 0) return
+    if (bumpableStudents.length === 0) {
+      addToast({ variant: 'warning', message: '올릴 학년이 없어요.' })
+      return
+    }
+    setGradeBumpPending(true)
+  }
+
+  const confirmLimit = () => {
+    setLimitOpen(false)
+    if (isEnforcedBilling(billing) && billing.status !== 'GRANT') {
+      router.push('/me')
+    }
+  }
+  const limitTitle =
+    isEnforcedBilling(billing) && billing.status === 'PAST_DUE'
+      ? `결제가 되지 않아 지금은 학생 ${billing.students.limit ?? 10}명까지만 등록할 수 있어요.`
+      : isEnforcedBilling(billing)
+        ? `${billing.plan.name} 요금제는 학생 ${billing.students.limit}명까지 등록할 수 있어요.`
+        : '학생을 더 등록할 수 없어요.'
+  const limitDescriptions =
+    isEnforcedBilling(billing) && billing.status === 'PAST_DUE'
+      ? ['결제되면 원래 요금제로 돌아와요.']
+      : isEnforcedBilling(billing) && billing.status === 'GRANT'
+        ? ['더 큰 요금제가 필요하면 010-7324-7708 로 문의해 주세요.']
+        : ['더 등록하려면 요금제를 올려 주세요.']
+  const limitLabel = isEnforcedBilling(billing) && billing.status === 'GRANT' ? '닫기' : '요금제 보기'
+
+  const studentConfirms = (
+      <>
+      <ConfirmModal
+      isOpen={gradeBumpPending}
+      onClose={() => {
+        if (!isBumpingGrades) setGradeBumpPending(false)
+      }}
+      onConfirm={() => {
+        void handleBumpGrades()
+      }}
+      title="학년을 올릴까요?"
+      descriptions={[
+        '선택한 학생 중 n학년으로 저장된 학년만 1학년씩 올라가요.',
+        '다르게 저장된 학년은 그대로 둬요.',
+      ]}
+      confirmLabel="올리기"
+      />
+
+      <ConfirmModal
+      isOpen={bulkDeletePending}
+      onClose={() => setBulkDeletePending(false)}
+      onConfirm={handleBulkDeleteStudents}
+      title={
+        selectedStudentIds.length === 1
+          ? `‘${students.find((student) => student.id === selectedStudentIds[0])?.name ?? '학생'}’ 학생을 삭제할까요?`
+          : `선택한 ${selectedStudentIds.length}명의 학생을 삭제할까요?`
+      }
+      descriptions={
+        selectedStudentIds.length > 1
+          ? [
+              students
+                .filter((student) => selectedStudentIds.includes(student.id))
+                .map((student) => student.name)
+                .join(', '),
+              '삭제 후에는 복구할 수 없어요.',
+            ]
+          : ['삭제 후에는 복구할 수 없어요.']
+      }
+      confirmLabel="삭제"
+      confirmVariant="danger"
+      />
+    </>
+  )
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    const isGrant = isEnforcedBilling(billing) && billing.status === 'GRANT'
+    return (
+      <MobileManagement tab={tab} onTab={(next) => router.push(`/management?tab=${next}`)}>
+        {tab === 'class' && (
+          <>
+            <MobileClassList
+              classes={classes}
+              loading={isLoadingClasses}
+              filter={filter}
+              onFilter={setFilter}
+              onAdd={addClass.open}
+              formatDate={formatClassDate}
+              onChanged={() => {
+                classService
+                  .getClasses(filter === 'all' ? undefined : { status: filter as 'active' | 'ended' })
+                  .then((res) => setClasses(res.data))
+                  .catch((err) => console.error('반 목록 조회 실패', err))
+              }}
+            />
+            <ClassFormModal isOpen={addClass.isOpen} onClose={addClass.close} onConfirm={handleCreateClass} mode="add" />
+          </>
+        )}
+        {tab === 'students' && (
+          <>
+            <MobileStudentList
+              students={filteredStudents}
+              total={students.length}
+              loading={isLoadingStudents}
+              query={studentSearchQuery}
+              onQuery={setStudentSearchQuery}
+              sort={studentSortKey}
+              onSort={setStudentSortKey}
+              limit={studentLimit != null && studentCount != null ? { count: studentCount, max: studentLimit } : null}
+              selecting={isStudentSelectionMode}
+              selectedIds={selectedStudentIds}
+              bumping={isBumpingGrades}
+              onAdd={() => (atStudentLimit ? setLimitOpen(true) : addStudent.open())}
+              onStartSelect={() => {
+                setIsStudentSelectionMode(true)
+                setSelectedStudentIds([])
+              }}
+              onCancelSelect={exitStudentSelectionMode}
+              onSelectAll={handleToggleSelectAllStudents}
+              onToggle={toggleStudentSelect}
+              onBump={requestGradeBump}
+              onDelete={() => setBulkDeletePending(true)}
+            />
+            <BulkUploadModal isOpen={bulkUpload.isOpen} onClose={bulkUpload.close} onConfirm={handleBulkUpload} />
+            <AddStudentFormModal
+              isOpen={addStudent.isOpen}
+              onClose={addStudent.close}
+              onConfirm={handleCreateStudent}
+              onOpenBulk={bulkUpload.open}
+            />
+            <MobileDialog
+              open={limitOpen}
+              centered
+              onClose={() => setLimitOpen(false)}
+              onConfirm={confirmLimit}
+              title={limitTitle}
+              description={limitDescriptions.join('\n')}
+              confirmLabel={limitLabel}
+              cancelLabel={isGrant ? null : '닫기'}
+            >
+              <MobileSmallButton
+                tone="soft"
+                full
+                onClick={() => {
+                  setLimitOpen(false)
+                  bulkUpload.open()
+                }}
+              >
+                엑셀로 일괄 등록
+              </MobileSmallButton>
+            </MobileDialog>
+            {studentConfirms}
+          </>
+        )}
+      </MobileManagement>
+    )
+  }
+
   return (
     <>
       <header className={pageHeaderStyle}>
@@ -338,33 +554,7 @@ function ManagementContent() {
             <ClassFormModal
               isOpen={addClass.isOpen}
               onClose={addClass.close}
-              onConfirm={async (data) => {
-                try {
-                  const created = await classService.createClass({
-                    academy_name: data.academyName,
-                    name: data.name,
-                    day_of_week: data.dayOfWeek,
-                    ...(data.defaultTemplateId != null
-                      ? { default_template_id: data.defaultTemplateId }
-                      : {}),
-                  })
-                  if (data.studentIds.length > 0) {
-                    await classService.addStudents(created.id, data.studentIds)
-                  }
-                  const res = await classService.getClasses(
-                    filter === 'all' ? undefined : { status: filter as 'active' | 'ended' }
-                  )
-                  setClasses(res.data)
-                  addClass.close()
-                  addToast({
-                    variant: 'success',
-                    message: '\uBC18\uC774 \uCD94\uAC00\uB418\uC5C8\uC5B4\uC694.',
-                  })
-                } catch (err) {
-                  console.error('반 생성 실패', err)
-                  addToast({ variant: 'error', message: '반 생성에 실패했어요.' })
-                }
-              }}
+              onConfirm={handleCreateClass}
               mode="add"
             />
           </div>
@@ -375,59 +565,20 @@ function ManagementContent() {
           <BulkUploadModal
             isOpen={bulkUpload.isOpen}
             onClose={bulkUpload.close}
-            onConfirm={async (file) => {
-              try {
-                const bulkRes = await studentService.bulkCreateStudents(file)
-                addToast({
-                  variant: 'success',
-                  message: bulkResultMessage(bulkRes),
-                })
-                await queryClient.invalidateQueries({ queryKey: ['billing', 'me'] })
-                studentService
-                  .getStudents()
-                  .then((r) => setStudents(r.data))
-              } catch (err) {
-                addToast({
-                  variant: 'error',
-                  message: apiErrorMessage(err, '엑셀 업로드에 실패했어요.'),
-                })
-              }
-            }}
+            onConfirm={handleBulkUpload}
           />
           <AddStudentFormModal
             isOpen={addStudent.isOpen}
             onClose={addStudent.close}
-            onConfirm={async (data) => {
-              const newStudent = await studentService.createStudent(data)
-              setStudents((prev) => [...prev, newStudent])
-              await queryClient.invalidateQueries({ queryKey: ['billing', 'me'] })
-              addToast({ variant: 'success', message: '학생이 등록됐어요.' })
-            }}
+            onConfirm={handleCreateStudent}
           />
           <ConfirmModal
             isOpen={limitOpen}
             onClose={() => setLimitOpen(false)}
-            onConfirm={() => {
-              setLimitOpen(false)
-              if (isEnforcedBilling(billing) && billing.status !== 'GRANT') {
-                router.push('/me')
-              }
-            }}
-            title={
-              isEnforcedBilling(billing) && billing.status === 'PAST_DUE'
-                ? `결제가 되지 않아 지금은 학생 ${billing.students.limit ?? 10}명까지만 등록할 수 있어요.`
-                : isEnforcedBilling(billing)
-                  ? `${billing.plan.name} 요금제는 학생 ${billing.students.limit}명까지 등록할 수 있어요.`
-                  : '학생을 더 등록할 수 없어요.'
-            }
-            descriptions={
-              isEnforcedBilling(billing) && billing.status === 'PAST_DUE'
-                ? ['결제되면 원래 요금제로 돌아와요.']
-                : isEnforcedBilling(billing) && billing.status === 'GRANT'
-                  ? ['더 큰 요금제가 필요하면 010-7324-7708 로 문의해 주세요.']
-                  : ['더 등록하려면 요금제를 올려 주세요.']
-            }
-            confirmLabel={isEnforcedBilling(billing) && billing.status === 'GRANT' ? '닫기' : '요금제 보기'}
+            onConfirm={confirmLimit}
+            title={limitTitle}
+            descriptions={limitDescriptions}
+            confirmLabel={limitLabel}
             cancelLabel="닫기"
           />
           <StudentNameSearchBar
@@ -490,14 +641,7 @@ function ManagementContent() {
               showCheckbox={isStudentSelectionMode}
               selectedIds={selectedStudentIds}
               onToggleSelect={toggleStudentSelect}
-              onBumpGrades={() => {
-                if (selectedStudentIds.length === 0) return
-                if (bumpableStudents.length === 0) {
-                  addToast({ variant: 'warning', message: '올릴 학년이 없어요.' })
-                  return
-                }
-                setGradeBumpPending(true)
-              }}
+              onBumpGrades={requestGradeBump}
               bumpingGrades={isBumpingGrades}
               middleColumns={[
                 {
@@ -514,45 +658,7 @@ function ManagementContent() {
             />
           )}
 
-          <ConfirmModal
-            isOpen={gradeBumpPending}
-            onClose={() => {
-              if (!isBumpingGrades) setGradeBumpPending(false)
-            }}
-            onConfirm={() => {
-              void handleBumpGrades()
-            }}
-            title="학년을 올릴까요?"
-            descriptions={[
-              '선택한 학생 중 n학년으로 저장된 학년만 1학년씩 올라가요.',
-              '다르게 저장된 학년은 그대로 둬요.',
-            ]}
-            confirmLabel="올리기"
-          />
-
-          <ConfirmModal
-            isOpen={bulkDeletePending}
-            onClose={() => setBulkDeletePending(false)}
-            onConfirm={handleBulkDeleteStudents}
-            title={
-              selectedStudentIds.length === 1
-                ? `‘${students.find((student) => student.id === selectedStudentIds[0])?.name ?? '학생'}’ 학생을 삭제할까요?`
-                : `선택한 ${selectedStudentIds.length}명의 학생을 삭제할까요?`
-            }
-            descriptions={
-              selectedStudentIds.length > 1
-                ? [
-                    students
-                      .filter((student) => selectedStudentIds.includes(student.id))
-                      .map((student) => student.name)
-                      .join(', '),
-                    '삭제 후에는 복구할 수 없어요.',
-                  ]
-                : ['삭제 후에는 복구할 수 없어요.']
-            }
-            confirmLabel="삭제"
-            confirmVariant="danger"
-          />
+          {studentConfirms}
 
         </>
       )}

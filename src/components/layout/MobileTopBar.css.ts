@@ -18,6 +18,7 @@ export const topBarStyle = style({
       paddingLeft: '16px',
       paddingRight: '16px',
       alignItems: 'center',
+      justifyContent: 'space-between',
       backgroundColor: colors.white,
       borderBottom: `1px solid ${colors.gray75}`,
       zIndex: zIndex.bottomNav,

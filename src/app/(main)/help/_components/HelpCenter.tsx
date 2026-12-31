@@ -29,6 +29,8 @@ import {
   type HelpTab,
 } from '../_lib/content'
 import * as styles from '../help.css'
+import MobileHelp from './MobileHelp/MobileHelp'
+import { useIsPhone } from '@/hooks/useIsPhone'
 
 const UPDATE_PREVIEW = 4
 const FAQ_PREVIEW = 5
@@ -240,6 +242,7 @@ export function UpdateArchive({ notices, limited }: { notices: UpdateNotice[]; l
 
 export default function HelpCenter() {
   const router = useRouter()
+  const isPhone = useIsPhone()
   const params = useSearchParams()
   const tab = readTab(params.get('tab'))
   const { barRef, ready } = useTabIndicator(tab)
@@ -304,6 +307,25 @@ export default function HelpCenter() {
     if (!href) return
     tour.replay(item.screen)
     router.push(href)
+  }
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <MobileHelp
+        tab={tab}
+        openId={openId}
+        focusFaq={opened?.id ?? null}
+        notices={noticesQuery}
+        updates={updatesQuery}
+        faqId={faqId}
+        faqGroupId={faqGroupId}
+        onTab={(next) => router.replace(next === 'all' ? '/help' : `/help?tab=${next}`, { scroll: false })}
+        onFaq={setFaqId}
+        onFaqGroup={setFaqGroupId}
+        onExtra={(item) => void openExtra(item)}
+      />
+    )
   }
 
   return (

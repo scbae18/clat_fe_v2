@@ -4,7 +4,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Button from '@/components/common/Button'
-import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import { useIsPhone } from '@/hooks/useIsPhone'
 import Input from '@/components/common/Input'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
@@ -20,6 +21,7 @@ import { billingService, type BillingPlans, type PlanPreview } from '@/services/
 import useToast from '@/hooks/useToast'
 import * as billingStyles from '../../billing/billing.css'
 import * as styles from '../me.css'
+import MobilePlanSheet, { type MobilePlanCard } from './MobileMe/MobilePlanSheet'
 
 type BillingCycle = 'month' | 'year'
 type PlanRow = BillingPlans['plans'][number]
@@ -39,6 +41,7 @@ type MePlanChangeModalProps = {
 
 export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email, name }: MePlanChangeModalProps) {
   const queryClient = useQueryClient()
+  const isPhone = useIsPhone()
   const { success, error } = useToast()
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState<'plans' | 'checkout'>('plans')
@@ -349,6 +352,109 @@ export function MePlanChangeModal({ open, onClose, onAskCancel, enforced, email,
         samePlan,
       })
     : []
+
+  if (isPhone) {
+    const cards = plans.map((plan): MobilePlanCard => {
+      const same = plan.code === currentCode
+      const current = same && (enforced.status === 'FREE' || billingCycle === currentCycle)
+      const leaveForFree = plan.code === 'FREE' && enforced.status !== 'FREE'
+      const recommended = plan.code === recommendedCode && !current
+      const higher = plan.monthly_price > currentPrice
+      const shownPrice = annualPrice(plan.monthly_price, billingCycle)
+      return {
+        plan,
+        current,
+        recommended,
+        price: shownPrice,
+        perMonth: billingCycle === 'year' && shownPrice > 0 ? yearPerMonth(plan.monthly_price) : null,
+        actionLabel: current
+          ? '현재 요금제'
+          : leaveForFree
+            ? '해지하기'
+            : same
+              ? billingCycle === 'year'
+                ? '연간으로 바꾸기'
+                : '월간으로 바꾸기'
+              : `${plan.name}${planParticle(plan.name)} ${higher ? '올리기' : '내리기'}`,
+        tone: current ? 'gray' : recommended && higher ? 'primary' : higher ? 'soft' : 'gray',
+        disabled: current || changeLocked || busy,
+        onChoose: () => choosePlan(plan),
+      }
+    })
+    return (
+      <>
+        <MobilePlanSheet
+          open={open}
+          busy={busy}
+          cycle={billingCycle}
+          onCycle={selectCycle}
+          onClose={close}
+          message={
+            plansQuery.isLoading
+              ? '요금제를 불러오는 중…'
+              : plansQuery.isError
+                ? apiErrorMessage(plansQuery.error, '요금제를 불러오지 못했어요.')
+                : null
+          }
+          locked={
+            enforced.status === 'GRANT'
+              ? '무료 적용 중에는 직접 요금제를 바꿀 수 없어요.'
+              : enforced.status === 'PAST_DUE'
+                ? '결제 대기 중에는 요금제를 바꿀 수 없어요.'
+                : null
+          }
+          cards={cards}
+          usage={{ students: studentRemain, messages: messageRemain, percent: usagePercent }}
+          footNote={`초과 사용은 모든 요금제에서 통당 20원, 한 달 최대 1만 원까지예요. ${
+            inFreePeriod
+              ? '무료 기간에는 유료 요금제를 바로 올리고 내릴 수 있어요. Free는 해지로 바꿔요.'
+              : `올리기는 바로 적용돼요. ${changeTimingNote(enforced.status !== 'FREE' && enforced.billing_cycle === 'YEAR' ? 'year' : 'month')}`
+          }`}
+          checkout={
+            step === 'checkout' && payPanel && selectedPlan
+              ? {
+                  plan: selectedPlan,
+                  monthly: priceBasis,
+                  yearly: annualPrice(priceBasis),
+                  lockedCycle: enforced.status !== 'FREE' && selectedPlan.code === currentCode ? currentCycle : null,
+                  coupon:
+                    enforced.status === 'FREE'
+                      ? {
+                          value: benefitCode,
+                          months: enforced.pending_benefit ? enforced.pending_benefit.months : null,
+                          onChange: setBenefitCode,
+                          onApply: () => void applyCoupon(),
+                        }
+                      : null,
+                  lines: [
+                    { label: `${selectedPlan.name} · ${billingCycle === 'year' ? '연간' : '월간'}`, value: moneyLabel(catalog) },
+                    ...(credit > 0 ? [{ label: '이번 달 남은 요금', value: `- ${moneyLabel(credit)}` }] : []),
+                    ...(enforced.status === 'FREE'
+                      ? [{ label: '쿠폰 할인', value: todayCharge === 0 && catalog > 0 ? `- ${moneyLabel(catalog)}` : '- 0원' }]
+                      : []),
+                  ],
+                  today: todayCharge,
+                  notices: noticeLines,
+                  consent: consentText,
+                  agreed,
+                  onAgree: setAgreed,
+                  onBack: backToPlans,
+                  onPay: () => void pay(),
+                }
+              : null
+          }
+        />
+        <ConfirmModal
+          isOpen={downCopy != null}
+          onClose={() => setDownPreview(null)}
+          onConfirm={() => void confirmDown()}
+          title={downCopy?.title ?? ''}
+          descriptions={downCopy?.descriptions}
+          confirmLabel={downPreview?.immediate ? '내리기' : '내리기 예약'}
+        />
+        </>
+    )
+  }
 
   return (
     <>

@@ -52,6 +52,8 @@ import {
   broadcastCharCount,
   renderBroadcastMessage,
 } from './_lib/broadcastNotice'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileBroadcast from './_components/MobileBroadcast/MobileBroadcast'
 import * as baseStyles from '../alimtalkSettings.css'
 import * as styles from './broadcast.css'
 
@@ -161,6 +163,8 @@ export default function AlimtalkBroadcastPage() {
   const queryClient = useQueryClient()
   const { success, error, warning } = useToast()
   const teacherName = useUserStore((s) => s.user?.name) ?? ''
+  const isPhone = useIsPhone()
+  const [mobileDone, setMobileDone] = useState(0)
 
   const [deliveryMode, setDeliveryMode] = useState<AlimtalkDeliveryMode>('mock')
   const [classes, setClasses] = useState<Class[]>([])
@@ -224,6 +228,21 @@ export default function AlimtalkBroadcastPage() {
         setDeliveryMode(settings.delivery_mode)
         setClasses(classRes.data)
         setStudents(studentRes.data)
+
+        // 모바일 홈 '공지 보내기'로 들어오면 그 학생을 미리 고른다.
+        const presetId = Number(new URLSearchParams(window.location.search).get('student_id'))
+        const preset = presetId ? studentRes.data.find((s) => s.id === presetId) : undefined
+        if (preset && !preset.locked) {
+          const toParent = isSelectable(preset, true, false)
+          const toStudent = isSelectable(preset, false, true)
+          if (toParent || toStudent) {
+            setSendToParent(toParent)
+            setSendToStudent(toStudent)
+            setSelectedIds(new Set([preset.id]))
+          } else {
+            warning(`${preset.name} 학생은 등록된 번호가 없어 선택할 수 없어요.`)
+          }
+        }
 
         const map: Record<number, number[]> = {}
         await Promise.all(
@@ -454,6 +473,11 @@ export default function AlimtalkBroadcastPage() {
       setPickingTime(false)
       setTimeValue('')
       success(`${formatScheduleLabel(saved.scheduled_at)}에 예약했어요.`)
+      if (isPhone) {
+        setSelectedIds(new Set())
+        setBody('')
+        setMobileDone((n) => n + 1)
+      }
     } catch (err) {
       const tooLong = tooLongNames(err)
       if (tooLong) {
@@ -549,6 +573,7 @@ export default function AlimtalkBroadcastPage() {
       }
       setSelectedIds(new Set())
       setBody('')
+      setMobileDone((n) => n + 1)
       const kakaoNotice = kakaoUnavailableToastMessage(res)
       if (kakaoNotice) warning(kakaoNotice, 8000)
     } catch (err) {
@@ -569,6 +594,94 @@ export default function AlimtalkBroadcastPage() {
   }
 
   if (loading) return null
+
+  if (isPhone) {
+    return (
+      <MobileBroadcast
+        mock={deliveryMode === 'mock'}
+        doneCount={mobileDone}
+        toParent={sendToParent}
+        toStudent={sendToStudent}
+        onToggleParent={() => setSendToParent((v) => !v)}
+        onToggleStudent={() => setSendToStudent((v) => !v)}
+        search={search}
+        onSearch={setSearch}
+        classes={classes}
+        totalStudents={students.length}
+        classId={filterClassId}
+        className={filterClassName}
+        onClass={setFilterClassId}
+        rows={filteredStudents.map((s) => {
+          const ok = isSelectable(s, sendToParent, sendToStudent)
+          return {
+            id: s.id,
+            name: s.name,
+            classLabel: s.classes?.map((c) => c.name).join(', ') ?? '',
+            checked: selectedIds.has(s.id),
+            disabled: !ok,
+            reason: ok ? '' : disableReason(s, sendToParent, sendToStudent),
+            over: ok && charCountFor(s) > BROADCAST_CHAR_LIMIT,
+          }
+        })}
+        selectableCount={selectableFiltered.length}
+        selectedCount={selectedIds.size}
+        selectedName={previewName}
+        allSelected={allFilteredSelected}
+        onToggleAll={allFilteredSelected ? clearFiltered : selectAllFiltered}
+        onClearAll={clearAll}
+        onToggle={(id) => {
+          const student = students.find((s) => s.id === id)
+          if (student) toggleStudent(student)
+        }}
+        noticeType={noticeType}
+        onNoticeType={setNoticeType}
+        body={body}
+        onBody={setBody}
+        writtenCount={writtenCount}
+        suggestion={suggestion}
+        previewCount={previewCount}
+        preview={{
+          hasStudent: previewStudent != null,
+          academy: previewAcademy,
+          teacher: teacherName.trim(),
+          name: previewName,
+        }}
+        recipients={confirmRecipients}
+        blockReason={sendBlockReason}
+        onSend={requestSend}
+        sending={sending}
+        sendProgress={sendProgress}
+        picking={pickingTime}
+        timeValue={timeValue}
+        onTime={setTimeValue}
+        onOpenPicker={() => {
+          setTimeValue(seoulDatetimeLocal(new Date()))
+          setPickingTime(true)
+        }}
+        onClosePicker={() => setPickingTime(false)}
+        onSchedule={requestSchedule}
+        scheduling={scheduling}
+        schedules={schedules}
+        confirm={
+          confirmOpen
+            ? {
+                scheduledAtLabel:
+                  confirmMode === 'schedule' && timeValue
+                    ? formatScheduleLabel(`${timeValue}:00+09:00`)
+                    : undefined,
+                onConfirm: () => {
+                  if (confirmMode === 'schedule') void confirmSchedule()
+                  else void handleSend()
+                },
+                onClose: () => setConfirmOpen(false),
+              }
+            : null
+        }
+        lengthNames={lengthOpen ? lengthNames : null}
+        onCloseLength={() => setLengthOpen(false)}
+      />
+    )
+  }
 
   return (
     <div className={baseStyles.pageRoot}>

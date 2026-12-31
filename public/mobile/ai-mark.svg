@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20.0002" height="19.9996" viewBox="0 0 20.0002 19.9996" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo">
+<rect id="Rectangle 7519" y="1.42203e-06" width="19.9996" height="7.07952" rx="3.53976" fill="url(#paint0_linear_0_285)"/>
+<rect id="Rectangle 7520" x="12.9201" width="7.07952" height="19.9996" rx="3.53976" fill="url(#paint1_linear_0_285)"/>
+<path id="Intersect" d="M16.4602 6.27362e-07C18.415 8.34594e-05 20.0002 1.58514 20.0002 3.54004C20 5.49481 18.4149 7.07902 16.4602 7.0791H12.9201V3.54004C12.9201 1.58509 14.5052 7.12816e-07 16.4602 6.27362e-07Z" fill="white"/>
+<path id="Intersect_2" d="M16.4602 6.27362e-07C18.415 8.34594e-05 20.0002 1.58514 20.0002 3.54004C20 5.49481 18.4149 7.07902 16.4602 7.0791H12.9201V3.54004C12.9201 1.58509 14.5052 7.12816e-07 16.4602 6.27362e-07Z" fill="white"/>
+<circle id="Ellipse 1" cx="6.87303" cy="13.3036" r="3.27428" fill="url(#paint2_linear_0_285)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_285" x1="2.4318e-08" y1="3.53976" x2="19.9996" y2="3.53976" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.5"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_285" x1="16.4599" y1="1.54704e-07" x2="16.4599" y2="19.9996" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0.5"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_285" x1="5.10315" y1="10.0293" x2="7.72847" y2="16.5779" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0.5"/>
+</linearGradient>
+</defs>
+</svg>

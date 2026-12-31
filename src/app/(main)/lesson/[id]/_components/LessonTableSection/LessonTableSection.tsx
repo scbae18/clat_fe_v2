@@ -50,6 +50,7 @@ import {
 import { DynamicColumnHeader } from './DynamicColumnHeader'
 import { AttendanceColumnHeader } from './AttendanceColumnHeader'
 import { MoreMenu } from './MoreMenu'
+import MobileLessonTable from '../MobileLessonDetail/MobileLessonTable'
 import {
   reportTutorialAction,
   subscribeTutorialLessonSave,
@@ -69,7 +70,7 @@ interface LessonTableSectionProps {
   extraAttendanceOptions?: Array<{ id: number; label: string }>
   onChange: (students: LessonStudent[]) => void
   onCellBlur?: (studentId: number, source: ItemSource, itemId: number) => void
-  onAddItem?: (body: CreateLessonAdhocItemBody) => void | Promise<void>
+  onAddItem?: (body: CreateLessonAdhocItemBody) => void | Promise<unknown>
   onRemoveColumn?: (item: LessonItemDetail) => void
   onTogglePartial?: (item: LessonItemDetail, isPartial: boolean) => void
   onAddStudents?: (
@@ -79,6 +80,8 @@ interface LessonTableSectionProps {
   onRemoveStudent?: (studentId: number) => void | Promise<void>
   onAddAttendanceOption?: (label: string) => void
   onRemoveAttendanceOption?: (optionId: number, label: string) => void
+  mobile?: boolean
+  preview?: boolean
 }
 
 export default function LessonTable({
@@ -94,6 +97,8 @@ export default function LessonTable({
   onRemoveStudent,
   onAddAttendanceOption,
   onRemoveAttendanceOption,
+  mobile = false,
+  preview = false,
 }: LessonTableSectionProps) {
   const tour = useTutorial()
   const tableRef = useRef<HTMLTableElement>(null)
@@ -251,6 +256,35 @@ export default function LessonTable({
       return { ...student, items }
     })
     onChange(next)
+  }
+
+  if (mobile) {
+    return (
+      <MobileLessonTable
+        preview={preview}
+        students={students}
+        visible={filteredStudents}
+        items={dynamicItems}
+        extras={extraAttendanceOptions}
+        query={searchQuery}
+        onQuery={setSearchQuery}
+        onChange={onChange}
+        onAttendance={updateAttendance}
+        onItem={updateItem}
+        onCellBlur={onCellBlur}
+        allAttend={allAttend}
+        onAllAttend={() => handleAllAttend(!allAttend)}
+        isAllComplete={isColumnComplete}
+        onAllComplete={handleToggleAllComplete}
+        onAddItem={onAddItem}
+        onRemoveColumn={onRemoveColumn}
+        onTogglePartial={onTogglePartial}
+        onAddStudents={onAddStudents}
+        onRemoveStudent={onRemoveStudent}
+        onAddExtra={onAddAttendanceOption}
+        onRemoveExtra={onRemoveAttendanceOption}
+      />
+    )
   }
 
   return (

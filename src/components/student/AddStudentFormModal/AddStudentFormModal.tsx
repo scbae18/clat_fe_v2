@@ -3,6 +3,8 @@
 import Text from '@/components/common/Text'
 import Input from '@/components/common/Input'
 import Modal from '@/components/common/Modal'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileStudentForm from '../MobileStudentForm/MobileStudentForm'
 import {
   useStudentFormModal,
   type StudentFormData,
@@ -32,6 +34,8 @@ export interface AddStudentFormModalProps {
   onClose: () => void
   onConfirm: (data: StudentFormData) => void
   onBulkConfirm?: () => void
+  /** 모바일 시트 머리의 엑셀 일괄 등록 버튼 */
+  onOpenBulk?: () => void
   mode?: 'add' | 'edit'
   /** 수정 중인 학생. 본인 번호는 중복 안내에서 뺀다. */
   studentId?: number
@@ -43,6 +47,7 @@ export default function AddStudentFormModal({
   onClose,
   onConfirm,
   onBulkConfirm,
+  onOpenBulk,
   mode = 'add',
   studentId,
   defaultValues,
@@ -57,6 +62,9 @@ export default function AddStudentFormModal({
     onBulkConfirm,
   })
   const isEdit = mode === 'edit'
+  const isPhone = useIsPhone()
+
+  if (isPhone) return <MobileStudentForm open={isOpen} isEdit={isEdit} form={form} onBulk={onOpenBulk} />
 
   return (
     <Modal

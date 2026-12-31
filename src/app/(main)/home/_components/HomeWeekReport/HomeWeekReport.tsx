@@ -68,7 +68,7 @@ function TrendTooltip({ active, payload, label }: TooltipContentProps) {
   )
 }
 
-function asOfLabel(iso: string): string {
+export function asOfLabel(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
   const parts = new Intl.DateTimeFormat('en-US', {

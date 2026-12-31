@@ -6,9 +6,15 @@ import { AlimtalkPageHeader } from '../_components/AlimtalkTabs'
 import { useAlimtalkBatches } from './_hooks/useAlimtalkBatches'
 import { HistoryFilterChips } from './_components/HistoryFilterChips'
 import { HistoryBatchTable } from './_components/HistoryBatchTable'
+import MobileHistory from './_components/MobileHistory/MobileHistory'
+import { useIsPhone } from '@/hooks/useIsPhone'
 
 export default function AlimtalkHistoryPage() {
   const batches = useAlimtalkBatches()
+  const isPhone = useIsPhone()
+
+  if (isPhone == null) return null
+  if (isPhone) return <MobileHistory batches={batches} />
 
   return (
     <div className={baseStyles.pageRoot}>

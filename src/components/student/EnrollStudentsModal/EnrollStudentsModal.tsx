@@ -6,6 +6,11 @@ import Modal from '@/components/common/Modal'
 import CheckIcon from '@/assets/icons/icon-check.svg'
 import { useEnrollStudentsModal } from '@/hooks/student/useEnrollStudentsModal'
 import type { Student } from '@/types/student'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileActions, MobileButton, MobileSheet } from '@/components/mobile/MobileUi'
+import { MobileCheckRow, MobileSearch } from '@/components/mobile/MobileKit'
+import * as kit from '@/components/mobile/MobileKit.css'
+import { pickList } from '../MobileStudentForm/MobileStudentForm.css'
 import {
   searchWrapperStyle,
   classTitleGroupStyle,
@@ -76,6 +81,54 @@ export default function EnrollStudentsModal({
     onClose,
     onConfirm,
   })
+  const isPhone = useIsPhone()
+
+  if (isPhone) {
+    const title = className ? `${className}에 학생 추가` : '학생 추가'
+    return (
+      <MobileSheet
+        open={isOpen}
+        onClose={enroll.handleClose}
+        label={title}
+        title={title}
+        subtitle={description}
+        gap="md"
+        footer={
+          <MobileActions>
+            <MobileButton tone="gray" onClick={enroll.handleClose}>
+              취소
+            </MobileButton>
+            <MobileButton disabled={!enroll.canSubmit} onClick={enroll.handleConfirm}>
+              {enroll.selectedIds.length}명 추가
+            </MobileButton>
+          </MobileActions>
+        }
+      >
+        <MobileSearch value={enroll.search} onChange={enroll.setSearch} placeholder="학생 이름 또는 학교명 입력" />
+        <div className={pickList}>
+          {enroll.filtered.length === 0 ? (
+            <p className={kit.empty}>검색 결과가 없어요</p>
+          ) : (
+            enroll.filtered.map((student) => {
+              const isDisabled = enroll.isExisting(student.id)
+              const names = (student.classes ?? []).map((item) => item.name).filter(Boolean)
+              const affiliation = names.length >= 2 ? `${names[0]} 외 ${names.length - 1}개` : (names[0] ?? '소속 반 없음')
+              return (
+                <MobileCheckRow
+                  key={student.id}
+                  on={!isDisabled && enroll.selectedIds.includes(student.id)}
+                  name={student.name}
+                  meta={[schoolGradeLabel(student), affiliation].filter(Boolean).join(' | ')}
+                  disabled={isDisabled}
+                  onToggle={() => enroll.toggleSelect(student.id)}
+                />
+              )
+            })
+          )}
+        </div>
+      </MobileSheet>
+    )
+  }
 
   return (
     <Modal

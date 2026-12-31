@@ -6,10 +6,15 @@ import Text from '@/components/common/Text'
 import { notifyCalendarEventsChanged, sortCalendarEvents } from '@/lib/calendarEvents'
 import { calendarService } from '@/services/calendar'
 import type { CalendarEvent } from '@/types/calendar'
+import { MobileIcon } from '@/components/mobile/MobileUi'
+import { MobileCheck } from '@/components/mobile/MobileKit'
+import * as kit from '@/components/mobile/MobileKit.css'
+import * as m from '../MobileLesson/MobileLessonList.css'
 import * as styles from './LessonDayEvents.css'
 
 interface LessonDayEventsProps {
   date: string
+  mobile?: boolean
 }
 
 function eventTitle(body: string): string {
@@ -121,7 +126,7 @@ function EventCard({
   )
 }
 
-export default function LessonDayEvents({ date }: LessonDayEventsProps) {
+export default function LessonDayEvents({ date, mobile = false }: LessonDayEventsProps) {
   const [events, setEvents] = useState<CalendarEvent[]>([])
   const [error, setError] = useState('')
   const [open, setOpen] = useState(true)
@@ -164,6 +169,53 @@ export default function LessonDayEvents({ date }: LessonDayEventsProps) {
 
   const ordered = sortCalendarEvents(events)
   const doneCount = events.filter((event) => event.done).length
+
+  if (mobile) {
+    return (
+      <section className={m.events} aria-label="캘린더 할 일">
+        <div className={m.eventsHead}>
+          <h2 className={m.heading}>캘린더 할 일</h2>
+          <span className={m.eventsCount}>
+            {doneCount} / {events.length} 완료
+          </span>
+          <button type="button" className={m.toggle} aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+            {open ? '접기' : '펼치기'}
+            <MobileIcon name="chevron-down-muted" size={16} className={open ? m.flip : undefined} />
+          </button>
+        </div>
+        {open && ordered.length > 0 ? (
+          <ul className={m.eventList}>
+            {ordered.map((event) => {
+              const title = eventTitle(event.body)
+              const note = event.body.split('\n').slice(1).join('\n').trim()
+              const tag = eventTag(event)
+              return (
+                <li key={event.id} className={m.eventItem}>
+                  <button
+                    type="button"
+                    className={m.eventRow}
+                    aria-pressed={event.done}
+                    aria-label={event.done ? `${title} 완료 해제` : `${title} 완료`}
+                    onClick={() => void toggleDone(event)}
+                  >
+                    <MobileCheck on={event.done} size={16} />
+                    <span className={m.eventCopy}>
+                      <span className={m.eventLine}>
+                        <span className={m.eventTitle}>{title}</span>
+                        {tag ? <span className={m.eventTag}>{tag}</span> : null}
+                      </span>
+                      {note ? <span className={m.eventNote}>{note}</span> : null}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+        {error ? <p className={kit.error}>{error}</p> : null}
+      </section>
+    )
+  }
 
   return (
     <section className={styles.wrap} aria-label="캘린더 할 일">

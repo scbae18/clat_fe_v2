@@ -67,6 +67,12 @@ import { useTabPanelMotion } from '@/components/common/TabIndicator/useTabPanelM
 import { useUserStore } from '@/stores/userStore'
 import type { TemplateItem } from '../../_types/template'
 import {
+  MobileLessonPreview,
+  MobileMessagePreview,
+  MobilePreviewFrame,
+  type PreviewKind,
+} from '../MobileTemplate/MobileTemplatePreview'
+import {
   captionMarkStyle,
   captionStyle,
   emptyHintStyle,
@@ -94,6 +100,7 @@ interface TemplatePreviewProps {
   individualItems: TemplateItem[]
   messageOrder: string[]
   allItemsMap: Map<string, TemplateItem>
+  mobile?: { kind: PreviewKind; onKind: (kind: PreviewKind) => void }
 }
 
 function plainLabel(label: string) {
@@ -173,10 +180,12 @@ function LessonPreview({
   commonItems,
   individualItems,
   messageOrder,
+  mobile = false,
 }: {
   commonItems: TemplateItem[]
   individualItems: TemplateItem[]
   messageOrder: string[]
+  mobile?: boolean
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [overflow, setOverflow] = useState(false)
@@ -275,6 +284,32 @@ function LessonPreview({
   const setAttendance = (studentId: number, value: Attendance) => {
     setStudents((prev) =>
       prev.map((student) => (student.id === studentId ? { ...student, attendance: value } : student)),
+    )
+  }
+
+  if (mobile) {
+    return (
+      <MobileLessonPreview
+        common={activeCommon}
+        items={dynamicItems}
+        students={students}
+        extras={extraOptions}
+        onStudents={setStudents}
+        onTogglePartial={(target, isPartial) =>
+          setLessonItems((prev) =>
+            prev.map((entry) => (entry.id === target.id ? { ...entry, is_partial: isPartial } : entry)),
+          )
+        }
+        onAddExtra={(label) =>
+          setExtraOptions((prev) => [...prev, { id: Math.max(0, ...prev.map((option) => option.id)) + 1, label }])
+        }
+        onRemoveExtra={(optionId, label) => {
+          setExtraOptions((prev) => prev.filter((option) => option.id !== optionId))
+          setStudents((prev) =>
+            prev.map((student) => (student.attendance === label ? { ...student, attendance: null } : student)),
+          )
+        }}
+      />
     )
   }
 
@@ -519,9 +554,11 @@ function fillPreviewText(text: string, samples: Record<string, string>) {
 function AlimtalkPreview({
   messageOrder,
   allItemsMap,
+  mobile = false,
 }: {
   messageOrder: string[]
   allItemsMap: Map<string, TemplateItem>
+  mobile?: boolean
 }) {
   const teacherName = useUserStore((state) => state.user?.name)?.trim() || '선생님'
   const [academyName, setAcademyName] = useState('학원명')
@@ -571,6 +608,24 @@ function AlimtalkPreview({
     studentName: PREVIEW_STUDENT_NAME,
     lessonDate: PREVIEW_DATE,
   })
+
+  if (mobile) {
+    return (
+      <MobileMessagePreview
+        header={frameIntro}
+        intro={savedIntro.trim() ? fillPreviewText(savedIntro.trim(), samples) : ''}
+        outro={savedOutro.trim() ? fillPreviewText(savedOutro.trim(), samples) : ''}
+        lines={items.map((item) => {
+          const filled = messageValue(item)
+          return {
+            id: item.id,
+            label: plainLabel(item.label),
+            value: item.category === 'common' && !filled ? '(내용)' : filled,
+          }
+        })}
+      />
+    )
+  }
 
   return (
     <div className={kakaoShell}>
@@ -624,10 +679,23 @@ export default function TemplatePreview({
   individualItems,
   messageOrder,
   allItemsMap,
+  mobile,
 }: TemplatePreviewProps) {
   const [tab, setTab] = useState<PreviewTab>('lesson')
   const { barRef, ready } = useTabIndicator(tab)
   const { viewTab, panelMotionClass } = useTabPanelMotion(tab)
+
+  if (mobile) {
+    return (
+      <MobilePreviewFrame kind={mobile.kind} onKind={mobile.onKind}>
+        {mobile.kind === 'lesson' ? (
+          <LessonPreview mobile commonItems={commonItems} individualItems={individualItems} messageOrder={messageOrder} />
+        ) : (
+          <AlimtalkPreview mobile messageOrder={messageOrder} allItemsMap={allItemsMap} />
+        )}
+      </MobilePreviewFrame>
+    )
+  }
 
   return (
     <div className={panelStyle} data-tour="template-preview">

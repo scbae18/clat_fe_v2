@@ -13,6 +13,8 @@ import {
   messageOrderToApiItems,
 } from '@/lib/lessonMessageOrder'
 import { useToastStore } from '@/stores/toastStore'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileMessageOrder from '../MobileAlimtalk/MobileMessageOrder'
 import {
   headerStyle,
   titleStyle,
@@ -47,6 +49,7 @@ export default function LessonMessageOrderModal({
   lesson,
   onSave,
 }: LessonMessageOrderModalProps) {
+  const isPhone = useIsPhone()
   const addToast = useToastStore((s) => s.addToast)
   const initial = useMemo(
     () => buildLessonMessageOrderState(lesson.items),
@@ -86,6 +89,21 @@ export default function LessonMessageOrderModal({
     } finally {
       setSaving(false)
     }
+  }
+
+  if (isPhone) {
+    return (
+      <MobileMessageOrder
+        open={isOpen}
+        order={messageOrder}
+        items={allItemsMap}
+        saving={saving}
+        onUpdate={updateItem}
+        onReorder={setMessageOrder}
+        onSave={() => void handleSave()}
+        onClose={onClose}
+      />
+    )
   }
 
   return (

@@ -12,6 +12,12 @@ import { classService } from '@/services/class'
 import { studentService } from '@/services/student'
 import { templateService, type Template } from '@/services/template'
 import type { Student } from '@/types/student'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileActions, MobileButton, MobileSheet } from '@/components/mobile/MobileUi'
+import { MobileCheckRow, MobileSearch } from '@/components/mobile/MobileKit'
+import * as kit from '@/components/mobile/MobileKit.css'
+import { DayPicker, FormChip, FormGroup, FormInput, FormSelect } from '@/components/student/MobileStudentForm/MobileStudentForm'
+import * as form from '@/components/student/MobileStudentForm/MobileStudentForm.css'
 import CheckboxOnIcon from './checkbox-on.svg'
 import ChevronIcon from './chevron.svg'
 import {
@@ -57,7 +63,7 @@ const DAYS = [
   { label: '일', value: 0 },
 ]
 
-interface ClassFormData {
+export interface ClassFormData {
   academyName: string
   name: string
   dayOfWeek: number[]
@@ -99,6 +105,7 @@ export default function ClassFormModal({
   mode,
   defaultValues,
 }: ClassFormModalProps) {
+  const isPhone = useIsPhone()
   const [academyName, setAcademyName] = useState('')
   const [savedAcademies, setSavedAcademies] = useState<string[]>([])
   const [academyFocused, setAcademyFocused] = useState(false)
@@ -260,6 +267,83 @@ export default function ClassFormModal({
       studentIds: mode === 'add' ? studentIds : [],
     })
     handleClose()
+  }
+
+  if (isPhone) {
+    const title = mode === 'add' ? '반 추가' : '반 정보 수정'
+    const typed = academyName.trim()
+    const suggestions = savedAcademies
+      .filter((saved) => saved !== typed && (typed === '' || hangulIncludes(saved, typed)))
+      .slice(0, 6)
+    return (
+      <MobileSheet
+        open={isOpen}
+        onClose={handleClose}
+        label={title}
+        title={title}
+        footer={
+          <MobileActions>
+            <MobileButton tone="gray" onClick={handleClose}>
+              취소
+            </MobileButton>
+            <MobileButton disabled={!canSubmit} onClick={handleConfirm}>
+              {mode === 'add' ? '추가' : '저장'}
+            </MobileButton>
+          </MobileActions>
+        }
+      >
+        <FormInput label="학원명" required value={academyName} placeholder="예) OO학원" autoComplete="off" onValue={setAcademyName}>
+          {suggestions.length > 0 ? (
+            <div className={form.chips}>
+              {suggestions.map((saved) => (
+                <FormChip key={saved} on={false} onClick={() => setAcademyName(saved)}>
+                  {saved}
+                </FormChip>
+              ))}
+            </div>
+          ) : null}
+        </FormInput>
+        <FormInput label="반 이름" required value={name} placeholder="예) 미적분 A반" onValue={setName} />
+        <FormGroup label="수업 요일" required>
+          <DayPicker value={selectedDays} onToggle={toggleDay} />
+        </FormGroup>
+        {mode === 'add' ? (
+          <>
+            <FormSelect
+              label="기본 수업 템플릿"
+              value={templateId == null ? '' : String(templateId)}
+              onChange={(value) => setTemplateId(value ? Number(value) : null)}
+              options={[
+                { label: '선택 안 함', value: '' },
+                ...templates.map((template) => ({ label: template.name, value: String(template.id) })),
+              ]}
+            />
+            <FormGroup label={studentIds.length > 0 ? `학생 ${studentIds.length}명 선택` : '학생'}>
+              <MobileSearch value={studentQuery} onChange={setStudentQuery} placeholder="학생 이름 또는 전화번호 검색" />
+              <div className={form.pickList} data-scroll="true">
+                {!studentsReady ? (
+                  <p className={kit.empty}>불러오는 중</p>
+                ) : students.length === 0 ? (
+                  <p className={kit.empty}>등록된 학생이 없어요.</p>
+                ) : visibleStudents.length === 0 ? (
+                  <p className={kit.empty}>검색 결과가 없어요</p>
+                ) : (
+                  visibleStudents.map((student) => (
+                    <MobileCheckRow
+                      key={student.id}
+                      on={studentIds.includes(student.id)}
+                      name={student.name}
+                      meta={[schoolLine(student), classLine(student)].filter(Boolean).join(' | ')}
+                      onToggle={() => toggleStudent(student.id)}
+                    />
+                  ))
+                )}
+              </div>
+            </FormGroup>
+          </>
+        ) : null}
+      </MobileSheet>
+    )
   }
 
   return (

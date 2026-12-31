@@ -10,7 +10,7 @@ import * as styles from './HomeAttention.css'
 
 const PAGE_SIZE = 3
 
-function attentionSub(reason: AttentionReason | undefined): string | null {
+export function attentionSub(reason: AttentionReason | undefined): string | null {
   if (!reason) return null
   if (reason.code === 'ABSENT_STREAK') return '학부모님께 직접 연락해보는 것을 추천해요'
   if (reason.code === 'INCOMPLETE_PILEUP') return '과제를 직접 확인해보는 것을 추천해요'

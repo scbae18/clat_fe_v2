@@ -5,7 +5,9 @@ import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import SaveIcon from '@/assets/icons/icon-save.svg'
-import TemplateEditorPanels from '../_components/TemplateEditorPanels/TemplateEditorPanels'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileTemplateEditor from '../_components/MobileTemplate/MobileTemplateEditor'
+import TemplateEditorPanels, { ATTENDANCE_DISPLAY } from '../_components/TemplateEditorPanels/TemplateEditorPanels'
 import {
   editorPageStyle,
   formHeaderStyle,
@@ -17,6 +19,19 @@ import useTemplateEditor from '@/hooks/useTemplateEditor'
 export default function TemplateNewPage() {
   const router = useRouter()
   const editor = useTemplateEditor()
+  const isPhone = useIsPhone()
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <MobileTemplateEditor
+        title="수업 템플릿 생성"
+        editor={editor}
+        individualItems={[ATTENDANCE_DISPLAY, ...editor.individualItems]}
+        onSave={() => void editor.handleSave()}
+      />
+    )
+  }
 
   return (
     <div className={editorPageStyle}>

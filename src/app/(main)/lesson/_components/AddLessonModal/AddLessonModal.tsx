@@ -7,6 +7,10 @@ import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
 import { classService, type Class } from '@/services/class'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileActions, MobileButton, MobileSheet } from '@/components/mobile/MobileUi'
+import { MobileMeta, MobileOption } from '@/components/mobile/MobileKit'
+import * as kit from '@/components/mobile/MobileKit.css'
 import {
   headerStyle,
   classListStyle,
@@ -37,6 +41,7 @@ export default function AddLessonModal({
   onConfirm,
   selectedDate,
 }: AddLessonModalProps) {
+  const isPhone = useIsPhone()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [classes, setClasses] = useState<Class[]>([])
 
@@ -50,6 +55,49 @@ export default function AddLessonModal({
   const handleClose = () => {
     setSelectedId(null)
     onClose()
+  }
+
+  if (isPhone) {
+    return (
+      <MobileSheet
+        open={isOpen}
+        onClose={handleClose}
+        label="다른 수업 추가"
+        title="다른 수업 추가"
+        aside={format(selectedDate, 'M월 d일 (E)', { locale: ko })}
+        footer={
+          <MobileActions>
+            <MobileButton tone="gray" onClick={handleClose}>
+              취소
+            </MobileButton>
+            <MobileButton
+              disabled={selectedId === null}
+              onClick={() => {
+                if (selectedId === null) return
+                onConfirm(selectedId)
+                handleClose()
+              }}
+            >
+              추가
+            </MobileButton>
+          </MobileActions>
+        }
+      >
+        {classes.length === 0 ? (
+          <p className={kit.empty}>추가할 수 있는 반이 없어요.</p>
+        ) : (
+          <div className={kit.optionList} role="radiogroup" aria-label="반 선택">
+            {classes.map((cls) => (
+              <MobileOption key={cls.id} on={selectedId === cls.id} name={cls.name} onSelect={() => setSelectedId(cls.id)}>
+                <MobileMeta
+                  items={[cls.academy_name, cls.schedules.map((s) => DAY_NAMES[s.day_of_week]).join(', ')]}
+                />
+              </MobileOption>
+            ))}
+          </div>
+        )}
+      </MobileSheet>
+    )
   }
 
   return (

@@ -7,7 +7,9 @@ import Button from '@/components/common/Button'
 import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import SaveIcon from '@/assets/icons/icon-save.svg'
-import TemplateEditorPanels from '../../_components/TemplateEditorPanels/TemplateEditorPanels'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileTemplateEditor from '../../_components/MobileTemplate/MobileTemplateEditor'
+import TemplateEditorPanels, { ATTENDANCE_DISPLAY } from '../../_components/TemplateEditorPanels/TemplateEditorPanels'
 import {
   editorPageStyle,
   formHeaderStyle,
@@ -56,17 +58,29 @@ function TemplateEditHeader({
 
 function TemplateEditForm({ id, initialData }: { id: number; initialData: EditorInitialData }) {
   const editor = useTemplateEditor(initialData)
+  const isPhone = useIsPhone()
 
   return (
     <UnsavedChangesGuard
       dirty={editor.isDirty}
       title="변경 사항이 저장되지 않았습니다."
       description="저장하지 않고 페이지를 나가시겠습니까?"
+      mobileDialog
     >
+      {isPhone == null ? null : isPhone ? (
+        <MobileTemplateEditor
+          title="수업 템플릿 수정"
+          editor={editor}
+          individualItems={[ATTENDANCE_DISPLAY, ...editor.individualItems]}
+          tour
+          onSave={() => void editor.handleUpdate(id)}
+        />
+      ) : (
       <div className={editorPageStyle}>
         <TemplateEditHeader onSave={() => editor.handleUpdate(id)} isSaving={editor.isSaving} />
         <TemplateEditorPanels editor={editor} tour />
       </div>
+      )}
     </UnsavedChangesGuard>
   )
 }

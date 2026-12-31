@@ -6,7 +6,9 @@ import { useReducedMotion } from 'framer-motion'
 import { useToastStore } from '@/stores/toastStore'
 import AddCard from '@/components/common/AddCard'
 import TemplateCard from './_components/TemplateCard/TemplateCard'
-import ConfirmModal from '@/components/common/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileTemplateList from './_components/MobileTemplate/MobileTemplateList'
 import PlusCircleIcon from '@/assets/icons/icon-plus-circle.svg'
 import { cardExitStyle, cardSlotStyle, gridStyle } from './template.css'
 import { templateService, type Template } from '@/services/template'
@@ -30,6 +32,7 @@ function wait(ms: number) {
 
 export default function TemplatePage() {
   const router = useRouter()
+  const isPhone = useIsPhone()
   const addToast = useToastStore((s) => s.addToast)
   const reduceMotion = useReducedMotion()
   const gridRef = useRef<HTMLDivElement>(null)
@@ -115,6 +118,41 @@ export default function TemplatePage() {
     }
   }
 
+  const deleteModal = (
+          <ConfirmModal
+            isOpen={!!deleteTarget}
+            onClose={() => setDeleteTarget(null)}
+            onConfirm={handleDelete}
+            title={`‘${deleteTarget?.title ?? ''}’${objectParticle(deleteTarget?.title ?? '')} 삭제할까요?`}
+            descriptions={
+              (deleteTarget?.classCount ?? 0) > 0
+                ? [
+                    `사용 중인 반이 ${deleteTarget?.classCount ?? 0}개 있어요.`,
+                    '삭제 후에는 복구할 수 없어요.',
+                  ]
+                : ['삭제 후에는 복구할 수 없어요.']
+            }
+            confirmLabel="삭제"
+            confirmVariant="danger"
+          />
+  )
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <>
+        <MobileTemplateList
+          templates={templates}
+          loading={isLoading}
+          onDelete={(template) =>
+            setDeleteTarget({ id: template.id, title: template.name, classCount: template.class_count })
+          }
+        />
+        {deleteModal}
+      </>
+    )
+  }
+
   return (
     <>
       <LessonToolsHeader />
@@ -146,22 +184,7 @@ export default function TemplatePage() {
               />
             </div>
           </div>
-          <ConfirmModal
-            isOpen={!!deleteTarget}
-            onClose={() => setDeleteTarget(null)}
-            onConfirm={handleDelete}
-            title={`‘${deleteTarget?.title ?? ''}’${objectParticle(deleteTarget?.title ?? '')} 삭제할까요?`}
-            descriptions={
-              (deleteTarget?.classCount ?? 0) > 0
-                ? [
-                    `사용 중인 반이 ${deleteTarget?.classCount ?? 0}개 있어요.`,
-                    '삭제 후에는 복구할 수 없어요.',
-                  ]
-                : ['삭제 후에는 복구할 수 없어요.']
-            }
-            confirmLabel="삭제"
-            confirmVariant="danger"
-          />
+          {deleteModal}
         </>
       )}
     </>

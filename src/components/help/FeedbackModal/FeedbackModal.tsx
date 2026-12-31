@@ -9,6 +9,9 @@ import useToast from '@/hooks/useToast'
 import { isAxiosError } from '@/lib/api/http'
 import { helpCenter } from '@/services/helpCenter'
 import * as styles from './FeedbackModal.css'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileActions, MobileButton, MobileSheet } from '@/components/mobile/MobileUi'
+import * as kit from '@/components/mobile/MobileKit.css'
 
 function errorMessage(error: unknown): string {
   if (isAxiosError(error)) {
@@ -20,6 +23,7 @@ function errorMessage(error: unknown): string {
 
 export default function FeedbackModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const toast = useToast()
+  const isPhone = useIsPhone()
   const onCloseRef = useRef(onClose)
   const [feedback, setFeedback] = useState('')
   const [sending, setSending] = useState(false)
@@ -50,6 +54,40 @@ export default function FeedbackModal({ isOpen, onClose }: { isOpen: boolean; on
     } finally {
       setSending(false)
     }
+  }
+
+  if (isPhone) {
+    return (
+      <MobileSheet
+        open={isOpen}
+        onClose={onClose}
+        label="의견 보내기"
+        title="의견 보내기"
+        subtitle="필요한 기능이나 불편한 점을 알려주세요. 답변은 카카오톡으로 드려요."
+        footer={
+          <MobileActions>
+            <MobileButton tone="gray" onClick={onClose}>
+              취소
+            </MobileButton>
+            <MobileButton disabled={sending || feedback.trim().length === 0} onClick={() => void submit()}>
+              {sending ? '보내는 중' : '보내기'}
+            </MobileButton>
+          </MobileActions>
+        }
+      >
+        <label className={kit.field}>
+          <span className={kit.fieldLabel}>내용</span>
+          <textarea
+            className={kit.textarea}
+            rows={5}
+            value={feedback}
+            onChange={(event) => setFeedback(event.target.value)}
+            maxLength={1000}
+            placeholder="예) 수업 입력에서 학생 순서를 바꾸고 싶어요"
+          />
+        </label>
+      </MobileSheet>
+    )
   }
 
   return (

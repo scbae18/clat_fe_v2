@@ -89,7 +89,7 @@ interface CommonContentSectionProps {
   items: CommonItem[]
   values: Record<string, string>
   onChange: (ref: string, value: string) => void
-  onAddCommon?: (name: string) => void | Promise<void>
+  onAddCommon?: (name: string) => void | Promise<unknown>
   onRemoveItem?: (item: CommonItem) => void
 }
 

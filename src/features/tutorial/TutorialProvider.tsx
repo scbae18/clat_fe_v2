@@ -72,6 +72,8 @@ interface TutorialContextValue {
   dismissTick: number
   anchor: string | null
   screenTour: ScreenTourId | null
+  /** 지금 보이는 화면 안내의 대상 */
+  screenAnchor: string | null
   ready: boolean
   /** 첫 로그인 튜토리얼이 끝나거나 닫히기 전에는 업데이트 모달을 열지 않는다. */
   holdWhatsNew: boolean
@@ -100,6 +102,7 @@ const idleTour: TutorialContextValue = {
   dismissTick: 0,
   anchor: null,
   screenTour: null,
+  screenAnchor: null,
   ready: false,
   holdWhatsNew: false,
   requestReopen: () => {},
@@ -511,6 +514,11 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
     setScreenIndex(0)
   }, [])
 
+  const screenAnchor =
+    screenBeat && state.status === 'completed' && !leaveOpen && !forceKind && !blockScreenTour
+      ? screenBeat.anchor
+      : null
+
   const value = useMemo<TutorialContextValue>(
     () => ({
       status: state.status,
@@ -525,6 +533,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       dismissTick,
       anchor: beat?.anchor ?? null,
       screenTour,
+      screenAnchor,
       ready,
       holdWhatsNew,
       requestReopen: () => setReopenTick((tick) => tick + 1),
@@ -560,6 +569,7 @@ export default function TutorialProvider({ children }: { children: ReactNode }) 
       replay,
       run,
       screenTour,
+      screenAnchor,
       state,
     ],
   )

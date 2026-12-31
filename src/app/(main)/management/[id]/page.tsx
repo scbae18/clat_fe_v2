@@ -13,7 +13,9 @@ import { dangerRowStyle } from './_components/DangerSection/DangerSection.css'
 import ArrowLeftIcon from '@/assets/icons/icon-arrow-left.svg'
 import PencilIcon from '@/assets/icons/icon-pencil-01.svg'
 import EnrollStudentsModal from '@/components/student/EnrollStudentsModal/EnrollStudentsModal'
-import ConfirmModal from '@/components/common/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileClassDetail from '../_components/MobileManagement/MobileClassDetail'
 import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import { classService, type ClassDetail } from '@/services/class'
 import { objectParticle } from '@/lib/objectParticle'
@@ -80,6 +82,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params)
   const classId = Number(id)
   const router = useRouter()
+  const isPhone = useIsPhone()
   const addToast = useToastStore((s) => s.addToast)
   const addStudent = useDisclosure()
   const endClass = useDisclosure()
@@ -114,6 +117,12 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         setClassDetail(data)
         setStudents(sortStudentsByNameKo(data.students))
         setTemplates(templateList)
+        // 모바일 반 목록 메뉴의 '반 수정'으로 들어오면 바로 수정한다.
+        if (new URLSearchParams(window.location.search).get('edit') === '1') {
+          window.history.replaceState(window.history.state, '', window.location.pathname)
+          setDraft(draftFromClass(data))
+          setEditing(true)
+        }
       })
       .catch(() => {
         if (cancelled) return
@@ -242,7 +251,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
     }
   }
 
-  if (isLoading || !classDetail) return null
+  if (isLoading || !classDetail || isPhone == null) return null
 
   const info = editing && draft ? draft : draftFromClass(classDetail)
   const removedIds = new Set(pendingRemoveIds)
@@ -257,13 +266,115 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
     selectableStudents.length > 0 &&
     selectableStudents.every((student) => selectedStudentIds.includes(student.id))
 
+  const enrollModal = (
+    <EnrollStudentsModal
+      isOpen={addStudent.isOpen}
+      onClose={addStudent.close}
+      className={classDetail.name}
+      currentStudentIds={visibleStudents.map((student) => student.id)}
+      onConfirm={(_ids, picked = []) => {
+        const pickedIds = new Set(picked.map((student) => student.id))
+        setPendingRemoveIds((prev) => prev.filter((id) => !pickedIds.has(id)))
+        setPendingAdds((prev) => {
+          const known = new Set([
+            ...students.map((student) => student.id),
+            ...prev.map((student) => student.id),
+          ])
+          return [...prev, ...picked.filter((student) => !known.has(student.id))]
+        })
+        addStudent.close()
+      }}
+    />
+  )
+
+  const confirmModals = (
+    <>
+      <ConfirmModal
+        isOpen={removeStudentsOpen}
+        onClose={() => setRemoveStudentsOpen(false)}
+        onConfirm={handleRemoveSelected}
+        size="confirm"
+        buttonSize="form"
+        title={`선택한 ${selectedStudentIds.length}명의 학생을 ${classDetail.name}에서 제거할까요?`}
+        descriptions={['반에서 제거되지만 학생 정보는 그대로 남아요.']}
+        confirmLabel="빼기"
+        confirmVariant="danger"
+      />
+
+      <ConfirmModal
+        isOpen={endClass.isOpen}
+        onClose={endClass.close}
+        onConfirm={handleEndClass}
+        size="confirm"
+        buttonSize="form"
+        title={`${classDetail.name}${objectParticle(classDetail.name)} 종료할까요?`}
+        descriptions={['수업 입력 목록에서 빠지고,', '지금까지의 기록은 그대로 남아요.']}
+        confirmLabel="종료"
+        confirmVariant="primary"
+      />
+
+      <ConfirmModal
+        isOpen={deleteClass.isOpen}
+        onClose={deleteClass.close}
+        onConfirm={handleDeleteClass}
+        size="confirm"
+        buttonSize="form"
+        title={`${classDetail.name}${objectParticle(classDetail.name)} 삭제할까요?`}
+        descriptions={['학생 배정이 풀리고, 지금까지의 수업 기록은 그대로 남아요.']}
+        confirmLabel="지우기"
+        confirmVariant="danger"
+      />
+    </>
+  )
+
   return (
     <UnsavedChangesGuard
+      mobileDialog
       dirty={dirty}
       onSave={handleSave}
       title="저장하지 않은 변경이 있어요"
       description="이 페이지를 나가려면 저장이 필요해요."
     >
+    {isPhone ? (
+      <>
+        <MobileClassDetail
+          savedName={classDetail.name}
+          info={info}
+          templates={templates}
+          students={visibleStudents}
+          editing={editing}
+          saving={saving}
+          selectedIds={selectedStudentIds}
+          canSelectAll={selectableStudents.length > 0}
+          onEdit={startEdit}
+          onCancel={exitEdit}
+          onSave={() => void handleSave()}
+          onChange={(patch) => setDraft((prev) => (prev ? { ...prev, ...patch } : prev))}
+          onToggleDay={(day) =>
+            setDraft((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    dayOfWeek: prev.dayOfWeek.includes(day)
+                      ? prev.dayOfWeek.filter((value) => value !== day)
+                      : [...prev.dayOfWeek, day],
+                  }
+                : prev,
+            )
+          }
+          onToggleStudent={toggleStudentSelect}
+          onSelectAll={() =>
+            setSelectedStudentIds(allStudentsSelected ? [] : selectableStudents.map((student) => student.id))
+          }
+          onRemove={() => setRemoveStudentsOpen(true)}
+          onEnroll={addStudent.open}
+          onEnd={endClass.open}
+          onDelete={deleteClass.open}
+        />
+        {enrollModal}
+        {confirmModals}
+      </>
+    ) : (
     <div className={pageStyle}>
       <div className={headerRowStyle}>
         <div className={titleGroupStyle}>
@@ -363,24 +474,7 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
           onToggleSelect={toggleStudentSelect}
           onRowClick={editing ? undefined : (studentId) => router.push(`/students/${studentId}`)}
         />
-        <EnrollStudentsModal
-          isOpen={addStudent.isOpen}
-          onClose={addStudent.close}
-          className={classDetail.name}
-          currentStudentIds={visibleStudents.map((student) => student.id)}
-          onConfirm={(_ids, picked = []) => {
-            const pickedIds = new Set(picked.map((student) => student.id))
-            setPendingRemoveIds((prev) => prev.filter((id) => !pickedIds.has(id)))
-            setPendingAdds((prev) => {
-              const known = new Set([
-                ...students.map((student) => student.id),
-                ...prev.map((student) => student.id),
-              ])
-              return [...prev, ...picked.filter((student) => !known.has(student.id))]
-            })
-            addStudent.close()
-          }}
-        />
+        {enrollModal}
       </section>
 
       {editing ? (
@@ -402,42 +496,9 @@ export default function ClassDetailPage({ params }: { params: Promise<{ id: stri
         </div>
       ) : null}
 
-      <ConfirmModal
-        isOpen={removeStudentsOpen}
-        onClose={() => setRemoveStudentsOpen(false)}
-        onConfirm={handleRemoveSelected}
-        size="confirm"
-        buttonSize="form"
-        title={`선택한 ${selectedStudentIds.length}명의 학생을 ${classDetail.name}에서 제거할까요?`}
-        descriptions={['반에서 제거되지만 학생 정보는 그대로 남아요.']}
-        confirmLabel="빼기"
-        confirmVariant="danger"
-      />
-
-      <ConfirmModal
-        isOpen={endClass.isOpen}
-        onClose={endClass.close}
-        onConfirm={handleEndClass}
-        size="confirm"
-        buttonSize="form"
-        title={`${classDetail.name}${objectParticle(classDetail.name)} 종료할까요?`}
-        descriptions={['수업 입력 목록에서 빠지고,', '지금까지의 기록은 그대로 남아요.']}
-        confirmLabel="종료"
-        confirmVariant="primary"
-      />
-
-      <ConfirmModal
-        isOpen={deleteClass.isOpen}
-        onClose={deleteClass.close}
-        onConfirm={handleDeleteClass}
-        size="confirm"
-        buttonSize="form"
-        title={`${classDetail.name}${objectParticle(classDetail.name)} 삭제할까요?`}
-        descriptions={['학생 배정이 풀리고, 지금까지의 수업 기록은 그대로 남아요.']}
-        confirmLabel="지우기"
-        confirmVariant="danger"
-      />
+      {confirmModals}
     </div>
+    )}
     </UnsavedChangesGuard>
   )
 }

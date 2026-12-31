@@ -3,6 +3,7 @@ import { colors } from '@/styles/tokens/colors'
 import { fontStyles } from '@/styles/tokens/typography'
 import { media } from '@/styles/tokens/breakpoints'
 import { zIndex } from '@/styles/tokens/zIndex'
+import { mobileShadow } from '@/styles/tokens/mobile'
 import {
   attendanceBarGapVar,
   bottomNavHeightVar,
@@ -11,6 +12,7 @@ import {
 } from '@/styles/layoutVars.css'
 
 const lift = `calc(${bottomNavHeightVar} + ${lessonFooterHeightVar} + ${attendanceBarGapVar} + 16px)`
+const phoneLift = `calc(${bottomNavHeightVar} + ${lessonFooterHeightVar} + ${attendanceBarGapVar} + 12px)`
 
 const riseIn = keyframes({
   from: { transform: 'translateY(12px) scale(0.98)' },
@@ -46,7 +48,8 @@ export const dockStyle = style({
   bottom: lift,
   '@media': {
     [media.phone]: {
-      right: 'max(16px, env(safe-area-inset-right, 0px))',
+      right: 'max(20px, env(safe-area-inset-right, 0px))',
+      bottom: phoneLift,
     },
   },
   zIndex: zIndex.chatbot,
@@ -71,6 +74,8 @@ export const panelStyle = style({
   transformOrigin: 'bottom right',
   '@media': {
     [media.phone]: {
+      width: 'min(440px, calc(100vw - 40px))',
+      height: `min(720px, calc(100dvh - ${phoneLift} - ${mobileTopBarHeightVar} - 82px))`,
       wordBreak: 'keep-all',
       overflowWrap: 'break-word',
     },
@@ -550,19 +555,33 @@ export const launcherStyle = style({
   },
   '@media': {
     [media.phone]: {
-      selectors: {
-        '&:hover': {
-          backgroundColor: colors.primary600,
-          transform: 'none',
-        },
-        '&:active': {
-          backgroundColor: colors.primary800,
-          transform: 'none',
-        },
-      },
+      display: 'none',
     },
     '(prefers-reduced-motion: reduce)': {
       animation: 'none',
+    },
+  },
+})
+
+export const phoneLauncherStyle = style({
+  display: 'none',
+  '@media': {
+    [media.phone]: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '56px',
+      height: '56px',
+      padding: 0,
+      border: 'none',
+      borderRadius: '28px',
+      backgroundColor: colors.primary500,
+      boxShadow: mobileShadow.floating,
+      cursor: 'pointer',
+      pointerEvents: 'auto',
+      selectors: {
+        '&:active': { backgroundColor: colors.primary800 },
+      },
     },
   },
 })

@@ -40,6 +40,11 @@ import {
   radioIconStyle,
 } from './AttendanceStartModal.css'
 import TimerIllustration from './icons/TimerIllustration'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileActions, MobileButton, MobileSheet } from '@/components/mobile/MobileUi'
+import { MobileCheck, MobileChip, MobileChoiceCard, MobileNotice } from '@/components/mobile/MobileKit'
+import * as kit from '@/components/mobile/MobileKit.css'
+import * as mobile from './MobileAttendance.css'
 import PhoneIcon from '@/assets/icons/attendance/icon-phone.svg'
 import MonitorIcon from '@/assets/icons/attendance/icon-monitor.svg'
 import RadioOnIcon from '@/assets/icons/attendance/radio-on.svg'
@@ -93,6 +98,7 @@ export default function AttendanceStartModal({
   students = [],
 }: AttendanceStartModalProps) {
   const router = useRouter()
+  const isPhone = useIsPhone()
   const [preset, setPreset] = useState<number | 'direct'>(15)
   const [directVal, setDirectVal] = useState('')
   const [method, setMethod] = useState<AttendanceMethod>('PHONE')
@@ -147,6 +153,95 @@ export default function AttendanceStartModal({
     method === 'SHARED'
       ? `전화번호가 등록되지 않은 학생 ${unreachable.length}명`
       : `알림톡을 받을 수 없는 학생 ${unreachable.length}명`
+
+  if (isPhone) {
+    return (
+      <MobileSheet
+        open={isOpen}
+        onClose={resetAndClose}
+        label={MSG.title}
+        title={MSG.title}
+        hideClose
+        subtitle={method === 'SHARED' ? MSG.sharedSubtitle : `${className} ${reachable.length}명에게 알림톡이 가고 출결이 시작돼요.`}
+        footer={
+          <MobileActions>
+            <MobileButton tone="gray" disabled={submitting} onClick={resetAndClose}>
+              {MSG.cancel}
+            </MobileButton>
+            <MobileButton
+              disabled={submitting}
+              tour="attendance-start"
+              onClick={() => void start(effectiveMinutes, method, notifyParent)}
+            >
+              {`${MSG.startBtn}, ${effectiveMinutes}${MSG.min}`}
+            </MobileButton>
+          </MobileActions>
+        }
+      >
+        {unreachable.length > 0 ? (
+          <MobileNotice title={unreachableTitle}>
+            {`${unreachable.map((student) => student.name).filter(Boolean).join(', ')} (학생 번호 없음)`}
+          </MobileNotice>
+        ) : null}
+        <div className={kit.group}>
+          <p className={kit.groupLabel}>{MSG.method}</p>
+          <div className={kit.cardGrid} role="radiogroup" aria-label={MSG.method}>
+            <MobileChoiceCard
+              on={method === 'PHONE'}
+              title={MSG.phoneTitle}
+              text={`${MSG.phoneDesc1} ${MSG.phoneDesc2}`}
+              onSelect={() => setMethod('PHONE')}
+            />
+            <MobileChoiceCard
+              on={method === 'SHARED'}
+              title={MSG.sharedTitle}
+              text={`${MSG.sharedDesc1} ${MSG.sharedDesc2}`}
+              onSelect={() => setMethod('SHARED')}
+            />
+          </div>
+        </div>
+        <div className={mobile.timeGroup}>
+          <div className={kit.group}>
+            <p className={kit.groupLabel}>{MSG.limit}</p>
+            <div className={mobile.timeChips}>
+              {PRESETS.map((minutes) => (
+                <MobileChip key={minutes} large on={preset === minutes} onClick={() => setPreset(minutes)}>
+                  {`${minutes}${MSG.min}`}
+                </MobileChip>
+              ))}
+              <MobileChip large on={preset === 'direct'} onClick={() => setPreset('direct')}>
+                {MSG.direct}
+              </MobileChip>
+            </div>
+            {preset === 'direct' ? (
+              <input
+                className={kit.input}
+                data-size="sm"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                placeholder={MSG.directPh}
+                aria-label="제한 시간 직접 입력"
+                value={directVal}
+                onChange={(e) => setDirectVal(e.target.value)}
+              />
+            ) : null}
+          </div>
+          <p className={mobile.note}>{`${MSG.li1}\n${method === 'SHARED' ? MSG.liShared : MSG.liPhone}`}</p>
+        </div>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={notifyParent}
+          className={mobile.notify}
+          onClick={() => setNotifyParent((checked) => !checked)}
+        >
+          <MobileCheck on={notifyParent} />
+          {MSG.notifyParent}
+        </button>
+      </MobileSheet>
+    )
+  }
 
   return (
     <Modal

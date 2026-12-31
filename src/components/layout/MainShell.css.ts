@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css'
 import { colors } from '@/styles/tokens/colors'
 import { media } from '@/styles/tokens/breakpoints'
+import { mobileColors } from '@/styles/tokens/mobile'
 import {
   sidebarWidthVar,
   bottomNavHeightVar,
@@ -33,8 +34,20 @@ export const shellStyle = style({
     [media.phone]: {
       vars: {
         [sidebarWidthVar]: '0px',
-        [bottomNavHeightVar]: 'calc(56px + env(safe-area-inset-bottom, 0px))',
+        [bottomNavHeightVar]: 'calc(80px + env(safe-area-inset-bottom, 0px))',
         [mobileTopBarHeightVar]: 'calc(56px + env(safe-area-inset-top, 0px))',
+      },
+      selectors: {
+        '&[data-sub-screen="true"]': {
+          vars: {
+            [bottomNavHeightVar]: '0px',
+          },
+        },
+        '&[data-home="true"]': {
+          vars: {
+            [mobileTopBarHeightVar]: 'env(safe-area-inset-top, 0px)',
+          },
+        },
       },
     },
   },
@@ -46,7 +59,8 @@ export const shellStyle = style({
       '@media': {
         [media.phone]: {
           vars: {
-            [lessonFooterHeightVar]: '148px',
+            [lessonFooterHeightVar]: 'calc(130px + env(safe-area-inset-bottom, 0px))',
+            [bottomNavHeightVar]: '0px',
           },
         },
       },
@@ -54,6 +68,13 @@ export const shellStyle = style({
     '&[data-attendance-bar="true"]': {
       vars: {
         [attendanceBarGapVar]: '200px',
+      },
+      '@media': {
+        [media.phone]: {
+          vars: {
+            [attendanceBarGapVar]: '0px',
+          },
+        },
       },
     },
   },
@@ -74,6 +95,19 @@ export const mainStyle = style({
       paddingLeft: '16px',
       paddingRight: '16px',
       paddingBottom: `calc(16px + ${bottomNavHeightVar} + ${lessonFooterHeightVar} + ${attendanceBarGapVar})`,
+      selectors: {
+        [`${shellStyle}[data-attendance-bar="true"] &`]: {
+          paddingTop: `calc(${mobileTopBarHeightVar} + 48px)`,
+        },
+        [`${shellStyle}[data-home="true"] &`]: {
+          padding: `0 0 calc(48px + ${bottomNavHeightVar} + ${attendanceBarGapVar})`,
+          backgroundColor: mobileColors.surfaceSoft,
+        },
+        [`${shellStyle}[data-lesson="true"] &, ${shellStyle}[data-alimtalk="true"] &, ${shellStyle}[data-management="true"] &, ${shellStyle}[data-tools="true"] &, ${shellStyle}[data-profile="true"] &`]: {
+          padding: `0 0 calc(${bottomNavHeightVar} + ${lessonFooterHeightVar})`,
+          backgroundColor: mobileColors.page,
+        },
+      },
     },
   },
 })

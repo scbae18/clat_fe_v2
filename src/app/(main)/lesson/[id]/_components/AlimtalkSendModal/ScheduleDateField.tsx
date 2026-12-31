@@ -47,7 +47,9 @@ interface ScheduleDateFieldProps {
   onChange: (value: string) => void
   buttonClassName?: string
   valueFormat?: string
-  icon?: 'chevron' | 'calendar'
+  icon?: 'chevron' | 'calendar' | 'none'
+  /** valueFormat 대신 버튼에 보여 줄 글자 */
+  valueLabel?: string
 }
 
 export default function ScheduleDateField({
@@ -57,6 +59,7 @@ export default function ScheduleDateField({
   buttonClassName,
   valueFormat = 'yyyy. MM. dd',
   icon = 'chevron',
+  valueLabel,
 }: ScheduleDateFieldProps) {
   const selectedDate = parseDateKey(value)
   const today = useMemo(() => {
@@ -145,8 +148,8 @@ export default function ScheduleDateField({
         aria-label={`${format(selectedDate, 'yyyy년 M월 d일')} 날짜 선택`}
         onClick={toggle}
       >
-        {format(selectedDate, valueFormat)}
-        {icon === 'calendar' ? (
+        {valueLabel ?? format(selectedDate, valueFormat)}
+        {icon === 'none' ? null : icon === 'calendar' ? (
           <CalendarIcon width={16} height={16} />
         ) : (
           <ChevronDownIcon

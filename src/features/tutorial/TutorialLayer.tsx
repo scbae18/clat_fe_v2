@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import Button from '@/components/common/Button'
 import Text from '@/components/common/Text'
+import { breakpoint } from '@/styles/tokens/breakpoints'
 import type { TutorialBeat } from './tutorialSteps'
 import { isTutorialGateOpen, subscribeTutorialGate } from './tutorialEvents'
 import * as styles from './tutorial.css'
@@ -95,7 +96,9 @@ export function TutorialLayer({
 
   const placeAbove = rect ? rect.bottom + 190 > window.innerHeight && rect.top > 200 : false
   const rawTop = rect ? (placeAbove ? rect.top - 170 : rect.bottom + 12) : 0
-  const tooltipTop = rect ? Math.max(16, Math.min(rawTop, window.innerHeight - 120)) : 0
+  // 모바일에서는 긴 대상 위에도 안내창의 버튼까지 다 보이게 한다.
+  const reserve = rect && window.innerWidth <= breakpoint.phoneMax ? 220 : 120
+  const tooltipTop = rect ? Math.max(16, Math.min(rawTop, window.innerHeight - reserve)) : 0
   const tooltipLeft = rect ? Math.min(Math.max(16, rect.left), window.innerWidth - 336) : 16
 
   if (!rect) {

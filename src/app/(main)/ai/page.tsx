@@ -11,11 +11,30 @@ import { AiToneSection } from './_components/AiToneSection'
 import { AiCriteriaSection } from './_components/AiCriteriaSection'
 import { AiMiscSection } from './_components/AiMiscSection'
 import { LessonToolsHeader } from '@/app/(main)/tools/_components/LessonToolsHeader'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileAiSettings from './_components/MobileAiSettings'
 import { lead } from '@/app/(main)/tools/lessonTools.css'
 
 export default function AiSettingsPage() {
   const form = useAiSettingsForm()
   const locked = form.settings.feedback_mode === 'MANUAL'
+  const isPhone = useIsPhone()
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <UnsavedChangesGuard
+        dirty={!form.loading && form.dirty}
+        mobileDialog
+        title="저장하지 않은 변경이 있어요"
+        description="저장하지 않고 나가면 바꾼 내용이 사라져요."
+        confirmLabel="나가기"
+        cancelLabel="계속 편집하기"
+      >
+        <MobileAiSettings form={form} />
+      </UnsavedChangesGuard>
+    )
+  }
 
   return (
     <>

@@ -26,7 +26,7 @@ export function useLessonAdhocItems({
   const addToast = useToastStore((s) => s.addToast)
 
   const addAdhocItem = useCallback(
-    async (body: CreateLessonAdhocItemBody) => {
+    async (body: CreateLessonAdhocItemBody): Promise<number | undefined> => {
       try {
         const created = await lessonService.addLessonItem(lessonId, body)
         const refreshed = await lessonService.getLesson(lessonId)
@@ -56,6 +56,7 @@ export function useLessonAdhocItems({
           )
         }
         addToast({ variant: 'success', message: '항목이 추가됐어요.' })
+        return created.id
       } catch (err: unknown) {
         const msg =
           (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data

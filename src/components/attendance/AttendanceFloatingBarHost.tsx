@@ -6,7 +6,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import AttendanceFloatingBar from './AttendanceFloatingBar'
 import AttendanceDetailModal from './AttendanceDetailModal'
 import AttendanceEndedModal from './AttendanceEndedModal'
-import ConfirmModal from '@/components/common/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import * as mobile from './MobileAttendance.css'
 import { useAttendanceFloatingBar } from '@/hooks/attendance/useAttendanceFloatingBar'
 import { attendanceBarGapVar } from '@/styles/layoutVars.css'
 import { breakpoint } from '@/styles/tokens/breakpoints'
@@ -36,6 +38,7 @@ export default function AttendanceFloatingBarHost() {
   const router = useRouter()
   const shared = bar.active?.method === 'SHARED'
   const reduceMotion = useReducedMotion()
+  const isPhone = useIsPhone()
 
   useEffect(() => {
     const slot = slotRef.current
@@ -53,11 +56,25 @@ export default function AttendanceFloatingBarHost() {
       window.removeEventListener('resize', apply)
       syncAttendanceClearance(null)
     }
-  }, [bar.active])
+  }, [bar.active, isPhone])
 
   return (
     <>
-      {bar.active ? (
+      {bar.active && isPhone ? (
+        <div className={mobile.pillSlot}>
+          <button
+            type="button"
+            className={mobile.pill}
+            aria-haspopup="dialog"
+            aria-label={`${bar.active.className} 출결 중, 남은 시간 ${bar.remainingLabel}. 출결 현황 보기`}
+            onClick={() => bar.setDetailOpen(true)}
+          >
+            <span className={mobile.pillText}>{bar.active.className} 출결 중</span>
+            <span className={mobile.pillTime}>{bar.remainingLabel}</span>
+          </button>
+        </div>
+      ) : null}
+      {bar.active && isPhone === false ? (
         <div className={slotStyle} ref={slotRef}>
           <motion.div
             className={`${slotInnerStyle} ${barMotionStyle}`}
@@ -94,6 +111,14 @@ export default function AttendanceFloatingBarHost() {
           onRequestEnd={() => {
             bar.setEndConfirmOpen(true)
           }}
+          onReopenKiosk={
+            shared
+              ? () => {
+                  bar.setDetailOpen(false)
+                  router.push(`/attendance/kiosk/${bar.active!.sessionId}`)
+                }
+              : undefined
+          }
         />
       ) : null}
 

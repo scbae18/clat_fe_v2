@@ -7,7 +7,7 @@ import type { EnforcedBilling } from '@/lib/billingView'
 import type { BillingInvoice } from '@/services/billing'
 import ChevronRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import Button from '@/components/common/Button'
-import ConfirmModal from '@/components/common/ConfirmModal/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
 import Toggle from '@/components/common/Toggle/Toggle'
 import {
   beginBillingCard,
@@ -37,6 +37,7 @@ import {
   wonLabel,
 } from '../_lib/meBilling'
 import { MePlanChangeModal } from './MePlanChangeModal'
+import MobileMeBilling, { type MobileBillingSlot } from './MobileMe/MobileMeBilling'
 
 type MeBillingPanelProps = {
   user: User
@@ -45,11 +46,12 @@ type MeBillingPanelProps = {
   hasOlder?: boolean
   loadingOlder?: boolean
   onLoadOlder?: () => void
+  mobile?: MobileBillingSlot
 }
 
 type CancelMode = 'cancel' | 'undo'
 
-export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlder, onLoadOlder }: MeBillingPanelProps) {
+export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlder, onLoadOlder, mobile }: MeBillingPanelProps) {
   const queryClient = useQueryClient()
   const { success, error, warning } = useToast()
   const menuRef = useRef<HTMLDivElement>(null)
@@ -291,6 +293,113 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
     }
   }
 
+  const modals = (
+    <>
+        {enforced ? (
+          <MePlanChangeModal
+            open={planOpen}
+            onClose={() => {
+              clearOpenPlanFromBenefit()
+              setPlanOpen(false)
+            }}
+            onAskCancel={onCancelClick}
+            enforced={enforced}
+            email={user.email}
+            name={user.name}
+          />
+        ) : null}
+        <ConfirmModal
+          isOpen={cancelCopy != null}
+          onClose={() => setCancelMode(null)}
+          onConfirm={() => void confirmCancel()}
+          title={cancelCopy?.title ?? ''}
+          descriptions={cancelCopy?.descriptions}
+          confirmLabel={cancelCopy?.confirmLabel}
+          confirmVariant={cancelCopy?.variant}
+        />
+        <ConfirmModal
+          isOpen={confirmOverage}
+          onClose={() => setConfirmOverage(false)}
+          onConfirm={() => void setOverage(true)}
+          title="초과 사용을 켤까요?"
+          descriptions={enforced ? overageEnableCopy(enforced) : []}
+          confirmLabel="켜기"
+        />
+        <ConfirmModal
+          isOpen={refundRow != null}
+          onClose={() => setRefundRow(null)}
+          onConfirm={() => void confirmRefund()}
+          title="이 결제를 환불할까요?"
+          descriptions={
+            refundRow
+              ? [
+                  `${moneyLabel(refundRow.refund_amount ?? 0)}을 환불하고 바로 무료로 바뀌어요.`,
+                  ...(refundRow.includes_upgrade ? ['요금제를 올리며 낸 차액도 함께 취소돼요.'] : []),
+                  refundRow.locked_students.length === 0
+                    ? '잠기는 학생은 없어요.'
+                    : `잠기는 학생은 ${refundRow.locked_students
+                        .slice(0, 4)
+                        .map((student) => student.name)
+                        .join(', ')}${refundRow.locked_students.length > 4 ? ` 외 ${refundRow.locked_students.length - 4}명` : ''}이에요.`,
+                  '카드사 반영에는 며칠 걸릴 수 있어요.',
+                ]
+              : []
+          }
+          confirmLabel="환불 받기"
+          confirmVariant="danger"
+        />
+        <ConfirmModal
+          isOpen={deleteTarget != null}
+          onClose={() => setDeleteCardId(null)}
+          onConfirm={() => void confirmDelete()}
+          title="이 카드를 지울까요?"
+          descriptions={
+            deleteTarget
+              ? [`${deleteTarget.company} ${deleteTarget.last4} 카드를 지워요.`, '지운 카드로는 결제되지 않아요.']
+              : []
+          }
+          confirmLabel="삭제"
+          confirmVariant="danger"
+        />
+    </>
+  )
+
+  if (mobile) {
+    return (
+      <>
+        <MobileMeBilling
+          {...mobile}
+          user={user}
+          enforced={enforced}
+          invoices={invoices}
+          cards={cards}
+          busy={busy}
+          pendingPlan={pendingCode ? pendingPlanName : null}
+          canCancel={!inFreePeriod || scheduledCancel}
+          scheduledCancel={scheduledCancel}
+          hasOlder={hasOlder}
+          loadingOlder={loadingOlder}
+          onLoadOlder={onLoadOlder}
+          onChangePlan={() => setPlanOpen(true)}
+          onCancel={onCancelClick}
+          onCancelNow={() => setCancelMode('cancel')}
+          onRetry={() => void retryPayment()}
+          onChangeCard={() => void changePastDueCard()}
+          onToggleOverage={() => {
+            if (!enforced) return
+            if (enforced.messages.overage_enabled) void setOverage(false)
+            else setConfirmOverage(true)
+          }}
+          onAddCard={() => void startAddCard()}
+          onMakeDefault={(id) => void makeDefault(id)}
+          onDeleteCard={setDeleteCardId}
+          onRefund={setRefundRow}
+        />
+        {modals}
+      </>
+    )
+  }
+
   return (
     <>
       <section className={styles.section}>
@@ -483,10 +592,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>결제 정보</h2>
-          <Pill tone="quiet">편집</Pill>
-        </div>
+        <h2 className={styles.sectionTitle}>결제 정보</h2>
         <div>
           <div className={styles.row}>
             <span className={styles.rowLabel}>결제 이메일</span>
@@ -572,72 +678,7 @@ export function MeBillingPanel({ user, enforced, invoices, hasOlder, loadingOlde
         ) : null}
       </section>
 
-      {enforced ? (
-        <MePlanChangeModal
-          open={planOpen}
-          onClose={() => {
-            clearOpenPlanFromBenefit()
-            setPlanOpen(false)
-          }}
-          onAskCancel={onCancelClick}
-          enforced={enforced}
-          email={user.email}
-          name={user.name}
-        />
-      ) : null}
-      <ConfirmModal
-        isOpen={cancelCopy != null}
-        onClose={() => setCancelMode(null)}
-        onConfirm={() => void confirmCancel()}
-        title={cancelCopy?.title ?? ''}
-        descriptions={cancelCopy?.descriptions}
-        confirmLabel={cancelCopy?.confirmLabel}
-        confirmVariant={cancelCopy?.variant}
-      />
-      <ConfirmModal
-        isOpen={confirmOverage}
-        onClose={() => setConfirmOverage(false)}
-        onConfirm={() => void setOverage(true)}
-        title="초과 사용을 켤까요?"
-        descriptions={enforced ? overageEnableCopy(enforced) : []}
-        confirmLabel="켜기"
-      />
-      <ConfirmModal
-        isOpen={refundRow != null}
-        onClose={() => setRefundRow(null)}
-        onConfirm={() => void confirmRefund()}
-        title="이 결제를 환불할까요?"
-        descriptions={
-          refundRow
-            ? [
-                `${moneyLabel(refundRow.refund_amount ?? 0)}을 환불하고 바로 무료로 바뀌어요.`,
-                ...(refundRow.includes_upgrade ? ['요금제를 올리며 낸 차액도 함께 취소돼요.'] : []),
-                refundRow.locked_students.length === 0
-                  ? '잠기는 학생은 없어요.'
-                  : `잠기는 학생은 ${refundRow.locked_students
-                      .slice(0, 4)
-                      .map((student) => student.name)
-                      .join(', ')}${refundRow.locked_students.length > 4 ? ` 외 ${refundRow.locked_students.length - 4}명` : ''}이에요.`,
-                '카드사 반영에는 며칠 걸릴 수 있어요.',
-              ]
-            : []
-        }
-        confirmLabel="환불 받기"
-        confirmVariant="danger"
-      />
-      <ConfirmModal
-        isOpen={deleteTarget != null}
-        onClose={() => setDeleteCardId(null)}
-        onConfirm={() => void confirmDelete()}
-        title="이 카드를 지울까요?"
-        descriptions={
-          deleteTarget
-            ? [`${deleteTarget.company} ${deleteTarget.last4} 카드를 지워요.`, '지운 카드로는 결제되지 않아요.']
-            : []
-        }
-        confirmLabel="삭제"
-        confirmVariant="danger"
-      />
+      {modals}
     </>
   )
 }

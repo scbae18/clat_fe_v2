@@ -10,14 +10,14 @@ import * as styles from './HomeTasks.css'
 const SKELETON_CARDS = [0, 1, 2] as const
 const FADE_MS = 200
 
-const LINKS = [
+export const LINKS = [
   { href: '/lesson', label: '수업 입력', icon: 'lesson', src: '/home/quick/lesson.svg' },
   { href: '/alimtalk/broadcast', label: '공지 보내기', icon: 'notice', src: '/home/quick/notice.svg' },
   { href: '/alimtalk/history', label: '보낸 문자', icon: 'sent', src: '/home/quick/sent.svg' },
   { href: '/management?tab=students', label: '학생 관리', icon: 'student', src: '/home/quick/student.svg' },
 ] as const
 
-function subjectOf(title: string): string {
+export function subjectOf(title: string): string {
   const markers = [' 수업을 만들어', ' 입력을 이어서', ' 알림톡을 보내', ' 알림톡이 예약', ' 예약 알림톡을']
   for (const marker of markers) {
     const index = title.indexOf(marker)
@@ -26,7 +26,7 @@ function subjectOf(title: string): string {
   return title
 }
 
-function taskCopy(item: BriefingItem): { title: string; body: string } {
+export function taskCopy(item: BriefingItem): { title: string; body: string } {
   if (item.kind === 'LESSON_MISSING') return { title: '수업 만들기', body: '오늘 수업을 만들어 주세요.' }
   if (item.kind === 'LESSON_INPUT') return { title: '수업 입력', body: '수업이 끝나면 출결과 과제, 점수를 입력해 주세요.' }
   if (item.kind === 'LESSON_UNSENT') return { title: '알림톡 발송', body: '입력은 끝났고 학부모에게 아직 보내지 않았어요.' }

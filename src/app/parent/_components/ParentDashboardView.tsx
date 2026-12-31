@@ -22,19 +22,19 @@ import { isCoreAttendanceLabel } from '@/lib/attendanceLabels'
 import { parseLessonScoreValue } from '@/lib/lessonScore'
 import * as styles from '../[token]/parentDashboard.css'
 
-function formatKoreanDate(dateStr: string) {
+export function formatKoreanDate(dateStr: string) {
   const d = new Date(dateStr)
   if (Number.isNaN(d.getTime())) return dateStr
   return format(d, 'M월 d일 (E)', { locale: ko })
 }
 
-function formatLessonHeading(dateStr: string) {
+export function formatLessonHeading(dateStr: string) {
   const d = new Date(dateStr)
   if (Number.isNaN(d.getTime())) return `${dateStr} 수업 결과`
   return `${format(d, 'M월 d일', { locale: ko })} 수업 결과`
 }
 
-function scoreNameAndValue(name: string, value: string) {
+export function scoreNameAndValue(name: string, value: string) {
   const match = /^(.*\S)\s+\(([^)]*)\)\s*$/.exec(value.trim())
   if (!match) return { name, value: value.trim() }
   const score = match[1].trim()
@@ -50,7 +50,7 @@ export function shiftDate(dateStr: string, days: number) {
   return format(d, 'yyyy-MM-dd')
 }
 
-function tutorialIncomplete(data: ParentDashboardData): ParentDashboardData['incomplete_items'] {
+export function tutorialIncomplete(data: ParentDashboardData): ParentDashboardData['incomplete_items'] {
   return [
     {
       item_name: '오답노트',
@@ -69,7 +69,7 @@ function tutorialIncomplete(data: ParentDashboardData): ParentDashboardData['inc
   ]
 }
 
-function tutorialRecent(data: ParentDashboardData): ParentDashboardData['recent_lessons'] {
+export function tutorialRecent(data: ParentDashboardData): ParentDashboardData['recent_lessons'] {
   return [
     {
       lesson_date: shiftDate(data.lesson_date, 7),
@@ -99,7 +99,7 @@ function SparkleIcon() {
   )
 }
 
-function trendPercent(point: ParentScoreTrend['points'][number]) {
+export function trendPercent(point: ParentScoreTrend['points'][number]) {
   if (point.percent != null) return point.percent
   return parseLessonScoreValue(point.value)?.percent ?? null
 }

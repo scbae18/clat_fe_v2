@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import { phraseNeedsTrailSpace } from '@/lib/fillMessagePhrase'
 import * as styles from './VariablePhraseField.css'
 
@@ -209,12 +209,27 @@ interface VariablePhraseFieldProps {
   onChange: (value: string) => void
   placeholder: string
   ariaLabel: string
+  /** 터치로 커서가 풀려도 마지막 자리에 넣고, 커서를 둔 적이 없으면 맨 끝에 넣는다. */
+  rememberCaret?: boolean
 }
 
 const VariablePhraseField = forwardRef<VariablePhraseFieldHandle, VariablePhraseFieldProps>(
-  function VariablePhraseField({ value, onChange, placeholder, ariaLabel }, ref) {
+  function VariablePhraseField({ value, onChange, placeholder, ariaLabel, rememberCaret = false }, ref) {
     const editorRef = useRef<HTMLDivElement>(null)
     const lastValue = useRef<string | null>(null)
+    const caretRef = useRef<Range | null>(null)
+
+    useEffect(() => {
+      if (!rememberCaret) return
+      const remember = () => {
+        const root = editorRef.current
+        const sel = window.getSelection()
+        if (!root || !sel || document.activeElement !== root || !selectionInside(root)) return
+        caretRef.current = sel.getRangeAt(0).cloneRange()
+      }
+      document.addEventListener('selectionchange', remember)
+      return () => document.removeEventListener('selectionchange', remember)
+    }, [rememberCaret])
 
     const emit = () => {
       const root = editorRef.current
@@ -236,7 +251,15 @@ const VariablePhraseField = forwardRef<VariablePhraseFieldHandle, VariablePhrase
       insertToken(token: string) {
         const root = editorRef.current
         if (!root) return
-        root.focus()
+        const kept = rememberCaret && !selectionInside(root) ? caretRef.current : null
+        const fresh = rememberCaret && !caretRef.current && document.activeElement !== root
+        root.focus({ preventScroll: rememberCaret })
+        if (fresh) placeCaretAtEnd(root)
+        else if (kept && root.contains(kept.startContainer)) {
+          const restored = window.getSelection()
+          restored?.removeAllRanges()
+          restored?.addRange(kept)
+        }
         if (!selectionInside(root)) placeCaretAtEnd(root)
         const sel = window.getSelection()
         const range = sel && sel.rangeCount > 0 ? sel.getRangeAt(0) : null

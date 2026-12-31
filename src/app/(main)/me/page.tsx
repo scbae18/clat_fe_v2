@@ -7,10 +7,16 @@ import { useBillingMe } from './_hooks/useBillingMe'
 import { MeIdentityCard } from './_components/MeIdentityCard'
 import { MeAccountSections } from './_components/MeAccountSections'
 import { MeAccountModals } from './_components/MeAccountModals'
+import MobileMe from './_components/MobileMe/MobileMe'
+import { useIsPhone } from '@/hooks/useIsPhone'
 
 export default function MyProfilePage() {
   const profile = useMyProfile()
   const billing = useBillingMe()
+  const isPhone = useIsPhone()
+
+  if (isPhone == null) return null
+  if (isPhone) return <MobileMe profile={profile} billing={billing} />
 
   if (profile.loading || !profile.user) {
     return (

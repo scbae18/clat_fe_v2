@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import ConfirmModal from '@/components/common/ConfirmModal'
+import { MobileDialog } from '@/components/mobile/MobileUi'
+import { useIsPhone } from '@/hooks/useIsPhone'
 import Modal from '@/components/common/Modal'
 import {
   actionButtonStyle,
@@ -62,6 +64,7 @@ export function UnsavedChangesGuard({
   cancelLabel,
   appearance = 'default',
   onSave,
+  mobileDialog = false,
   children,
 }: {
   dirty: boolean
@@ -74,9 +77,12 @@ export function UnsavedChangesGuard({
   appearance?: 'default' | 'leave' | 'ai-leave'
   /** 있으면 나가기 전에 저장하거나, 저장하지 않고 나갈 수 있다. */
   onSave?: () => Promise<boolean>
+  /** 모바일에서는 모바일 확인 창으로 띄운다. */
+  mobileDialog?: boolean
   children?: ReactNode
 }) {
   const router = useRouter()
+  const isPhone = useIsPhone()
   const dirtyRef = useRef(dirty)
   dirtyRef.current = dirty
   const onSaveRef = useRef(onSave)
@@ -180,7 +186,20 @@ export function UnsavedChangesGuard({
   return (
     <LeaveContext.Provider value={requestLeave}>
       {children}
-      {appearance === 'leave' || appearance === 'ai-leave' ? (
+      {(appearance === 'leave' || mobileDialog) && isPhone ? (
+        <MobileDialog
+          open={pendingHref !== null}
+          centered
+          onClose={closePrompt}
+          onCancel={onSave ? leaveNow : closePrompt}
+          onConfirm={onSave ? saveAndLeave : leaveNow}
+          title={title}
+          description={leaveLines.join('\n')}
+          cancelLabel={leaveCancelLabel}
+          confirmLabel={leaveConfirmLabel}
+          busy={saving}
+        />
+      ) : appearance === 'leave' || appearance === 'ai-leave' ? (
         <Modal
           isOpen={pendingHref !== null}
           onClose={closePrompt}

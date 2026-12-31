@@ -6,6 +6,8 @@ import ChevronLeft from '@/assets/icons/icon-chevron-left.svg'
 import { updateNotices } from '@/services/updateNotices'
 import { UpdateArchive } from '../_components/HelpCenter'
 import * as styles from '../help.css'
+import { MobileUpdateArchive } from '../_components/MobileHelp/MobileHelp'
+import { useIsPhone } from '@/hooks/useIsPhone'
 
 export default function HelpUpdatesPage() {
   const updatesQuery = useQuery({
@@ -13,6 +15,10 @@ export default function HelpUpdatesPage() {
     queryFn: () => updateNotices.list(),
     refetchOnWindowFocus: false,
   })
+
+  const isPhone = useIsPhone()
+  if (isPhone == null) return null
+  if (isPhone) return <MobileUpdateArchive query={updatesQuery} />
 
   return (
     <div className={styles.page}>

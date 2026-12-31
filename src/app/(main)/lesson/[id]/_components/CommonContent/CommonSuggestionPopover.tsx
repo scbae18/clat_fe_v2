@@ -61,7 +61,7 @@ function PopoverTail() {
   )
 }
 
-function buildOptions(
+export function buildOptions(
   suggestion: CommonSuggestionItem,
   onApplyLastClass: (value: string) => void,
   onApplySuggestion: (value: string) => void

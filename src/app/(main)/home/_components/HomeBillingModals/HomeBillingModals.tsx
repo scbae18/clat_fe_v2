@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
 import Text from '@/components/common/Text'
+import { MobileDialog } from '@/components/mobile/MobileUi'
 import { isEnforcedBilling } from '@/lib/billingView'
 import { billingService } from '@/services/billing'
 import * as styles from './HomeBillingModals.css'
@@ -39,7 +40,7 @@ function dismissKey(type: HomeBanner): string {
   return `clat.billing.home.${type}`
 }
 
-export default function HomeBillingModals() {
+export default function HomeBillingModals({ phone = false }: { phone?: boolean }) {
   const router = useRouter()
   const meQuery = useQuery({
     queryKey: ['billing', 'me'],
@@ -65,6 +66,23 @@ export default function HomeBillingModals() {
   }
 
   const copy = open ? COPY[open] : null
+
+  if (phone) {
+    return (
+      <MobileDialog
+        open={copy != null}
+        onClose={close}
+        onConfirm={() => {
+          close()
+          if (copy) router.push(copy.href)
+        }}
+        title={copy?.title ?? ''}
+        description={copy?.body ?? ''}
+        confirmLabel={copy?.action ?? ''}
+        cancelLabel="닫기"
+      />
+    )
+  }
 
   return (
     <Modal isOpen={copy != null} onClose={close} size="sm">

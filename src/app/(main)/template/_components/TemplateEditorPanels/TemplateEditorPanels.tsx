@@ -8,7 +8,7 @@ import { leftSectionStyle, leftStackStyle, previewCardStyle, rightSectionStyle, 
 import type useTemplateEditor from '@/hooks/useTemplateEditor'
 import type { TemplateItem } from '../../_types/template'
 
-const ATTENDANCE_DISPLAY: TemplateItem = {
+export const ATTENDANCE_DISPLAY: TemplateItem = {
   id: '__attendance__',
   label: '출결 *',
   isActive: true,

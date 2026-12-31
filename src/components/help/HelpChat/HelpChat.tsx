@@ -3,11 +3,13 @@
 import { FormEvent, useEffect, useRef, useState, type RefObject } from 'react'
 import Link from 'next/link'
 import { isAxiosError } from '@/lib/api/http'
+import { MobileIcon } from '@/components/mobile/MobileUi'
 import { askHelpChat, helpPagePath, rateHelpChat, type HelpChatLink } from '@/services/helpChat'
 import CloseIcon from '@/assets/icons/icon-close.svg'
 import LogoMark from '@/assets/logo/logo-mark.svg'
 import LogoAiAssistant from '@/assets/logo/logo-ai-assistant.svg'
 import SendIcon from '@/assets/icons/icon-chevron-right.svg'
+import { useUiStore } from '@/stores/uiStore'
 import * as styles from './HelpChat.css'
 
 interface Turn {
@@ -199,7 +201,7 @@ function AssistantMessage({
   )
 }
 
-export default function HelpChat() {
+export default function HelpChat({ hideLauncher = false }: { hideLauncher?: boolean }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
@@ -207,6 +209,18 @@ export default function HelpChat() {
   const logRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
   const epoch = useRef(0)
+  const signal = useUiStore((s) => s.helpChatSignal)
+  const seenSignal = useRef(signal)
+
+  useEffect(() => {
+    if (seenSignal.current === signal) return
+    seenSignal.current = signal
+    setOpen(true)
+  }, [signal])
+
+  useEffect(() => {
+    if (hideLauncher) setOpen(false)
+  }, [hideLauncher])
 
   function takeId() {
     const id = nextId.current
@@ -405,18 +419,31 @@ export default function HelpChat() {
           </form>
         </section>
       ) : null}
-      <button
-        type="button"
-        className={`${styles.launcherStyle}${open ? ` ${styles.launcherOpenStyle}` : ''}`}
-        aria-expanded={open}
-        aria-label={open ? 'AI 조교 닫기' : 'AI 조교 열기'}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <span className={styles.launcherIconStyle} aria-hidden="true">
-          <LogoMark width={16} height={16} />
-        </span>
-        AI 조교
-      </button>
+      {hideLauncher ? null : (
+        <>
+          <button
+            type="button"
+            className={`${styles.launcherStyle}${open ? ` ${styles.launcherOpenStyle}` : ''}`}
+            aria-expanded={open}
+            aria-label={open ? 'AI 조교 닫기' : 'AI 조교 열기'}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className={styles.launcherIconStyle} aria-hidden="true">
+              <LogoMark width={16} height={16} />
+            </span>
+            AI 조교
+          </button>
+          <button
+            type="button"
+            className={`${styles.phoneLauncherStyle}${open ? ` ${styles.launcherOpenStyle}` : ''}`}
+            aria-expanded={open}
+            aria-label={open ? 'AI 조교 닫기' : 'AI 조교 열기'}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <MobileIcon name="ai-mark" size={20} />
+          </button>
+        </>
+      )}
     </div>
   )
 }

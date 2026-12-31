@@ -3,6 +3,9 @@
 import Text from '@/components/common/Text'
 import Button from '@/components/common/Button'
 import Modal from '@/components/common/Modal'
+import { MobileDialog } from '@/components/mobile/MobileUi'
+import { MobileNotice } from '@/components/mobile/MobileKit'
+import { useIsPhone } from '@/hooks/useIsPhone'
 import type { LessonTemplateChange } from '@/services/lesson'
 import { actionsStyle, contentStyle, titleStyle } from './TemplateChangeModal.css'
 
@@ -30,6 +33,32 @@ export default function TemplateChangeModal({
 }: TemplateChangeModalProps) {
   const removed = names(change?.removed)
   const added = names(change?.added)
+  const isPhone = useIsPhone()
+  if (isPhone) {
+    return (
+      <MobileDialog
+        open={isOpen}
+        centered
+        onClose={() => {}}
+        onCancel={() => {
+          if (!busy) onKeep()
+        }}
+        onConfirm={onSwitch}
+        title="템플릿이 변경됐어요"
+        description="전환하면 없어진 항목에 입력한 내용은 지워져요."
+        cancelLabel="그대로 사용하기"
+        confirmLabel="전환하기"
+        busy={busy}
+      >
+        {removed ? <MobileNotice title="없어지는 항목">{removed}</MobileNotice> : null}
+        {added ? (
+          <MobileNotice tone="brand" title="새로 생기는 항목">
+            {added}
+          </MobileNotice>
+        ) : null}
+      </MobileDialog>
+    )
+  }
 
   return (
     <Modal

@@ -38,6 +38,8 @@ import {
   type ParentDashboardSectionId,
 } from '@/services/parentDashboard'
 import { parentDashboardSettingsService } from '@/services/parentDashboardSettings'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileDashboardSettings from './_components/MobileDashboardSettings'
 import * as styles from './dashboardSettings.css'
 
 const COPY: Record<
@@ -157,6 +159,7 @@ function SortableRow({
 }
 
 export default function ParentDashboardSettingsPage() {
+  const isPhone = useIsPhone()
   const { success, error } = useToast()
   const [saved, setSaved] = useState<ParentDashboardSection[]>(DEFAULT_PARENT_DASHBOARD_SECTIONS)
   const [sections, setSections] = useState<ParentDashboardSection[]>(DEFAULT_PARENT_DASHBOARD_SECTIONS)
@@ -251,6 +254,37 @@ export default function ParentDashboardSettingsPage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <UnsavedChangesGuard
+        dirty={ready && dirty}
+        mobileDialog
+        title="저장하지 않은 변경이 있어요"
+        description="저장하지 않고 나가면 바꾼 내용이 사라져요."
+        confirmLabel="나가기"
+        cancelLabel="계속 편집하기"
+      >
+        <MobileDashboardSettings
+          sections={sections}
+          loading={loading}
+          ready={ready}
+          saving={saving}
+          onToggle={(id) => {
+            if (!ready || saving) return
+            setSections((current) =>
+              current.map((row) => (row.id === id ? { ...row, enabled: !row.enabled } : row)),
+            )
+          }}
+          onDragEnd={onDragEnd}
+          onSave={() => void save()}
+          onReset={() => void reset()}
+          onReload={load}
+        />
+      </UnsavedChangesGuard>
+    )
   }
 
   return (

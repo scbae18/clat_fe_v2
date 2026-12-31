@@ -45,6 +45,10 @@ import ScheduleTimeField from './ScheduleTimeField'
 import BroadcastSendConfirm, {
   type BroadcastRecipient,
 } from '@/app/(main)/alimtalk/broadcast/_components/BroadcastSendConfirm/BroadcastSendConfirm'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import ResponsiveConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import MobileAlimtalkSend from '../MobileAlimtalk/MobileAlimtalkSend'
+import MobileSendConfirm from '../MobileAlimtalk/MobileSendConfirm'
 import * as styles from './AlimtalkSendModal.css'
 
 function maskPhone(phone: string): string {
@@ -298,6 +302,7 @@ export default function AlimtalkSendModal({
   onSendScheduleChange,
   onSaveMessageOrder,
 }: AlimtalkSendModalProps) {
+  const isPhone = useIsPhone()
   const queryClient = useQueryClient()
   const addToast = useToastStore((s) => s.addToast)
   const teacherName = useUserStore((s) => s.user?.name) ?? '강사명'
@@ -550,6 +555,12 @@ export default function AlimtalkSendModal({
     }
   }, [isOpen, lessonId, sendChannel])
 
+  useEffect(() => {
+    if (!isPhone || !isClosing) return
+    setIsClosing(false)
+    onClose()
+  }, [isPhone, isClosing, onClose])
+
   if (!mounted || (!isOpen && !isClosing)) return null
 
   const selectableRows = rows.filter((r) =>
@@ -797,6 +808,135 @@ export default function AlimtalkSendModal({
       setSending(false)
       setSendProgress(null)
     }
+  }
+
+  if (isPhone) {
+    const now = seoulDatetimeLocal(new Date())
+    const cannotSend = selected.size === 0 || !sendChannel
+    return createPortal(
+      <>
+        <MobileAlimtalkSend
+          lessonId={lessonId}
+          rows={rows}
+          loading={loading}
+          selected={selected}
+          focused={focused}
+          onFocus={setFocusId}
+          onPreviewTab={setPreviewTab}
+          selectable={(row) => isRowSelectable(row, sendToParent, sendToStudent)}
+          studentPhone={(row) => phoneOrDash(row.phone)}
+          parentPhone={parentPhoneText}
+          allSelected={allSelected}
+          canSelectAll={!loading && selectableRows.length > 0}
+          onToggleAll={toggleAll}
+          onToggle={toggleOne}
+          toParent={sendToParent}
+          toStudent={sendToStudent}
+          onToggleParent={() => {
+            audienceTouched.current = true
+            setSendToParent((value) => !value)
+          }}
+          onToggleStudent={() => {
+            audienceTouched.current = true
+            setSendToStudent((value) => !value)
+          }}
+          parentCount={recipients.parents.length}
+          studentCount={recipients.students.length}
+          frameHeader={parentFrameHeader}
+          checks={visibleChecks}
+          resendNotice={
+            alreadySent ? alreadySent.text || '이미 보낸 수업이에요. 다시 보내면 통수가 또 들어요.' : null
+          }
+          onSettings={messageOrderModal.open}
+          aiStatus={aiStatusById}
+          tracked={trackedAiIds}
+          preview={dashboardPreview}
+          previewLoading={dashboardLoading || previewTab !== 'dashboard'}
+          regenerating={regenerating}
+          onRegenerate={() => void handleRegenerate()}
+          onSaved={(saved) => {
+            setDashboardPreview(saved)
+            if (saved.ai_feedback_status !== 'pending' || !focused) return
+            const id = focused.student_id
+            setTrackedAiIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
+            setAiStatusById((prev) => ({
+              ...prev,
+              [id]: { student_id: id, status: 'pending', stale: false },
+            }))
+          }}
+          scheduleLabel={sendSchedule ? formatScheduleLabel(sendSchedule.scheduled_at) : null}
+          scheduleDisabled={sending || loading || scheduling || (!sendSchedule && cannotSend)}
+          onSchedule={() => (sendSchedule ? setCancelScheduleOpen(true) : openSchedulePicker())}
+          picker={
+            pickingTime && !sendSchedule
+              ? {
+                  value: timeValue,
+                  now,
+                  busy: scheduling,
+                  disabled: scheduling || !timeValue || timeValue < now || cannotSend,
+                  onDate: (date) => {
+                    const time = timeValue.slice(11, 16)
+                    const nextTime =
+                      date === now.slice(0, 10) && time < now.slice(11, 16) ? now.slice(11, 16) : time
+                    setTimeValue(`${date}T${nextTime}`)
+                  },
+                  onTime: (time) => {
+                    const next = `${timeValue.slice(0, 10)}T${time}`
+                    if (next >= now) setTimeValue(next)
+                  },
+                  onConfirm: () => void confirmSchedule(),
+                  onClose: () => {
+                    if (!scheduling) setPickingTime(false)
+                  },
+                }
+              : null
+          }
+          sendDisabled={sending || loading || cannotSend}
+          onSend={() => void requestSend()}
+          sending={sending}
+          sendProgress={sendProgress}
+          onClose={handleClose}
+          lengthErrors={lengthOpen ? lengthNames : null}
+          onCloseLength={() => setLengthOpen(false)}
+        />
+        {confirmOpen ? (
+          <MobileSendConfirm
+            count={selected.size}
+            caution={
+              visibleChecks.length > 0
+                ? `확인하지 않은 내용 ${visibleChecks.length}건이 있어요.`
+                : undefined
+            }
+            students={recipients.students}
+            parents={recipients.parents}
+            onClose={() => setConfirmOpen(false)}
+            onConfirm={() => void handleSend()}
+          />
+        ) : null}
+        <ResponsiveConfirmModal
+          isOpen={cancelScheduleOpen}
+          onClose={() => setCancelScheduleOpen(false)}
+          onConfirm={() => void confirmCancelSchedule()}
+          title="예약을 취소할까요?"
+          descriptions={['예약 알림톡이 발송되지 않습니다. 다시 예약할 수 있어요.']}
+          confirmLabel="예약 취소"
+          cancelLabel="닫기"
+          confirmVariant="danger"
+        />
+        <LessonMessageOrderModal
+          isOpen={messageOrderModal.isOpen}
+          onClose={messageOrderModal.close}
+          lesson={lesson}
+          commonValues={commonValues}
+          students={students}
+          onSave={async (items) => {
+            await onSaveMessageOrder(items)
+            await loadPreview()
+          }}
+        />
+      </>,
+      document.body,
+    )
   }
 
   return createPortal(

@@ -40,6 +40,8 @@ import { useLessonList } from '@/hooks/lesson/useLessonList'
 import { formatCompletionRatePercent } from '@/lib/completionRate'
 import { formatParentMessageDate } from '@/lib/formatLessonDate'
 import type { LessonSummary } from '@/services/lesson'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileLessonList from './_components/MobileLesson/MobileLessonList'
 
 const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일']
 type DateStatus = 'done' | 'inProgress' | 'none'
@@ -99,6 +101,7 @@ interface WeekSlideState {
 
 function LessonPageContent() {
   const router = useRouter()
+  const isPhone = useIsPhone()
   const searchParams = useSearchParams()
   const dateParam = searchParams.get('date')
   const initialDate = parseDateParam(dateParam) ?? new Date()
@@ -186,6 +189,21 @@ function LessonPageContent() {
   }, [weekSlide])
 
   const selectedLabel = `${format(selectedDate, 'M월 d일')}(${DAYS_KO[selectedDate.getDay() === 0 ? 6 : selectedDate.getDay() - 1]}) 수업`
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <MobileLessonList
+        list={list}
+        selectedDate={selectedDate}
+        onSelect={(date) => {
+          setSelectedDate(date)
+          setCurrentWeek(date)
+          replaceDateInUrl(date)
+        }}
+      />
+    )
+  }
 
   return (
     <div className={pageStyle}>

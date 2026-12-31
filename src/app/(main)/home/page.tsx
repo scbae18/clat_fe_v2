@@ -1,7 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useIsPhone } from '@/hooks/useIsPhone'
 import { useUserStore } from '@/stores/userStore'
+import MobileHome from './_components/MobileHome/MobileHome'
 import HomeAttention from './_components/HomeAttention/HomeAttention'
 import HomeBillingModals from './_components/HomeBillingModals/HomeBillingModals'
 import HomeCalendar from './_components/HomeCalendar/HomeCalendar'
@@ -30,6 +32,13 @@ function seoulToday(): { date: string; weekday: string } {
 }
 
 export default function HomePage() {
+  const isPhone = useIsPhone()
+  const today = useMemo(() => seoulToday(), [])
+  if (isPhone == null) return null
+  return isPhone ? <MobileHome today={today} /> : <DesktopHome />
+}
+
+function DesktopHome() {
   const name = useUserStore((state) => state.user?.name?.trim() || '선생님')
   const tasks = useHomeTasks()
   const [todayEvents, setTodayEvents] = useState<number | null>(null)

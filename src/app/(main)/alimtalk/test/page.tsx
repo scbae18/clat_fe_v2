@@ -21,6 +21,8 @@ import {
 } from '../broadcast/_lib/broadcastNotice'
 import * as noticeStyles from '../broadcast/broadcast.css'
 import * as baseStyles from '../alimtalkSettings.css'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileAlimtalkTest from './_components/MobileAlimtalkTest'
 import * as styles from './test.css'
 
 const KINDS: Array<{ kind: AlimtalkTestKind; label: string }> = [
@@ -30,6 +32,7 @@ const KINDS: Array<{ kind: AlimtalkTestKind; label: string }> = [
 ]
 
 export default function AlimtalkTestPage() {
+  const isPhone = useIsPhone()
   const { success, error, warning } = useToast()
   const [phone, setPhone] = useState<string | null>(null)
   const [remaining, setRemaining] = useState<number | null>(null)
@@ -123,6 +126,29 @@ export default function AlimtalkTestPage() {
 
   const blocked = sending != null || remaining === 0 || !phone
   const noticeCount = Array.from(noticeBody).length
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <MobileAlimtalkTest
+        kinds={KINDS}
+        phone={phone}
+        remaining={remaining}
+        limit={limit}
+        mock={deliveryMode === 'mock'}
+        panel={panel}
+        noticeType={noticeType}
+        sending={sending != null}
+        blocked={blocked}
+        onPanel={openPanel}
+        onNoticeType={setNoticeType}
+        onLesson={(value) => {
+          lessonRef.current = value
+        }}
+        onSend={(kind) => void send(kind)}
+      />
+    )
+  }
 
   return (
     <div className={baseStyles.pageRoot}>

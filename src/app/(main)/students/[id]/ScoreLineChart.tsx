@@ -32,7 +32,7 @@ export interface ScoreSeries {
   points: { xIdx: number; meta: ChartPointMeta }[]
 }
 
-function buildSeries(rows: ScoreHistoryPoint[]): {
+export function buildSeries(rows: ScoreHistoryPoint[]): {
   xKeys: string[]
   series: ScoreSeries[]
   yMin: number

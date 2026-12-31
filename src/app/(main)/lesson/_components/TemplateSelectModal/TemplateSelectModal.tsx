@@ -11,6 +11,11 @@ import ArrowRightIcon from '@/assets/icons/icon-chevron-right.svg'
 import { templateService, type Template, type TemplateDetail } from '@/services/template'
 import type { LessonItemDetail } from '@/services/lesson'
 import type { LessonStudent } from '@/types/lessonStudent'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { MobileActions, MobileButton, MobileSheet } from '@/components/mobile/MobileUi'
+import { MobileNotice, MobileOption } from '@/components/mobile/MobileKit'
+import * as kit from '@/components/mobile/MobileKit.css'
+import * as m from '../MobileLesson/MobileLessonList.css'
 import { droppedCurrentTemplateIds, droppedTemplateNotice } from './droppedTemplateNotice'
 import {
   modalContentStyle,
@@ -58,6 +63,7 @@ export default function TemplateSelectModal({
   students = [],
 }: TemplateSelectModalProps) {
   const requestLeave = useRequestLeave()
+  const isPhone = useIsPhone()
   const [templates, setTemplates] = useState<Template[]>([])
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [currentDetail, setCurrentDetail] = useState<TemplateDetail | null>(null)
@@ -124,6 +130,85 @@ export default function TemplateSelectModal({
           students,
         })
       : null
+
+  if (isPhone) {
+    const noTemplates = templates.length === 0 && !currentTemplateId
+    return (
+      <MobileSheet
+        open={isOpen}
+        onClose={handleClose}
+        label={title}
+        title={title}
+        tour="lesson-template-modal"
+        footer={
+          <MobileActions>
+            {noTemplates ? (
+              <MobileButton onClick={() => requestLeave('/template/new')}>템플릿 만들러 가기</MobileButton>
+            ) : (
+              <>
+                <MobileButton tone="gray" onClick={handleClose}>
+                  취소
+                </MobileButton>
+                <MobileButton onClick={handleConfirm} disabled={!selectedId || isLoading} tour="lesson-create">
+                  {confirmLabel}
+                </MobileButton>
+              </>
+            )}
+          </MobileActions>
+        }
+      >
+        {currentTemplateId && currentDetail ? (
+          <div className={m.templateGroup}>
+            <p className={kit.groupLabel}>현재</p>
+            <p className={m.templateName}>{currentDetail.name}</p>
+            <div className={m.tagList}>
+              {currentDetail.items
+                .filter((item) => item.item_type !== 'ATTENDANCE')
+                .map((item) => (
+                  <span key={item.id} className={m.tag} data-tone={droppedIds.has(item.id) ? 'dropped' : 'brand'}>
+                    {item.name}
+                  </span>
+                ))}
+            </div>
+          </div>
+        ) : null}
+        {noTemplates ? (
+          <p className={kit.empty}>{'등록된 템플릿이 없어요.\n템플릿을 먼저 만들어주세요.'}</p>
+        ) : (
+          <div className={m.templateGroup}>
+            {currentTemplateId ? <p className={kit.groupLabel}>변경 후</p> : null}
+            {dropdownOptions.length === 0 ? <p className={kit.empty}>바꿀 수 있는 템플릿이 없어요.</p> : null}
+            <div className={kit.optionList} role="radiogroup" aria-label={title}>
+              {dropdownOptions.map((option) => (
+                <MobileOption
+                  key={option.value}
+                  on={String(selectedId) === option.value}
+                  name={option.label}
+                  onSelect={() => void handleSelect(option.value)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        {selectedDetail ? (
+          <div className={m.tagList}>
+            {selectedDetail.items
+              .filter((item) => !currentTemplateId || item.item_type !== 'ATTENDANCE')
+              .map((item) => (
+                <span
+                  key={item.id}
+                  className={m.tag}
+                  data-tone={currentTemplateId || item.is_common ? 'brand' : undefined}
+                >
+                  {item.name}
+                </span>
+              ))}
+          </div>
+        ) : null}
+        {dropped ? <MobileNotice title={dropped.title}>{dropped.detail || undefined}</MobileNotice> : null}
+      </MobileSheet>
+    )
+  }
 
   return (
     <Modal

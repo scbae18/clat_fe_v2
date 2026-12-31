@@ -22,6 +22,8 @@ import VariablePhraseField, {
 } from '@/app/(main)/alimtalk/_components/VariablePhraseField/VariablePhraseField'
 import * as styles from '@/app/(main)/alimtalk/alimtalkSettings.css'
 import { LessonToolsHeader } from '../_components/LessonToolsHeader'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import MobileGreeting from './_components/MobileGreeting'
 import { lead } from '../lessonTools.css'
 
 const LESSON_SAMPLE = [
@@ -80,6 +82,7 @@ function InsertChips({ onInsert, tour }: { onInsert: (token: string) => void; to
 }
 
 export default function GreetingSettingsPage() {
+  const isPhone = useIsPhone()
   const { success, error } = useToast()
   const teacherName = useUserStore((state) => state.user?.name)?.trim() || '선생님'
   const introRef = useRef<VariablePhraseFieldHandle>(null)
@@ -146,6 +149,29 @@ export default function GreetingSettingsPage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  if (isPhone == null) return null
+  if (isPhone) {
+    return (
+      <MobileGreeting
+        loading={loading}
+        saving={saving}
+        mock={deliveryMode === 'mock'}
+        intro={intro}
+        outro={outro}
+        header={fillLessonAlimtalkFrameHeader({
+          academyName,
+          teacherName,
+          studentName: PREVIEW_STUDENT_NAME,
+          lessonDate: PREVIEW_DATE,
+        })}
+        samples={previewSamples}
+        onIntro={setIntro}
+        onOutro={setOutro}
+        onSave={() => void handleSave()}
+      />
+    )
   }
 
   return (

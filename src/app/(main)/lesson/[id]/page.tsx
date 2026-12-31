@@ -14,7 +14,11 @@ import LessonSectionHeading from './_components/LessonSectionHeading/LessonSecti
 import CommonContent from './_components/CommonContent/CommonContent'
 import ProgressBar from './_components/ProgressBar/ProgressBar'
 import AlimtalkSendModal from './_components/AlimtalkSendModal/AlimtalkSendModal'
-import ConfirmModal from '@/components/common/ConfirmModal'
+import ConfirmModal from '@/components/mobile/ResponsiveConfirmModal'
+import { useIsPhone } from '@/hooks/useIsPhone'
+import { itemRef } from '@/lib/lessonItemRef'
+import MobileLessonDetail, { MobileMissingTemplate } from './_components/MobileLessonDetail/MobileLessonDetail'
+import MobileCommonContent from './_components/MobileLessonDetail/MobileCommonContent'
 import { UnsavedChangesGuard, useRequestLeave } from '@/components/common/UnsavedChangesGuard'
 import TemplateSelectModal from '../_components/TemplateSelectModal/TemplateSelectModal'
 import TemplateChangeModal from './_components/TemplateChangeModal/TemplateChangeModal'
@@ -75,6 +79,7 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
   const { id } = use(params)
   const lessonId = Number(id)
   const router = useRouter()
+  const isPhone = useIsPhone()
   const queryClient = useQueryClient()
   const addToast = useToastStore((s) => s.addToast)
 
@@ -193,9 +198,32 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
     }
   }
 
-  if (isLoading || !lesson) return null
+  if (isLoading || !lesson || isPhone == null) return null
 
   const lessonListHref = `/lesson?date=${format(new Date(lesson.lesson_date), 'yyyy-MM-dd')}`
+  const mobileTitle = `${format(new Date(lesson.lesson_date), 'M월 d일 (E)', { locale: ko })} ${lesson.class_name}`
+
+  if (error === 'TEMPLATE_NOT_FOUND' && isPhone) {
+    return (
+      <>
+        <MobileMissingTemplate
+          title={mobileTitle}
+          onBack={() => {
+            invalidateLessonLists(queryClient)
+            router.push(lessonListHref)
+          }}
+          onSelect={templateModal.open}
+        />
+        <TemplateSelectModal
+          isOpen={templateModal.isOpen}
+          onClose={templateModal.close}
+          onConfirm={handleTemplateChange}
+          title="템플릿 선택"
+          confirmLabel="선택"
+        />
+      </>
+    )
+  }
 
   if (error === 'TEMPLATE_NOT_FOUND') {
     return (
@@ -285,85 +313,9 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         ? `저장됨 (${savedClock})`
         : null
 
-  return (
-    <UnsavedChangesGuard
-      dirty={autoSaveFailed}
-      appearance="leave"
-      title="저장하지 않고 나갈까요?"
-      descriptions={[
-        '방금 입력한 내용이 저장되기 전이에요.',
-        '지금 나가면 이 내용이 사라질 수 있어요.',
-      ]}
-      cancelLabel="나가기"
-      confirmLabel="저장하고 나가기"
-      onSave={() => saveDirtyChanges()}
-    >
-    <div className={pageStyle}>
-      <div className={headerStyle}>
-        <div className={headerLeftStyle}>
-          <LessonBackButton href={lessonListHref} />
-          <Text variant="display" as="h1" className={headerTitleStyle}>
-            {format(new Date(lesson.lesson_date), 'M월 d일(E)', { locale: ko })} {lesson.class_name}
-          </Text>
-        </div>
-        <div className={headerButtonGroupStyle}>
-          {saveStatusLabel ? (
-            <span className={autoSaveHintStyle}>{saveStatusLabel}</span>
-          ) : null}
-          <button type="button" onClick={templateModal.open} className={templateChipButtonStyle}>
-            {lesson.template_name}
-            <ChevronDownIcon width={16} height={16} />
-          </button>
-          {hasAttendanceItem && (
-            <Button
-              variant={attendanceButtonVariant}
-              size="sm"
-              leftIcon={
-                showAttendanceClock ? <ClockStopwatchIcon width={20} height={20} /> : undefined
-              }
-              onClick={handleAttendanceButtonClick}
-              data-tour="attendance-open"
-            >
-              {attendanceButtonLabel}
-            </Button>
-          )}
-          <LessonSaveButton
-            hasUnsavedChanges={hasUnsavedChanges}
-            onSave={() => saveDirtyChanges()}
-          />
-        </div>
-      </div>
-
-      <div className={sectionStyle}>
-        <LessonSectionHeading title="공통 내용" />
-        <CommonContent
-          lessonId={lessonId}
-          items={commonItems}
-          values={commonValues}
-          onChange={updateCommonValue}
-          onAddCommon={(name) => addAdhocItem({ name, is_common: true })}
-          onRemoveItem={(item) =>
-            handleRemoveItem({
-              id: item.id,
-              source: item.source,
-              name: item.label,
-              item_type: 'TEXT',
-              is_common: true,
-              include_in_message: false,
-              sort_order: 0,
-            })
-          }
-        />
-      </div>
-
-      <div className={sectionStyle}>
-        <div className={individualTitleStyle}>
-          <LessonSectionHeading title="개별 내용" />
-          <Text variant="labelSm" color="gray500" as="p" className={individualHintStyle}>
-            미입력시 알림톡 내용에서 공란으로 표시돼요.
-          </Text>
-        </div>
+  const table = (
         <LessonTable
+          mobile={isPhone}
           students={students}
           templateItems={lesson.items}
           extraAttendanceOptions={lesson.attendance_extra_options ?? []}
@@ -379,21 +331,10 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
             void removeAttendanceOption(optionId, label)
           }
         />
-      </div>
+  )
 
-      <div className={footerStyle}>
-        <ProgressBar current={inputCount} total={students.length} />
-        <Button
-          variant="primary"
-          size="form"
-          leftIcon={<MessageIcon width={20} height={20} />}
-          onClick={() => void openAlimtalkSendModal()}
-          data-tour="alimtalk-open"
-        >
-          알림톡 보내기
-        </Button>
-      </div>
-
+  const modals = (
+    <>
       <TemplateChangeModal
         isOpen={Boolean(lesson.template_change?.pending)}
         change={lesson.template_change}
@@ -471,7 +412,151 @@ export default function LessonDetailPage({ params }: { params: Promise<{ id: str
         confirmLabel="제거"
         confirmVariant="danger"
       />
+    </>
+  )
+
+  return (
+    <UnsavedChangesGuard
+      dirty={autoSaveFailed}
+      appearance="leave"
+      title="저장하지 않고 나갈까요?"
+      descriptions={[
+        '방금 입력한 내용이 저장되기 전이에요.',
+        '지금 나가면 이 내용이 사라질 수 있어요.',
+      ]}
+      cancelLabel="나가기"
+      confirmLabel="저장하고 나가기"
+      onSave={() => saveDirtyChanges()}
+    >
+    {isPhone ? (
+    <MobileLessonDetail
+      title={mobileTitle}
+      backHref={lessonListHref}
+      saveStatus={!isAutoSaving && !hasUnsavedChanges && savedClock ? `${savedClock} 저장됨` : saveStatusLabel}
+      templateName={lesson.template_name ?? ''}
+      onTemplate={templateModal.open}
+      attendance={
+        hasAttendanceItem
+          ? { label: attendanceButtonLabel, clock: showAttendanceClock, onClick: handleAttendanceButtonClick }
+          : null
+      }
+      inputCount={inputCount}
+      total={students.length}
+      hasUnsavedChanges={hasUnsavedChanges}
+      onSave={() => saveDirtyChanges()}
+      onSend={() => void openAlimtalkSendModal()}
+    >
+      <MobileCommonContent
+        lessonId={lessonId}
+        items={commonItems}
+        values={commonValues}
+        onChange={updateCommonValue}
+        onAdd={async (name, value) => {
+          const createdId = await addAdhocItem({ name, is_common: true })
+          if (createdId == null) return false
+          if (value.trim()) updateCommonValue(itemRef('adhoc', createdId), value)
+          return true
+        }}
+        onRemove={(item) =>
+          handleRemoveItem({
+            id: item.id,
+            source: item.source,
+            name: item.label,
+            item_type: 'TEXT',
+            is_common: true,
+            include_in_message: false,
+            sort_order: 0,
+          })
+        }
+      />
+      {table}
+      {modals}
+    </MobileLessonDetail>
+    ) : (
+    <div className={pageStyle}>
+      <div className={headerStyle}>
+        <div className={headerLeftStyle}>
+          <LessonBackButton href={lessonListHref} />
+          <Text variant="display" as="h1" className={headerTitleStyle}>
+            {format(new Date(lesson.lesson_date), 'M월 d일(E)', { locale: ko })} {lesson.class_name}
+          </Text>
+        </div>
+        <div className={headerButtonGroupStyle}>
+          {saveStatusLabel ? (
+            <span className={autoSaveHintStyle}>{saveStatusLabel}</span>
+          ) : null}
+          <button type="button" onClick={templateModal.open} className={templateChipButtonStyle}>
+            {lesson.template_name}
+            <ChevronDownIcon width={16} height={16} />
+          </button>
+          {hasAttendanceItem && (
+            <Button
+              variant={attendanceButtonVariant}
+              size="sm"
+              leftIcon={
+                showAttendanceClock ? <ClockStopwatchIcon width={20} height={20} /> : undefined
+              }
+              onClick={handleAttendanceButtonClick}
+              data-tour="attendance-open"
+            >
+              {attendanceButtonLabel}
+            </Button>
+          )}
+          <LessonSaveButton
+            hasUnsavedChanges={hasUnsavedChanges}
+            onSave={() => saveDirtyChanges()}
+          />
+        </div>
+      </div>
+
+      <div className={sectionStyle}>
+        <LessonSectionHeading title="공통 내용" />
+        <CommonContent
+          lessonId={lessonId}
+          items={commonItems}
+          values={commonValues}
+          onChange={updateCommonValue}
+          onAddCommon={(name) => addAdhocItem({ name, is_common: true })}
+          onRemoveItem={(item) =>
+            handleRemoveItem({
+              id: item.id,
+              source: item.source,
+              name: item.label,
+              item_type: 'TEXT',
+              is_common: true,
+              include_in_message: false,
+              sort_order: 0,
+            })
+          }
+        />
+      </div>
+
+      <div className={sectionStyle}>
+        <div className={individualTitleStyle}>
+          <LessonSectionHeading title="개별 내용" />
+          <Text variant="labelSm" color="gray500" as="p" className={individualHintStyle}>
+            미입력시 알림톡 내용에서 공란으로 표시돼요.
+          </Text>
+        </div>
+        {table}
+      </div>
+
+      <div className={footerStyle}>
+        <ProgressBar current={inputCount} total={students.length} />
+        <Button
+          variant="primary"
+          size="form"
+          leftIcon={<MessageIcon width={20} height={20} />}
+          onClick={() => void openAlimtalkSendModal()}
+          data-tour="alimtalk-open"
+        >
+          알림톡 보내기
+        </Button>
+      </div>
+
+      {modals}
     </div>
+    )}
     </UnsavedChangesGuard>
   )
 }

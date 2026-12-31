@@ -6,6 +6,7 @@ import { buttonRecipe } from '@/components/common/Button/Button.css'
 import SaveIcon from '@/assets/icons/icon-save.svg'
 import SaveSpinnerIcon from '@/assets/icons/icon-save-spinner.svg'
 import SaveCheckIcon from '@/assets/icons/icon-save-check.svg'
+import { MobilePillButton } from '@/components/mobile/MobileKit'
 import * as styles from './LessonSaveButton.css'
 
 const ICON_FADE_S = 0.1
@@ -19,6 +20,7 @@ type SavePhase = 'idle' | 'saving' | 'saved'
 interface LessonSaveButtonProps {
   hasUnsavedChanges: boolean
   onSave: () => Promise<boolean>
+  mobile?: boolean
 }
 
 function wait(ms: number) {
@@ -27,7 +29,7 @@ function wait(ms: number) {
   })
 }
 
-export default function LessonSaveButton({ hasUnsavedChanges, onSave }: LessonSaveButtonProps) {
+export default function LessonSaveButton({ hasUnsavedChanges, onSave, mobile = false }: LessonSaveButtonProps) {
   const reduceMotion = useReducedMotion()
   const [phase, setPhase] = useState<SavePhase>('idle')
   const phaseRef = useRef<SavePhase>('idle')
@@ -70,6 +72,14 @@ export default function LessonSaveButton({ hasUnsavedChanges, onSave }: LessonSa
 
   const fade = (duration: number) =>
     reduceMotion ? { duration: 0 } : { duration, ease: ICON_EASE }
+
+  if (mobile) {
+    return (
+      <MobilePillButton onClick={() => void handleClick()} aria-busy={phase === 'saving'}>
+        {phase === 'saving' ? '저장 중' : phase === 'saved' ? '저장됨' : '저장'}
+      </MobilePillButton>
+    )
+  }
 
   return (
     <motion.button
